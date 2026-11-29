@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.10 — protocolo de conexión
+Nicode Web Monitor 1.1.1-dev.11 — protocolo de conexión
 
 Seguridad de transporte
 HTTPS obligatorio según el entorno fiable de PHP. No se confía automáticamente
@@ -37,6 +37,9 @@ code_unavailable cubre caducidad, revocación y reutilización distinta.
 verification_failed indica que no se ha podido verificar el inventario remoto.
 Los errores no incluyen cuerpo remoto, SQL, credenciales ni excepciones internas.
 Todas las respuestas llevan Cache-Control: no-store, private.
+La ruta pública tiene presupuesto por origen/global; 429 incluye Retry-After,
+503 security_unavailable impide continuar si el control falla. security.md define
+ventanas, almacenamiento acotado y límites de la protección.
 El cliente distingue central_auth_required (401 inesperado, posible motor anterior),
 central_access_denied (403), central_component_missing (404), central_server_error
 (5xx), invalid_response (HTML/JSON no válido), TLS, DNS, redirección y timeout.
@@ -73,6 +76,8 @@ contraseñas, parámetros de extensiones, rutas locales ni claves de descarga.
 Autenticación precede a la colección. 200 no afirma que el sitio esté saludable.
 401 unauthorized, 403 https_required, 503 connector_unavailable o collection_failed,
 405 method_not_allowed, 404 operation_not_found. Respuestas privadas y no cacheables.
+El plugin aplica presupuesto HTTP antes de colección/mantenimiento y puede devolver
+429 rate_limited con Retry-After o 503 security_unavailable. No hay reintento automático.
 El cliente limita cuerpo a 2 MiB, cabeceras a 32 KiB y tiempos; rechaza identidad,
 estructura, redirecciones o TLS incorrectos. No reintenta automáticamente.
 

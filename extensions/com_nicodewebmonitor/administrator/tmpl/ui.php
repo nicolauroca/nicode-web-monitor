@@ -16,6 +16,7 @@ $states=[
     'never_checked'=>['Sin comprobar','neutral','never'],
 ];
 $detailLabels=['complete'=>'Inventario completo','partial'=>'Inventario parcial','access_denied'=>'Acceso rechazado',
+    'rate_limited'=>'Límite de consultas alcanzado; espera un minuto antes de consultar de nuevo',
     'connector_unavailable'=>'Conector no disponible','connection_failed'=>'No se pudo conectar','timeout'=>'Tiempo de espera agotado',
     'tls_verification_failed'=>'No se pudo validar HTTPS','credential_unavailable'=>'Credencial no disponible',
     'identity_mismatch'=>'La identidad no coincide','redirect_rejected'=>'Redirección rechazada','transport_failed'=>'Petición no confirmada'];

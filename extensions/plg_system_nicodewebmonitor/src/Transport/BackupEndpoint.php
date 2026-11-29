@@ -8,7 +8,7 @@ use Nicode\Plugin\System\NicodeWebMonitor\Maintenance\BackupOperations;
 final class BackupEndpoint
 {
     public function __construct(private string $siteId, private string $tokenHash,
-        private string $inventoryHash, private string $storage, private string $webRoot, private bool $tree = false, private bool $database = false, private bool $joint = false) {}
+        private array $forbiddenDigests, private string $storage, private string $webRoot, private bool $tree = false, private bool $database = false, private bool $joint = false) {}
 
     public function handle(array $server, array $query, string $body, \Closure $capture): array
     {
@@ -16,7 +16,7 @@ final class BackupEndpoint
             return [403, ['error' => 'https_required']];
         }
         // A separate permission requires a genuinely separate credential.
-        if (!preg_match('/^[a-f0-9]{64}$/D', $this->tokenHash) || $this->tokenHash === $this->inventoryHash) {
+        if (!preg_match('/^[a-f0-9]{64}$/D', $this->tokenHash) || in_array($this->tokenHash,$this->forbiddenDigests,true)) {
             return [503, ['error' => 'backup_disabled']];
         }
         if (!preg_match('/^Bearer ([a-f0-9]{64})$/Di', (string) ($server['HTTP_AUTHORIZATION'] ?? ''), $match)

@@ -1,6 +1,6 @@
 # Documentación vigente — Nicode Web Monitor
 
-Versión de desarrollo: **1.1.1-dev.10**. No es una beta final ni una versión de
+Versión de desarrollo: **1.1.1-dev.11**. No es una beta final ni una versión de
 producción. La compatibilidad con anteriores versiones de desarrollo no forma
 parte del contrato actual.
 
@@ -14,6 +14,7 @@ parte del contrato actual.
 - [Comparativa y siguientes capacidades](competitive-analysis.md): mySites.guru, Watchful y alcance actual.
 - [Inventario y permisos por sitio](inventory-and-sharing.txt): categorías, consentimiento y detalle guardado.
 - [Protocolo de conexión](connector-contract.txt): vinculación, inventario y TLS.
+- [Seguridad y revisión vigente](security.md): modelo de confianza, revocación, límites HTTP y pendientes antes de producción.
 - [Comprobaciones automáticas](automatic-monitoring.txt): preparación, estados,
   ejecución en el hosting y correo.
 - [Acciones desde Central](central-actions.md): catálogo, prioridades, permisos y confirmaciones.

@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.10 — pruebas
+Nicode Web Monitor 1.1.1-dev.11 — pruebas
 
 Reglas
 Usar un Joomla desechable, base vacía/controlada y directorios privados nuevos.
@@ -7,6 +7,23 @@ parámetros, tareas o datos. No ejecutarlos en sitios reales. Leer sus argumento
 antes de utilizarlos; no todos los scripts comparten interfaz. Credenciales por
 stdin y artefactos en .local, fuera de Git. No ejecutar fixtures mutantes a la vez
 contra el mismo Joomla. Mantener PHP/CLI/cURL/Sodium compatibles con el sitio.
+
+Seguridad de conexiones y revocación
+php tests/security_native.php JOOMLA_ROOT --allow-disposable-writes
+Requiere contadores Nicode inicialmente vacíos y ambos paquetes actuales. Comprueba
+cupos por origen/global, almacenamiento acotado, cinco procesos PHP concurrentes,
+ventanas, fallo del contador y revocación con ACL/confirmación. Un trigger temporal
+del laboratorio provoca el fallo de la segunda escritura para verificar rollback;
+se retira al finalizar. No es un requisito del producto que el hosting permita
+crear triggers. También prueba que desinstalar Conector revoca cuatro credenciales,
+conservando el gate incierto, y que Central rechaza reutilizar la de extensiones.
+onboarding_http.py prueba 429/Retry-After en las tres capacidades, CSRF, GET,
+confirmación en servidor y revocación en navegador, también sin JavaScript y por
+HTTPS remoto con su fixture de CA/destino. Sus contadores se limpian al finalizar.
+php tests/backup_endpoint.php INSTALLED_SYSTEM_PLUGIN FRESH_PRIVATE_TEST_DIRECTORY
+Prueba las tres credenciales prohibidas, peticiones malformadas y proveedor sintético
+válido. No es una copia de un Joomla real. php -l tools/RequestBudget.php verifica
+la fuente compartida que build.py incluye con namespaces independientes.
 
 Empaquetado y sintaxis
 python tools/build.py

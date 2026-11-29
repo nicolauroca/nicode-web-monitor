@@ -45,6 +45,10 @@ final class BackupCoordinator
         if ($core && hash_equals($this->vault->open($row['site_id'].':core-update', $core), $token)) {
             throw new \InvalidArgumentException('Separate maintenance credential required');
         }
+        $extension=$this->db->setQuery('SELECT credential FROM #__nwm_update_credentials WHERE site='.$site)->loadResult();
+        if($extension&&hash_equals($this->vault->open($row['site_id'].':update',$extension),$token)){
+            throw new \InvalidArgumentException('Separate maintenance credential required');
+        }
         $sealed = $this->vault->seal($row['site_id'] . ':backup', $token);
         $this->db->setQuery('INSERT INTO #__nwm_backup_credentials (site,credential) VALUES (' . $site . ',' . $this->db->quote($sealed)
             . ') ON DUPLICATE KEY UPDATE credential=VALUES(credential)')->execute();

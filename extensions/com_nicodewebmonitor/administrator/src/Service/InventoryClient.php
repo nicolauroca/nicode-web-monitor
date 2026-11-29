@@ -91,6 +91,7 @@ final class InventoryClient
             }
             if ($status !== 200) {
                 return $failure(match (true) {
+                    $status === 429 => 'rate_limited',
                     $status >= 300 && $status < 400 => 'redirect_rejected',
                     $status === 401 || $status === 403 => 'access_denied',
                     $status === 503 => 'connector_unavailable',

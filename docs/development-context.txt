@@ -13,7 +13,7 @@ de migración o conservación de formularios antiguos por ese motivo. El esquema
 de referencia es administrator/sql/install.mysql.utf8.sql. Los SQL históricos de
 updates conservados sirven a fixtures antiguos; no constituyen una promesa de
 migración. Eliminar fixtures históricos cuando se sustituya su cobertura actual.
-La versión actual es 1.1.1-dev.10 y la verificación vigente está en verification.txt.
+La versión actual es 1.1.1-dev.11 y la verificación vigente está en verification.txt.
 
 Invariante del instalador
 Los dos pkg_ tienen su propio script de preflight, incluido expresamente por
@@ -80,6 +80,15 @@ Tarea nativa creada idempotentemente desde una acción administrativa, respetand
 pausas y personalizaciones. El estado del scheduler procede de ejecuciones reales.
 
 Fuentes y límites que hay que preservar
+security.md recoge el modelo de confianza y la revisión interna vigente, no una
+auditoría independiente. Revocar todos los accesos retira cuatro hashes y estado
+pendiente de forma atómica; conserva permisos de consulta y los diarios/gates.
+La desconexión ordinaria sigue siendo solo inventario; desinstalar Conector revoca
+también mantenimiento. Los presupuestos HTTP usan tablas propias por propietario,
+ventanas fijas, buckets HMAC acotados y REMOTE_ADDR; nunca cabeceras proxy sin
+confianza configurada. 429/Retry-After no provoca reintentos automáticos. Un fallo
+del presupuesto impide ejecutar. No presentarlo como protección DDoS ni como
+aislamiento multicliente; las ACL actuales son por componente, no por sitio.
 tools/build.py genera ZIP reproducibles y copias con namespaces propios; no editar
 dist. El cliente conserva validación TLS, restricción de destinos públicos, pinning,
 redirecciones desactivadas, límites y comprobación de identidad. No introducir

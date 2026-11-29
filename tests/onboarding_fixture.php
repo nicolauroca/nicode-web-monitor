@@ -20,6 +20,18 @@ if ($input['action']==='begin') {
     $db->setQuery('UPDATE #__extensions SET params='.$db->quote($schedulerParams->toString())." WHERE type='component' AND element='com_scheduler'")->execute();
     $systemId=(int)$db->setQuery("SELECT extension_id FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadResult();
     echo json_encode(['rows'=>$rows,'system_id'=>$systemId],JSON_THROW_ON_ERROR);
+} elseif ($input['action']==='budget_reset') {
+    foreach(['central','connector'] as $owner)$db->setQuery('DELETE FROM #__nwm_'.$owner.'_limits')->execute();
+    echo '{"ok":true}';
+} elseif ($input['action']==='budget_exhaust') {
+    $owner=$input['scope']==='pairing'?'central':'connector';
+    $budget=new Nicode\Component\NicodeWebMonitor\Administrator\Service\RequestBudget($db,$owner,$app->get('secret'));
+    // Keep HTTP assertions deterministic across a real minute boundary. This clock
+    // is private fixture input to the DB service, never a production HTTP parameter.
+    $clock=intdiv(time(),60)*60+121;
+    for($i=0;$i<1201;$i++)if(!$budget->consume($input['scope'],'127.0.0.1',$clock)['ok'])break;
+    if($i===1201)throw new RuntimeException('Fixture budget not exhausted');
+    echo '{"ok":true}';
 } elseif ($input['action']==='fixture_credential') {
     $rows=$db->setQuery('SELECT id,site_id,credential FROM #__nwm_sites')->loadAssocList();
     if(count($rows)!==1)throw new RuntimeException('Single disposable enrollment required');
@@ -43,6 +55,7 @@ if ($input['action']==='begin') {
     $registry->add($input['label'],'https://example.org','93.184.216.34',$input['site_id'],$input['credential']);
     echo '{"ok":true}';
 } elseif ($input['action']==='cleanup') {
+    foreach(['central','connector'] as $owner)$db->setQuery('DELETE FROM #__nwm_'.$owner.'_limits')->execute();
     $db->setQuery('DELETE FROM #__nwm_inventory')->execute();$db->setQuery('DELETE FROM #__nwm_checks')->execute(); $db->setQuery('DELETE FROM #__nwm_sites')->execute(); $db->setQuery('DELETE FROM #__nwm_pairing')->execute();
     $scheduler=$app->bootComponent('com_scheduler');
     $ids=$db->setQuery("SELECT id FROM #__scheduler_tasks WHERE type='nicode.monitor'")->loadColumn();

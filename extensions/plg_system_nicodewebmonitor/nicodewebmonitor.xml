@@ -4,7 +4,7 @@
   <author>Nicolau Roca</author>
   <creationDate>2026-10</creationDate>
   <license>GNU General Public License version 2 or later</license>
-  <version>1.1.1-dev.10</version>
+  <version>1.1.1-dev.11</version>
   <description>Motor interno de Nicode Web Monitor — Conector. Configura la vinculación desde Componentes → Nicode Web Monitor — Conector.</description>
   <namespace path="src">Nicode\Plugin\System\NicodeWebMonitor</namespace>
   <scriptfile>script.php</scriptfile>
@@ -13,6 +13,7 @@
     <filename>script.php</filename>
     <folder plugin="nicodewebmonitor">services</folder>
     <folder>src</folder>
+    <folder>sql</folder>
   </files>
   <config><fields name="params"><fieldset name="connection" label="Conexión">
     <field name="connection_help" type="note" label="Nicode Web Monitor — Conector" description="Configura la vinculación en Componentes → Nicode Web Monitor — Conector. La identidad y las credenciales se generan automáticamente." />

@@ -1,4 +1,6 @@
 /* Nicode Web Monitor — Conector. Scoped to the component; no template overrides. */
+.nwm-connector .nwm-emergency-access > summary { color: var(--nwm-danger); }
+.nwm-connector .nwm-management-content .nwm-revoke-warning { color: var(--nwm-warning); background: var(--nwm-warning-soft); border-left: 3px solid var(--nwm-warning); padding: 12px; border-radius: 6px; }
 .nwm-connector {
     color: var(--nwm-ink);
     max-width: 1240px;

@@ -126,12 +126,19 @@ def check_brand(page,selector):
 
 try:
     snapshot=fixture({'action':'begin'})
+    fixture({'action':'budget_reset'})
     route='/index.php?option=com_nicodewebmonitor&task=connection.claim'
     check(request(route)[0]==405,'public pairing route rejects GET')
     status,body,headers=request(route,b'{}',{'Content-Type':'application/json'})
     check(status==400 and json.loads(body)['error']=='code_unavailable','public pairing rejects unauthenticated claim')
     check('no-store' in headers.get('Cache-Control',''),'public pairing responses cannot be cached')
     check(request(route,b'['+b' '*5000,{'Content-Type':'application/json'})[0]==400,'oversized body rejected')
+    fixture({'action':'budget_exhaust','scope':'pairing'})
+    try:
+        status,body,headers=request(route,b'{}',{'Content-Type':'application/json'})
+        check(status==429 and json.loads(body)['error']=='rate_limited','pairing flood is rejected before enrollment')
+        check(1<=int(headers['Retry-After'])<=60 and headers.get('X-Content-Type-Options')=='nosniff','limited pairing response supplies safe retry headers')
+    finally:fixture({'action':'budget_reset'})
     if not a.remote_transport:
         for name in ['com_nicodewebmonitor','com_nicodeconnector']:
             replace(f'administrator/components/{name}/src/Connection/PublicAddress.php',
@@ -216,6 +223,13 @@ try:
         page.locator('#central-url').fill(base); page.locator('#connection-code').fill(code)
         page.get_by_role('button',name='Conectar',exact=True).click(); page.wait_for_load_state('networkidle')
         check(page.get_by_role('heading',name='Conectado',exact=True).count()==1,'browser connects same Joomla using '+('remote HTTPS' if a.remote_transport else 'local transport without DNS'))
+        for scope,task in [('inventory','inventory'),('maintenance','update_core')]:
+            fixture({'action':'budget_exhaust','scope':scope})
+            try:
+                status,body,headers=request('/index.php?option=com_nicodewebmonitor&task='+task)
+                check(status==429 and json.loads(body)['error']=='rate_limited' and 'inventory' not in json.loads(body),scope+' budget rejects before data collection or maintenance')
+                check(1<=int(headers['Retry-After'])<=60,scope+' supplies bounded retry time')
+            finally:fixture({'action':'budget_reset'})
         check(page.get_by_role('heading',name='Nicode Web Monitor — Conector',exact=True).count()==1,'connector shares the product brand')
         page.screenshot(path=str(a.output/'connector-desktop.png'),full_page=True)
         page.set_viewport_size({'width':1440,'height':1400})
@@ -289,10 +303,21 @@ try:
             if width==390:
                 page.screenshot(path=str(a.output/'connector-mobile.png'),full_page=True)
                 (a.output/'connector.html').write_text(page.content(),encoding='utf-8')
-        page.locator('.nwm-management > summary').focus()
-        page.locator('.nwm-management > summary').press('Enter')
-        page.locator('input[name=confirmed]').check(); page.get_by_role('button',name='Desconectar',exact=True).click(); page.wait_for_load_state('networkidle')
-        check(page.get_by_role('heading',name='Conectar este sitio',exact=True).count()==1,'browser disconnect revokes local access')
+        page.locator('.nwm-emergency-access > summary').focus()
+        page.locator('.nwm-emergency-access > summary').press('Enter')
+        revoke=page.locator('.nwm-emergency-access form')
+        check(revoke.locator('input[name=confirmed]').get_attribute('required') is not None and not revoke.locator('input[name=confirmed]').is_checked(),'emergency revocation requires a new unchecked confirmation')
+        check(page.locator('.nwm-revoke-warning').is_visible(),'revocation warning explains in-flight and queued effects before confirmation')
+        check(context.request.get(connector+'&task=revokeAll&confirmed=1').status==403,'GET cannot revoke credentials')
+        check(context.request.post(connector,form={'task':'revokeAll','confirmed':'1'}).status==403,'revocation requires native CSRF')
+        token=revoke.locator('input[type=hidden]').last.get_attribute('name')
+        context.request.post(connector,form={'task':'revokeAll',token:'1'})
+        page.goto(connector);page.wait_for_load_state('networkidle')
+        check(page.get_by_role('heading',name='Conectado',exact=True).count()==1,'unconfirmed server request preserves the connection')
+        page.locator('.nwm-emergency-access > summary').click()
+        page.locator('.nwm-emergency-access input[name=confirmed]').check()
+        page.get_by_role('button',name='Revocar todos los accesos',exact=True).click();page.wait_for_load_state('networkidle')
+        check(page.get_by_role('heading',name='Conectar este sitio',exact=True).count()==1,'browser emergency revocation removes local access')
         enter_site(page,central); page.get_by_role('button',name='Actualizar inventario de Self monitored central',exact=True).click(); page.wait_for_load_state('networkidle')
         check(page.get_by_text('connector_unavailable',exact=False).count()>0,'central sees revocation on next inventory check')
         page.locator('.nwm-site-tabs').get_by_role('link',name='Conexión',exact=True).click(); page.wait_for_load_state('networkidle')

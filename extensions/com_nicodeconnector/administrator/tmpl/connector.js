@@ -55,10 +55,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!form.checkValidity()) return;
             form.setAttribute('aria-busy', 'true');
             if (button) button.disabled = true;
-            const connecting = form.querySelector('input[name="task"]').value === 'connect';
-            if (label) label.textContent = connecting ? 'Conectando…' : 'Desconectando…';
+            const task = form.querySelector('input[name="task"]').value;
+            const connecting = task === 'connect';
+            if (label) label.textContent = connecting ? 'Conectando…' : task === 'revokeAll' ? 'Revocando…' : 'Desconectando…';
             if (status) {
-                status.textContent = connecting ? 'Verificando la conexión. Espera la respuesta del central.' : 'Revocando el acceso de inventario…';
+                status.textContent = connecting ? 'Verificando la conexión. Espera la respuesta del central.' : task === 'revokeAll' ? 'Revocando inventario y mantenimiento…' : 'Revocando el acceso de inventario…';
                 status.hidden = false;
             }
         });

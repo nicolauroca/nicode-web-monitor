@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.10 — mantenimiento experimental
+Nicode Web Monitor 1.1.1-dev.11 — mantenimiento experimental
 
 Alcance y acceso
 La conexión sencilla habilita inventario. Copias, actualizaciones de extensiones
@@ -27,7 +27,10 @@ inventario ni repetir secretos entre capacidades. Guardar el original de forma
 privada e introducirlo solo en el campo password correspondiente del panel central.
 El central lo cifra, ligado al sitio y propósito. Vaciar un hash revoca ejecución
 y consultas de estado de esa capacidad. Desconectar inventario no modifica estos
-hashes de mantenimiento: revocarlos expresamente al retirar una conexión avanzada.
+hashes de mantenimiento. Revocar todos los accesos, en el Conector, retira los cuatro
+hashes en una transacción. No cancela peticiones iniciadas ni cola CLI: conservar
+diarios/bloqueos y revisar efectos. La desinstalación del componente también retira
+los cuatro. Detalles, límites HTTP y alcance de la revisión en security.md.
 
 Directorios absolutos, privados, fuera de TODAS las raíces web y restringidos al
 usuario de servicio: backup_storage para capturas, update_storage para paquetes

@@ -1,45 +1,56 @@
-Nicode Web Monitor 1.1.1-dev.10 — verificación vigente
+Nicode Web Monitor 1.1.1-dev.11 — verificación vigente
 
-Fecha: 28 de noviembre de 2026 (Europe/Madrid).
-Prerelease de DESARROLLO, no definitiva ni beta final.
+Fecha: 29 de noviembre de 2026 (Europe/Madrid).
+DESARROLLO previo a beta; revisión interna, no auditoría independiente.
 Entorno desechable: Joomla 6.2.0, PHP 8.5.8 Windows, MariaDB 10.4.28,
-HTTPS/CGI local y Chrome. Ambos paquetes instalados en el mismo Joomla.
+HTTPS/CGI local y Chrome. Ambos paquetes instalados en un mismo Joomla.
 No se utiliza la instalación ni las credenciales del propietario.
 
-Alcance
-Aplicación de marca Nicode Studio 1.0: recursos originales locales, tipografía,
-acciones, superficies, cabeceras, foco, estados y tema oscuro. Las reglas y sus
-adaptaciones al producto se mantienen en brand/README.md y el manual adjunto.
-No cambia cifrado, permisos, transporte, inventario ni motores de mantenimiento.
-El requisito de Sodium nativo sigue siendo el de esta versión.
-
-Ejecutado
-- Verificación SHA256 de las 41 entradas del manifiesto del ZIP de marca del
-  propietario antes de importar. Fuente, licencia y SVG originales conservados.
-- Instalación de ambos paquetes en el Joomla desechable existente; cada componente
-  contiene su propia fuente, licencia OFL, CSS y símbolo, con nombres/versiones
-  coherentes. No se requiere una conexión a un proveedor de fuentes.
-- Navegador con JavaScript: 272 comprobaciones con estados de Conector, permisos
-  de consulta y diseño de Central. Sin JavaScript: 172 comprobaciones de recorrido,
-  navegación y formularios. Anchos 1440/390/320 px, tema oscuro, direcciones largas,
-  ayudas, confirmaciones y monitorización del propio Joomla Central.
-- Carga real de Sora y del SVG desde el mismo origen, área libre del símbolo y
-  ausencia de desbordamiento global. Pares de texto, texto secundario, acción
-  normal/hover y estados con contraste medido mínimo 4,5:1 en claro y oscuro.
-  El cuerpo del administrador mantiene su tipografía nativa. Sin errores JS.
-- inventory_view.php: 8 comprobaciones; el inventario no confiable continúa
-  escapado, sin mezclar categorías ni sustituir fallos por datos anteriores.
-- Sintaxis de 141 PHP, 11 XML, 31 Python y 3 JavaScript; enlaces de docs.
-- Siete ZIP reproducibles entre LF/CRLF. Se verifica también la fuente binaria y
-  la inclusión de los recursos en los componentes dentro de los paquetes pkg_.
+Alcance y evidencia
+- security_native.php: 61 comprobaciones. Cupo de origen/global, ventana siguiente,
+  petición atrasada, máximo de filas, cinco procesos PHP concurrentes, fallo de
+  almacenamiento y rechazo de scope desconocido. Revocación con invitado, cuenta
+  bloqueada y confirmación ausente; rollback real de la primera escritura cuando
+  falla la segunda; retirada de cuatro hashes y estado pendiente, conservación
+  de política y propietario incierto. Desinstalación revoca cuatro credenciales.
+  Central rechaza reutilizar el secreto de extensiones para copias sin guardarlo.
+- self_monitoring.php: 13 comprobaciones; plug_and_play.php: 27. Ambos componentes
+  mantienen conexión local sin DNS, identidad, credenciales, revocación ordinaria,
+  caducidad, recibos y recuperación de respuesta perdida.
+- backup_endpoint.php: 15 comprobaciones con copia instalada y proveedor sintético.
+  Las credenciales de inventario/extensiones/core reutilizadas deshabilitan copias
+  sin llamar al proveedor. Entradas inválidas, almacenamiento público, caso válido
+  y deduplicación de captura. No acredita una copia de producción o restauración.
+- public_address.php: 25; transport.php: 16; inventory_view.php: 8. Destinos/URLs
+  adversarias, TLS/credenciales/métodos y escape de inventario no confiable.
+- connection_transport.py: 9 comprobaciones TLS, incluido diagnóstico 429 y los
+  rechazos 401/403/404/5xx, redirección, HTML/JSON inválidos y respuesta correcta.
+- Navegador con JavaScript: 255 comprobaciones. Límites HTTP de vinculación,
+  inventario y mantenimiento, Retry-After, confirmación de revocación, GET/CSRF,
+  petición sin confirmar sin cambios, navegación por sitio/categoría/herramienta,
+  políticas de consulta y marca. 1440/390/320 px, sin errores JS ni desbordamiento.
+- Navegador HTTPS remoto sin JavaScript: 82 comprobaciones de límites, inventario,
+  permisos por categoría y revocación completa con confirmación en servidor.
+- Recorrido final HTTPS remoto con JavaScript: 59 comprobaciones sobre los paquetes
+  finales, incluida revocación, 429, cabeceras y ausencia de reenvíos automáticos.
+- backup_roles_http: 28; backup_admin_http: 45. Conservan roles, CSRF y
+  confirmación de los formularios en Joomla real.
+- Sintaxis de 142 PHP del producto/fixtures, fuente RequestBudget adicional,
+  11 XML, 31 Python y 3 JavaScript. Enlaces de docs y git diff --check.
+  Siete ZIP reproducibles LF/CRLF, incluidos hijos, recursos de marca y fuentes.
+  Reconstruidos también desde las fuentes preparadas en Git: los siete archivos
+  coinciden byte a byte con los ZIP de la entrega, incluido el DDL de contadores.
 
 Límites
-La aplicación de una paleta no equivale a una auditoría WCAG completa. Las
-mediciones de contraste cubren pares concretos de texto, acciones y estados;
-no acreditan cualquier combinación creada por una plantilla o una extensión.
-No se repite la matriz de instalación sin módulos ni los fixtures de efectos
-reales de actualización o recuperación. Sus cambios de número de versión no
-implican una nueva ejecución. No se promete compatibilidad con todas las
-plantillas administrativas o alojamientos. Capturas, inventarios, instalaciones,
-perfiles y diarios de prueba permanecen fuera de Git; las sustituciones de los
-fixtures HTTPS se restauran al finalizar cada ensayo.
+Los contadores protegen trabajo después de arrancar Joomla. No constituyen defensa
+DDoS ni sustituyen WAF/límites de servidor. Buckets, NAT y proxies pueden compartir
+cupo; no se confía automáticamente en cabeceras de IP reenviada. Un cupo global
+agotado afecta a consultas legítimas. Los errores del control no habilitan trabajo.
+Revocar no interrumpe peticiones ya autenticadas ni cancela trabajos CLI en cola.
+
+No se acredita aquí una auditoría completa de proveedores, actualización real de
+core/extensiones, recuperación, matriz de bases/PHP/hostings o dependencias CVE.
+No se repite la instalación en todos los escenarios sin módulos. Los números de
+versión cambiados en otros fixtures no significan que se hayan ejecutado.
+Configuraciones, tokens, capturas, instalaciones y diarios de laboratorio quedan
+fuera de Git; las sustituciones del fixture HTTP se restauran al terminar.

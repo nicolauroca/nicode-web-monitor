@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.10 — interfaz del Conector
+Nicode Web Monitor 1.1.1-dev.11 — interfaz del Conector
 
 Diseño vigente
 Presentación del componente Conector: connection.php, sharing.php, connector.css
@@ -47,6 +47,10 @@ checkbox obligatorio antes de enviar. El bloque se abre de entrada si el intento
 está pendiente o el acceso desactivado. La eliminación del registro en el central
 continúa siendo independiente. Copias/actualizaciones quedan en otro desplegable,
 con acceso a su configuración solo si los permisos de Joomla lo permiten.
+Revocar todos los accesos es un desplegable de emergencia independiente, también
+disponible con inventario desconectado si quedan credenciales avanzadas. Checkbox
+y CSRF obligatorios, aviso de peticiones iniciadas/cola, sin borrar diarios ni
+bloqueos. Conserva la política de consulta; security.md explica su alcance.
 
 Accesibilidad y mejora progresiva
 Etiquetas visibles, ayuda asociada mediante aria-describedby, errores junto al

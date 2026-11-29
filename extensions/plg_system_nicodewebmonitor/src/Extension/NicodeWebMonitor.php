@@ -35,6 +35,20 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
         $task = $app->getInput()->get->getString('task', '');
         // Central and connector may share the same Joomla.
         if ($task === 'connection.claim') return;
+        if(!in_array(strtolower((string)($_SERVER['HTTPS']??'')),['on','1'],true)){
+            $this->respond($app,$task,403,['protocol_version'=>1,'error'=>'https_required']);return;
+        }
+        try{
+            $budget=(new \Nicode\Plugin\System\NicodeWebMonitor\Transport\RequestBudget(
+                $this->database,'connector',$app->get('secret')))->consume(
+                    in_array($task,['backup','backup_tree','backup_database','backup_site','update_extension','update_core'],true)?'maintenance':'inventory',
+                    (string)($_SERVER['REMOTE_ADDR']??''));
+        }catch(\Throwable){
+            $this->respond($app,$task,503,['protocol_version'=>1,'error'=>'security_unavailable']);return;
+        }
+        if(!$budget['ok']){
+            $this->respond($app,$task,429,['protocol_version'=>1,'error'=>'rate_limited'],$budget['retry_after']);return;
+        }
         if ($task === 'update_core') {
             $endpoint = new \Nicode\Plugin\System\NicodeWebMonitor\Transport\UpdateEndpoint(
                 (string)$this->params->get('site_id',''), (string)$this->params->get('core_token_hash',''),
@@ -60,7 +74,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $storage = (string) $this->params->get('backup_storage', '');
             $endpoint = new BackupEndpoint((string) $this->params->get('site_id', ''),
                 (string) $this->params->get('backup_token_hash', ''),
-                (string) $this->params->get('token_hash', ''), $storage, JPATH_ROOT, $task === 'backup_tree', $task === 'backup_database', $task === 'backup_site');
+                [(string)$this->params->get('token_hash',''),(string)$this->params->get('update_token_hash',''),(string)$this->params->get('core_token_hash','')], $storage, JPATH_ROOT, $task === 'backup_tree', $task === 'backup_database', $task === 'backup_site');
             // Bound the read even when Content-Length is missing or false.
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status, $body] = $endpoint->handle($_SERVER, $_GET, $body === false ? '' : $body,
@@ -121,12 +135,19 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
                 fn () => Collector::forSite($this->database, (new Version())->getShortVersion())->collect()
             );
         }
-        // Send directly and close before Joomla page rendering or page caching.
+        $this->respond($app,$task,$status,$body);
+    }
+
+    /** Close before Joomla rendering/caching, including budget failure responses. */
+    private function respond(object $app,string $task,int $status,array $body,int $retryAfter=0): void
+    {
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store, private');
         header('Pragma: no-cache');
         header('X-Content-Type-Options: nosniff');
+        header('Referrer-Policy: no-referrer');
+        if($retryAfter>0)header('Retry-After: '.$retryAfter);
         if ($status === 401) { header('WWW-Authenticate: Bearer realm="Nicode Web Monitor"'); }
         if ($status === 405) { header('Allow: ' . (in_array($task, ['backup', 'backup_tree', 'backup_database', 'backup_site', 'update_extension','update_core'], true) ? 'GET, POST' : 'GET')); }
         echo json_encode($body, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);

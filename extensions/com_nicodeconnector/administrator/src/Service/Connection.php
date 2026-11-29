@@ -18,7 +18,8 @@ final class Connection
         $plugin=$this->params('plugin','nicodewebmonitor');
         $enabled=(int)$this->db->setQuery("SELECT enabled FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadResult();
         return ['state'=>$params->get('connection_state','disconnected'),'central'=>$params->get('central_url',''),
-            'connected_at'=>$params->get('connected_at',''),'connection_type'=>$params->get('connection_type','https'),'enabled'=>(bool)$enabled && $plugin->get('token_hash','')!==''];
+            'connected_at'=>$params->get('connected_at',''),'connection_type'=>$params->get('connection_type','https'),'enabled'=>(bool)$enabled && $plugin->get('token_hash','')!=='',
+            'maintenance_credentials'=>count(array_filter(array_map(static fn($key)=>(string)$plugin->get($key,''),['backup_token_hash','update_token_hash','core_token_hash'])))];
     }
 
     public function sharing(): array
@@ -117,6 +118,28 @@ final class Connection
                 $this->db->transactionCommit();
             } catch (\Throwable $e) { $this->db->transactionRollback(); throw $e; }
         } finally { $this->db->setQuery('SELECT RELEASE_LOCK('.$lock.')')->loadResult(); }
+    }
+
+    /** Revoke future remote access; never remove operation journals or gates. */
+    public function revokeAll(User $user,bool $confirmed): void
+    {
+        if(!$confirmed||$user->guest||$user->block||!$user->authorise('core.manage','com_nicodeconnector')||!$user->authorise('core.admin','com_nicodeconnector'))
+            throw new \RuntimeException('Access denied',403);
+        $lock=$this->db->quote('nwm-connector:'.substr(hash('sha256',$this->db->getPrefix().JPATH_ROOT),0,40));
+        if(!(int)$this->db->setQuery('SELECT GET_LOCK('.$lock.',0)')->loadResult())throw new \RuntimeException('connection_busy');
+        try{
+            $this->db->transactionStart();
+            try{
+                $this->db->setQuery("SELECT extension_id FROM #__extensions WHERE (type='component' AND element='com_nicodeconnector') OR (type='plugin' AND folder='system' AND element='nicodewebmonitor') FOR UPDATE")->loadColumn();
+                $plugin=$this->params('plugin','nicodewebmonitor');
+                foreach(['token_hash','backup_token_hash','update_token_hash','core_token_hash'] as $key)$plugin->set($key,'');
+                $params=$this->params('component','com_nicodeconnector');$retained=new Registry();
+                if(array_key_exists('inventory_sharing',$params->toArray()))$retained->set('inventory_sharing',$this->sharing());
+                $this->save('plugin','nicodewebmonitor',$plugin);
+                $this->save('component','com_nicodeconnector',$retained);
+                $this->db->transactionCommit();
+            }catch(\Throwable $e){$this->db->transactionRollback();throw $e;}
+        }finally{$this->db->setQuery('SELECT RELEASE_LOCK('.$lock.')')->loadResult();}
     }
 
     private function where(string $type,string $element): string

@@ -6,7 +6,7 @@ require $package . '/src/Maintenance/TreeOperations.php';
 require $package . '/src/Maintenance/ResumableTree.php';
 require $package . '/src/Transport/BackupEndpoint.php';
 $e = new Nicode\Plugin\System\NicodeWebMonitor\Transport\BackupEndpoint(
-    getenv('NWM_TEST_SITE'), getenv('NWM_TEST_DIGEST'), getenv('NWM_TEST_INVENTORY'), $root . '/store', $root . '/source', true);
+    getenv('NWM_TEST_SITE'), getenv('NWM_TEST_DIGEST'), [getenv('NWM_TEST_INVENTORY')], $root . '/store', $root . '/source', true);
 [$status, $body] = $e->handle($_SERVER, $_GET, file_get_contents('php://input', false, null, 0, 4097),
     function ($id) use ($root) {
         if (!is_file($root . '/armed')) { throw new RuntimeException('Not armed'); }

@@ -9,11 +9,12 @@ class Com_NicodeconnectorInstallerScript
     }
     public function uninstall($parent): void
     {
-        // Removing the UI must also revoke its inventory credential.
+        // Removing the connector UI must not leave remote maintenance authorised.
         $db=\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
         $raw=$db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadResult();
         if ($raw!==null) {
-            $params=new \Joomla\Registry\Registry($raw); $params->set('token_hash','');
+            $params=new \Joomla\Registry\Registry($raw);
+            foreach(['token_hash','backup_token_hash','update_token_hash','core_token_hash'] as $key)$params->set($key,'');
             $db->setQuery('UPDATE #__extensions SET params='.$db->quote($params->toString())." WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->execute();
         }
     }

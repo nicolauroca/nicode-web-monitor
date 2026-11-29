@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.10 — arquitectura
+Nicode Web Monitor 1.1.1-dev.11 — arquitectura
 
 Producto e instalación
 Central: pkg_nicodemonitor contiene com_nicodewebmonitor + plg_task_nicodewebmonitor.
@@ -116,3 +116,8 @@ Preflight comprueba Joomla/Sodium/cURL y falla con un diagnóstico específico a
 de ejecutar hijos. Los componentes conservan el guard para instalaciones internas
 individuales. No hay dependencia del Central para instalar el Conector ni helpers
 compartidos entre propietarios. La desinstalación puede ejecutarse sin los módulos.
+
+RequestBudget se incluye con namespace propio en Central y motor Conector. Cada
+uno establece su tabla de contadores al instalar/actualizar, sin tablas compartidas
+entre paquetes. Ventanas fijas y buckets acotados; no se guardan IPs ni secretos.
+security.md documenta cupos, revocación y límites de esta revisión interna.

@@ -40,6 +40,7 @@ final class JsonClient
             }
             $status=(int)curl_getinfo($curl,CURLINFO_RESPONSE_CODE);
             if ($status>=300 && $status<400) throw new \RuntimeException('redirect_rejected');
+            if ($status===429) throw new \RuntimeException('central_rate_limited');
             if ($status===401) throw new \RuntimeException('central_auth_required');
             if ($status===403) throw new \RuntimeException('central_access_denied');
             if ($status===404) throw new \RuntimeException('central_component_missing');

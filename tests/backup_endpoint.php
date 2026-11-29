@@ -8,7 +8,7 @@ use Nicode\Plugin\System\NicodeWebMonitor\Transport\BackupEndpoint;
 foreach (['web', 'store', 'store/operations'] as $dir) { mkdir($root . '/' . $dir, 0700); }
 $site = '12345678-1234-4123-8123-123456789abc';
 $token = bin2hex(random_bytes(32)); $digest = hash('sha256', $token);
-$endpoint = new BackupEndpoint($site, $digest, '', $root . '/store', $root . '/web');
+$endpoint = new BackupEndpoint($site, $digest, [], $root . '/store', $root . '/web');
 $server = ['HTTPS' => 'on', 'REQUEST_METHOD' => 'POST', 'CONTENT_TYPE' => 'application/json',
     'HTTP_AUTHORIZATION' => 'Bearer ' . $token];
 $query = ['option' => 'com_nicodewebmonitor', 'task' => 'backup'];
@@ -16,6 +16,12 @@ $request = ['site_id' => $site, 'operation' => 'adapter-test', 'action' => 'capt
 $body = json_encode($request); $checks = []; $calls = 0;
 $provider = function ($id) use (&$calls) { $calls++; return ['status' => 'captured', 'operation' => $id, 'manifest_sha256' => str_repeat('a', 64)]; };
 function check(bool $ok, string $name): void { global $checks; if (!$ok) { throw new RuntimeException($name); } $checks[] = $name; }
+foreach(['inventory','extension','core'] as $index=>$scope){
+    $forbidden=[hash('sha256','other-inventory'),hash('sha256','other-update'),hash('sha256','other-core')];
+    $forbidden[$index]=$digest;
+    $reused=new BackupEndpoint($site,$digest,$forbidden,$root.'/store',$root.'/web');
+    check($reused->handle($server,$query,$body,$provider)[0]===503&&$calls===0,'reused_'.$scope.'_credential_disables_backup');
+}
 foreach ([
     [array_replace($server, ['CONTENT_TYPE' => 'text/plain']), $query, $body, 415, 'content_type'],
     [$server, $query + ['path' => '/arbitrary'], $body, 400, 'post_query_rejected'],
@@ -29,7 +35,7 @@ foreach ([
     check($endpoint->handle($headers, $params, $raw, $provider)[0] === $status, $name);
 }
 check($calls === 0 && count(scandir($root . '/store/operations')) === 2, 'rejected_requests_no_effects');
-$unsafe = new BackupEndpoint($site, $digest, '', $root . '/web', $root . '/web');
+$unsafe = new BackupEndpoint($site, $digest, [], $root . '/web', $root . '/web');
 check($unsafe->handle($server, $query, $body, $provider)[0] === 503, 'public_storage_rejected');
 $first = $endpoint->handle($server, $query, $body, $provider);
 check($first[0] === 200 && $calls === 1, 'adapter_delegates_capture');

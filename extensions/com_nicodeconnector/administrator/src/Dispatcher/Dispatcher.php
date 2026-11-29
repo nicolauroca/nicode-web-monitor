@@ -20,7 +20,10 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task!=='display') {
             if ($this->input->getMethod()!=='POST' || !Session::checkToken('post') || !$user->authorise('core.admin','com_nicodeconnector') || $user->guest || $user->block) throw new \RuntimeException('Access denied',403);
             try {
-                if ($task==='saveSharing') {
+                if ($task==='revokeAll') {
+                    $connection->revokeAll($user,$this->input->post->getString('confirmed')==='1');
+                    $this->app->enqueueMessage('Todos los accesos remotos revocados. Las operaciones ya iniciadas o en cola requieren revisión local; sus diarios y bloqueos se conservan.');
+                } elseif ($task==='saveSharing') {
                     $connection->saveSharing($user,$this->input->post->get('sharing',[],'array'));
                     $this->app->enqueueMessage('Permisos de consulta guardados. Se aplican desde la próxima consulta del central.');
                     $this->app->redirect('index.php?option=com_nicodeconnector&sharing=1#nwm-sharing');return;
@@ -33,6 +36,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 } else { throw new \RuntimeException('Invalid request'); }
             } catch (\Throwable $e) {
                 $messages=['code_unavailable'=>'El código no es válido, ha caducado o ya se ha utilizado. Cancela el intento y genera otro en el central.',
+                    'central_rate_limited'=>'El central ha alcanzado su límite de peticiones. Espera un minuto y repite el mismo intento, mientras el código siga vigente.',
                     'verification_failed'=>'El central no ha podido comprobar este sitio. Comprueba HTTPS, el acceso público y que el servidor permita la cabecera Authorization.',
                     'public_address_required'=>'La conexión necesita una dirección pública. No se admiten direcciones de red privada.',
                     'dns_failed'=>'No se ha podido resolver el dominio del central.',

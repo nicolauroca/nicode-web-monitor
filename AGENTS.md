@@ -13,6 +13,9 @@ Read `docs/README.md` and `docs/development-context.txt` before making changes.
 - Administrator components use the full available width and the shared compact
   Nicode Studio bar. Follow `docs/brand/administrator-shell.md`; keep its canonical
   sources in `tools/brand` and install independent copies in each component.
+- Use Joomla's native administrator toolbar for primary navigation and global
+  actions. Keep the brand strip for identity/help and deeper navigation inside
+  the component; do not duplicate the primary menu in the component body.
 - Preserve HTTPS verification, validated/pinned public destinations, separate
   maintenance permissions and credentials, explicit maintenance confirmation,
   and reconciliation of uncertain effects.

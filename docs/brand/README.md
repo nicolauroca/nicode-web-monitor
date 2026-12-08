@@ -38,6 +38,8 @@ de 40–64 px al administrador. Se conservan los recorridos y las confirmaciones
 La [barra común de administración](administrator-shell.md) fija la norma para
 estos y futuros componentes: raíz al 100 % del ancho útil, franja superior de
 56 px, identidad y enlaces compactos. Sustituye las cabeceras altas de producto.
+La navegación principal y las acciones generales utilizan obligatoriamente el
+toolbar nativo de Joomla. La franja de marca se sitúa debajo y no lo sustituye.
 
 ## Código y distribución
 
@@ -48,7 +50,7 @@ manual solo como referencia: su `:root` no se carga en Joomla.
 
 `tools/build.py` incluye únicamente los recursos utilizados, con una copia
 independiente en `administrator/tmpl/brand/` de cada componente, junto con
-`admin-bar.php`, `admin-shell.css`, `Sora-variable.woff2`, `OFL-Sora.txt` e
+`admin-bar.php`, `admin-toolbar.php`, `admin-shell.css`, `Sora-variable.woff2`, `OFL-Sora.txt` e
 `isotipo-dark.svg`. `provenance.json`
 registra la procedencia y los hashes de los recursos originales importados.
 La licencia OFL de la fuente se distribuye dentro de ambos paquetes.

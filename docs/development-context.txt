@@ -13,7 +13,7 @@ de migración o conservación de formularios antiguos por ese motivo. El esquema
 de referencia es administrator/sql/install.mysql.utf8.sql. Los SQL históricos de
 updates conservados sirven a fixtures antiguos; no constituyen una promesa de
 migración. Eliminar fixtures históricos cuando se sustituya su cobertura actual.
-La versión actual es 1.1.1-dev.12 y la verificación vigente está en verification.txt.
+La versión actual es 1.1.1-dev.13 y la verificación vigente está en verification.txt.
 
 Invariante del instalador
 Los dos pkg_ tienen su propio script de preflight, incluido expresamente por
@@ -49,6 +49,14 @@ admin-shell.css: ancho útil 100 %, franja de 56 px al ras del inicio de la raí
 nombre/sección y enlaces; menú nativo en móvil. docs/brand/administrator-shell.md
 fija el patrón para futuras extensiones. Cada paquete instala su propia copia;
 no recuperar los heroes altos ni crear dependencias entre propietarios.
+Norma obligatoria para todos los componentes administrator Nicode Studio: utilizar
+la barra de herramientas nativa de Joomla para navegación principal y acciones
+generales. tools/brand/admin-toolbar.php registra enlaces GET en el toolbar del
+documento, con iconos, ACL y sección actual. Central: Sitios, Comprobaciones,
+Mantenimiento, Añadir sitio y Opciones; Conector: Conexión, Permisos de consulta
+y Opciones. La franja corporativa queda debajo, con identidad y documentación.
+Las migas, pestañas de sitio y herramientas siguen dentro del componente.
+No reconstruir una toolbar HTML ni un segundo menú principal en el contenido.
 La UI del Conector usa barra de producto, panel de estado/formulario, ayuda
 contextual y gestión de desconexión separada. Los detalles de diseño y accesibilidad
 están en connector-ui.txt. El estado Conectado acredita la vinculación; no inventar

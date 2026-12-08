@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.12 — navegación del Central
+Nicode Web Monitor 1.1.1-dev.13 — navegación del Central
 
 Organización
 La entrada muestra exclusivamente el directorio de sitios. Ocupa todo el ancho
@@ -24,7 +24,10 @@ Las migas Sitios / nombre / Inventario / categoría y los enlaces Volver permite
 subir de nivel. Las pestañas cambian de sección sin regresar al directorio.
 Una dirección inexistente muestra Sección no disponible; nunca otro sitio.
 
-La navegación general contiene Sitios, Comprobaciones y Mantenimiento según ACL.
+La barra de herramientas nativa de Joomla contiene Sitios, Comprobaciones,
+Mantenimiento, Añadir sitio y Opciones según ACL. La sección actual se indica
+mediante aria-current y estilo nativo; las fichas pertenecen a Sitios. No existe
+un segundo menú principal dentro del componente. Opciones abre permisos y avisos.
 Añadir sitio abre una pantalla con tres pasos de vinculación. No pide UUID,
 credencial ni IP. Comprobaciones contiene programación y fechas reales: preparar
 la tarea no acredita ejecución. Mantenimiento general permite elegir un sitio;
@@ -61,7 +64,7 @@ Raíz al 100 % del ancho útil de Joomla, sin límite de ancho ni margen exterio
 Barra común Nicode Studio de 56 px, al ras del inicio del componente: identidad,
 versión/estado y enlaces a documentación y Conector según ACL. En móvil estos
 enlaces pasan a un menú nativo de teclado, sin añadir filas a la barra.
-Añadir sitio permanece en la navegación propia; el contenido tiene relleno interior
+Añadir sitio y Opciones están en el toolbar nativo; el contenido tiene relleno interior
 de 24 px (16 px en móvil). Patrón: brand/administrator-shell.md.
 Estado escrito además de color, foco visible, tema oscuro y movimiento reducido.
 Se aplica el manual Nicode Studio 1.0: Sora local, acción violeta, isotipo original,

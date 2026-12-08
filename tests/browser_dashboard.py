@@ -8,6 +8,7 @@ import json
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
+from browser_central_navigation import open_toolbar
 
 
 def exercise_dashboard(page, central, output, check, javascript=True):
@@ -15,6 +16,14 @@ def exercise_dashboard(page, central, output, check, javascript=True):
     for width in [1440,390,320]:
         page.set_viewport_size({'width':width,'height':1000});page.goto(central);page.wait_for_load_state('networkidle')
         check(page.get_by_role('heading',name='Nicode Web Monitor — Central',exact=True).count()==1,f'{width}: Central brand')
+        open_toolbar(page)
+        toolbar=page.locator('#subhead-container #toolbar')
+        check(toolbar.get_by_role('link',name='Sitios',exact=True).get_attribute('aria-current')=='page' and toolbar.get_by_role('link',name='Comprobaciones',exact=True).count()==1 and toolbar.get_by_role('link',name='Mantenimiento',exact=True).count()==1,f'{width}: main navigation uses native Joomla toolbar with current section')
+        check(page.locator('.nwm-central .nwm-nav').count()==0 and toolbar.get_by_role('link',name='Añadir sitio',exact=True).count()==1 and toolbar.get_by_role('link',name='Opciones',exact=True).count()==1,f'{width}: primary actions are native without duplicate component navigation')
+        page.screenshot(path=str(output/f'native-toolbar-{width}.png'),full_page=True)
+        if width<=575 and javascript:
+            page.locator('button[data-bs-target="#subhead-container"]').click()
+            page.locator('#subhead-container').wait_for(state='hidden')
         check(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'{width}: directory fits viewport')
         check(page.locator('.nwm-inventory,.nwm-site-tabs,#nwm-add-site,#nwm-monitoring,#nwm-maintenance').count()==0,f'{width}: directory does not embed detail or other workflows')
         table=page.locator('.nwm-site-table')
@@ -47,6 +56,7 @@ def exercise_dashboard(page, central, output, check, javascript=True):
         check(page.locator('[data-nwm-site],#nwm-add-site,#nwm-monitoring').count()==0,f'{width}: entering a site replaces the directory')
         check(page.locator('.nicode-adminbar-symbol').evaluate("e=>e.getBoundingClientRect().width>=24&&e.parentElement.getBoundingClientRect().width>=e.getBoundingClientRect().width*1.5"),f'{width}: compact site header preserves original symbol clear space')
         check(page.get_by_role('heading',name='NWM browser fixture recovered',exact=True).is_visible(),f'{width}: selected site identified')
+        check(page.locator('#toolbar-nwm-sites').get_attribute('aria-current')=='page',f'{width}: site detail retains Sites as its native parent section')
         check(page.get_by_text('NWM browser fixture failed',exact=True).count()==0,f'{width}: other site identities absent')
         page.screenshot(path=str(output/f'site-overview-{width}.png'),full_page=True)
         page.locator('.nwm-site-tabs').get_by_role('link',name='Diagnóstico',exact=True).click();page.wait_for_load_state('networkidle')
@@ -101,8 +111,12 @@ def exercise_dashboard(page, central, output, check, javascript=True):
     page.goto(central);page.wait_for_load_state('networkidle')
     page.get_by_role('link',name='Añadir sitio',exact=True).click();page.wait_for_load_state('networkidle')
     check(page.locator('#new-site-name').is_visible() and page.locator('[data-nwm-site],#nwm-monitoring').count()==0,'add-site has its own page')
-    page.locator('.nwm-nav').get_by_role('link',name='Comprobaciones',exact=True).click();page.wait_for_load_state('networkidle')
+    check(page.locator('#toolbar-nwm-add').get_attribute('aria-current')=='page','native toolbar identifies Add site')
+    page.locator('#toolbar').get_by_role('link',name='Comprobaciones',exact=True).click();page.wait_for_load_state('networkidle')
     check(page.locator('#nwm-monitoring').is_visible() and page.locator('[data-nwm-site],#nwm-add-site').count()==0,'scheduler has its own page')
+    check(page.locator('#toolbar-nwm-monitoring').get_attribute('aria-current')=='page','native toolbar identifies Checks')
+    page.locator('#toolbar').get_by_role('link',name='Mantenimiento',exact=True).click();page.wait_for_load_state('networkidle')
+    check(page.get_by_role('heading',name='Mantenimiento por sitio',exact=True).is_visible() and page.locator('#toolbar-nwm-maintenance').get_attribute('aria-current')=='page','native toolbar opens general maintenance without running an operation')
     page.goto(central+'&site=2147483647&section=inventory');page.wait_for_load_state('networkidle')
     check(page.get_by_role('heading',name='Sitio o sección no disponible').is_visible() and page.locator('[data-nwm-site],.nwm-inventory-category').count()==0,'deleted site does not fall back to another site or full directory')
     page.goto(central+'&health=critical');page.wait_for_load_state('networkidle')

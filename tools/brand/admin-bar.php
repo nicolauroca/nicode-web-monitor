@@ -7,7 +7,7 @@ $barTitle=$adminBar['product'].' — '.$adminBar['section'];
 $barStatus=$adminBar['status']??'';
 $barStatusDetail=$adminBar['statusDetail']??$barStatus;
 ?>
-<header class="nicode-adminbar" aria-label="Barra de Nicode Studio">
+<header class="nicode-adminbar" aria-label="<?= $barEscape($barTitle) ?>">
     <div class="nicode-adminbar-identity">
         <span class="nicode-adminbar-mark"><img class="nicode-adminbar-symbol" src="<?= $barEscape($adminBar['symbol']) ?>" alt="Nicode Studio" width="24" height="24"></span>
         <h1 class="nicode-adminbar-heading" aria-label="<?= $barEscape($barTitle) ?>"><span class="nicode-adminbar-product" title="<?= $barEscape($adminBar['product']) ?>"><?= $barEscape($adminBar['product']) ?></span><span class="nicode-adminbar-section"><?= $barEscape($adminBar['section']) ?></span></h1>

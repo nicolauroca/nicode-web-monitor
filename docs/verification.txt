@@ -1,27 +1,35 @@
-Nicode Web Monitor 1.1.1-dev.12 — verificación vigente
+Nicode Web Monitor 1.1.1-dev.13 — verificación vigente
 
 Fecha: 8 de diciembre de 2026 (Europe/Madrid).
-DESARROLLO previo a beta. Alcance: barra común y composición del administrador.
+DESARROLLO previo a beta. Alcance: navegación y acciones en el toolbar nativo.
 Entorno desechable: Joomla 6.2.0, PHP 8.5.8 Windows, MariaDB 10.4.28,
 HTTPS/CGI local y Chrome. Ambos paquetes instalados en el mismo Joomla.
 No se utiliza la instalación ni las credenciales del propietario.
 
 Alcance y evidencia
 - Instalación de ambos pkg_ finales sobre el laboratorio: correcta.
-- Navegador con JavaScript: 271 comprobaciones. Barra al ancho útil completo,
+- Navegador con JavaScript: 289 comprobaciones; navegación principal en #subhead-container #toolbar,
+  sección actual, alta, opciones y ausencia de menú duplicado dentro del componente.
+  Apertura por teclado del toolbar móvil de Atum. Barra de marca al ancho útil completo,
   alineada con el inicio de la raíz, altura compacta, menú nativo abierto/cerrado
   con Enter, enlaces y ausencia de desbordamiento en 1440/390/320 px.
   Sora y SVG locales, área libre de marca y contraste de texto/acciones/estados.
+  Texto de la toolbar nativa, incluida la sección actual, con contraste mínimo
+  de 4,5:1 en los temas comprobados.
   Central y Conector claros/oscuros revisados también mediante capturas.
   Incluye vinculación del Joomla consigo mismo sin DNS, permisos de consulta,
   navegación por sitio/categoría/herramienta, ayuda contextual, confirmaciones,
   revocación y límites HTTP. Sin errores JavaScript.
-- Navegador sin JavaScript: 195 comprobaciones; menú de la barra mediante teclado,
+- Navegador sin JavaScript: 211 comprobaciones; menú de la barra mediante teclado,
   vinculación local, filtros GET, navegación por herramientas y revocación con
   confirmación en servidor. Sin desbordamiento en los tres anchos comprobados.
+- backup_roles_http: 34 comprobaciones con cuentas Joomla de lector/operador;
+  navegación nativa disponible, Mantenimiento solo con permiso y Alta/Opciones
+  ausentes sin autorización. Conserva pruebas de CSRF, confirmación y reconciliación.
+  backup_admin_http: 45 comprobaciones de formularios/permisos reales en Joomla.
 - inventory_view.php: 8 comprobaciones sobre las plantillas del ZIP construido;
   categorías aisladas, escape del inventario y valores desconocidos explícitos.
-- Sintaxis de 142 PHP del producto/fixtures y admin-bar.php adicional, 11 XML,
+- Sintaxis de 142 PHP del producto/fixtures y admin-bar.php/admin-toolbar.php, 11 XML,
   31 Python y 3 JavaScript. Enlaces locales de docs y git diff --check.
 - Siete ZIP reproducibles LF/CRLF, incluidos archivos compartidos exactos en
   ambos componentes anidados en pkg_, SVG y fuente binaria sin alteraciones.
@@ -32,12 +40,17 @@ sus observaciones y restaura el valor previo al limpiar. No consulta proveedores
 ni cambia las fechas del catálogo oficial distribuido. Los reemplazos del fixture
 HTTPS/DNS se retiran al terminar. Credenciales, instalaciones, diarios y capturas
 de laboratorio permanecen fuera de Git.
+Los grupos de prueba de roles reciben visibilidad de los módulos nativos mediante
+sus niveles de acceso. Al limpiar se retiran esos grupos de los niveles; no se
+conceden permisos de Manager ni se modifican los permisos reales de los paquetes.
 
 Límites
 La barra utiliza el ancho interior que entrega la plantilla Joomla; respeta sus
 márgenes, menú y cabecera global. Se verifica Atum, sin afirmar compatibilidad
 visual universal con plantillas administrativas de terceros. Permanece en el
 flujo normal de la página, al inicio del componente.
+La posición, despliegue móvil, colores y comportamiento del toolbar corresponden
+a Joomla. El título de producto sigue en la franja corporativa, una sola vez.
 No se han ejecutado actualizaciones reales de core/extensiones ni restauraciones
 para esta revisión visual. Tampoco una matriz completa de hostings/PHP/bases o
 una auditoría de seguridad independiente. La evidencia histórica queda en Git;

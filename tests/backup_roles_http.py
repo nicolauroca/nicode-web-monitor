@@ -43,6 +43,9 @@ try:
         request=client(); _,html=request(base); u=f['users'][role]
         request(base,{'option':'com_login','task':'login','username':u['username'],'passwd':u['password'],csrf(html):1})
         status,html=request(); check(status==200 and 'aria-label="Nicode Web Monitor — Central"' in html,role+' authenticated component access')
+        check('id="toolbar-nwm-sites"' in html and 'id="toolbar-nwm-monitoring"' in html,role+' native navigation is available')
+        check(('id="toolbar-nwm-maintenance"' in html)==(role=='operator'),role+' native maintenance entry follows permissions')
+        check('id="toolbar-nwm-add"' not in html and 'id="toolbar-nwm-options"' not in html,role+' native toolbar hides create and options without permission')
         token=csrf(html); before=fixture('snapshot')
         status,html=request(url.replace('section=overview','section=maintenance&tool=backups'))
         check(('aria-label="Copias de seguridad"' in html)==(role=='operator'),role+' backup controls visibility')

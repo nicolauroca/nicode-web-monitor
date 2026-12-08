@@ -1,6 +1,15 @@
 """Follow the same directory -> site -> section -> category links as an operator."""
 
 
+def open_toolbar(page):
+    toolbar=page.locator('#subhead-container')
+    if not toolbar.is_visible():
+        toggle=page.locator('button[data-bs-target="#subhead-container"]')
+        toggle.focus();toggle.press('Enter')
+        toolbar.wait_for(state='visible')
+    return toolbar
+
+
 def enter_site(page, central, section='overview', category='', label='Self monitored central'):
     page.goto(central); page.wait_for_load_state('networkidle')
     page.get_by_role('link', name='Entrar en ' + label, exact=True).click()

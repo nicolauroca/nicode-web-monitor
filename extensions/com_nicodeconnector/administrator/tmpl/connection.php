@@ -39,7 +39,15 @@ $icons=[
     'chevron'=>'<path d="m9 5 7 7-7 7"/>',
 ];
 $icon=static fn($name)=>'<svg class="nwm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'.$icons[$name].'</svg>';
-$uiVersion='1.1.1-dev.12';
+$uiVersion='1.1.1-dev.13';
+$document=$this->app->getDocument();
+$sharingOpen=$this->input->getBool('sharing');
+$adminToolbar=['title'=>'Nicode Web Monitor — Conector','links'=>[
+    ['name'=>'nwm-connection','label'=>'Conexión','url'=>'index.php?option=com_nicodeconnector','icon'=>'icon-link','active'=>!$sharingOpen],
+    ['name'=>'nwm-sharing','label'=>'Permisos de consulta','url'=>'index.php?option=com_nicodeconnector&sharing=1#nwm-sharing','icon'=>'icon-shield','active'=>$sharingOpen],
+]];
+if($canAdmin)$adminToolbar['links'][]=['name'=>'nwm-options','label'=>'Opciones','url'=>'index.php?option=com_config&view=component&component=com_nicodeconnector','icon'=>'icon-cog'];
+require __DIR__.'/brand/admin-toolbar.php';
 $assets=$this->app->getDocument()->getWebAssetManager();
 $assetRoot=Uri::root().'administrator/components/com_nicodeconnector/tmpl/';
 $assets->registerAndUseStyle('nwm.connector.brand',$assetRoot.'brand/brand.css',['version'=>$uiVersion]);

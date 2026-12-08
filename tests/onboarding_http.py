@@ -109,7 +109,11 @@ def request(path,body=None,headers=None):
     except urllib.error.HTTPError as e: return e.code,e.read(),e.headers
 
 def check(ok,name):
-    if not ok: raise AssertionError(name)
+    if not ok:
+        if 'page' in globals():
+            page.screenshot(path=str(a.output/'failure.png'),full_page=True)
+            (a.output/'overflow.json').write_text(json.dumps(page.evaluate("[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&getComputedStyle(e).display!=='none').map(e=>({tag:e.tagName,id:e.id,class:e.className,width:e.getBoundingClientRect().width,right:e.getBoundingClientRect().right})).slice(0,30)"),indent=2),encoding='utf-8')
+        raise AssertionError(name)
     checks.append(name)
 
 def check_brand(page,selector):
@@ -123,6 +127,13 @@ def check_brand(page,selector):
         return [['--nwm-ink','--nwm-surface'],['--nwm-muted','--nwm-surface'],['--nwm-action-ink','--nwm-accent'],['--nwm-action-ink','--nwm-accent-hover'],['--nwm-positive','--nwm-positive-soft'],['--nwm-warn','--nwm-warn-bg'],['--nwm-danger','--nwm-danger-bg']].map(([a,b])=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)})
     }''')
     check(min(pairs)>=4.5,selector+': text/action/status palette reaches 4.5:1 in current theme')
+    toolbar_contrast=page.locator('#toolbar').evaluate('''e=>{
+        const c=document.createElement('canvas').getContext('2d');
+        const rgba=value=>{c.clearRect(0,0,1,1);c.fillStyle=value;c.fillRect(0,0,1,1);return [...c.getImageData(0,0,1,1).data]};
+        const lum=v=>{const a=v.slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return a[0]*.2126+a[1]*.7152+a[2]*.0722};
+        return [...e.querySelectorAll('a')].map(a=>{let b=a,bg;do{bg=rgba(getComputedStyle(b).backgroundColor);b=b.parentElement}while(bg[3]<255&&b);const x=lum(rgba(getComputedStyle(a).color)),y=lum(bg);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)})
+    }''')
+    check(toolbar_contrast and min(toolbar_contrast)>=4.5,selector+': native toolbar text and current-section style reach 4.5:1')
     original=page.viewport_size
     theme=page.evaluate("document.documentElement.dataset.bsTheme||'light'")
     for width in [1440,390,320]:
@@ -217,6 +228,10 @@ try:
         page.screenshot(path=str(a.output/'central-desktop.png'),full_page=True)
         page.goto(connector); page.wait_for_load_state('networkidle')
         check_brand(page,'.nwm-connector')
+        check(page.locator('#subhead-container #toolbar-nwm-connection').get_attribute('aria-current')=='page','connector uses native Joomla toolbar for Connection')
+        page.locator('#toolbar-nwm-sharing').click();page.wait_for_load_state('networkidle')
+        check(page.locator('#nwm-sharing details').get_attribute('open') is not None and page.locator('#toolbar-nwm-sharing').get_attribute('aria-current')=='page','native sharing link opens local permissions without submitting changes')
+        page.locator('#toolbar-nwm-connection').click();page.wait_for_load_state('networkidle')
         page.screenshot(path=str(a.output/'connector-setup-desktop.png'),full_page=True)
         check(page.locator('#connection-code').get_attribute('type')=='password','pairing code is masked by default')
         if not a.without_js:

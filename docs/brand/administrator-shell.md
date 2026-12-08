@@ -6,6 +6,11 @@ extensiones de Nicode Studio. Complementa el [manual de marca](MANUAL-NICODE-STU
 
 ## Reglas de composición
 
+- **Es obligatorio usar la barra de herramientas nativa de Joomla** para el menú
+  principal y las acciones generales de cualquier componente administrator.
+  No dibujar una segunda toolbar ni repetir ese menú dentro del contenido.
+- Joomla muestra su toolbar en la posición de su plantilla. Debajo empieza el
+  componente con la franja corporativa. Son dos zonas distintas.
 - El componente utiliza el **100 % del ancho útil que entrega Joomla**. Su raíz
   no tiene ancho máximo, margen superior, relleno ni borde exterior.
 - La barra es el primer elemento, pegada al borde superior de esa raíz y ocupa
@@ -13,15 +18,17 @@ extensiones de Nicode Studio. Complementa el [manual de marca](MANUAL-NICODE-STU
 - Isotipo Enlace v6 de 24 px, con 6 px libres por lado dentro de una caja de
   36 px. No se modifica el SVG ni se añade un círculo decorativo.
 - A continuación: nombre del producto y sección, separados de forma discreta.
-  Un único h1 identifica ambos para lectores de pantalla.
+  Un único h1 en la franja identifica ambos para lectores de pantalla. No repetir
+  otro título de producto en la cabecera global de Joomla: el nombre completo ya
+  está aquí y en el título del documento, también en móvil y sin JavaScript.
 - A la derecha: versión/estado y enlaces útiles. El estado no está fijado en la
   plantilla: cada producto indica su situación real. Web Monitor sigue en desarrollo.
 - Hasta 1100 px de viewport, versión y enlaces pasan a un menú nativo desplegable,
   manejable con teclado y sin JavaScript. No se crean varias filas de cabecera.
   En anchos estrechos puede acortarse visualmente el nombre con puntos suspensivos;
   el menú y el nombre accesible conservan el texto completo. La sección sigue visible.
-- El contenido empieza debajo, con 24 px de relleno; 16 px en móvil. Su navegación,
-  filtros y acciones pertenecen al contenido, no a la franja corporativa.
+- El contenido empieza debajo, con 24 px de relleno; 16 px en móvil. Migas,
+  pestañas por sitio, filtros y acciones con avisos/confirmaciones permanecen aquí.
 
 La barra permanece en el flujo normal del componente. No se superpone a la
 cabecera, menú o avisos de Joomla ni modifica el CSS global de su plantilla.
@@ -37,6 +44,8 @@ temas. Los enlaces son visibles y subrayados; los externos abren otra pestaña c
 ## Fuente única y contrato de integración
 
 `tools/brand/admin-bar.php` contiene el HTML compartido y el escape de texto.
+`tools/brand/admin-toolbar.php` establece el título del documento y registra los
+enlaces en su toolbar mediante las APIs de Joomla; no imprime una barra alternativa.
 `tools/brand/admin-shell.css` define el contenedor, la barra y su menú adaptable.
 `tools/brand/brand.css` aporta la fuente y tokens para `.nicode-admin`.
 
@@ -52,6 +61,14 @@ de la raíz propia; no sustituir estilos globales de Joomla.
 Estructura mínima:
 
 ```php
+<?php
+$document = $this->app->getDocument();
+$adminToolbar = [
+    'title' => 'Producto — Administración',
+    'links' => $navegacionPrincipalFiltradaPorPermisos,
+];
+require __DIR__.'/brand/admin-toolbar.php';
+?>
 <div class="nicode-admin mi-producto">
     <?php
     $adminBar = [
@@ -66,7 +83,7 @@ Estructura mínima:
     require __DIR__.'/brand/admin-bar.php';
     ?>
     <div class="nicode-admin-body">
-        <!-- Navegación propia, acciones y contenido. -->
+        <!-- Navegación de detalle, acciones contextuales y contenido. -->
     </div>
 </div>
 ```
@@ -78,15 +95,30 @@ campos remotos o parámetros HTTP sin validación. El escape HTML no valida un d
 La plantilla no concede permisos ni ejecuta acciones; sus enlaces navegan mediante GET.
 Confirmaciones, CSRF y escrituras permanecen en el contenido y servicios del producto.
 
+Los enlaces de `$adminToolbar` llevan `name` único, `label`, `url`, `icon` y
+`active` opcional. Se registran mediante `$document->getToolbar('toolbar')->link()`.
+La marca de sección actual utiliza `aria-current="page"`, botón activo y utilidades
+nativas de negrita/subrayado, sin depender solo del color. La plantilla Joomla
+gestiona posición, tema y adaptación a móvil.
+Son destinos internos conocidos y filtrados por ACL; GET solo navega. No mover
+acciones destructivas a enlaces ni eliminar confirmaciones para colocarlas arriba.
+Opciones abre com_config únicamente si la cuenta puede administrar el componente.
+
 En Web Monitor: Documentación abre el índice público vigente. El enlace a Central
 o Conector aparece solo si el otro componente está instalado y la cuenta tiene
-acceso. Añadir sitio permanece en la navegación propia de Central.
+acceso. Central usa Sitios, Comprobaciones y Mantenimiento, además de Añadir sitio
+y Opciones según permisos, en la barra nativa. Las fichas mantienen Sitios activo.
+Conector usa Conexión, Permisos de consulta y Opciones. El acceso a permisos abre
+el bloque sin guardar. Las pestañas y migas internas permiten bajar/subir de nivel.
 
 ## Comprobación para nuevas extensiones
 
 Verificar 100 % del ancho de su contenedor, alineación superior, 56 px de altura,
 área libre del isotipo, nombres largos, foco, apertura/cierre del menú por teclado,
 enlaces externos y temas claro/oscuro. Probar 1440, 390 y 320 px y sin JavaScript.
+Comprobar el toolbar real de Joomla, su sección actual, sus permisos y que no
+quede otro menú principal dentro del componente. Probar navegación por teclado
+y móvil con las opciones de la plantilla anfitriona.
 La página no debe adquirir desplazamiento horizontal al abrir el menú. Un panel
 administrativo de terceros puede requerir adaptación; no se afirma compatibilidad
 con cualquier plantilla por el hecho de usar este patrón.

@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.12 — pruebas
+Nicode Web Monitor 1.1.1-dev.13 — pruebas
 
 Reglas
 Usar un Joomla desechable, base vacía/controlada y directorios privados nuevos.
@@ -171,6 +171,19 @@ Los fixtures de efectos usan tool=extensions o tool=joomla según capacidad; cam
 su ruta de presentación no acredita que se hayan repetido sus instalaciones reales.
 
 Marca y recursos locales
+La integración nativa comprueba #subhead-container #toolbar, los enlaces principales
+sin duplicado dentro del componente y aria-current en Sitios, Alta, Comprobaciones,
+Mantenimiento y Conector. En Atum móvil abre el toolbar con su botón nativo mediante
+Enter y conserva la adaptación de la plantilla. Sin JS el toolbar nativo permanece
+visible. El acceso a permisos del Conector abre el bloque y no envía formularios.
+El texto de todos sus enlaces, incluida la sección actual, debe alcanzar 4,5:1
+en el tema claro y oscuro; comprobar colores reales además de los tokens propios.
+backup_roles_http.py comprueba también la navegación con lector/operador: ambos
+acceden a Sitios/Comprobaciones, solo el operador ve Mantenimiento y ninguno ve
+Añadir sitio u Opciones sin sus permisos. No sustituir estas ACL por CSS.
+Los grupos sintéticos reciben visibilidad de los módulos nativos mediante sus
+niveles de acceso, sin heredar poderes de Manager. El fixture retira únicamente
+esos grupos de los niveles al limpiar; no cambia la configuración de los paquetes.
 Ejecutar tools/build.py antes de php tests/inventory_view.php: el render de prueba
 extrae únicamente tmpl del componente construido a un temporal privado, eliminado
 al terminar. Así usa la misma barra compartida que se instala, sin duplicar fuentes.
@@ -180,6 +193,7 @@ normal/hover y estados. --design-states incluye el Conector oscuro;
 --central-design incluye Central oscuro. El resto del administrador conserva su
 fuente nativa. build_reproducible.py comprueba fuentes binarias y SVG dentro de
 ambos componentes anidados en pkg_, también al variar finales LF/CRLF.
+Incluye admin-toolbar.php exacto en las dos copias independientes.
 Comprueba también ancho completo de raíz/barra, borde superior al ras, altura
 entre 44 y 60 px (diseño de 56), menú nativo con Enter y ausencia de desbordamiento
 en 1440/390/320 px. Las capturas de barra se recortan para revisar la composición.

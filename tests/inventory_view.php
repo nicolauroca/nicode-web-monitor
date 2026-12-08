@@ -2,7 +2,7 @@
 require_once __DIR__.'/inventory_fixture.php';
 /** Untrusted inventory must remain plain text; unavailable values stay explicit. */
 define('_JEXEC', 1);
-$package=realpath(__DIR__.'/../dist/com_nicodewebmonitor-1.1.1-dev.12.zip');
+$package=realpath(__DIR__.'/../dist/com_nicodewebmonitor-1.1.1-dev.13.zip');
 if(!$package)throw new RuntimeException('Run python tools/build.py before view checks');
 $templateRoot=sys_get_temp_dir().'/nwm-inventory-view-'.bin2hex(random_bytes(8));
 mkdir($templateRoot,0700);$viewFiles=[];$viewDirectories=[$templateRoot];

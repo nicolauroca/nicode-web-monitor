@@ -43,6 +43,7 @@ with tempfile.TemporaryDirectory(prefix='nwm-build-') as tmp:
                             assert child.read('administrator/tmpl/brand/isotipo-dark.svg')==(repo/'tools/brand/logos/isotipo-dark.svg').read_bytes().replace(b'\r\n',b'\n')
                             assert child.read('administrator/tmpl/brand/admin-bar.php')==(repo/'tools/brand/admin-bar.php').read_bytes().replace(b'\r\n',b'\n')
                             assert child.read('administrator/tmpl/brand/admin-shell.css')==(repo/'tools/brand/admin-shell.css').read_bytes().replace(b'\r\n',b'\n')
+                            assert child.read('administrator/tmpl/brand/admin-toolbar.php')==(repo/'tools/brand/admin-toolbar.php').read_bytes().replace(b'\r\n',b'\n')
                 else:assert b'\r\n' not in z.read(name),name
     assert len(hashes)==7
 a.output.write_text(json.dumps({'equivalent_packages':7,'binary_preserved':True,'fixture_hashes':hashes,

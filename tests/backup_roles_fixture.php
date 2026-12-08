@@ -27,12 +27,21 @@ $db->transactionStart();
 try {
     if ($d['action']==='setup') {
         $result=['users'=>[], 'groups'=>[]];
+        // These synthetic groups have administrator login without inheriting
+        // Manager powers. Give them visibility of Joomla's native UI modules,
+        // separately from the product action permissions checked below.
+        $result['view_levels']=$db->setQuery("SELECT DISTINCT access FROM #__modules WHERE client_id=1 AND module IN ('mod_toolbar','mod_title')")->loadColumn();
         foreach (isset($d['update_token']) ? (isset($d['core_token']) ? ['reader','operator','backup_operator','core_operator'] : ['reader','operator','backup_operator']) : ['reader','operator'] as $role) {
             $name='nwm_qa_'.bin2hex(random_bytes(6));
             $group=Table::getInstance('Usergroup');
             $group->parent_id=2; $group->title=$name;
             if (!$group->check() || !$group->store()) { throw new RuntimeException('Group creation failed'); }
             $gid=(int)$group->id; $result['groups'][]=$gid;
+            foreach($result['view_levels'] as $level){
+                $rules=json_decode($db->setQuery('SELECT rules FROM #__viewlevels WHERE id='.(int)$level)->loadResult(),true);
+                $rules[]=$gid;
+                $db->setQuery('UPDATE #__viewlevels SET rules='.$db->quote(json_encode($rules)).' WHERE id='.(int)$level)->execute();
+            }
             foreach ([1,$asset] as $aid) {
                 $rules=json_decode($db->setQuery('SELECT rules FROM #__assets WHERE id='.$aid)->loadResult(),true);
                 $rules[$aid===1?'core.login.admin':'core.manage'][(string)$gid]=1;
@@ -83,6 +92,11 @@ try {
         }
         $db->setQuery('DELETE FROM #__nwm_sites WHERE id='.(int)$d['site'])->execute();
         foreach ($d['users'] as $u) { if (!(new User((int)$u['id']))->delete()) { throw new RuntimeException('User cleanup failed'); } }
+        foreach($d['view_levels'] as $level){
+            $rules=json_decode($db->setQuery('SELECT rules FROM #__viewlevels WHERE id='.(int)$level)->loadResult(),true);
+            $rules=array_values(array_filter($rules,static fn($gid)=>!in_array((int)$gid,$d['groups'],true)));
+            $db->setQuery('UPDATE #__viewlevels SET rules='.$db->quote(json_encode($rules)).' WHERE id='.(int)$level)->execute();
+        }
         foreach ([1,$asset] as $aid) {
             $rules=json_decode($db->setQuery('SELECT rules FROM #__assets WHERE id='.$aid)->loadResult(),true);
             foreach ($rules as &$rule) { foreach ($d['groups'] as $gid) { unset($rule[(string)$gid]); } } unset($rule);

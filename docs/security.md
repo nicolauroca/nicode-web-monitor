@@ -1,6 +1,6 @@
 # Seguridad: alcance y revisión vigente
 
-Nicode Web Monitor **1.1.1-dev.12**, 29 de noviembre de 2026. Desarrollo previo
+Nicode Web Monitor **1.1.1-dev.13**, 29 de noviembre de 2026. Desarrollo previo
 a beta; esta revisión interna no es una auditoría independiente ni certifica
 ausencia de vulnerabilidades. La evidencia ejecutada está en [verification.txt](verification.txt).
 

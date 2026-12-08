@@ -1,31 +1,35 @@
-# Nicode Web Monitor 1.1.1-dev.14 — Desarrollo
+# Nicode Web Monitor 1.1.1-dev.15 — Desarrollo
 
 **Prerelease de desarrollo. No es una versión definitiva, estable ni una beta final.**
 
-La franja común separa ahora la identidad de Web Monitor de la firma del estudio.
+La administración se organiza por tareas y niveles para mostrar únicamente la
+información de la sección elegida y facilitar el regreso al punto anterior.
 
-- Izquierda: icono propio de Web Monitor (monitor con señal), nombre y sección.
-  Central y Conector comparten el icono porque forman parte del mismo producto.
-- Extremo derecho: firma Nicode Studio con su isotipo original y nombre, sin
-  sustituir el icono del producto ni añadir enlaces comerciales.
-- En móvil se mantiene el símbolo del estudio con nombre accesible y se oculta
-  la etiqueta visual de la firma. Los enlaces siguen en el menú compacto.
-- Se conservan la altura de 56 px, ancho completo y navegación principal en la
-  barra nativa de Joomla. Los recursos se sirven desde la propia instalación.
-- Norma reutilizable actualizada en
-  [docs/brand/administrator-shell.md](https://github.com/nicolauroca/nicode-web-monitor/blob/main/docs/brand/administrator-shell.md).
-  Cada paquete conserva su propia copia de los recursos.
+- Conector separa Conexión, Permisos de consulta, Accesos y Avanzado en páginas
+  propias, accesibles desde el toolbar nativo de Joomla según permisos.
+- La entrada muestra estado/formulario y resumen breve; ya no acumula edición
+  de trece categorías, revocaciones y preparación avanzada en una misma página.
+- Migas, Volver a la conexión, direcciones directas e historial nativo del navegador.
+  Las rutas desconocidas muestran una salida útil sin abrir otro formulario.
+- Guardar permisos regresa a su propia página mediante POST/303/GET. Con JavaScript,
+  salir con cambios sin guardar permite quedarse o confirmar su descarte.
+- Central conserva búsqueda y filtros al regresar de una ficha en la misma pestaña.
+  Limpiar los restablece; una prioridad explícita de la URL prevalece sobre lo recordado.
+- Norma transversal en
+  [docs/brand/administrator-ux.md](https://github.com/nicolauroca/nicode-web-monitor/blob/main/docs/brand/administrator-ux.md),
+  con patrones de navegación, formularios, estados y ayuda para futuras extensiones.
 
-Esta entrega cambia presentación y recursos. Conexión, autoseguimiento, permisos,
-credenciales independientes y confirmaciones de mantenimiento conservan su comportamiento.
+Se mantienen la franja de marca, iconos, conexión del Joomla consigo mismo,
+consentimiento por categoría, credenciales independientes y confirmaciones de
+mantenimiento. No se guardan secretos ni inventarios en el almacenamiento de interfaz.
 
 ## Instalar
 
-En Central: **pkg_nicodemonitor-1.1.1-dev.14.zip**.
-En cada sitio: **pkg_nicodeconnector-1.1.1-dev.14.zip**.
+En Central: **pkg_nicodemonitor-1.1.1-dev.15.zip**.
+En cada sitio: **pkg_nicodeconnector-1.1.1-dev.15.zip**.
 Si Central también se supervisa, instalar ambos en ese Joomla. Actualizar los dos
 paquetes completos, sin desinstalar ni borrar tablas. «Source code» no es instalable.
 
-Se mantiene el requisito de Sodium nativo. Copias y actualizaciones siguen siendo
-experimentales y requieren preparación local, permisos, credenciales independientes
-y confirmación explícita. Pruebas ejecutadas y límites: docs/verification.txt.
+Se mantienen Sodium nativo y el carácter experimental de copias/actualizaciones,
+que requieren preparación local, permisos, credenciales y confirmación explícita.
+Pruebas ejecutadas y límites: docs/verification.txt.

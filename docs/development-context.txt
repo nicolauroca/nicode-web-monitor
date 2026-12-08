@@ -13,7 +13,7 @@ de migración o conservación de formularios antiguos por ese motivo. El esquema
 de referencia es administrator/sql/install.mysql.utf8.sql. Los SQL históricos de
 updates conservados sirven a fixtures antiguos; no constituyen una promesa de
 migración. Eliminar fixtures históricos cuando se sustituya su cobertura actual.
-La versión actual es 1.1.1-dev.14 y la verificación vigente está en verification.txt.
+La versión actual es 1.1.1-dev.15 y la verificación vigente está en verification.txt.
 
 Invariante del instalador
 Los dos pkg_ tienen su propio script de preflight, incluido expresamente por
@@ -61,10 +61,21 @@ generales. tools/brand/admin-toolbar.php registra enlaces GET en el toolbar del
 documento, con iconos, ACL y sección actual. Central: Sitios, Comprobaciones,
 Mantenimiento, Añadir sitio y Opciones; Conector: Conexión, Permisos de consulta
 y Opciones. La franja corporativa queda debajo, con identidad y documentación.
+Conector dispone también de Accesos y Avanzado según ACL. Cada sección sustituye
+el contenido, con migas y Volver a la conexión; no son anclas de la página de estado.
+docs/brand/administrator-ux.md fija la experiencia común: una tarea por pantalla,
+resumen → detalle, rutas nativas, regreso explícito y contexto conservado.
+Central recuerda búsqueda/estado/prioridad en sessionStorage por ruta y pestaña,
+sin inventarios ni credenciales. Un health explícito en la URL tiene prioridad;
+Limpiar restablece los filtros. Fallar el almacenamiento no bloquea la búsqueda.
+El guard común tools/brand/admin-navigation.js protege formularios data-nicode-dirty
+ante salidas con cambios; no almacena borradores ni secretos ni modifica el guardado.
 Las migas, pestañas de sitio y herramientas siguen dentro del componente.
 No reconstruir una toolbar HTML ni un segundo menú principal en el contenido.
-La UI del Conector usa barra de producto, panel de estado/formulario, ayuda
-contextual y gestión de desconexión separada. Los detalles de diseño y accesibilidad
+La UI del Conector usa barra de producto, página de estado/formulario y ayuda
+contextual. Permisos, accesos y funciones avanzadas tienen páginas propias.
+Guardar permisos usa POST/303/GET hacia screen=sharing; la revocación conserva
+sus cuatro ámbitos, confirmaciones y ACL. Los detalles de diseño y accesibilidad
 están en connector-ui.txt. El estado Conectado acredita la vinculación; no inventar
 una última comprobación o salud en vivo a partir de connected_at. Los formularios
 siguen funcionando sin JavaScript. No sustituirlos por llamadas AJAX al rediseñar.

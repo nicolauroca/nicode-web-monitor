@@ -1,6 +1,6 @@
 # Seguridad: alcance y revisión vigente
 
-Nicode Web Monitor **1.1.1-dev.14**, 29 de noviembre de 2026. Desarrollo previo
+Nicode Web Monitor **1.1.1-dev.15**, 29 de noviembre de 2026. Desarrollo previo
 a beta; esta revisión interna no es una auditoría independiente ni certifica
 ausencia de vulnerabilidades. La evidencia ejecutada está en [verification.txt](verification.txt).
 
@@ -51,7 +51,7 @@ sintético. No se atribuye una intrusión o explotación observada a este hallaz
 
 ### Revocación completa desde el Conector
 
-Gestionar los accesos incluye **Revocar todos los accesos**, con explicación breve,
+Conector → Accesos incluye **Revocar todos los accesos**, con explicación breve,
 aviso visible y checkbox obligatorio. Requiere permisos core.manage y core.admin
 del Conector, POST y token CSRF. No admite invitados ni cuentas bloqueadas.
 

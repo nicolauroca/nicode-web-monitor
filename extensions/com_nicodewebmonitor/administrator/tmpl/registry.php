@@ -8,7 +8,7 @@ foreach($sites as &$row)$row['health']=\Nicode\Component\NicodeWebMonitor\Admini
 $priorityFilters=['all'=>'Todas las prioridades','critical'=>'Prioritarias','review'=>'Para revisar','updates'=>'Extensiones pendientes','php'=>'PHP requiere revisión','joomla'=>'Joomla requiere revisión','security'=>'Señales de configuración','storage'=>'Espacio escaso','unknown'=>'Datos insuficientes'];
 $priorityFilter=isset($priorityFilters[$priorityFilter??'all'])?($priorityFilter??'all'):'all';
 $canReferences=$user->authorise('nwm.monitor','com_nicodewebmonitor');
-$uiVersion='1.1.1-dev.14';
+$uiVersion='1.1.1-dev.15';
 $canCreate=$user->authorise('core.create','com_nicodewebmonitor');
 $canAdmin=$user->authorise('core.admin','com_nicodewebmonitor');
 $canDelete=$user->authorise('core.delete','com_nicodewebmonitor');
@@ -42,6 +42,7 @@ if(isset($this)&&isset($this->app)){
     $assets->registerAndUseStyle('nwm.central',$base.'central.css',['version'=>$uiVersion]);
     $assets->registerAndUseStyle('nwm.central.shell',$base.'brand/admin-shell.css',['version'=>$uiVersion],[],['nwm.central']);
     $assets->registerAndUseScript('nwm.central',$base.'central.js',['version'=>$uiVersion],['defer'=>true]);
+    $assets->registerAndUseScript('nicode.admin.navigation',$base.'brand/admin-navigation.js',['version'=>$uiVersion],['defer'=>true]);
     if($canBackup)$assets->registerAndUseScript('nwm.backup.runner',$base.'backup-runner.js',['version'=>$uiVersion],['defer'=>true]);
     $hasConnector=\Joomla\CMS\Component\ComponentHelper::isInstalled('com_nicodeconnector')&&$user->authorise('core.manage','com_nicodeconnector');
 }

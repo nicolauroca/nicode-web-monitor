@@ -18,7 +18,7 @@ import threading
 import urllib.error
 import urllib.request
 from urllib.parse import urlsplit, unquote
-from browser_central_navigation import enter_site, open_category
+from browser_central_navigation import enter_site, open_category, open_toolbar
 
 p=argparse.ArgumentParser(description=__doc__)
 for name in ['site','php','certificate','private-key','output']:
@@ -232,7 +232,7 @@ try:
         check_brand(page,'.nwm-connector')
         check(page.locator('#subhead-container #toolbar-nwm-connection').get_attribute('aria-current')=='page','connector uses native Joomla toolbar for Connection')
         page.locator('#toolbar-nwm-sharing').click();page.wait_for_load_state('networkidle')
-        check(page.locator('#nwm-sharing details').get_attribute('open') is not None and page.locator('#toolbar-nwm-sharing').get_attribute('aria-current')=='page','native sharing link opens local permissions without submitting changes')
+        check(page.locator('.nwm-sharing-form').is_visible() and page.locator('.nwm-connect-form,.nwm-status-panel,.nwm-emergency-access').count()==0 and page.locator('#toolbar-nwm-sharing').get_attribute('aria-current')=='page','native sharing link opens an isolated permissions page without submitting changes')
         page.locator('#toolbar-nwm-connection').click();page.wait_for_load_state('networkidle')
         page.screenshot(path=str(a.output/'connector-setup-desktop.png'),full_page=True)
         check(page.locator('#connection-code').get_attribute('type')=='password','pairing code is masked by default')
@@ -268,6 +268,8 @@ try:
         page.locator('.nwm-connector').screenshot(path=str(a.output/'connector-preview.png'))
         page.set_viewport_size({'width':1440,'height':1000})
         if a.design_states:
+            from browser_connector_navigation import exercise_connector_navigation
+            exercise_connector_navigation(page,connector,a.output,check,not a.without_js)
             ui=fixture({'action':'ui_snapshot'})
             try:
                 long_url='https://'+'monitoring-team-'*3+'example.org/joomla-administration'
@@ -334,6 +336,7 @@ try:
             if width==390:
                 page.screenshot(path=str(a.output/'connector-mobile.png'),full_page=True)
                 (a.output/'connector.html').write_text(page.content(),encoding='utf-8')
+        open_toolbar(page);page.locator('#toolbar-nwm-access').click();page.wait_for_load_state('networkidle')
         page.locator('.nwm-emergency-access > summary').focus()
         page.locator('.nwm-emergency-access > summary').press('Enter')
         revoke=page.locator('.nwm-emergency-access form')
@@ -345,6 +348,7 @@ try:
         context.request.post(connector,form={'task':'revokeAll',token:'1'})
         page.goto(connector);page.wait_for_load_state('networkidle')
         check(page.get_by_role('heading',name='Conectado',exact=True).count()==1,'unconfirmed server request preserves the connection')
+        open_toolbar(page);page.locator('#toolbar-nwm-access').click();page.wait_for_load_state('networkidle')
         page.locator('.nwm-emergency-access > summary').click()
         page.locator('.nwm-emergency-access input[name=confirmed]').check()
         page.get_by_role('button',name='Revocar todos los accesos',exact=True).click();page.wait_for_load_state('networkidle')

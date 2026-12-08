@@ -26,7 +26,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 } elseif ($task==='saveSharing') {
                     $connection->saveSharing($user,$this->input->post->get('sharing',[],'array'));
                     $this->app->enqueueMessage('Permisos de consulta guardados. Se aplican desde la próxima consulta del central.');
-                    $this->app->redirect('index.php?option=com_nicodeconnector&sharing=1#nwm-sharing');return;
+                    $this->app->redirect('index.php?option=com_nicodeconnector&screen=sharing',303);return;
                 } elseif ($task==='connect') {
                     if (!in_array(strtolower((string)($_SERVER['HTTPS']??'')),['on','1'],true)) throw new \RuntimeException('https_required');
                     $connection->connect($this->input->post->getString('central_url'),$this->input->post->getString('code'),rtrim(Uri::root(),'/'));
@@ -35,6 +35,14 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     $connection->disconnect(); $this->app->enqueueMessage('Acceso de inventario revocado. Puedes eliminar el registro del panel central.');
                 } else { throw new \RuntimeException('Invalid request'); }
             } catch (\Throwable $e) {
+                if($task==='saveSharing'){
+                    $this->app->enqueueMessage('No se ha podido confirmar el guardado. Revisa los permisos que aparecen en esta página antes de volver a guardar.','error');
+                    $this->app->redirect('index.php?option=com_nicodeconnector&screen=sharing',303);return;
+                }
+                if($task==='disconnect'||$task==='revokeAll'){
+                    $this->app->enqueueMessage('No se ha confirmado la revocación. Revisa el estado de los accesos antes de repetir la acción.','error');
+                    $this->app->redirect('index.php?option=com_nicodeconnector&screen=access',303);return;
+                }
                 $messages=['code_unavailable'=>'El código no es válido, ha caducado o ya se ha utilizado. Cancela el intento y genera otro en el central.',
                     'central_rate_limited'=>'El central ha alcanzado su límite de peticiones. Espera un minuto y repite el mismo intento, mientras el código siga vigente.',
                     'verification_failed'=>'El central no ha podido comprobar este sitio. Comprueba HTTPS, el acceso público y que el servidor permita la cabecera Authorization.',

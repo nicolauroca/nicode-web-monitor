@@ -3,6 +3,7 @@
 Patrón vigente para interfaces propias de administración, acordado el 8 de
 diciembre de 2026. Se aplica a Central y Conector y se reutilizará en otras
 extensiones de Nicode Studio. Complementa el [manual de marca](MANUAL-NICODE-STUDIO.md).
+La organización del contenido sigue la [norma de experiencia](administrator-ux.md).
 
 ## Reglas de composición
 
@@ -56,6 +57,9 @@ temas. Los enlaces son visibles y subrayados; los externos abren otra pestaña c
 enlaces en su toolbar mediante las APIs de Joomla; no imprime una barra alternativa.
 `tools/brand/admin-shell.css` define el contenedor, la barra y su menú adaptable.
 `tools/brand/brand.css` aporta la fuente y tokens para `.nicode-admin`.
+`tools/brand/admin-navigation.js` protege formularios de configuración marcados
+ante salidas con cambios; registrar mediante WebAssetManager con versión del
+producto. Su contrato y límites están en administrator-ux.md.
 `tools/brand/products/web-monitor.svg` es el icono del producto, autorizado por
 esta petición del propietario. No forma parte de los originales corporativos de
 `tools/brand/logos` ni se incorpora a su manifiesto de procedencia. Es identidad
@@ -122,7 +126,8 @@ o Conector aparece solo si el otro componente está instalado y la cuenta tiene
 acceso. Central usa Sitios, Comprobaciones y Mantenimiento, además de Añadir sitio
 y Opciones según permisos, en la barra nativa. Las fichas mantienen Sitios activo.
 Conector usa Conexión, Permisos de consulta y Opciones. El acceso a permisos abre
-el bloque sin guardar. Las pestañas y migas internas permiten bajar/subir de nivel.
+una página independiente sin guardar. Accesos y Avanzado separan revocación y
+preparación de mantenimiento según permisos. Las migas permiten bajar/subir de nivel.
 
 ## Comprobación para nuevas extensiones
 

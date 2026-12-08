@@ -8,8 +8,7 @@ def exercise_sharing(page, context, base, central, connector, output, check, fix
     endpoint = base + '/index.php?option=com_nicodewebmonitor&task=inventory'
 
     def policy(keys):
-        page.goto(connector); page.wait_for_load_state('networkidle')
-        page.locator('.nwm-sharing-options > summary').click()
+        page.goto(connector+'&screen=sharing'); page.wait_for_load_state('networkidle')
         for key in CATEGORIES:
             page.locator('#sharing-' + key).set_checked(key in keys)
         page.get_by_role('button', name='Guardar permisos de consulta', exact=True).click()
@@ -36,11 +35,13 @@ def exercise_sharing(page, context, base, central, connector, output, check, fix
         check(navigation==['POST','GET'],'successful inventory query redirects to a read-only page')
         check(statuses==[303],'inventory success uses an explicit see-other redirect')
 
-    page.goto(connector); page.wait_for_load_state('networkidle')
-    page.locator('.nwm-sharing-options > summary').click()
+    page.goto(connector+'&screen=sharing'); page.wait_for_load_state('networkidle')
     check(page.locator('.nwm-sharing-form input[type=checkbox]:checked').count() == 4, 'new categories start denied in the component UI')
     check(context.request.get(connector + '&task=saveSharing').status == 403, 'disclosure cannot be changed through GET')
     check(context.request.post(connector, form={'task': 'saveSharing', 'sharing[users]': '1'}).status == 403, 'disclosure save requires native CSRF')
+    token=page.locator('.nwm-sharing-form input[type=hidden]').last.get_attribute('name')
+    rejected=context.request.post(connector,form={'task':'saveSharing','sharing[unknown-category]':'1',token:'1'})
+    check('screen=sharing' in rejected.url and 'No se ha podido confirmar el guardado' in rejected.text(),'invalid disclosure stays on its own page with a useful error')
     if javascript:
         page.get_by_role('button', name='Todo', exact=True).click()
         check(page.locator('.nwm-sharing-form input[type=checkbox]:checked').count() == 13, 'explicit all profile selects thirteen categories')
@@ -99,7 +100,7 @@ def exercise_sharing(page, context, base, central, connector, output, check, fix
     check(page.locator('.nwm-category-directory').get_by_text('No compartido',exact=True).count()==13, 'deny-all clears the inventory directory without old fields')
     for width in [1440, 390, 320]:
         page.set_viewport_size({'width': width, 'height': 1000})
-        page.goto(connector + '&sharing=1#nwm-sharing'); page.wait_for_load_state('networkidle')
+        page.goto(connector + '&screen=sharing'); page.wait_for_load_state('networkidle')
         check(page.evaluate('document.documentElement.scrollWidth<=innerWidth'), f'{width}: disclosure options have no page overflow')
         page.locator('.nwm-sharing').screenshot(path=str(output / f'sharing-{width}.png'))
     if javascript:

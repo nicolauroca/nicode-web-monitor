@@ -1,0 +1,15 @@
+<?php
+/** @license GPL-2.0-or-later — one connector task per page. */
+defined('_JEXEC') or die;
+?>
+        <aside class="nwm-sidebar" aria-label="Ayuda y alcance de la conexión">
+            <?php if (!$connected): ?>
+            <section class="nwm-panel nwm-guide"><p class="nwm-section-label"><?= $pending ? 'Cómo continuar' : 'Desde tu panel central' ?></p><h2><?= $disabled ? 'Empieza con otro código' : ($pending ? 'Retoma este intento' : 'Todo listo en tres pasos') ?></h2><ol class="nwm-steps">
+            <?php if ($disabled): ?><li><span>1</span><div><strong>Cancela este intento</strong><p>Entra en «Accesos» y confirma la revocación del intento.</p></div></li><li><span>2</span><div><strong>Genera un código nuevo</strong><p>Hazlo desde «Añadir sitio» en tu panel central.</p></div></li><li><span>3</span><div><strong>Vuelve a conectar</strong><p>Introduce la dirección del central y el nuevo código.</p></div></li>
+            <?php elseif ($pending): ?><li><span>1</span><div><strong>Mantén la dirección</strong><p>Usa el mismo panel central con el que iniciaste la conexión.</p></div></li><li><span>2</span><div><strong>Repite el mismo código</strong><p>Podrás recuperar el resultado mientras el código siga vigente.</p></div></li><li><span>3</span><div><strong>¿Necesitas otro código?</strong><p>Cancela primero este intento. Después genera uno nuevo en el central.</p></div></li>
+            <?php else: ?><li><span>1</span><div><strong>Añade el sitio</strong><p>Abre Nicode Web Monitor — Central y elige «Añadir sitio».</p></div></li><li><span>2</span><div><strong>Genera un código</strong><p>Ponle un nombre al sitio y copia su código de vinculación.</p></div></li><li><span>3</span><div><strong>Conecta aquí</strong><p>Completa los dos campos. El central comprobará el primer inventario.</p></div></li><?php endif; ?></ol>
+            <?php if ($hasCentral): ?><a class="nwm-link" href="index.php?option=com_nicodewebmonitor">Abrir Central en este Joomla<?= $icon('arrow') ?></a><?php endif; ?></section>
+            <?php endif; ?>
+            <section class="nwm-panel nwm-scope"><div class="nwm-side-title"><?= $icon('grid') ?><h2>Qué comparte este sitio</h2></div><p><?= count(array_filter($sharing)) ?> de <?= count($sharingCategories) ?> categorías permitidas.</p><a class="nwm-link" href="index.php?option=com_nicodeconnector&amp;screen=sharing">Revisar permisos de consulta<?= $icon('arrow') ?></a><p class="nwm-scope-note">Usuarios y contenido solo en cifras agregadas. Sin contraseñas, correos ni textos de artículos.</p></section>
+            <?php if ($connected): ?><section class="nwm-next-step"><span><?= $icon($disabled?'link':'clock') ?></span><div><h2><?= $disabled ? 'Restablece la vinculación' : 'Comprueba la programación' ?></h2><p><?= $disabled ? 'Después de conectar de nuevo, comprueba que el central puede leer el inventario.' : 'La vinculación está verificada. Revisa en el central que las comprobaciones automáticas se estén ejecutando.' ?></p></div></section><?php endif; ?>
+        </aside>

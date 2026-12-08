@@ -42,6 +42,8 @@ estos y futuros componentes: raíz al 100 % del ancho útil, franja superior de
 56 px, identidad y enlaces compactos. Sustituye las cabeceras altas de producto.
 La navegación principal y las acciones generales utilizan obligatoriamente el
 toolbar nativo de Joomla. La franja de marca se sitúa debajo y no lo sustituye.
+La [norma de experiencia de administración](administrator-ux.md) define navegación
+por niveles, densidad, formularios, confirmaciones, estados y revisión de usabilidad.
 
 ## Código y distribución
 
@@ -52,7 +54,7 @@ manual solo como referencia: su `:root` no se carga en Joomla.
 
 `tools/build.py` incluye únicamente los recursos utilizados, con una copia
 independiente en `administrator/tmpl/brand/` de cada componente, junto con
-`admin-bar.php`, `admin-toolbar.php`, `admin-shell.css`, `Sora-variable.woff2`, `OFL-Sora.txt` e
+`admin-bar.php`, `admin-toolbar.php`, `admin-navigation.js`, `admin-shell.css`, `Sora-variable.woff2`, `OFL-Sora.txt` e
 `isotipo-dark.svg` y `web-monitor.svg`. El icono de producto procede de
 `tools/brand/products/web-monitor.svg`, aprobado por esta petición del propietario.
 Los originales corporativos permanecen intactos. `provenance.json`

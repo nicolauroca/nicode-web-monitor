@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.14 — pruebas
+Nicode Web Monitor 1.1.1-dev.15 — pruebas
 
 Reglas
 Usar un Joomla desechable, base vacía/controlada y directorios privados nuevos.
@@ -175,7 +175,7 @@ La integración nativa comprueba #subhead-container #toolbar, los enlaces princi
 sin duplicado dentro del componente y aria-current en Sitios, Alta, Comprobaciones,
 Mantenimiento y Conector. En Atum móvil abre el toolbar con su botón nativo mediante
 Enter y conserva la adaptación de la plantilla. Sin JS el toolbar nativo permanece
-visible. El acceso a permisos del Conector abre el bloque y no envía formularios.
+visible. El acceso a permisos del Conector abre su página y no envía formularios.
 El texto de todos sus enlaces, incluida la sección actual, debe alcanzar 4,5:1
 en el tema claro y oscuro; comprobar colores reales además de los tokens propios.
 backup_roles_http.py comprueba también la navegación con lector/operador: ambos
@@ -207,3 +207,15 @@ browser_fixture.php instala solo durante el recorrido un catálogo sintético co
 fechas actuales para sus observaciones de versiones; restaura el valor previo al
 limpiar/resembrar. No consulta proveedores ni renueva las fechas del catálogo
 distribuido. Esto evita que el paso del tiempo invalide una prueba de presentación.
+
+Navegación por niveles y borradores
+--design-states incluye browser_connector_navigation.py: Conexión sin formularios
+ajenos, Permisos/Accesos/Avanzado aislados, migas, Volver, Atrás y sección desconocida
+en 1440/390/320 px. Con JS cancela y acepta un descarte; verifica que no cambia la
+política guardada. --inventory-sharing recorre el editor independiente y comprueba
+un guardado inválido con CSRF válido: error útil y retorno a screen=sharing.
+--central-design comprueba regresar desde una ficha con búsqueda/estado/prioridad
+conservados en la pestaña. Limpiar restablece el contexto para el siguiente recorrido.
+El guard admin-navigation.js se valida también con node --check y dentro de ambos
+ZIP reproducibles. Sin JS no se espera aviso de borradores ni retención de filtros
+de cliente; siguen operativos la navegación y los formularios del servidor.

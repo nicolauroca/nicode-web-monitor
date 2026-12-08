@@ -44,12 +44,20 @@ def exercise_dashboard(page, central, output, check, javascript=True):
             check(page.locator('[data-nwm-site]:visible').count()==3,f'{width}: review filter')
             page.locator('#nwm-site-search').fill('PARTIAL')
             check(page.locator('[data-nwm-site]:visible').count()==1,f'{width}: combined case-insensitive search')
+            if width==1440:
+                partial.get_by_role('link',name='Entrar en NWM browser fixture partial',exact=True).click();page.wait_for_load_state('networkidle')
+                page.locator('.nwm-breadcrumb').get_by_role('link',name='Sitios',exact=True).click();page.wait_for_load_state('networkidle')
+                check(page.locator('#nwm-site-search').input_value()=='PARTIAL' and page.locator('#nwm-site-state').input_value()=='review' and page.locator('[data-nwm-site]:visible').count()==1,'returning from a site preserves search and consultation filter')
             page.locator('#nwm-site-search').fill('no-such-site')
             check(page.locator('[data-nwm-no-results]').is_visible(),f'{width}: empty search')
             page.locator('[data-nwm-clear-filters]').click()
             check(page.locator('[data-nwm-site]:visible').count()==6,f'{width}: clear filters')
             page.locator('[data-nwm-health-filter=critical]').click()
             check(failed.is_visible() and not recovered.is_visible(),f'{width}: priority filter focuses the affected site')
+            if width==1440:
+                failed.get_by_role('link',name='Entrar en NWM browser fixture failed',exact=True).click();page.wait_for_load_state('networkidle')
+                page.locator('.nwm-breadcrumb').get_by_role('link',name='Sitios',exact=True).click();page.wait_for_load_state('networkidle')
+                check(page.locator('#nwm-site-health').input_value()=='critical' and page.locator('[data-nwm-site]:visible').count()==1,'returning from a site preserves its priority context')
             page.locator('[data-nwm-clear-filters]').click()
         page.evaluate('scrollTo(0,0)');page.screenshot(path=str(output/f'central-directory-{width}.png'),full_page=True)
         page.get_by_role('link',name='Entrar en NWM browser fixture recovered',exact=True).click();page.wait_for_load_state('networkidle')
@@ -121,6 +129,7 @@ def exercise_dashboard(page, central, output, check, javascript=True):
     check(page.get_by_role('heading',name='Sitio o sección no disponible').is_visible() and page.locator('[data-nwm-site],.nwm-inventory-category').count()==0,'deleted site does not fall back to another site or full directory')
     page.goto(central+'&health=critical');page.wait_for_load_state('networkidle')
     check(page.locator('[data-nwm-site]:visible').count()==1,'priority filtering also runs on the server without JavaScript')
+    if javascript:page.locator('[data-nwm-clear-filters]').click()
 
 
 if __name__ == '__main__':

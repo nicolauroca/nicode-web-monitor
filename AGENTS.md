@@ -19,6 +19,9 @@ Read `docs/README.md` and `docs/development-context.txt` before making changes.
 - Use Joomla's native administrator toolbar for primary navigation and global
   actions. Keep the brand strip for identity/help and deeper navigation inside
   the component; do not duplicate the primary menu in the component body.
+- Follow `docs/brand/administrator-ux.md`: one main task per page, progressive
+  detail, explicit parent/back links, preserved list context and clear outcomes.
+  Do not pile independent workflows into a long dashboard or accordion page.
 - Preserve HTTPS verification, validated/pinned public destinations, separate
   maintenance permissions and credentials, explicit maintenance confirmation,
   and reconciliation of uncertain effects.

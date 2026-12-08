@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.14 — navegación del Central
+Nicode Web Monitor 1.1.1-dev.15 — navegación del Central
 
 Organización
 La entrada muestra exclusivamente el directorio de sitios. Ocupa todo el ancho
@@ -6,6 +6,11 @@ disponible: una fila por Joomla con nombre/URL, estado, versiones Joomla/PHP,
 prioridades, extensiones pendientes en caché, señales de configuración/disco, última
 consulta, duración medida, transporte y enlace Entrar.
 Las cuatro cifras proceden del registro real; búsqueda y filtros son combinables.
+Con JavaScript, búsqueda, estado y prioridad se conservan al regresar desde una
+ficha en la misma pestaña, mediante sessionStorage por ruta administrativa.
+No se almacenan inventarios, códigos ni credenciales. Una prioridad explícita en
+la URL prevalece; Limpiar restablece los filtros y retira ese parámetro de la URL.
+Si el almacenamiento del navegador falla, la búsqueda sigue funcionando.
 En móvil las filas se distribuyen como bloques para conservar la lectura sin
 desbordar la página. No se comprimen todas las columnas en 320 px.
 

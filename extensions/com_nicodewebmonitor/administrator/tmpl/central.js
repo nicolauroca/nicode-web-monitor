@@ -7,6 +7,17 @@
     const search = root.querySelector('#nwm-site-search');
     const state = root.querySelector('#nwm-site-state');
     const health = root.querySelector('#nwm-site-health');
+    const filterKey = 'nicode.webmonitor.directory.' + location.pathname;
+    if (search && state && health && !new URL(location.href).searchParams.has('health')) {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(filterKey) || 'null');
+            if (saved && typeof saved.query === 'string') {
+                search.value = saved.query.slice(0,200);
+                if ([...state.options].some(option => option.value === saved.state)) state.value = saved.state;
+                if ([...health.options].some(option => option.value === saved.health)) health.value = saved.health;
+            }
+        } catch (_) { /* Filtering remains usable when browser storage is unavailable. */ }
+    }
     const sites = [...root.querySelectorAll('[data-nwm-site]')];
     const filter = () => {
         if (!search || !state) return;
@@ -23,6 +34,13 @@
             else link.removeAttribute('aria-current');
         });
         root.querySelectorAll('[data-nwm-health-filter]').forEach(link=>{if(link.dataset.nwmHealthFilter===health?.value)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');});
+        try { sessionStorage.setItem(filterKey,JSON.stringify({query:search.value.slice(0,200),state:state.value,health:health?.value||'all'})); } catch (_) { /* Optional context retention only. */ }
+        const url = new URL(location.href);
+        if (url.searchParams.has('health')) {
+            if (health?.value === 'all') url.searchParams.delete('health');
+            else url.searchParams.set('health',health.value);
+            history.replaceState(history.state,'',url);
+        }
     };
     root.querySelectorAll('[data-nwm-filter-controls]').forEach(control => { control.hidden = false; });
     search?.addEventListener('input', filter);

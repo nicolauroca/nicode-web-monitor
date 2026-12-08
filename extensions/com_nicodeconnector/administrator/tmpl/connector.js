@@ -77,6 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const changed = () => {
             boxes.forEach(box => { box.closest('.nwm-sharing-category').querySelector('[data-sharing-state]').textContent = box.checked ? 'Permitido al guardar' : 'No compartido al guardar'; });
             status.textContent = 'Hay cambios sin guardar.';
+            sharingForm.dispatchEvent(new Event('change', {bubbles:true}));
         };
         sharingForm.querySelector('[data-nwm-sharing-presets]').hidden = false;
         boxes.forEach(box => box.addEventListener('change',changed));
@@ -85,9 +86,4 @@ document.addEventListener('DOMContentLoaded', () => {
             changed();
         }));
     }
-    function openSharing() {
-        if (location.hash === '#nwm-sharing') root.querySelector('.nwm-sharing-options').open = true;
-    }
-    window.addEventListener('hashchange',openSharing);
-    openSharing();
 });

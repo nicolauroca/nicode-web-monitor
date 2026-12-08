@@ -1,88 +1,80 @@
-Nicode Web Monitor 1.1.1-dev.14 — interfaz del Conector
+Nicode Web Monitor 1.1.1-dev.15 — interfaz del Conector
 
-Diseño vigente
-Presentación del componente Conector: connection.php, sharing.php, connector.css
-y connector.js, dentro de administrator/tmpl. Los permisos por categoría se guardan
-mediante el servicio del componente y se aplican en el motor. Los transportes,
-credenciales y mantenimiento conservan su aislamiento. Detalles del inventario
-ampliado en inventory-and-sharing.txt. Ambos paquetes llevan una versión coherente.
-La marca sigue siendo Nicode Web Monitor; Central y Conector son sus dos funciones.
+Organización vigente
+El toolbar nativo ofrece Conexión, Permisos de consulta, Accesos, Avanzado y
+Opciones, según estado y permisos. Cada enlace abre una página independiente.
+No son anclas ni paneles apilados debajo del formulario de conexión.
 
-Jerarquía visual
-La barra de herramientas nativa de Joomla ofrece Conexión, Permisos de consulta
-y Opciones (esta última solo con core.admin). Los dos primeros son enlaces GET:
-el acceso a permisos abre el bloque local y no guarda cambios. Conectar, guardar
-permisos y revocar conservan sus formularios, CSRF y confirmaciones contextuales.
-El título h1 identifica el producto en la franja de marca, sin duplicarlo encima.
-Raíz al 100 % del ancho útil de Joomla, sin límite de ancho ni margen exterior.
-Barra común Nicode Studio de 56 px, al ras del inicio: producto, Conector,
-versión/estado y enlaces a documentación y Central según ACL. En móvil los enlaces
-y la versión pasan a un menú nativo de teclado, también sin JavaScript.
-El icono propio de Web Monitor y su nombre quedan a la izquierda; la firma Nicode
-Studio, con isotipo original, al extremo derecho. En móvil mantiene el símbolo y
-su nombre accesible, ocultando solo el texto visible de la firma.
-El contenido queda debajo, con relleno de 24 px (16 px en móvil).
-Patrón reutilizable y fuentes canónicas: brand/administrator-shell.md.
-Identificación del sitio y estado de desarrollo accesibles desde la barra.
-Contenido principal a la izquierda y ayuda contextual/alcance a la derecha, apilados
-en móvil. Marca Nicode Studio 1.0: Sora local, violeta de acción y superficies neutras,
-isotipo original y estados semánticos separados. brand/README.md recoge los tokens,
-recursos y aplicaciones. El tema oscuro sigue data-bs-theme
-de Joomla. CSS con prefijo nwm y sin modificar las plantillas globales de Joomla.
-Los iconos funcionales se incluyen en el código; fuente WOFF2 con licencia OFL e
-isotipo SVG se instalan dentro del propio paquete, sin recursos de terceros en
-tiempo de ejecución. CSS/JS se versionan con la entrega para evitar cachés de otra versión.
+- Conexión (entrada): estado o formulario de dos campos, guía contextual y un
+  resumen breve de información compartida. Permite entrar en sus permisos o
+  gestionar el acceso; no incluye el editor de categorías ni formularios de revocación.
+- Permisos de consulta: las trece categorías y su guardado. Dos columnas amplias
+  en escritorio, una en móvil. Sin paneles de conexión, revocación o mantenimiento.
+- Accesos: desconexión ordinaria y revocación completa, con sus consecuencias,
+  checkbox, CSRF y permisos. Es accesible incluso sin inventario conectado cuando
+  quedan credenciales avanzadas. No mezcla formularios de permisos de consulta.
+- Avanzado: alcance experimental de copias/actualizaciones y enlace a su preparación
+  local si la cuenta puede gestionar plugins. No ejecuta operaciones.
+- Opciones: configuración nativa de Joomla, solo con core.admin.
 
-Estados que deben mantenerse claros
-- Sin vinculación: formulario de dos campos y guía de tres pasos. Si este Joomla
-  contiene el Central y el usuario tiene acceso, un botón copia su URL canónica
-  al formulario; es una acción local en el navegador, no una vinculación automática.
-- Pendiente: instrucciones para repetir EXACTAMENTE dirección y código anteriores,
-  sin sugerir generar otro antes de cancelar. Confirmar conexión vuelve a utilizar
-  el POST original. Cancelar conserva la confirmación y revocación existentes.
-- Conectado: central identificado por dominio/URL, conexión local o HTTPS, fecha
-  de vinculación verificada en UTC y acceso al panel. La fecha NO es la última
-  comprobación automática. El Conector no dispone de un estado de salud en vivo.
-- Acceso desactivado: presentación de atención, sin mostrar un estado verde de
-  conexión activa. Se explica cómo revocar la vinculación y conectar de nuevo.
-- Usuario sin core.admin: puede leer el estado, pero no aparecen formularios de
-  conexión/revocación. Los permisos del servidor siguen siendo la autoridad.
+Las páginas secundarias identifican Conexión / sección mediante migas y ofrecen
+Volver a la conexión. GET solo navega; Atrás/Adelante siguen el historial nativo.
+screen=connection/sharing/access/advanced son rutas internas, no parámetros que el
+usuario tenga que conocer. Una dirección desconocida muestra Sección no disponible.
 
-Permisos de consulta
-Información que compartes permite revisar las trece categorías y guardar la
-selección mediante formulario nativo con CSRF. Solo core.admin puede modificarla.
-Esencial/Todo/Nada son selección local, requieren Guardar y tienen alternativa
-sin JS. El resumen lateral refleja la política guardada, incluso antes de conectar.
-La nota de conservación aclara que denegar no borra datos previamente recibidos.
+Identidad y presentación
+Raíz al 100 % del ancho útil y franja compartida de 56 px al ras del inicio.
+A la izquierda, icono propio de Web Monitor, nombre y Conector; al extremo derecho,
+isotipo original y etiqueta Nicode Studio. En móvil se conserva el símbolo con
+nombre accesible. Un único h1 de producto, sin duplicarlo en la cabecera global.
+Documentación y acceso autorizado al otro componente en la franja, con menú nativo
+compacto en móvil. Sora, SVG y recursos locales, temas claro/oscuro y CSS acotado.
+Fuentes canónicas en tools/brand; normas en brand/administrator-shell.md y
+brand/administrator-ux.md. Cada paquete instala su propia copia independiente.
 
-Gestión y funciones avanzadas
-La desconexión queda en Gestionar conexión, separada de la acción principal, con
-checkbox obligatorio antes de enviar. El bloque se abre de entrada si el intento
-está pendiente o el acceso desactivado. La eliminación del registro en el central
-continúa siendo independiente. Copias/actualizaciones quedan en otro desplegable,
-con acceso a su configuración solo si los permisos de Joomla lo permiten.
-Revocar todos los accesos es un desplegable de emergencia independiente, también
-disponible con inventario desconectado si quedan credenciales avanzadas. Checkbox
-y CSRF obligatorios, aviso de peticiones iniciadas/cola, sin borrar diarios ni
-bloqueos. Conserva la política de consulta; security.md explica su alcance.
+Estados de conexión
+- Sin vinculación: dirección del central y código temporal, con guía de tres pasos.
+  Usar este Joomla rellena la URL local cuando Central está instalado y autorizado;
+  no conecta automáticamente. No se piden UUID, hash, credencial o IP.
+- Pendiente: repetir exactamente la dirección y el código anteriores. Cancelar
+  desde Accesos antes de generar otro. La recuperación mantiene el POST original.
+- Conectado: dominio/URL del central, transporte y fecha de vinculación verificada
+  en UTC. Esta fecha no acredita la última comprobación ni disponibilidad en vivo.
+- Acceso desactivado: estado de atención, sin verde de conexión activa; orientación
+  para revocar desde Accesos y conectar de nuevo.
+- Sin core.admin: estado y permisos legibles, sin formularios de modificación.
+  Accesos/Avanzado/Opciones no se ofrecen y los servicios siguen autorizando cada POST.
+
+Permisos y borradores
+Solo core.admin puede cambiar la política de consulta. Esencial/Todo/Nada modifican
+la selección local; requieren Guardar y existe alternativa sin JavaScript. Denegar
+no borra datos ya recibidos por Central. Nuevas categorías requieren consentimiento.
+Guardar usa POST con CSRF y retorno 303 a screen=sharing; no vuelve a una pantalla
+general ni oculta el resultado debajo de otros paneles.
+
+admin-navigation.js protege el formulario marcado data-nicode-dirty. Con cambios,
+salir mediante enlaces pide confirmar el descarte o permite quedarse. Recargar/cerrar
+utiliza el aviso del navegador. Se comparan campos editables solo en memoria; no se
+guardan borradores, contraseñas, tokens ni credenciales. Guardar no dispara un segundo
+aviso. Sin JS funcionan las rutas y el guardado; hay que guardar antes de salir.
+
+Accesos y mantenimiento
+Dentro de Accesos, Gestionar conexión abre de entrada ante un intento pendiente o
+acceso desactivado. Desconectar retira solo inventario; eliminar el registro del
+central es independiente. Revocar todos los accesos retira cuatro ámbitos, conserva
+política/diarios/bloqueos y avisa de peticiones iniciadas o en cola. Confirmación y
+CSRF siguen siendo obligatorios. Avanzado remite a preparación local separada.
 
 Accesibilidad y mejora progresiva
-Etiquetas visibles, ayuda asociada mediante aria-describedby, errores junto al
-campo, foco de teclado visible, iconos decorativos sin lectura duplicada y estados
-expresados en texto además de color. Las direcciones largas se ajustan al ancho.
-El código está oculto inicialmente; Mostrar/Ocultar solo cambia la presentación
-del input, y al volver a la página se vuelve a ocultar. No utiliza localStorage, sessionStorage ni almacenamiento propio.
-JavaScript añade el atajo de URL, ayuda de validación y estado Conectando, evitando
-dobles envíos. No realiza fetch, AJAX ni cambios de credenciales o permisos.
-Los formularios siguen siendo POST nativos con CSRF, validación y confirmación.
-Sin JavaScript funcionan la vinculación, la desconexión y los desplegables; los
-botones que necesitan JS permanecen ocultos. Se respeta reducción de movimiento
-y se contemplan colores forzados. Esto no equivale a una auditoría WCAG completa.
+Etiquetas visibles, ayuda asociada, errores junto al campo, foco de teclado y estados
+escritos además del color. Las URLs largas se ajustan; Mostrar/Ocultar vuelve a ocultar
+el código al regresar. No se conserva el código en almacenamiento del navegador.
+JavaScript mejora selección, validación, protección de borradores y dobles envíos.
+No sustituye los POST nativos ni las validaciones del servidor, ni hace llamadas AJAX.
 
 Verificación
-tests/onboarding_http.py comprueba el recorrido local/remoto y permite:
- --design-states: estados sintéticos pendientes, desactivados y conectados,
- direcciones largas, 1440/390/320 px y tema oscuro. Solo altera datos del Joomla
- desechable mediante el fixture; los restaura al terminar.
- --without-js: recorrido real de formularios con JavaScript desactivado.
-Las capturas se revisan en .local. No generar ni publicar capturas de códigos reales.
+onboarding_http.py --design-states incluye browser_connector_navigation.py: pantallas
+aisladas, migas, Volver, Atrás, descarte cancelado/aceptado, rutas desconocidas, móvil
+y temas. --inventory-sharing comprueba el guardado y su cumplimiento local/remoto;
+--without-js prueba los formularios sin JavaScript. Solo instalaciones desechables.
+verification.txt registra lo ejecutado realmente; capturas y datos quedan en .local.

@@ -1,46 +1,48 @@
-Nicode Web Monitor 1.1.1-dev.14 — verificación vigente
+Nicode Web Monitor 1.1.1-dev.15 — verificación vigente
 
 Fecha: 8 de diciembre de 2026 (Europe/Madrid).
-DESARROLLO previo a beta. Alcance: identidad de producto y firma del estudio.
+DESARROLLO previo a beta. Alcance: navegación por niveles y contexto de trabajo.
 Entorno desechable: Joomla 6.2.0, PHP 8.5.8 Windows, MariaDB 10.4.28,
 HTTPS/CGI local y Chrome. Ambos paquetes instalados en el mismo Joomla.
 No se utiliza la instalación ni las credenciales del propietario.
 
 Alcance de las comprobaciones
 - Instalación de ambos pkg_ sobre el laboratorio.
-- Navegador con JavaScript: 305 comprobaciones, incluyendo estados de conexión,
-  Central y Conector claros/oscuros y navegación por sitio/herramienta. Sin errores JS.
-- Navegador sin JavaScript: 69 comprobaciones de la franja, ambos iconos, menú
-  por teclado, vinculación local, formularios y revocación. Este recorrido no
-  repite el fixture ampliado de estados del Central ni el tema oscuro.
-- Icono propio local de Web Monitor en la identidad izquierda y firma Nicode
-  Studio al extremo derecho, con el SVG corporativo original y su área libre.
-  Verificación en 1440/390/320 px, franja de 56 px al ancho útil completo,
-  sin desbordamiento al abrir el menú con teclado. Recursos y Sora locales.
-- Navegación nativa, secciones por sitio, herramientas, contraste 4,5:1 de texto,
-  formularios y confirmaciones, conexión local del Joomla consigo mismo y revocación.
-- inventory_view.php: 8 comprobaciones sobre las plantillas construidas;
-  categorías aisladas, escape del inventario y valores desconocidos explícitos.
-- Sintaxis de 142 PHP del producto/fixtures y admin-bar.php, 11 XML, 31 Python
-  y 3 JavaScript. Enlaces locales de docs y git diff --check.
-- Siete ZIP reproducibles LF/CRLF, incluidos archivos compartidos exactos en
-  ambos componentes anidados en pkg_, icono propio y símbolo corporativo por
-  separado, y fuente binaria sin alteraciones.
+- Navegador con JavaScript: 373 comprobaciones de navegación, contexto, guardado,
+  permisos y autoseguimiento; incluye claro/oscuro y 1440/390/320 px, sin errores JS.
+- Navegador sin JavaScript: 173 comprobaciones de páginas independientes, rutas,
+  consentimiento, formularios, errores de guardado y revocación. No repite el
+  directorio ampliado del Central ni espera protección de borradores del cliente.
+- Conector: páginas aisladas, toolbar nativo, migas, Volver, Atrás/Adelante,
+  rutas desconocidas y ausencia de formularios ajenos a la tarea seleccionada.
+- Cancelar una salida conserva el borrador; aceptar descarta sin guardar la
+  política. Guardar utiliza el formulario nativo y no dispara otro aviso.
+- Central: filtros combinados, entrada a fichas, vuelta al listado y contexto
+  de búsqueda/estado/prioridad. Rutas nativas por sitio, categoría y herramienta.
+- Consentimiento de trece categorías: guardar, denegar, no omitir autorización,
+  borrar datos revocados en observaciones nuevas y distinguir metadatos de datos.
+- Conexión del Joomla consigo mismo, estados pendientes/desactivados, revocación,
+  CSRF, confirmaciones, presupuesto HTTP, recursos locales y ambos temas visuales.
+- inventory_view.php: 8 comprobaciones de escape y valores desconocidos sobre el ZIP.
+- Sintaxis de 146 PHP, 11 XML, 32 Python, 3 JavaScript del producto y el guard
+  admin-navigation.js adicional; enlaces de docs y git diff --check.
+- Siete paquetes reproducibles LF/CRLF, fuentes e iconos intactos, con el guard
+  común de navegación exacto en los dos componentes anidados en pkg_.
 
-Control del laboratorio
-browser_fixture.php utiliza un catálogo sintético con fechas actuales solo para
-sus observaciones y restaura el valor previo al limpiar. No consulta proveedores
-ni cambia las fechas del catálogo oficial distribuido. Los reemplazos del fixture
-HTTPS/DNS se retiran al terminar. Credenciales, instalaciones, diarios y capturas
-de laboratorio permanecen fuera de Git.
+Control y límites
+Solo datos sintéticos de laboratorio. El catálogo del fixture se fecha únicamente
+para probar sus observaciones y se restaura al limpiar; no renueva referencias
+oficiales distribuidas. Los reemplazos HTTP/DNS se retiran al terminar. Capturas,
+credenciales, instalaciones, diarios e inventarios quedan fuera de Git.
 
-Límites
-La franja utiliza el ancho interior que entrega la plantilla Joomla y mantiene
-el título de producto una sola vez. La barra de herramientas y su adaptación
-corresponden a Joomla. Se verifica Atum, sin afirmar compatibilidad visual universal
-con plantillas administrativas de terceros ni una auditoría WCAG integral.
-No se han ejecutado actualizaciones reales de core/extensiones ni restauraciones
-para esta revisión visual, ni repetido las pruebas específicas de roles o de
-proveedores. Tampoco una matriz completa de hostings/PHP/bases o una auditoría de
-seguridad independiente. La evidencia histórica queda en Git; cambiar versiones
-de otros fixtures no implica haberlos ejecutado esta vez.
+sessionStorage conserva solo filtros de directorio por ruta/pestaña y depende del
+navegador. Sin almacenamiento, la búsqueda sigue operativa. El guard de borradores
+compara campos en memoria, excluye ocultos/contraseñas y no persiste ni envía valores.
+Sin JS se mantienen formularios y navegación; no aparece el aviso de borradores
+ni se restauran los filtros de cliente. La prioridad GET sigue funcionando.
+
+Se verifica Atum, sin afirmar compatibilidad visual universal o auditoría WCAG.
+No se ejecutan actualizaciones reales de core/extensiones ni restauraciones,
+pruebas específicas de roles o una matriz completa de hostings/PHP/bases. No es
+una auditoría de seguridad independiente. Cambiar versiones de otros fixtures
+no significa haberlos ejecutado esta vez; la evidencia histórica queda en Git.

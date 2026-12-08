@@ -8,7 +8,7 @@ foreach($sites as &$row)$row['health']=\Nicode\Component\NicodeWebMonitor\Admini
 $priorityFilters=['all'=>'Todas las prioridades','critical'=>'Prioritarias','review'=>'Para revisar','updates'=>'Extensiones pendientes','php'=>'PHP requiere revisión','joomla'=>'Joomla requiere revisión','security'=>'Señales de configuración','storage'=>'Espacio escaso','unknown'=>'Datos insuficientes'];
 $priorityFilter=isset($priorityFilters[$priorityFilter??'all'])?($priorityFilter??'all'):'all';
 $canReferences=$user->authorise('nwm.monitor','com_nicodewebmonitor');
-$uiVersion='1.1.1-dev.13';
+$uiVersion='1.1.1-dev.14';
 $canCreate=$user->authorise('core.create','com_nicodewebmonitor');
 $canAdmin=$user->authorise('core.admin','com_nicodewebmonitor');
 $canDelete=$user->authorise('core.delete','com_nicodewebmonitor');
@@ -49,7 +49,7 @@ if(isset($this)&&isset($this->app)){
 <div class="nicode-admin nwm-central" data-nwm-page="<?= $selectedSiteId?'site':$escape($viewPage) ?>">
 <?php
 $adminBar=['product'=>'Nicode Web Monitor','section'=>'Central','version'=>$uiVersion,'status'=>'Desarrollo','statusDetail'=>'En desarrollo, no definitiva',
-    'symbol'=>$base.'brand/isotipo-dark.svg',
+    'productIcon'=>$base.'brand/web-monitor.svg','studioSymbol'=>$base.'brand/isotipo-dark.svg',
     'links'=>[['label'=>'Documentación','url'=>'https://github.com/nicolauroca/nicode-web-monitor/blob/main/docs/README.md','external'=>true]]];
 if($hasConnector)$adminBar['links'][]=['label'=>'Conector','url'=>'index.php?option=com_nicodeconnector'];
 require __DIR__.'/brand/admin-bar.php'; ?>

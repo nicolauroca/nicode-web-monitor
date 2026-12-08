@@ -13,7 +13,7 @@ de migración o conservación de formularios antiguos por ese motivo. El esquema
 de referencia es administrator/sql/install.mysql.utf8.sql. Los SQL históricos de
 updates conservados sirven a fixtures antiguos; no constituyen una promesa de
 migración. Eliminar fixtures históricos cuando se sustituya su cobertura actual.
-La versión actual es 1.1.1-dev.13 y la verificación vigente está en verification.txt.
+La versión actual es 1.1.1-dev.14 y la verificación vigente está en verification.txt.
 
 Invariante del instalador
 Los dos pkg_ tienen su propio script de preflight, incluido expresamente por
@@ -49,6 +49,12 @@ admin-shell.css: ancho útil 100 %, franja de 56 px al ras del inicio de la raí
 nombre/sección y enlaces; menú nativo en móvil. docs/brand/administrator-shell.md
 fija el patrón para futuras extensiones. Cada paquete instala su propia copia;
 no recuperar los heroes altos ni crear dependencias entre propietarios.
+Separar identidad del producto y estudio: a la izquierda, icono propio de Web
+Monitor, nombre y Central/Conector; a la derecha, firma Nicode Studio con isotipo
+original y nombre. Central y Conector comparten tools/brand/products/web-monitor.svg
+por pertenecer al mismo producto. No usar el logo del estudio como icono de producto.
+En móvil se mantiene el isotipo del estudio al extremo derecho con nombre accesible;
+el texto visible de la firma se reserva a escritorio. No añadir enlaces comerciales.
 Norma obligatoria para todos los componentes administrator Nicode Studio: utilizar
 la barra de herramientas nativa de Joomla para navegación principal y acciones
 generales. tools/brand/admin-toolbar.php registra enlaces GET en el toolbar del

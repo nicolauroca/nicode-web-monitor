@@ -1,38 +1,31 @@
-Nicode Web Monitor 1.1.1-dev.13 — verificación vigente
+Nicode Web Monitor 1.1.1-dev.14 — verificación vigente
 
 Fecha: 8 de diciembre de 2026 (Europe/Madrid).
-DESARROLLO previo a beta. Alcance: navegación y acciones en el toolbar nativo.
+DESARROLLO previo a beta. Alcance: identidad de producto y firma del estudio.
 Entorno desechable: Joomla 6.2.0, PHP 8.5.8 Windows, MariaDB 10.4.28,
 HTTPS/CGI local y Chrome. Ambos paquetes instalados en el mismo Joomla.
 No se utiliza la instalación ni las credenciales del propietario.
 
-Alcance y evidencia
-- Instalación de ambos pkg_ finales sobre el laboratorio: correcta.
-- Navegador con JavaScript: 289 comprobaciones; navegación principal en #subhead-container #toolbar,
-  sección actual, alta, opciones y ausencia de menú duplicado dentro del componente.
-  Apertura por teclado del toolbar móvil de Atum. Barra de marca al ancho útil completo,
-  alineada con el inicio de la raíz, altura compacta, menú nativo abierto/cerrado
-  con Enter, enlaces y ausencia de desbordamiento en 1440/390/320 px.
-  Sora y SVG locales, área libre de marca y contraste de texto/acciones/estados.
-  Texto de la toolbar nativa, incluida la sección actual, con contraste mínimo
-  de 4,5:1 en los temas comprobados.
-  Central y Conector claros/oscuros revisados también mediante capturas.
-  Incluye vinculación del Joomla consigo mismo sin DNS, permisos de consulta,
-  navegación por sitio/categoría/herramienta, ayuda contextual, confirmaciones,
-  revocación y límites HTTP. Sin errores JavaScript.
-- Navegador sin JavaScript: 211 comprobaciones; menú de la barra mediante teclado,
-  vinculación local, filtros GET, navegación por herramientas y revocación con
-  confirmación en servidor. Sin desbordamiento en los tres anchos comprobados.
-- backup_roles_http: 34 comprobaciones con cuentas Joomla de lector/operador;
-  navegación nativa disponible, Mantenimiento solo con permiso y Alta/Opciones
-  ausentes sin autorización. Conserva pruebas de CSRF, confirmación y reconciliación.
-  backup_admin_http: 45 comprobaciones de formularios/permisos reales en Joomla.
-- inventory_view.php: 8 comprobaciones sobre las plantillas del ZIP construido;
+Alcance de las comprobaciones
+- Instalación de ambos pkg_ sobre el laboratorio.
+- Navegador con JavaScript: 305 comprobaciones, incluyendo estados de conexión,
+  Central y Conector claros/oscuros y navegación por sitio/herramienta. Sin errores JS.
+- Navegador sin JavaScript: 69 comprobaciones de la franja, ambos iconos, menú
+  por teclado, vinculación local, formularios y revocación. Este recorrido no
+  repite el fixture ampliado de estados del Central ni el tema oscuro.
+- Icono propio local de Web Monitor en la identidad izquierda y firma Nicode
+  Studio al extremo derecho, con el SVG corporativo original y su área libre.
+  Verificación en 1440/390/320 px, franja de 56 px al ancho útil completo,
+  sin desbordamiento al abrir el menú con teclado. Recursos y Sora locales.
+- Navegación nativa, secciones por sitio, herramientas, contraste 4,5:1 de texto,
+  formularios y confirmaciones, conexión local del Joomla consigo mismo y revocación.
+- inventory_view.php: 8 comprobaciones sobre las plantillas construidas;
   categorías aisladas, escape del inventario y valores desconocidos explícitos.
-- Sintaxis de 142 PHP del producto/fixtures y admin-bar.php/admin-toolbar.php, 11 XML,
-  31 Python y 3 JavaScript. Enlaces locales de docs y git diff --check.
+- Sintaxis de 142 PHP del producto/fixtures y admin-bar.php, 11 XML, 31 Python
+  y 3 JavaScript. Enlaces locales de docs y git diff --check.
 - Siete ZIP reproducibles LF/CRLF, incluidos archivos compartidos exactos en
-  ambos componentes anidados en pkg_, SVG y fuente binaria sin alteraciones.
+  ambos componentes anidados en pkg_, icono propio y símbolo corporativo por
+  separado, y fuente binaria sin alteraciones.
 
 Control del laboratorio
 browser_fixture.php utiliza un catálogo sintético con fechas actuales solo para
@@ -40,18 +33,14 @@ sus observaciones y restaura el valor previo al limpiar. No consulta proveedores
 ni cambia las fechas del catálogo oficial distribuido. Los reemplazos del fixture
 HTTPS/DNS se retiran al terminar. Credenciales, instalaciones, diarios y capturas
 de laboratorio permanecen fuera de Git.
-Los grupos de prueba de roles reciben visibilidad de los módulos nativos mediante
-sus niveles de acceso. Al limpiar se retiran esos grupos de los niveles; no se
-conceden permisos de Manager ni se modifican los permisos reales de los paquetes.
 
 Límites
-La barra utiliza el ancho interior que entrega la plantilla Joomla; respeta sus
-márgenes, menú y cabecera global. Se verifica Atum, sin afirmar compatibilidad
-visual universal con plantillas administrativas de terceros. Permanece en el
-flujo normal de la página, al inicio del componente.
-La posición, despliegue móvil, colores y comportamiento del toolbar corresponden
-a Joomla. El título de producto sigue en la franja corporativa, una sola vez.
+La franja utiliza el ancho interior que entrega la plantilla Joomla y mantiene
+el título de producto una sola vez. La barra de herramientas y su adaptación
+corresponden a Joomla. Se verifica Atum, sin afirmar compatibilidad visual universal
+con plantillas administrativas de terceros ni una auditoría WCAG integral.
 No se han ejecutado actualizaciones reales de core/extensiones ni restauraciones
-para esta revisión visual. Tampoco una matriz completa de hostings/PHP/bases o
-una auditoría de seguridad independiente. La evidencia histórica queda en Git;
-cambiar versiones de otros fixtures no implica haberlos ejecutado esta vez.
+para esta revisión visual, ni repetido las pruebas específicas de roles o de
+proveedores. Tampoco una matriz completa de hostings/PHP/bases o una auditoría de
+seguridad independiente. La evidencia histórica queda en Git; cambiar versiones
+de otros fixtures no implica haberlos ejecutado esta vez.

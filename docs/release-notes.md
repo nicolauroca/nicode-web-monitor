@@ -1,32 +1,28 @@
-# Nicode Web Monitor 1.1.1-dev.13 — Desarrollo
+# Nicode Web Monitor 1.1.1-dev.14 — Desarrollo
 
 **Prerelease de desarrollo. No es una versión definitiva, estable ni una beta final.**
 
-La navegación principal utiliza ahora la barra de herramientas nativa de Joomla,
-por encima de la franja compacta de Nicode Studio.
+La franja común separa ahora la identidad de Web Monitor de la firma del estudio.
 
-- Central: Sitios, Comprobaciones, Mantenimiento, Añadir sitio y Opciones, según
-  los permisos de la cuenta. Se retira el menú principal del interior del componente.
-- Conector: Conexión, Permisos de consulta y Opciones. El acceso a permisos abre
-  el bloque local y no guarda ni envía cambios.
-- La sección actual se identifica con aria-current y estilo nativo activo, en
-  negrita y subrayado. Las fichas de sitios mantienen Sitios como sección principal.
-- Joomla gestiona posición, temas y presentación móvil del toolbar. El título
-  del producto permanece en la franja corporativa, sin duplicarlo en otra cabecera.
-- Las pestañas por sitio, migas, filtros y acciones con avisos/confirmaciones
-  permanecen dentro del componente. La franja corporativa conserva identidad,
-  documentación y enlace al otro componente.
-- Norma obligatoria para futuras extensiones en
-  [docs/brand/administrator-shell.md](https://github.com/nicolauroca/nicode-web-monitor/blob/main/docs/brand/administrator-shell.md),
-  con integración compartida y copias independientes en cada paquete.
+- Izquierda: icono propio de Web Monitor (monitor con señal), nombre y sección.
+  Central y Conector comparten el icono porque forman parte del mismo producto.
+- Extremo derecho: firma Nicode Studio con su isotipo original y nombre, sin
+  sustituir el icono del producto ni añadir enlaces comerciales.
+- En móvil se mantiene el símbolo del estudio con nombre accesible y se oculta
+  la etiqueta visual de la firma. Los enlaces siguen en el menú compacto.
+- Se conservan la altura de 56 px, ancho completo y navegación principal en la
+  barra nativa de Joomla. Los recursos se sirven desde la propia instalación.
+- Norma reutilizable actualizada en
+  [docs/brand/administrator-shell.md](https://github.com/nicolauroca/nicode-web-monitor/blob/main/docs/brand/administrator-shell.md).
+  Cada paquete conserva su propia copia de los recursos.
 
-Se conservan el ancho completo, conexión, autoseguimiento, políticas de consulta,
-credenciales independientes y confirmaciones de mantenimiento.
+Esta entrega cambia presentación y recursos. Conexión, autoseguimiento, permisos,
+credenciales independientes y confirmaciones de mantenimiento conservan su comportamiento.
 
 ## Instalar
 
-En Central: **pkg_nicodemonitor-1.1.1-dev.13.zip**.
-En cada sitio: **pkg_nicodeconnector-1.1.1-dev.13.zip**.
+En Central: **pkg_nicodemonitor-1.1.1-dev.14.zip**.
+En cada sitio: **pkg_nicodeconnector-1.1.1-dev.14.zip**.
 Si Central también se supervisa, instalar ambos en ese Joomla. Actualizar los dos
 paquetes completos, sin desinstalar ni borrar tablas. «Source code» no es instalable.
 

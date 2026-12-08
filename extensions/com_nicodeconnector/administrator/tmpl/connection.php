@@ -39,7 +39,7 @@ $icons=[
     'chevron'=>'<path d="m9 5 7 7-7 7"/>',
 ];
 $icon=static fn($name)=>'<svg class="nwm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'.$icons[$name].'</svg>';
-$uiVersion='1.1.1-dev.13';
+$uiVersion='1.1.1-dev.14';
 $document=$this->app->getDocument();
 $sharingOpen=$this->input->getBool('sharing');
 $adminToolbar=['title'=>'Nicode Web Monitor — Conector','links'=>[
@@ -58,7 +58,7 @@ $assets->registerAndUseScript('nwm.connector',$assetRoot.'connector.js',['versio
 <div class="nicode-admin nwm-connector" data-connection-state="<?= $escape($visualState) ?>">
     <?php
     $adminBar=['product'=>'Nicode Web Monitor','section'=>'Conector','version'=>$uiVersion,'status'=>'Desarrollo','statusDetail'=>'En desarrollo, no definitiva',
-        'symbol'=>$assetRoot.'brand/isotipo-dark.svg',
+        'productIcon'=>$assetRoot.'brand/web-monitor.svg','studioSymbol'=>$assetRoot.'brand/isotipo-dark.svg',
         'links'=>[['label'=>'Documentación','url'=>'https://github.com/nicolauroca/nicode-web-monitor/blob/main/docs/README.md','external'=>true]]];
     if($hasCentral)$adminBar['links'][]=['label'=>'Central','url'=>'index.php?option=com_nicodewebmonitor'];
     require __DIR__.'/brand/admin-bar.php'; ?>

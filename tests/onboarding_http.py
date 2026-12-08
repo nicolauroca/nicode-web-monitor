@@ -120,7 +120,8 @@ def check_brand(page,selector):
     page.evaluate('document.fonts.ready')
     root=page.locator(selector)
     check(root.evaluate("e=>getComputedStyle(e).fontFamily.includes('Nicode Sora')") and page.evaluate("[...document.fonts].some(f=>f.family.includes('Nicode Sora')&&f.status==='loaded')"),selector+': bundled Sora is actually loaded')
-    check(root.locator('.nicode-adminbar-symbol').evaluate("e=>e.complete&&e.naturalWidth>0&&e.alt==='Nicode Studio'&&new URL(e.src).origin===location.origin&&e.parentElement.getBoundingClientRect().width>=e.getBoundingClientRect().width*1.5"),selector+': original local symbol has its clear space')
+    check(root.locator('.nicode-adminbar-studio-symbol').evaluate("e=>e.complete&&e.naturalWidth>0&&e.alt==='Nicode Studio'&&new URL(e.src).origin===location.origin&&e.parentElement.getBoundingClientRect().width>=e.getBoundingClientRect().width*1.5"),selector+': original studio symbol stays local with clear space')
+    check(root.locator('.nicode-adminbar-symbol').evaluate("e=>e.complete&&e.naturalWidth>0&&e.alt===''&&new URL(e.src).origin===location.origin&&e.src.endsWith('/web-monitor.svg')"),selector+': product uses its own local icon')
     pairs=root.evaluate('''e=>{
         const s=getComputedStyle(e), c=document.createElement('canvas').getContext('2d');
         const lum=name=>{c.clearRect(0,0,1,1);c.fillStyle=s.getPropertyValue(name).trim();c.fillRect(0,0,1,1);const v=[...c.getImageData(0,0,1,1).data].slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return v[0]*.2126+v[1]*.7152+v[2]*.0722};
@@ -139,6 +140,7 @@ def check_brand(page,selector):
     for width in [1440,390,320]:
         page.set_viewport_size({'width':width,'height':1000})
         check(root.evaluate('''e=>{const p=e.parentElement,s=getComputedStyle(p),b=e.getBoundingClientRect(),h=e.querySelector('.nicode-adminbar').getBoundingClientRect();return Math.abs(b.width-(p.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)))<=2&&Math.abs(h.width-b.width)<=1&&Math.abs(h.left-b.left)<=1&&Math.abs(h.top-b.top)<=1&&h.height>=44&&h.height<=60}'''),selector+f': {width} full-width shell has one compact flush top bar')
+        check(root.locator('.nicode-adminbar').evaluate("e=>{const b=e.getBoundingClientRect(),p=e.querySelector('.nicode-adminbar-symbol').getBoundingClientRect(),s=e.querySelector('.nicode-adminbar-studio').getBoundingClientRect();return p.left<s.left&&Math.abs(b.right-s.right)<=21&&e.querySelectorAll('img[alt=\"Nicode Studio\"]').length===1}"),selector+f': {width} product stays left and Studio signature stays at the right edge')
         menu=root.locator('.nicode-adminbar-menu')
         if width<=1100:
             summary=menu.locator('summary');summary.focus();summary.press('Enter')

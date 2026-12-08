@@ -15,18 +15,26 @@ extensiones de Nicode Studio. Complementa el [manual de marca](MANUAL-NICODE-STU
   no tiene ancho máximo, margen superior, relleno ni borde exterior.
 - La barra es el primer elemento, pegada al borde superior de esa raíz y ocupa
   todo su ancho. **56 px de altura**, una sola línea, sin portada ni eslogan.
-- Isotipo Enlace v6 de 24 px, con 6 px libres por lado dentro de una caja de
-  36 px. No se modifica el SVG ni se añade un círculo decorativo.
-- A continuación: nombre del producto y sección, separados de forma discreta.
+- A la izquierda: **icono propio del producto** de 24 px, seguido de su nombre
+  y sección. En Web Monitor es un monitor con señal, compartido por Central y
+  Conector; sus funciones se distinguen mediante el texto de sección.
   Un único h1 en la franja identifica ambos para lectores de pantalla. No repetir
   otro título de producto en la cabecera global de Joomla: el nombre completo ya
   está aquí y en el título del documento, también en móvil y sin JavaScript.
-- A la derecha: versión/estado y enlaces útiles. El estado no está fijado en la
+- En el extremo derecho: **firma Nicode Studio**, separada de la identidad del
+  producto, con el isotipo Enlace v6 original y etiqueta textual «Nicode Studio».
+  El isotipo mide 24 px, con 6 px libres por lado dentro de una caja de 36 px.
+  No se modifica el SVG ni se reconstruye el logotipo con texto. La etiqueta
+  identifica al estudio y no constituye una nueva versión de su logotipo.
+- Entre ambas identidades: versión/estado y enlaces útiles. El estado no está fijado en la
   plantilla: cada producto indica su situación real. Web Monitor sigue en desarrollo.
 - Hasta 1100 px de viewport, versión y enlaces pasan a un menú nativo desplegable,
   manejable con teclado y sin JavaScript. No se crean varias filas de cabecera.
   En anchos estrechos puede acortarse visualmente el nombre con puntos suspensivos;
   el menú y el nombre accesible conservan el texto completo. La sección sigue visible.
+  La firma conserva el isotipo al extremo derecho; su etiqueta visible se oculta,
+  manteniendo alt y título «Nicode Studio». El menú queda anclado a la barra para
+  no desbordarse al tener la firma a su derecha. La franja sigue midiendo 56 px.
 - El contenido empieza debajo, con 24 px de relleno; 16 px en móvil. Migas,
   pestañas por sitio, filtros y acciones con avisos/confirmaciones permanecen aquí.
 
@@ -48,6 +56,10 @@ temas. Los enlaces son visibles y subrayados; los externos abren otra pestaña c
 enlaces en su toolbar mediante las APIs de Joomla; no imprime una barra alternativa.
 `tools/brand/admin-shell.css` define el contenedor, la barra y su menú adaptable.
 `tools/brand/brand.css` aporta la fuente y tokens para `.nicode-admin`.
+`tools/brand/products/web-monitor.svg` es el icono del producto, autorizado por
+esta petición del propietario. No forma parte de los originales corporativos de
+`tools/brand/logos` ni se incorpora a su manifiesto de procedencia. Es identidad
+de producto, no un indicador de estado ni una nueva marca comercial.
 
 El build incluye estos archivos en `administrator/tmpl/brand/` de **cada componente**.
 Cada paquete es propietario de su copia instalada: desinstalar uno no quita la
@@ -77,7 +89,8 @@ require __DIR__.'/brand/admin-toolbar.php';
         'version' => $versionReal,
         'status' => $estadoReal,
         'statusDetail' => $explicacionBreveDelEstado,
-        'symbol' => $urlLocalDelIsotipoParaFondoOscuro,
+        'productIcon' => $urlLocalDelIconoDelProducto,
+        'studioSymbol' => $urlLocalDelIsotipoDelEstudioParaFondoOscuro,
         'links' => $enlacesDelProducto,
     ];
     require __DIR__.'/brand/admin-bar.php';
@@ -114,7 +127,8 @@ el bloque sin guardar. Las pestañas y migas internas permiten bajar/subir de ni
 ## Comprobación para nuevas extensiones
 
 Verificar 100 % del ancho de su contenedor, alineación superior, 56 px de altura,
-área libre del isotipo, nombres largos, foco, apertura/cierre del menú por teclado,
+icono del producto a la izquierda, firma del estudio al extremo derecho y área
+libre de su isotipo, nombres largos, foco, apertura/cierre del menú por teclado,
 enlaces externos y temas claro/oscuro. Probar 1440, 390 y 320 px y sin JavaScript.
 Comprobar el toolbar real de Joomla, su sección actual, sus permisos y que no
 quede otro menú principal dentro del componente. Probar navegación por teclado

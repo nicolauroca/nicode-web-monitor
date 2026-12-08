@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.13 — pruebas
+Nicode Web Monitor 1.1.1-dev.14 — pruebas
 
 Reglas
 Usar un Joomla desechable, base vacía/controlada y directorios privados nuevos.
@@ -194,6 +194,12 @@ normal/hover y estados. --design-states incluye el Conector oscuro;
 fuente nativa. build_reproducible.py comprueba fuentes binarias y SVG dentro de
 ambos componentes anidados en pkg_, también al variar finales LF/CRLF.
 Incluye admin-toolbar.php exacto en las dos copias independientes.
+El icono propio web-monitor.svg debe cargarse junto al nombre de producto a la
+izquierda; la firma Nicode Studio utiliza su SVG original, con área libre, en el
+extremo derecho. Se comprueba su separación en 1440/390/320 px, también al abrir
+el menú. El icono de producto es decorativo junto al título accesible; el símbolo
+del estudio conserva alt y título aunque en móvil se oculte su etiqueta visual.
+build_reproducible.py comprueba ambos SVG por separado en los dos pkg_.
 Comprueba también ancho completo de raíz/barra, borde superior al ras, altura
 entre 44 y 60 px (diseño de 56), menú nativo con Enter y ausencia de desbordamiento
 en 1440/390/320 px. Las capturas de barra se recortan para revisar la composición.

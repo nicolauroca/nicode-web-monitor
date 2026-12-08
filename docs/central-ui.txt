@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.13 — navegación del Central
+Nicode Web Monitor 1.1.1-dev.14 — navegación del Central
 
 Organización
 La entrada muestra exclusivamente el directorio de sitios. Ocupa todo el ancho
@@ -64,6 +64,9 @@ Raíz al 100 % del ancho útil de Joomla, sin límite de ancho ni margen exterio
 Barra común Nicode Studio de 56 px, al ras del inicio del componente: identidad,
 versión/estado y enlaces a documentación y Conector según ACL. En móvil estos
 enlaces pasan a un menú nativo de teclado, sin añadir filas a la barra.
+El icono propio de Web Monitor y el nombre están a la izquierda; la firma Nicode
+Studio, con su isotipo original, al extremo derecho. En móvil mantiene el símbolo
+con nombre accesible y oculta únicamente el texto visible de la firma.
 Añadir sitio y Opciones están en el toolbar nativo; el contenido tiene relleno interior
 de 24 px (16 px en móvil). Patrón: brand/administrator-shell.md.
 Estado escrito además de color, foco visible, tema oscuro y movimiento reducido.

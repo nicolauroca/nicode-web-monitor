@@ -1,6 +1,6 @@
 # Documentación vigente — Nicode Web Monitor
 
-Versión de desarrollo: **1.1.1-dev.13**. No es una beta final ni una versión de
+Versión de desarrollo: **1.1.1-dev.14**. No es una beta final ni una versión de
 producción. La compatibilidad con anteriores versiones de desarrollo no forma
 parte del contrato actual.
 
@@ -8,7 +8,7 @@ parte del contrato actual.
   temporal y la combinación de central y sitio supervisado en un mismo Joomla.
 - [Arquitectura](architecture.txt): responsabilidades, paquetes, datos y permisos.
 - [Marca y aplicación visual](brand/README.md): manual Nicode Studio, recursos originales y reglas del producto.
-- [Administración común](brand/administrator-shell.md): toolbar nativo obligatorio, ancho completo y franja compacta reutilizable.
+- [Administración común](brand/administrator-shell.md): toolbar nativo, ancho completo e identidades separadas de producto y estudio.
 - [Interfaz del Central](central-ui.txt): organización, estados, inventario y mantenimiento.
 - [Interfaz del Conector](connector-ui.txt): diseño, estados, accesibilidad y límites.
 - [Prioridades y diagnóstico](site-health.txt): semáforos, referencias, criterios y tiempo de consulta.

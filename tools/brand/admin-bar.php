@@ -9,7 +9,7 @@ $barStatusDetail=$adminBar['statusDetail']??$barStatus;
 ?>
 <header class="nicode-adminbar" aria-label="<?= $barEscape($barTitle) ?>">
     <div class="nicode-adminbar-identity">
-        <span class="nicode-adminbar-mark"><img class="nicode-adminbar-symbol" src="<?= $barEscape($adminBar['symbol']) ?>" alt="Nicode Studio" width="24" height="24"></span>
+        <span class="nicode-adminbar-mark"><img class="nicode-adminbar-symbol" src="<?= $barEscape($adminBar['productIcon']) ?>" alt="" width="24" height="24"></span>
         <h1 class="nicode-adminbar-heading" aria-label="<?= $barEscape($barTitle) ?>"><span class="nicode-adminbar-product" title="<?= $barEscape($adminBar['product']) ?>"><?= $barEscape($adminBar['product']) ?></span><span class="nicode-adminbar-section"><?= $barEscape($adminBar['section']) ?></span></h1>
     </div>
     <span class="nicode-adminbar-version"><?= $barEscape($adminBar['version']) ?><?php if($barStatus!==''): ?> <span>· <?= $barEscape($barStatus) ?></span><?php endif; ?></span>
@@ -20,4 +20,5 @@ $barStatusDetail=$adminBar['statusDetail']??$barStatus;
             <nav aria-label="Enlaces del producto"><?php foreach($adminBar['links'] as $barLink): ?><a href="<?= $barEscape($barLink['url']) ?>"<?= !empty($barLink['external'])?' target="_blank" rel="noopener noreferrer"':'' ?>><?= $barEscape($barLink['label']) ?></a><?php endforeach; ?></nav>
         </div>
     </details>
+    <span class="nicode-adminbar-studio" title="Nicode Studio"><span class="nicode-adminbar-studio-mark"><img class="nicode-adminbar-studio-symbol" src="<?= $barEscape($adminBar['studioSymbol']) ?>" alt="Nicode Studio" width="24" height="24"></span><span class="nicode-adminbar-studio-name" aria-hidden="true">Nicode Studio</span></span>
 </header>

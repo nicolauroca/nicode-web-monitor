@@ -41,6 +41,7 @@ with tempfile.TemporaryDirectory(prefix='nwm-build-') as tmp:
                         if name.endswith(('com_nicodeconnector.zip','com_nicodewebmonitor.zip')):
                             assert child.read('administrator/tmpl/brand/Sora-variable.woff2')==(repo/'tools/brand/fuentes/Sora-variable.woff2').read_bytes()
                             assert child.read('administrator/tmpl/brand/isotipo-dark.svg')==(repo/'tools/brand/logos/isotipo-dark.svg').read_bytes().replace(b'\r\n',b'\n')
+                            assert child.read('administrator/tmpl/brand/web-monitor.svg')==(repo/'tools/brand/products/web-monitor.svg').read_bytes().replace(b'\r\n',b'\n')
                             assert child.read('administrator/tmpl/brand/admin-bar.php')==(repo/'tools/brand/admin-bar.php').read_bytes().replace(b'\r\n',b'\n')
                             assert child.read('administrator/tmpl/brand/admin-shell.css')==(repo/'tools/brand/admin-shell.css').read_bytes().replace(b'\r\n',b'\n')
                             assert child.read('administrator/tmpl/brand/admin-toolbar.php')==(repo/'tools/brand/admin-toolbar.php').read_bytes().replace(b'\r\n',b'\n')

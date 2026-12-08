@@ -21,11 +21,13 @@ ni autorizan envíos o publicaciones por sí mismos.
   visible por teclado. El violeta identifica acciones, no éxito o error.
 - Cabecera `#1C0D29`, texto blanco y secundario `#DDD0E8`. El acento sobre
   oscuro es `#C495FF`, con texto de botón `#241034`.
-- Isotipo original Enlace v6 para fondo oscuro, sin filtro, deformación o
-  contenedor decorativo. 24 px en la barra común, con área libre
-  mínima de 25 % del ancho por lado. Alt «Nicode Studio».
-- Los iconos funcionales conservan la familia de trazo existente. El isotipo
-  identifica el producto en la cabecera; no sustituye los iconos de estado.
+- A la izquierda de la barra: icono propio de Web Monitor (monitor con señal),
+  nombre y Central/Conector. Ambas funciones comparten el mismo icono de producto.
+- A la derecha: isotipo original Enlace v6 y etiqueta «Nicode Studio», sin filtro,
+  deformación o contenedor decorativo. Isotipo de 24 px y área libre mínima de
+  25 % por lado. En móvil se oculta la etiqueta, con alt y título accesibles.
+- Los iconos funcionales conservan la familia de trazo existente. La firma del
+  estudio y el icono del producto tienen funciones distintas; ninguno indica estado.
 - Éxito, aviso y error mantienen verde, ámbar y rojo, acompañados de texto/icono.
   No se añade ningún enlace comercial, eslogan o atribución promocional.
 
@@ -51,7 +53,9 @@ manual solo como referencia: su `:root` no se carga en Joomla.
 `tools/build.py` incluye únicamente los recursos utilizados, con una copia
 independiente en `administrator/tmpl/brand/` de cada componente, junto con
 `admin-bar.php`, `admin-toolbar.php`, `admin-shell.css`, `Sora-variable.woff2`, `OFL-Sora.txt` e
-`isotipo-dark.svg`. `provenance.json`
+`isotipo-dark.svg` y `web-monitor.svg`. El icono de producto procede de
+`tools/brand/products/web-monitor.svg`, aprobado por esta petición del propietario.
+Los originales corporativos permanecen intactos. `provenance.json`
 registra la procedencia y los hashes de los recursos originales importados.
 La licencia OFL de la fuente se distribuye dentro de ambos paquetes.
 

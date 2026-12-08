@@ -2,6 +2,23 @@
 require_once __DIR__.'/inventory_fixture.php';
 /** Untrusted inventory must remain plain text; unavailable values stay explicit. */
 define('_JEXEC', 1);
+$package=realpath(__DIR__.'/../dist/com_nicodewebmonitor-1.1.1-dev.12.zip');
+if(!$package)throw new RuntimeException('Run python tools/build.py before view checks');
+$templateRoot=sys_get_temp_dir().'/nwm-inventory-view-'.bin2hex(random_bytes(8));
+mkdir($templateRoot,0700);$viewFiles=[];$viewDirectories=[$templateRoot];
+register_shutdown_function(static function()use(&$viewFiles,&$viewDirectories){
+    foreach(array_reverse($viewFiles) as $path)if(is_file($path))unlink($path);
+    foreach(array_reverse($viewDirectories) as $path)if(is_dir($path))rmdir($path);
+});
+$zip=new ZipArchive();if($zip->open($package)!==true)throw new RuntimeException('Cannot open current component package');
+for($index=0;$index<$zip->numFiles;$index++){
+    $name=$zip->getNameIndex($index);$prefix='administrator/tmpl/';
+    if(!str_starts_with($name,$prefix)||str_contains($name,'..')||str_contains($name,'\\'))continue;
+    $path=$templateRoot.'/'.substr($name,strlen($prefix));
+    if(!is_dir(dirname($path))){mkdir(dirname($path),0700,true);$viewDirectories[]=dirname($path);}
+    file_put_contents($path,$zip->getFromIndex($index));$viewFiles[]=$path;
+}
+$zip->close();
 $user=new class { public function authorise($action, $component) { return false; } };
 $sites=[['id'=>1,'label'=>'View fixture','base_url'=>'https://example.invalid','check_state'=>'recent_partial']]; $inspectedId=1;
 $inspection=['ok'=>true, 'received_at'=>'2026-10-10T14:00:01Z', 'inventory'=>[
@@ -19,10 +36,10 @@ $inspection=['ok'=>true, 'received_at'=>'2026-10-10T14:00:01Z', 'inventory'=>[
     ],
 ]];
 function renderInventory(): string {
-    global $user, $sites, $inspectedId, $inspection;
+    global $user, $sites, $inspectedId, $inspection, $templateRoot;
     $viewSection='inventory';$viewCategory='extensions';
     $canUpdate=false; $canCoreUpdate=false; $canBackup=false;
-    ob_start(); require dirname(__DIR__).'/extensions/com_nicodewebmonitor/administrator/tmpl/registry.php'; return ob_get_clean();
+    ob_start(); require $templateRoot.'/registry.php'; return ob_get_clean();
 }
 set_error_handler(static function($severity,$message) { throw new ErrorException($message,0,$severity); });
 $html=renderInventory();

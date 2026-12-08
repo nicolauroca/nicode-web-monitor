@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.11 — interfaz del Conector
+Nicode Web Monitor 1.1.1-dev.12 — interfaz del Conector
 
 Diseño vigente
 Presentación del componente Conector: connection.php, sharing.php, connector.css
@@ -9,7 +9,13 @@ ampliado en inventory-and-sharing.txt. Ambos paquetes llevan una versión cohere
 La marca sigue siendo Nicode Web Monitor; Central y Conector son sus dos funciones.
 
 Jerarquía visual
-Cabecera común de producto, identificación del sitio y aviso visible de desarrollo.
+Raíz al 100 % del ancho útil de Joomla, sin límite de ancho ni margen exterior.
+Barra común Nicode Studio de 56 px, al ras del inicio: producto, Conector,
+versión/estado y enlaces a documentación y Central según ACL. En móvil los enlaces
+y la versión pasan a un menú nativo de teclado, también sin JavaScript.
+El contenido queda debajo, con relleno de 24 px (16 px en móvil).
+Patrón reutilizable y fuentes canónicas: brand/administrator-shell.md.
+Identificación del sitio y estado de desarrollo accesibles desde la barra.
 Contenido principal a la izquierda y ayuda contextual/alcance a la derecha, apilados
 en móvil. Marca Nicode Studio 1.0: Sora local, violeta de acción y superficies neutras,
 isotipo original y estados semánticos separados. brand/README.md recoge los tokens,

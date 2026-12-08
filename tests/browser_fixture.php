@@ -24,6 +24,22 @@ require_once __DIR__.'/inventory_fixture.php';
 
 $action = $argv[3] ?? '';
 if (!in_array($action, ['seed', 'clean'], true)) { exit(2); }
+$componentWhere="type='component' AND element='com_nicodewebmonitor'";
+$params=json_decode($db->setQuery('SELECT params FROM #__extensions WHERE '.$componentWhere)->loadResult(),true)??[];
+// Test observations need a deterministic fresh catalogue; never refresh providers
+// or redate the shipped catalogue. Restore only this field on clean/reseed.
+if(isset($params['_nwm_browser_catalog_backup'])){
+    $prior=$params['_nwm_browser_catalog_backup'];
+    if($prior['present'])$params['release_references']=$prior['value'];else unset($params['release_references']);
+    unset($params['_nwm_browser_catalog_backup']);
+}
+if($action==='seed'){
+    $params['_nwm_browser_catalog_backup']=['present'=>array_key_exists('release_references',$params),'value'=>$params['release_references']??null];
+    $catalog=\Nicode\Component\NicodeWebMonitor\Administrator\Service\ReleaseCatalog::seed();
+    foreach(['php','joomla'] as $product)$catalog[$product]['checked_at']=time();
+    $params['release_references']=$catalog;
+}
+$db->setQuery('UPDATE #__extensions SET params='.$db->quote(json_encode($params,JSON_THROW_ON_ERROR)).' WHERE '.$componentWhere)->execute();
 $adminId = (int) $db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult();
 $registry = new SiteRegistry($db, new CredentialVault($app->get('secret')), new User($adminId));
 $prefix = 'NWM browser fixture ';

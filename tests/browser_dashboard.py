@@ -45,7 +45,7 @@ def exercise_dashboard(page, central, output, check, javascript=True):
         page.evaluate('scrollTo(0,0)');page.screenshot(path=str(output/f'central-directory-{width}.png'),full_page=True)
         page.get_by_role('link',name='Entrar en NWM browser fixture recovered',exact=True).click();page.wait_for_load_state('networkidle')
         check(page.locator('[data-nwm-site],#nwm-add-site,#nwm-monitoring').count()==0,f'{width}: entering a site replaces the directory')
-        check(page.locator('.nwm-brand-symbol').evaluate("e=>e.getBoundingClientRect().width>=24&&e.parentElement.getBoundingClientRect().width>=e.getBoundingClientRect().width*1.5"),f'{width}: compact site header preserves original symbol clear space')
+        check(page.locator('.nicode-adminbar-symbol').evaluate("e=>e.getBoundingClientRect().width>=24&&e.parentElement.getBoundingClientRect().width>=e.getBoundingClientRect().width*1.5"),f'{width}: compact site header preserves original symbol clear space')
         check(page.get_by_role('heading',name='NWM browser fixture recovered',exact=True).is_visible(),f'{width}: selected site identified')
         check(page.get_by_text('NWM browser fixture failed',exact=True).count()==0,f'{width}: other site identities absent')
         page.screenshot(path=str(output/f'site-overview-{width}.png'),full_page=True)

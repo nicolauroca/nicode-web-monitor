@@ -10,6 +10,9 @@ Read `docs/README.md` and `docs/development-context.txt` before making changes.
   and the two package owners independent. Exercise self-monitoring in tests.
 - End users install the `pkg_` archives and connect from the component UI; UUIDs,
   inventory hashes, IP selection and task parameters are implementation details.
+- Administrator components use the full available width and the shared compact
+  Nicode Studio bar. Follow `docs/brand/administrator-shell.md`; keep its canonical
+  sources in `tools/brand` and install independent copies in each component.
 - Preserve HTTPS verification, validated/pinned public destinations, separate
   maintenance permissions and credentials, explicit maintenance confirmation,
   and reconciliation of uncertain effects.

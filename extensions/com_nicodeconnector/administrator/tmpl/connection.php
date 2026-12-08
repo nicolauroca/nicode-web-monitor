@@ -39,24 +39,22 @@ $icons=[
     'chevron'=>'<path d="m9 5 7 7-7 7"/>',
 ];
 $icon=static fn($name)=>'<svg class="nwm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'.$icons[$name].'</svg>';
-$uiVersion='1.1.1-dev.11';
+$uiVersion='1.1.1-dev.12';
 $assets=$this->app->getDocument()->getWebAssetManager();
 $assetRoot=Uri::root().'administrator/components/com_nicodeconnector/tmpl/';
 $assets->registerAndUseStyle('nwm.connector.brand',$assetRoot.'brand/brand.css',['version'=>$uiVersion]);
 $assets->registerAndUseStyle('nwm.connector',$assetRoot.'connector.css',['version'=>$uiVersion]);
+$assets->registerAndUseStyle('nwm.connector.shell',$assetRoot.'brand/admin-shell.css',['version'=>$uiVersion],[],['nwm.connector']);
 $assets->registerAndUseScript('nwm.connector',$assetRoot.'connector.js',['version'=>$uiVersion],['defer'=>true]);
 ?>
-<div class="nwm-connector" data-connection-state="<?= $escape($visualState) ?>">
-    <header class="nwm-header">
-        <div class="nwm-brand-mark"><img class="nwm-brand-symbol" src="<?= $escape($assetRoot.'brand/isotipo-dark.svg') ?>" alt="Nicode Studio" width="40" height="40"></div>
-        <div class="nwm-header-copy">
-            <p class="nwm-eyebrow">Nicode Web Monitor</p>
-            <h1 aria-label="Nicode Web Monitor — Conector">Conector</h1>
-            <p>La conexión de este Joomla con tu panel central.</p>
-        </div>
-        <div class="nwm-release"><span class="nwm-release-label"><span></span>En desarrollo</span><span><?= $escape($uiVersion) ?> · No definitiva</span></div>
-    </header>
-
+<div class="nicode-admin nwm-connector" data-connection-state="<?= $escape($visualState) ?>">
+    <?php
+    $adminBar=['product'=>'Nicode Web Monitor','section'=>'Conector','version'=>$uiVersion,'status'=>'Desarrollo','statusDetail'=>'En desarrollo, no definitiva',
+        'symbol'=>$assetRoot.'brand/isotipo-dark.svg',
+        'links'=>[['label'=>'Documentación','url'=>'https://github.com/nicolauroca/nicode-web-monitor/blob/main/docs/README.md','external'=>true]]];
+    if($hasCentral)$adminBar['links'][]=['label'=>'Central','url'=>'index.php?option=com_nicodewebmonitor'];
+    require __DIR__.'/brand/admin-bar.php'; ?>
+    <div class="nicode-admin-body">
     <div class="nwm-page-context"><span><?= $icon('server') ?>Este sitio</span><strong><?= $escape($localLabel) ?></strong></div>
 
     <div class="nwm-layout">
@@ -143,4 +141,5 @@ $assets->registerAndUseScript('nwm.connector',$assetRoot.'connector.js',['versio
     </div>
 
     <details class="nwm-advanced"><summary><?= $icon('settings') ?><span>Copias y actualizaciones <span class="nwm-advanced-label">Avanzado</span></span><?= $icon('chevron') ?></summary><div><p>Estas funciones experimentales necesitan una preparación y permisos independientes. No se activan al vincular el inventario.</p><?php if ($canAdmin && $user->authorise('core.manage','com_plugins')): ?><a class="nwm-link" href="index.php?option=com_plugins&amp;view=plugins&amp;filter[search]=Nicode">Abrir configuración avanzada<?= $icon('arrow') ?></a><?php else: ?><p>Un administrador puede gestionar estas funciones.</p><?php endif; ?></div></details>
+</div>
 </div>

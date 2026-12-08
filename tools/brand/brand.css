@@ -8,7 +8,7 @@
     font-weight: 100 800;
     font-display: swap;
 }
-.nwm-central, .nwm-connector {
+.nicode-admin, .nwm-central, .nwm-connector {
     --nicode-paper: #fff;
     --nicode-surface: #f5f3f8;
     --nicode-ink: #201429;
@@ -48,6 +48,7 @@
     font-family: "Nicode Sora", Arial, Helvetica, sans-serif;
     font-synthesis: none;
 }
+[data-bs-theme="dark"] .nicode-admin,
 [data-bs-theme="dark"] .nwm-central,
 [data-bs-theme="dark"] .nwm-connector {
     /* Dark form/table surfaces are an adaptation of the supplied dark opening. */
@@ -71,19 +72,4 @@
     --nwm-danger: #ffb0b7;
     --nwm-danger-bg: #43232d;
     color-scheme: dark;
-}
-.nwm-central .nwm-brand-symbol,
-.nwm-connector .nwm-brand-symbol {
-    display: block;
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-}
-.nwm-central[data-nwm-page="site"] .nwm-brand-symbol {
-    width: 28px;
-    height: 28px;
-}
-@media (max-width: 600px) {
-    .nwm-central .nwm-brand-symbol,
-    .nwm-connector .nwm-brand-symbol { width: 28px; height: 28px; }
 }

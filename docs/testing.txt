@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.11 — pruebas
+Nicode Web Monitor 1.1.1-dev.12 — pruebas
 
 Reglas
 Usar un Joomla desechable, base vacía/controlada y directorios privados nuevos.
@@ -171,9 +171,19 @@ Los fixtures de efectos usan tool=extensions o tool=joomla según capacidad; cam
 su ruta de presentación no acredita que se hayan repetido sus instalaciones reales.
 
 Marca y recursos locales
+Ejecutar tools/build.py antes de php tests/inventory_view.php: el render de prueba
+extrae únicamente tmpl del componente construido a un temporal privado, eliminado
+al terminar. Así usa la misma barra compartida que se instala, sin duplicar fuentes.
 El recorrido de navegador comprueba carga real de Sora WOFF2, símbolo SVG local
 y su área libre, además del contraste 4,5:1 de texto, texto secundario, acción
 normal/hover y estados. --design-states incluye el Conector oscuro;
 --central-design incluye Central oscuro. El resto del administrador conserva su
 fuente nativa. build_reproducible.py comprueba fuentes binarias y SVG dentro de
 ambos componentes anidados en pkg_, también al variar finales LF/CRLF.
+Comprueba también ancho completo de raíz/barra, borde superior al ras, altura
+entre 44 y 60 px (diseño de 56), menú nativo con Enter y ausencia de desbordamiento
+en 1440/390/320 px. Las capturas de barra se recortan para revisar la composición.
+browser_fixture.php instala solo durante el recorrido un catálogo sintético con
+fechas actuales para sus observaciones de versiones; restaura el valor previo al
+limpiar/resembrar. No consulta proveedores ni renueva las fechas del catálogo
+distribuido. Esto evita que el paso del tiempo invalide una prueba de presentación.

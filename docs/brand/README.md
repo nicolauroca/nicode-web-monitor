@@ -22,8 +22,7 @@ ni autorizan envíos o publicaciones por sí mismos.
 - Cabecera `#1C0D29`, texto blanco y secundario `#DDD0E8`. El acento sobre
   oscuro es `#C495FF`, con texto de botón `#241034`.
 - Isotipo original Enlace v6 para fondo oscuro, sin filtro, deformación o
-  contenedor decorativo. 40 px en cabecera general de escritorio y 28 px en móvil
-  o en la cabecera compacta de ficha, con área libre
+  contenedor decorativo. 24 px en la barra común, con área libre
   mínima de 25 % del ancho por lado. Alt «Nicode Studio».
 - Los iconos funcionales conservan la familia de trazo existente. El isotipo
   identifica el producto en la cabecera; no sustituye los iconos de estado.
@@ -36,6 +35,10 @@ no nuevos colores del logotipo. La tipografía se adapta al panel: cuerpo 16 px
 y tamaños compactos para tablas/metadatos. No se trasladan títulos de portada
 de 40–64 px al administrador. Se conservan los recorridos y las confirmaciones.
 
+La [barra común de administración](administrator-shell.md) fija la norma para
+estos y futuros componentes: raíz al 100 % del ancho útil, franja superior de
+56 px, identidad y enlaces compactos. Sustituye las cabeceras altas de producto.
+
 ## Código y distribución
 
 El CSS común es `tools/brand/brand.css`. Los logos SVG/PNG originales y las fuentes
@@ -45,11 +48,12 @@ manual solo como referencia: su `:root` no se carga en Joomla.
 
 `tools/build.py` incluye únicamente los recursos utilizados, con una copia
 independiente en `administrator/tmpl/brand/` de cada componente, junto con
-`Sora-variable.woff2`, `OFL-Sora.txt` e `isotipo-dark.svg`. `provenance.json`
+`admin-bar.php`, `admin-shell.css`, `Sora-variable.woff2`, `OFL-Sora.txt` e
+`isotipo-dark.svg`. `provenance.json`
 registra la procedencia y los hashes de los recursos originales importados.
 La licencia OFL de la fuente se distribuye dentro de ambos paquetes.
 
-Los estilos solo alcanzan `.nwm-central` y `.nwm-connector`. No se introduce
+Los estilos solo alcanzan `.nicode-admin` y las raíces propias de producto. No se introduce
 un `:root` global con la paleta ni se aplica Sora al administrador completo.
 Fuentes e imagen se sirven desde la instalación, sin CDN, Google Fonts,
 telemetría o descargas en tiempo de ejecución. Ningún paquete depende de que

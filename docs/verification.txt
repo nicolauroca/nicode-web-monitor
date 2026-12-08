@@ -1,56 +1,44 @@
-Nicode Web Monitor 1.1.1-dev.11 — verificación vigente
+Nicode Web Monitor 1.1.1-dev.12 — verificación vigente
 
-Fecha: 29 de noviembre de 2026 (Europe/Madrid).
-DESARROLLO previo a beta; revisión interna, no auditoría independiente.
+Fecha: 8 de diciembre de 2026 (Europe/Madrid).
+DESARROLLO previo a beta. Alcance: barra común y composición del administrador.
 Entorno desechable: Joomla 6.2.0, PHP 8.5.8 Windows, MariaDB 10.4.28,
-HTTPS/CGI local y Chrome. Ambos paquetes instalados en un mismo Joomla.
+HTTPS/CGI local y Chrome. Ambos paquetes instalados en el mismo Joomla.
 No se utiliza la instalación ni las credenciales del propietario.
 
 Alcance y evidencia
-- security_native.php: 61 comprobaciones. Cupo de origen/global, ventana siguiente,
-  petición atrasada, máximo de filas, cinco procesos PHP concurrentes, fallo de
-  almacenamiento y rechazo de scope desconocido. Revocación con invitado, cuenta
-  bloqueada y confirmación ausente; rollback real de la primera escritura cuando
-  falla la segunda; retirada de cuatro hashes y estado pendiente, conservación
-  de política y propietario incierto. Desinstalación revoca cuatro credenciales.
-  Central rechaza reutilizar el secreto de extensiones para copias sin guardarlo.
-- self_monitoring.php: 13 comprobaciones; plug_and_play.php: 27. Ambos componentes
-  mantienen conexión local sin DNS, identidad, credenciales, revocación ordinaria,
-  caducidad, recibos y recuperación de respuesta perdida.
-- backup_endpoint.php: 15 comprobaciones con copia instalada y proveedor sintético.
-  Las credenciales de inventario/extensiones/core reutilizadas deshabilitan copias
-  sin llamar al proveedor. Entradas inválidas, almacenamiento público, caso válido
-  y deduplicación de captura. No acredita una copia de producción o restauración.
-- public_address.php: 25; transport.php: 16; inventory_view.php: 8. Destinos/URLs
-  adversarias, TLS/credenciales/métodos y escape de inventario no confiable.
-- connection_transport.py: 9 comprobaciones TLS, incluido diagnóstico 429 y los
-  rechazos 401/403/404/5xx, redirección, HTML/JSON inválidos y respuesta correcta.
-- Navegador con JavaScript: 255 comprobaciones. Límites HTTP de vinculación,
-  inventario y mantenimiento, Retry-After, confirmación de revocación, GET/CSRF,
-  petición sin confirmar sin cambios, navegación por sitio/categoría/herramienta,
-  políticas de consulta y marca. 1440/390/320 px, sin errores JS ni desbordamiento.
-- Navegador HTTPS remoto sin JavaScript: 82 comprobaciones de límites, inventario,
-  permisos por categoría y revocación completa con confirmación en servidor.
-- Recorrido final HTTPS remoto con JavaScript: 59 comprobaciones sobre los paquetes
-  finales, incluida revocación, 429, cabeceras y ausencia de reenvíos automáticos.
-- backup_roles_http: 28; backup_admin_http: 45. Conservan roles, CSRF y
-  confirmación de los formularios en Joomla real.
-- Sintaxis de 142 PHP del producto/fixtures, fuente RequestBudget adicional,
-  11 XML, 31 Python y 3 JavaScript. Enlaces de docs y git diff --check.
-  Siete ZIP reproducibles LF/CRLF, incluidos hijos, recursos de marca y fuentes.
-  Reconstruidos también desde las fuentes preparadas en Git: los siete archivos
-  coinciden byte a byte con los ZIP de la entrega, incluido el DDL de contadores.
+- Instalación de ambos pkg_ finales sobre el laboratorio: correcta.
+- Navegador con JavaScript: 271 comprobaciones. Barra al ancho útil completo,
+  alineada con el inicio de la raíz, altura compacta, menú nativo abierto/cerrado
+  con Enter, enlaces y ausencia de desbordamiento en 1440/390/320 px.
+  Sora y SVG locales, área libre de marca y contraste de texto/acciones/estados.
+  Central y Conector claros/oscuros revisados también mediante capturas.
+  Incluye vinculación del Joomla consigo mismo sin DNS, permisos de consulta,
+  navegación por sitio/categoría/herramienta, ayuda contextual, confirmaciones,
+  revocación y límites HTTP. Sin errores JavaScript.
+- Navegador sin JavaScript: 195 comprobaciones; menú de la barra mediante teclado,
+  vinculación local, filtros GET, navegación por herramientas y revocación con
+  confirmación en servidor. Sin desbordamiento en los tres anchos comprobados.
+- inventory_view.php: 8 comprobaciones sobre las plantillas del ZIP construido;
+  categorías aisladas, escape del inventario y valores desconocidos explícitos.
+- Sintaxis de 142 PHP del producto/fixtures y admin-bar.php adicional, 11 XML,
+  31 Python y 3 JavaScript. Enlaces locales de docs y git diff --check.
+- Siete ZIP reproducibles LF/CRLF, incluidos archivos compartidos exactos en
+  ambos componentes anidados en pkg_, SVG y fuente binaria sin alteraciones.
+
+Control del laboratorio
+browser_fixture.php utiliza un catálogo sintético con fechas actuales solo para
+sus observaciones y restaura el valor previo al limpiar. No consulta proveedores
+ni cambia las fechas del catálogo oficial distribuido. Los reemplazos del fixture
+HTTPS/DNS se retiran al terminar. Credenciales, instalaciones, diarios y capturas
+de laboratorio permanecen fuera de Git.
 
 Límites
-Los contadores protegen trabajo después de arrancar Joomla. No constituyen defensa
-DDoS ni sustituyen WAF/límites de servidor. Buckets, NAT y proxies pueden compartir
-cupo; no se confía automáticamente en cabeceras de IP reenviada. Un cupo global
-agotado afecta a consultas legítimas. Los errores del control no habilitan trabajo.
-Revocar no interrumpe peticiones ya autenticadas ni cancela trabajos CLI en cola.
-
-No se acredita aquí una auditoría completa de proveedores, actualización real de
-core/extensiones, recuperación, matriz de bases/PHP/hostings o dependencias CVE.
-No se repite la instalación en todos los escenarios sin módulos. Los números de
-versión cambiados en otros fixtures no significan que se hayan ejecutado.
-Configuraciones, tokens, capturas, instalaciones y diarios de laboratorio quedan
-fuera de Git; las sustituciones del fixture HTTP se restauran al terminar.
+La barra utiliza el ancho interior que entrega la plantilla Joomla; respeta sus
+márgenes, menú y cabecera global. Se verifica Atum, sin afirmar compatibilidad
+visual universal con plantillas administrativas de terceros. Permanece en el
+flujo normal de la página, al inicio del componente.
+No se han ejecutado actualizaciones reales de core/extensiones ni restauraciones
+para esta revisión visual. Tampoco una matriz completa de hostings/PHP/bases o
+una auditoría de seguridad independiente. La evidencia histórica queda en Git;
+cambiar versiones de otros fixtures no implica haberlos ejecutado esta vez.

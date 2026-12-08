@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.11 — navegación del Central
+Nicode Web Monitor 1.1.1-dev.12 — navegación del Central
 
 Organización
 La entrada muestra exclusivamente el directorio de sitios. Ocupa todo el ancho
@@ -57,8 +57,13 @@ posteriores. No acredita uptime ni disponibilidad pública. Los campos remotos s
 escapan como texto; valores ausentes o malformados no se convierten en cifras.
 
 Presentación y accesibilidad
-Identidad compartida con el Conector, cabecera compacta dentro de las fichas,
-estado escrito además de color, foco visible, tema oscuro y movimiento reducido.
+Raíz al 100 % del ancho útil de Joomla, sin límite de ancho ni margen exterior.
+Barra común Nicode Studio de 56 px, al ras del inicio del componente: identidad,
+versión/estado y enlaces a documentación y Conector según ACL. En móvil estos
+enlaces pasan a un menú nativo de teclado, sin añadir filas a la barra.
+Añadir sitio permanece en la navegación propia; el contenido tiene relleno interior
+de 24 px (16 px en móvil). Patrón: brand/administrator-shell.md.
+Estado escrito además de color, foco visible, tema oscuro y movimiento reducido.
 Se aplica el manual Nicode Studio 1.0: Sora local, acción violeta, isotipo original,
 neutros de lectura y colores semánticos de estado. brand/README.md es la referencia.
 Recursos y SVG locales con versión para invalidar caché. central.css se limita

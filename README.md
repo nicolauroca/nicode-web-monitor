@@ -6,6 +6,11 @@ un Joomla central. Software libre, GPL-2.0-or-later; desarrollo público.
 **1.1.1-dev.15: desarrollo previo a beta.** La validación en los hostings del propietario
 está pendiente. No se promete compatibilidad con versiones anteriores de desarrollo.
 
+La [normativa transversal de Nicode Studio](docs/nicode-studio/NICODE-STUDIO-NORMA.md)
+tiene su propia [entrega portátil 1.0.0](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/nicode-studio-normativa-v1.0.0)
+para compartir con otros proyectos y agentes. Es un paquete documental, independiente
+de los instaladores Joomla de este producto.
+
 ## Instalar y conectar
 
 Descarga los dos ZIP `pkg_` de la [prerelease de desarrollo](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.1.1-dev.15).

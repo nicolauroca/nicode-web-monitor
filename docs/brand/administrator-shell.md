@@ -1,5 +1,9 @@
 # Barra común de administración — Nicode Studio
 
+Referencia normativa: [Nicode Studio — Normativa transversal](../nicode-studio/NICODE-STUDIO-NORMA.md).
+Esta guía conserva el contrato de integración y su aplicación en Web Monitor;
+las decisiones corporativas generales se mantienen en aquella fuente.
+
 Patrón vigente para interfaces propias de administración, acordado el 8 de
 diciembre de 2026. Se aplica a Central y Conector y se reutilizará en otras
 extensiones de Nicode Studio. Complementa el [manual de marca](MANUAL-NICODE-STUDIO.md).

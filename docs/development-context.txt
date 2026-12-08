@@ -129,6 +129,14 @@ El maintenance gate y los diarios impiden reejecutar efectos inciertos a ciegas.
 No sacrificar esas propiedades al simplificar futuras pantallas de mantenimiento.
 
 Documentación
+La fuente corporativa portátil se mantiene en docs/nicode-studio/NICODE-STUDIO-NORMA.md,
+con versión propia 1.0.0, matriz de aplicación, instrucciones para agentes y revisión.
+tools/build_standards.py genera ZIP/Markdown/sumas sin lógica ni entornos del producto;
+tests/standards_package.py comprueba enlaces, integridad, reproducibilidad y bloqueo
+ante insumos cambiados. inputs.lock.json fija los recursos y plantillas de origen.
+Publicar como entrega documental separada de las versiones pkg_ de Web Monitor;
+no incrementar su versión de software por distribuir esta guía. Las guías de
+docs/brand siguen describiendo integración y aplicación, no una normativa paralela.
 El propietario exige respetar Nicode Studio en toda la capa visual sin publicidad
 añadida. docs/brand/README.md y su manual 1.0 son la referencia vigente; tools/brand
 contiene los recursos originales necesarios y los tokens compartidos. Cada pkg_

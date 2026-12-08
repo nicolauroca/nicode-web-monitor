@@ -1,5 +1,10 @@
 # Marca aplicada a Nicode Web Monitor
 
+La referencia normativa transversal mantenida es
+[Nicode Studio — Normativa de producto](../nicode-studio/NICODE-STUDIO-NORMA.md).
+Este documento describe su aplicación concreta en Web Monitor. La entrega portátil
+se obtiene desde [Empezar y compartir](../nicode-studio/EMPEZAR-AQUI.md).
+
 Referencia vigente: [Manual Nicode Studio 1.0](MANUAL-NICODE-STUDIO.md), facilitado
 por el propietario en `NICODE-STUDIO-MARCA-v1.0.zip`. Se verificaron las 41 entradas
 de su manifiesto SHA256 antes de importar los recursos. Los textos del repositorio

@@ -1,6 +1,8 @@
 # Working agreement
 
 Read `docs/README.md` and `docs/development-context.txt` before making changes.
+The maintained corporate standard is `docs/nicode-studio/NICODE-STUDIO-NORMA.md`;
+its portable kit has a separate version from this application's development releases.
 
 - Keep `docs` current in the same change as the implementation. Replace obsolete
   instructions; historical evidence belongs in Git history, not active guides.

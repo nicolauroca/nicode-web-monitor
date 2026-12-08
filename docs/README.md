@@ -8,6 +8,8 @@ parte del contrato actual.
   temporal y la combinación de central y sitio supervisado en un mismo Joomla.
 - [Arquitectura](architecture.txt): responsabilidades, paquetes, datos y permisos.
 - [Marca y aplicación visual](brand/README.md): manual Nicode Studio, recursos originales y reglas del producto.
+- [Normativa transversal portátil de Nicode Studio](nicode-studio/NICODE-STUDIO-NORMA.md): referencia fija, independiente del producto, versión 1.0.0.
+- [Compartir la normativa con otros proyectos/agentes](nicode-studio/EMPEZAR-AQUI.md): ZIP, Markdown e instrucciones de adopción.
 - [Administración común](brand/administrator-shell.md): toolbar nativo, ancho completo e identidades separadas de producto y estudio.
 - [Usabilidad y navegación comunes](brand/administrator-ux.md): pantallas por objetivo, detalle progresivo, retorno, formularios y estados.
 - [Interfaz del Central](central-ui.txt): organización, estados, inventario y mantenimiento.

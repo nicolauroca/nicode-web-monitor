@@ -1,0 +1,13 @@
+{
+  "name": "Nicode Studio — Normativa transversal",
+  "version": "1.0.0",
+  "date": "2026-12-08",
+  "status": "vigente",
+  "brand_manual_version": "1.0",
+  "source_repository": "https://github.com/nicolauroca/nicode-web-monitor",
+  "source_directory": "docs/nicode-studio",
+  "release_tag": "nicode-studio-normativa-v1.0.0",
+  "package_prefix": "NICODE-STUDIO-NORMATIVA-v1.0.0",
+  "entrypoint": "EMPEZAR-AQUI.md",
+  "normative_document": "NICODE-STUDIO-NORMA.md"
+}

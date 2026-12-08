@@ -1,5 +1,9 @@
 # Experiencia común de administración — Nicode Studio
 
+Referencia normativa: [Nicode Studio — Normativa transversal](../nicode-studio/NICODE-STUDIO-NORMA.md).
+Esta guía desarrolla los patrones y su aplicación actual en Web Monitor. Para
+compartirlos con otro proyecto, utilizar la entrega portátil de aquella versión.
+
 Norma vigente para componentes administrator. Complementa el
 [manual de marca](MANUAL-NICODE-STUDIO.md) y el
 [patrón de barras e identidad](administrator-shell.md). Se aplica a Web Monitor

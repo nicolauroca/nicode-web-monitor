@@ -26,6 +26,7 @@ p.add_argument('--deployment-tests',action='store_true')
 p.add_argument('--protection-tests',action='store_true')
 p.add_argument('--changes-tests',action='store_true')
 p.add_argument('--protected-updates-tests',action='store_true')
+p.add_argument('--reports-tests',action='store_true')
 for name in ['site','php','certificate','private-key','output']:
     p.add_argument('--'+name,type=Path,required=True)
 p.add_argument('--browser',help='Chrome/Chromium executable path')
@@ -44,7 +45,7 @@ cgi=[str(a.php.with_name('php-cgi.exe' if os.name=='nt' else 'php-cgi'))]
 ini=a.output.resolve()/'php.ini'
 base_ini=a.php.parent/'php.ini'
 ini.write_text((base_ini.read_text(encoding='utf-8') if base_ini.exists() else '')+
-    '\nextension_dir="'+str(a.php.parent/'ext').replace('\\','/')+'"\nextension=sodium\nextension=mysqli\n',encoding='utf-8')
+    '\nextension_dir="'+str(a.php.parent/'ext').replace('\\','/')+'"\nextension=sodium\nextension=mysqli\n'+('\nextension=gd\n' if a.reports_tests or a.operations_tests else ''),encoding='utf-8')
 backups={}
 snapshot=None
 
@@ -333,6 +334,9 @@ try:
         if a.operations_tests:
             from browser_operations import exercise_operations
             exercise_operations(page,context,base,central,connector,a.output,check)
+        if a.operations_tests or a.reports_tests:
+            from browser_reports import exercise_reports
+            exercise_reports(page,context,central,a.output,check,fixture)
         if a.operations_tests or a.protection_tests:
             from browser_protection import exercise_protection_ui
             exercise_protection_ui(page,context,base,central,connector,a.output,check)

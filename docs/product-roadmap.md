@@ -1,6 +1,6 @@
 # Cierre de producto — Nicode Web Monitor
 
-**1.2.0-dev.5 · desarrollo previo a beta · 13 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
+**1.2.0-dev.6 · desarrollo previo a beta · 13 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
 
 | Bloque | Implementado en esta línea | Condición de cierre pendiente |
 | --- | --- | --- |
@@ -10,13 +10,13 @@
 | Disponibilidad y avisos | Sonda pública separada y consentida, HTTP/TLS/tiempos, cobertura y huecos desconocidos, umbrales, incidentes, recuperación, silencios, SMTP y webhooks firmados; observador externo. | Cron, observador en otra máquina y recepción real en buzón/canal externo del propietario. |
 | Carteras y equipos | Clientes, etiquetas, grupos de servidor, directorio ordenado/paginado, búsqueda entre sitios, cambios entre inventarios con revisión exacta y ACL nativa por sitio aplicada en servidor. | Ensayos de carga con una cartera grande y revisión de administración delegada con equipos reales. |
 | Seguridad operativa | Seis ámbitos de acceso Nicode separados, renovación/revocación guiadas, registro de actividad, incertidumbre duradera y consulta exacta de avisos Joomla en OSV con consentimiento. | Auditoría independiente y cobertura mantenida de vulnerabilidades de terceros. OSV para Joomla tiene cobertura limitada; no sustituye un feed completo de extensiones. |
-| Informes e integraciones | CSV por sitio/cartera, informe HTML autónomo imprimible, fechas y cobertura, protección frente a fórmulas, programación SMTP y webhooks HMAC. | Validación de recepción real e integración del receptor; el PDF puede generarse desde la impresión del navegador; no hay renderizador PDF en el servidor. |
+| Informes e integraciones | PDF de servidor, HTML/CSV, diseñador por bloques, marca/logotipo, plantillas privadas, snapshot aprobado por programación, edición/pausa/revisión manual y retirada; SMTP TLS nativo y webhooks HMAC. | SMTP probado con receptor TLS local, PDF recibido y rechazo de CA no fiable. Falta validar la recepción en el proveedor/buzón externo del usuario; eso no sustituye la función ya implementada. |
 | Mantenimiento ampliado | Cachés y opciones operativas permitidas localmente; revisión de valores y detección de concurrencia; cola, programación, lotes, exclusión por servidor, pausa/cancelación y revalidación de permisos. | Ensayos prolongados y operativa de recuperación con fallos de hosting. No hay consola remota genérica. |
 | Distribución y calidad | Paquetes independientes, ZIP reproducibles, versión centralizada, feeds Joomla con hashes y canales separados; UI nativa y documentación actualizada. | Matriz real PHP/servidores/DB, accesibilidad y carga ampliadas, congelación de contrato beta y política de soporte definitivo. |
 
 ## Diferencias funcionales que siguen abiertas
 
-No están implementados: políticas recurrentes de actualización desatendida, activación/desactivación remota y desinstalación masiva, escáner profundo de malware/integridad, feed mantenido de vulnerabilidades de terceros, SSO, Lighthouse, API pública de gestión ni diseñador de informes/PDF de servidor. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
+No están implementados: políticas recurrentes de actualización desatendida, activación/desactivación remota y desinstalación masiva, escáner profundo de malware/integridad, feed mantenido de vulnerabilidades de terceros, SSO, Lighthouse, API pública de gestión. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
 
 La comparativa ampliada registra además gestión remota de usuarios, alertas de
 archivos/accesos, análisis estático de código de paquetes, editor de archivos,
@@ -42,7 +42,7 @@ auditoría independiente son condiciones de calidad separadas.
 4. Integridad de archivos de core y cobertura mantenida de vulnerabilidades de
    extensiones; distinguir alteraciones legítimas, desconocido y fallo de escaneo.
 5. Activación/desactivación y desinstalación por selección, con dependencias y
-   propietarios; después informes con marca del cliente, SSO/API y Lighthouse.
+   propietarios; después SSO/API y Lighthouse.
 6. Decidir alcance Joomla 5 frente al actual Joomla 6 y fijar matriz soportada.
 
 La [comparativa revisada](competitive-analysis.md) separa Free/Premium y prestaciones

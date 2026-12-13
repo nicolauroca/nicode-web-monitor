@@ -1,0 +1,17 @@
+Third-party PDF runtime for Nicode Web Monitor
+
+The PHP files below vendor/ are modified builds: PHP-Scoper 0.19.0 adds the
+Nicode\WebMonitor\PdfVendor namespace. The build configuration also adjusts
+upstream dynamic class references and font namespace inspection. Modified
+2026-12-13. Original authors, copyright notices and licenses remain in each
+package. Versions and original source revisions are recorded in provenance.json.
+
+Source and reproducible build instructions:
+https://github.com/nicolauroca/nicode-web-monitor/tree/main/tools/report-pdf
+https://github.com/nicolauroca/nicode-web-monitor/blob/main/tools/build_report_pdf.py
+
+Dompdf: LGPL-2.1; php-font-lib: LGPL-2.1-or-later; php-svg-lib:
+LGPL-3.0-or-later; html5 and php-css-parser: MIT. See the exact package license files and composer.lock.
+Sora Regular/Semibold are static instances of the supplied Sora variable font,
+created with FontTools 4.69.1. Sora remains under the SIL OFL in fonts/OFL-Sora.txt.
+DejaVu and the other upstream fonts retain their bundled license notices.

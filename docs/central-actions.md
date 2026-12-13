@@ -1,6 +1,6 @@
 # Acciones desde Central
 
-**1.2.0-dev.5, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
+**1.2.0-dev.6, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
 
 | Acción | Autorización en Central | Consentimiento en Conector | Confirmación y resultado |
 | --- | --- | --- | --- |
@@ -20,8 +20,10 @@
 | Opciones operativas | nwm.actions y sitio | config_read y permiso de cada grupo | Consultar valores → elegir cambios → confirmar; revisión concurrente obligatoria |
 | Organizar sitio/grupos | Administración de Central y sitio | No modifica el Joomla supervisado | Metadata y ACL nativa; denegaciones heredadas se respetan |
 | Trabajos/lotes | Permiso de cada acción y sitio | Se comprueba de nuevo al ejecutar | Hasta veinte sitios; autor revalidado; pausa/cancelación de pendientes |
-| Informes | Lectura de cada sitio | Datos ya compartidos | CSV fechado; no incluye secretos ni inventarios completos |
-| Informes/canales programados | Administración de Central | Destinatario/canal autorizado explícitamente | Reserva de envío; aceptación SMTP/webhook no acredita entrega final |
+| Informes | Lectura de cada sitio | Datos ya compartidos | PDF/HTML/CSV fechados y diseño por bloques; sin secretos ni inventarios completos |
+| Plantillas de informes | Acceso al componente; propietario de la plantilla | No modifica el sitio supervisado | Marca/logotipo, vista previa de muestra; revisión concurrente y confirmación de borrado |
+| Informes programados | Administración de Central y lectura de cada sitio al ejecutar | Destinatario autorizado explícitamente | Diseño completo aprobado; editar exige nueva autorización; pausa, retirada y revisión exacta de inciertos sin reenviar |
+| Canales de aviso | Administración de Central | Destinatario/canal autorizado explícitamente | Reserva de envío; aceptación SMTP/webhook no acredita entrega final |
 
 La capacidad no garantiza que una operación pueda ejecutarse: también se comprueban identidad, credencial, versión, requisitos, caducidad, offline y gate cuando corresponda. Ninguna oferta en caché autoriza una escritura.
 

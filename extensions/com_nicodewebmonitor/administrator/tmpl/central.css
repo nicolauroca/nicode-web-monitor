@@ -50,3 +50,10 @@
 
 .nwm-central .nwm-check-results table{min-width:44rem}.nwm-central .nwm-check-results th{white-space:nowrap}.nwm-central :is(.nwm-check-results,.nwm-deployment-results) details{margin-block:8px}
 .nwm-central a.btn:not(.btn-link){color:var(--btn-color,var(--bs-btn-color,#fff))}.nwm-central a.btn:not(.btn-link):is(:hover,:focus-visible){color:var(--btn-hover-color,var(--bs-btn-hover-color,#fff))}
+
+/* Report editors group related fields without extending the administrator shell. */
+.nwm-central .nwm-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-block:18px}.nwm-central .nwm-info-grid>div{min-width:0}
+.nwm-central .nwm-report-form>label,.nwm-central .nwm-report-form .nwm-info-grid label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}.nwm-central .nwm-report-form .nwm-info-grid label{margin-top:0}
+.nwm-central .nwm-report-form :is(input:not([type=hidden]):not([type=checkbox]),select,textarea){width:100%}.nwm-central .nwm-report-form textarea{padding:10px 12px;border:1px solid var(--nwm-control-border);border-radius:7px;background:var(--nwm-surface);color:var(--nwm-ink);font:inherit;font-size:13px;resize:vertical;max-width:100%}.nwm-central .nwm-report-form textarea:focus-visible{outline:3px solid var(--nwm-focus);outline-offset:3px}
+.nwm-central .nwm-report-form fieldset{margin-block:22px;border:0;padding:0;min-width:0}.nwm-central .nwm-report-form legend{font-size:15px;font-weight:600;margin-bottom:8px}.nwm-central .nwm-report-form>.nwm-button{margin-top:12px;margin-right:6px}.nwm-central .nwm-report-form .nwm-field-help{margin-top:6px}.nwm-central .nwm-info-grid dt{font-size:12px;color:var(--nwm-muted);font-weight:400}.nwm-central .nwm-info-grid dd{margin:4px 0 0;font-weight:600}
+@media(max-width:800px){.nwm-central .nwm-info-grid{grid-template-columns:1fr;gap:14px}.nwm-central .nwm-report-form>.nwm-button{width:100%;margin-right:0}}

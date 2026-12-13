@@ -22,19 +22,26 @@ with tempfile.TemporaryDirectory(prefix='nwm-build-') as tmp:
         shutil.copy2(repo/'LICENSE',root/'LICENSE')
         shutil.copy2(repo/'VERSION',root/'VERSION')
         for file in root.rglob('*'):
-            if file.is_file() and (file.suffix in {'.php','.xml','.sql','.ini','.txt','.css','.js','.json','.md','.svg'} or file.name=='LICENSE'):
+            if file.is_file() and (file.suffix in {'.php','.xml','.sql','.ini','.txt','.css','.js','.json','.md','.svg','.afm','.ufm','.map','.config','.html','.LGPL','.LICENSE'} or file.name in {'LICENSE','.htaccess'}):
                 data=file.read_bytes().replace(b'\r\n',b'\n')
                 file.write_bytes(data if root.name=='lf' else data.replace(b'\n',b'\r\n'))
         (root/'extensions/com_nicodewebmonitor/binary-fixture.png').write_bytes(binary)
         subprocess.run([sys.executable,'-B',str(root/'tools/build.py')],check=True,capture_output=True)
     hashes={}
     for archive in (roots[0]/'dist').glob('*.zip'):
-        data=archive.read_bytes();assert data==(roots[1]/'dist'/archive.name).read_bytes(),archive.name
+        data=archive.read_bytes();other=(roots[1]/'dist'/archive.name).read_bytes()
+        if data!=other:
+            with zipfile.ZipFile(io.BytesIO(data)) as left,zipfile.ZipFile(io.BytesIO(other)) as right:
+                changed=[name for name in left.namelist() if left.read(name)!=right.read(name)]
+            raise AssertionError(archive.name+': different entries '+repr(changed[:12]))
         hashes[archive.name]=hashlib.sha256(data).hexdigest()
         with zipfile.ZipFile(archive) as z:
             assert len(z.namelist())==len(set(z.namelist()))
             for name in z.namelist():
-                if name.endswith('.png'):assert z.read(name)==binary
+                if name.endswith('.png'):
+                    expected=binary if name=='binary-fixture.png' else (repo/'extensions/com_nicodewebmonitor'/name).read_bytes()
+                    assert z.read(name)==expected
+                elif name.endswith(('.ttf','.icc')):assert z.read(name)==(repo/'extensions/com_nicodewebmonitor'/name).read_bytes()
                 elif name.endswith('.woff2'):assert z.read(name)==(repo/'tools/brand/fuentes/Sora-variable.woff2').read_bytes()
                 elif name.endswith('.zip'):
                     with zipfile.ZipFile(io.BytesIO(z.read(name))) as child:

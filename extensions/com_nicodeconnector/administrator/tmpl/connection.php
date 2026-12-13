@@ -39,7 +39,7 @@ $icons=[
     'chevron'=>'<path d="m9 5 7 7-7 7"/>',
 ];
 $icon=static fn($name)=>'<svg class="nwm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'.$icons[$name].'</svg>';
-$uiVersion='1.2.0-dev.5';
+$uiVersion='1.2.0-dev.6';
 $document=$this->app->getDocument();
 $viewPage=$this->input->get->getCmd('screen','connection');
 $pageLabels=['connection'=>'Conexión','sharing'=>'Permisos de consulta','access'=>'Gestionar accesos','advanced'=>'Permisos de mantenimiento','window'=>'Ventana de mantenimiento','actions'=>'Acciones permitidas','public'=>'Consultas externas','backup'=>'Proveedor de copias','distribution'=>'Canal de actualizaciones'];

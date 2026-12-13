@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.5 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.6 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor,
@@ -47,8 +47,13 @@ No hay consola remota, acceso arbitrario al filesystem ni edición de secretos.
 PublicMonitor registra observaciones públicas; Incidents deduplica transiciones;
 EventDelivery reserva envíos antes de SMTP/webhook. Advisories usa OSV con consentimiento
 y cobertura limitada. Audit registra actor y resultado sin payloads. Jobs revalida
-permisos y serializa por servidor. Reports/ReportSchedules exportan resúmenes fechados
-y protegen los CSV frente a fórmulas. CentralHealth/observer.py separan la vigilancia
+permisos y serializa por servidor. Reports/ReportExports resumen los datos autorizados
+en PDF/HTML/CSV. ReportDesign fija el contrato; ReportTemplates conserva diseños
+privados y ReportSchedules guarda el diseño aprobado en report_plans, con reserva
+de periodo, pausa de inciertos y revisión sin reenvío. ReportDocument usa fuentes
+empaquetadas y un motor PDF offline aislado por PHP-Scoper, sin Composer en Joomla
+ni cachés públicas. Las fuentes y revisiones se fijan en tools/report-pdf y en el
+manifest provenance.json del runtime. CentralHealth/observer.py separan la vigilancia
 de Central de su propio servidor.
 
 El esquema de referencia es administrator/sql/install.mysql.utf8.sql. El preflight

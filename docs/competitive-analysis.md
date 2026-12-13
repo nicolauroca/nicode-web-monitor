@@ -1,6 +1,6 @@
 # Comparativa de gestión Joomla y pendientes de Nicode
 
-**Nicode Web Monitor 1.2.0-dev.5 · desarrollo previo a beta · revisión: 13/12/2026.**
+**Nicode Web Monitor 1.2.0-dev.6 · desarrollo previo a beta · revisión: 13/12/2026.**
 
 Comparación con las funciones publicadas por sus fabricantes. No hemos contratado
 ni ensayado estos servicios. En Nicode se distingue código implementado de validación
@@ -16,7 +16,7 @@ validación distingue pruebas locales, proveedor simulado y ensayos externos
 pendientes. No convertir una validación pendiente en «No implementado», ni
 presentar «Sí» como garantía de madurez o compatibilidad universal.
 
-| Capacidad de Nicode dev.5 | Implementación | Alcance y validación |
+| Capacidad de Nicode dev.6 | Implementación | Alcance y validación |
 | --- | --- | --- |
 | Central autoalojado y conexión guiada | Sí | Dos paquetes independientes; URL/código temporal, sin copiar secretos. Alta y revocación ensayadas en Joomla real. |
 | Supervisar el mismo Joomla que aloja Central | Sí | Ambos paquetes coexisten; inventario en proceso y mantenimiento local autorizado. Ensayos de self-monitoring y ciclo de paquetes. |
@@ -34,7 +34,7 @@ presentar «Sí» como garantía de madurez o compatibilidad universal.
 | Disponibilidad, TLS y tiempo de respuesta | Sí | Sonda pública separada de inventario, consentimiento, umbrales, cobertura y caducidad de certificado. TLS real local ensayado; no mide Lighthouse/Core Web Vitals. |
 | Incidentes y canales de aviso | Sí | Apertura/recuperación, silencios, SMTP TLS y webhooks firmados. Entrega reservada sin repetir resultados inciertos; recepción externa pendiente. |
 | Copias de proveedor y planes recurrentes | Sí, integración implementada | Perfiles locales aprobados, pasos, múltiples perfiles, programación, pausa y atraso. Cuenta/ACL Joomla reales y proveedor simulado; Akeeba Pro real y copia externa pendientes. |
-| Informes y exportaciones | Sí | CSV por sitio/cartera e informe HTML autónomo imprimible, fechas/cobertura y envío programado. Recepción SMTP externa pendiente; no hay diseñador PDF con marca del cliente. |
+| Informes y exportaciones | Sí | PDF/HTML/CSV, diseñador por bloques con marca/logotipo, plantillas privadas y programación con snapshot. SMTP nativo TLS ensayado contra receptor local; recepción en el proveedor externo del usuario pendiente. |
 | Consulta de avisos de seguridad de Joomla | Sí, alcance limitado | OSV por versión exacta con consentimiento. No cubre un feed completo de vulnerabilidades de extensiones. |
 | Supervisión del programador de Central | Sí, herramienta implementada | Credencial de lectura y script de observador externo; falta despliegue/recepción real desde otra máquina. |
 | Interfaz administrator y distribución del producto | Sí | Ancho disponible, toolbar Joomla, navegación por niveles, barra Studio, móvil, dos paquetes y feeds propios. Pruebas Atum con/sin JS y ZIP reproducibles; accesibilidad completa y matriz de hosting pendientes. |
@@ -63,7 +63,7 @@ arriba. **Parcial** indica límites de alcance, no la mera falta de un ensayo ex
 Las columnas de terceros enlazan sus fuentes; no se presupone que una prestación
 publicitada para WordPress también esté disponible para Joomla.
 
-| Función | Nicode dev.5 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
+| Función | Nicode dev.6 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
 | --- | --- | --- | --- | --- | --- |
 | Consultar versiones y gestionar actualizaciones | Sí, guiadas | Sí | Sí | Sí | Sí |
 | Instalar/actualizar ZIP en sitios seleccionados | Sí, con piloto | Sí | Sí | Sí | Sí |
@@ -75,7 +75,7 @@ publicitada para WordPress también esté disponible para Joomla.
 | Escaneo de archivos / intrusión | No | Básico y bajo demanda | Automatizado | Sí | NC |
 | Feed de vulnerabilidades de extensiones | No; solo OSV para Joomla core | No | Sí | Sí | NC |
 | Lighthouse | No | No | Sí | Sí | NC |
-| Diseñador PDF con marca del cliente | No; HTML/CSV e impresión manual | Sí | Sí | Marca sí; PDF NC | NC |
+| Diseñador PDF con marca del cliente | Sí, por bloques y con PDF de servidor | Sí | Sí | Marca sí; PDF NC | NC |
 | Envío programado de informes | Sí, pendiente recepción externa | No | Sí | NC para programación equivalente | NC |
 | Acceso directo al administrador / SSO | No | No | Sí | Sí | Sí |
 | API pública de gestión | No | No | Sí | Sí | NC |
@@ -157,8 +157,8 @@ no equivale a alertas de cambios de archivos, auditoría de autores o malware.
    mantenida de vulnerabilidades de terceros. OSV para Joomla no cierra ese bloque.
 5. **Ciclo de extensiones:** activar/desactivar y desinstalar por selección con
    dependencias, propietarios, confirmación y recuperación; no están implementados.
-6. **Producto para agencias:** diseñador de informes/PDF/marca del cliente, SSO,
-   API pública y Lighthouse. No presentar el HTML imprimible como un diseñador PDF.
+6. **Producto para agencias:** SSO, API pública y Lighthouse. El diseñador de
+   informes PDF/HTML/CSV con marca del cliente ya está implementado en dev.6.
 7. **Cobertura soportada:** decidir si ampliamos a Joomla 5 y fijar una matriz real
    Joomla/PHP/DB/hosting. No prometer compatibilidad universal ni con ramas abandonadas.
 
@@ -166,7 +166,7 @@ no equivale a alertas de cambios de archivos, auditoría de autores o malware.
 
 Hay trabajo de código pendiente que se puede continuar sin una licencia comercial:
 selección de ofertas por destino, políticas recurrentes, ciclo de extensiones,
-integridad de archivos, informes con marca, SSO/API y Lighthouse. No presentar todo
+integridad de archivos, SSO/API y Lighthouse. No presentar todo
 el retraso como dependencia de Akeeba, hosting o auditoría externa.
 
 La recuperación nativa de Joomla ya se ha demostrado localmente en dev.5. Continúa

@@ -20,6 +20,17 @@ if ($input['action']==='begin') {
     $db->setQuery('UPDATE #__extensions SET params='.$db->quote($schedulerParams->toString())." WHERE type='component' AND element='com_scheduler'")->execute();
     $systemId=(int)$db->setQuery("SELECT extension_id FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadResult();
     echo json_encode(['rows'=>$rows,'system_id'=>$systemId],JSON_THROW_ON_ERROR);
+} elseif (in_array($input['action'],['reports_snapshot','reports_restore'],true)) {
+    $actor=(int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult();$result=[];
+    foreach(['templates','plans'] as $name){
+        $table='#__nwm_report_'.$name;
+        if($input['action']==='reports_restore'){
+            $ids=array_map('intval',$input['ids'][$name]??[]);if(count($ids)>100||array_filter($ids,static fn($id)=>$id<1))throw new RuntimeException('Invalid report snapshot');
+            $db->setQuery('DELETE FROM '.$table.' WHERE actor='.$actor.($ids?' AND id NOT IN ('.implode(',',$ids).')':''))->execute();
+        }
+        $result[$name]=array_map('intval',$db->setQuery('SELECT id FROM '.$table.' WHERE actor='.$actor)->loadColumn());
+    }
+    echo json_encode(['ids'=>$result]);
 } elseif ($input['action']==='budget_reset') {
     foreach(['central','connector'] as $owner)$db->setQuery('DELETE FROM #__nwm_'.$owner.'_limits')->execute();
     echo '{"ok":true}';

@@ -1,20 +1,21 @@
-# Nicode Web Monitor 1.2.0-dev.5
+# Nicode Web Monitor 1.2.0-dev.6
 
 **Desarrollo previo a beta · 13 de diciembre de 2026. No es una versión final.**
 
-[Descarga de los paquetes](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.5): `pkg_nicodemonitor-1.2.0-dev.5.zip` y `pkg_nicodeconnector-1.2.0-dev.5.zip`, con `SHA256SUMS.txt`. Los archivos Source code no se instalan en Joomla.
+[Descarga de los paquetes](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.6): `pkg_nicodemonitor-1.2.0-dev.6.zip` y `pkg_nicodeconnector-1.2.0-dev.6.zip`, con `SHA256SUMS.txt`. Los archivos Source code no se instalan en Joomla.
 
-- **Protecciones compartidas en Paquetes, ofertas de extensiones y Joomla core gestionados por Nicode.** Copia reciente del perfil exacto o copia específica antes de instalar, con snapshot de política y criterios por operación.
-- La confirmación liga el plan del proveedor y las condiciones locales. Una política, criterios, identidad o revisión cambiados bloquean formularios abiertos y trabajos pendientes. Al proveedor se envía su fingerprint original.
-- **Paso de copia separado de instalar/encolar.** POST, CSRF, permisos y confirmación; una reserva o paso por envío. Las pérdidas de respuesta consultan la misma copia, sin repetir inicio ni pasos inciertos. Copiar no amplía la ventana de preparación.
-- **Instalación técnica y páginas posteriores separadas.** Una acción consulta una página pendiente; también sirve la monitorización normal. No repite el instalador ni publica el sitio. El ejecutor de core sigue siendo CLI con verificación en otro proceso, incluido el propio Central.
-- Fecha y último registro de páginas quedan fijados una vez al verificar. No sirven observaciones anteriores, del mismo segundo o heredadas de otra operación.
-- **Cola corregida:** un recibo 202 incierto no se considera Completado. Las condiciones previas conocidas que ya no se cumplen pausan antes de efectos; con instalación aplicada y páginas pendientes el trabajo solo consulta estado. Incluye enlace a su actualización exacta.
-- **Cuenta de copias:** el permiso de entrada API queda limitado a Akeeba; no se concede acceso global a la API de Joomla.
-- **Ensayos reales locales:** actualización oficial Joomla 6.2.0 → 6.2.1 desde Central/CLI, 6.2.0 → 6.2.2 mediante el ejecutor instalado del Conector y restauración nativa en directorio y base distintos, con arranque y acceso a ambos componentes. No equivalen a validar Akeeba Professional ni alojamientos externos.
+- **PDF generado dentro de Central**, junto a HTML autónomo y CSV, por sitio o cartera. El alojamiento no necesita Chrome, Python, Composer ni un servicio PDF externo.
+- **Diseñador de informes:** marca del cliente/agencia, logotipo PNG/JPEG, textos, presentación y orden de bloques. Plantillas privadas, vista previa de muestra y protección frente a ediciones concurrentes.
+- **Envíos programados PDF/HTML/CSV con diseño aprobado.** Editar o eliminar la plantilla original no cambia una programación. Gestión de próximos envíos, pausa, nueva autorización al editar y retirada de programaciones pausadas.
+- **Incertidumbre sin duplicados:** reserva del periodo antes de SMTP, pausa ante entrega sin confirmar y revisión manual del intento exacto. Revisar no acredita recepción ni reenvía el periodo anterior.
+- **Navegación por tareas:** descarga, plantillas y programaciones separadas; actividad administrativa del sitio en su propia vista. Formularios adaptados a escritorio/móvil y acciones con la paleta del producto.
+- **Motor PDF aislado y offline:** Dompdf 3.1.6 y dependencias fijadas bajo un namespace propio, sin recursos remotos, PHP o JavaScript. Fuentes Sora incluidas, temporales privados fuera del webroot, imágenes acotadas y recodificadas sin metadatos.
+- **Verificación:** documentos reales, SMTP nativo contra receptor TLS local, pérdida de ACK y rechazo de CA no fiable; interfaz con/sin JavaScript, permisos/concurrencia y ZIP reproducibles. PDF de cien sitios de prueba generado con límite de 128 MiB. No equivale a carga concurrente ni recepción en un buzón externo.
 
-Las ofertas de extensiones del propio Central que abren el instalador nativo quedan fuera de este control; su distribución de ZIP por CLI sí usa el flujo protegido. Las herramientas de Joomla externas al componente conservan sus propios controles. Las copias desde Central requieren Akeeba Pro preparado y permisos/perfiles locales; siguen pendientes runtime comercial real, destino externo y restauración de su archivo. Las pruebas de protocolo utilizan proveedor simulado; la captura nativa experimental tiene el ensayo local descrito arriba.
+Instala el paquete Central en el gestor y Conector en los sitios supervisados; ambos pueden coexistir en un mismo Joomla. Para logotipos se necesita GD en PHP; el PDF sin logotipo funciona sin GD. DOM/mbstring y un temporal PHP privado escribible son necesarios. No habilitar recursos remotos ni colocar la caché del motor en una carpeta pública para resolver un error del hosting.
 
-Instala el paquete Central en el gestor y el paquete Conector en los sitios supervisados; ambos pueden coexistir en un mismo Joomla. Antes de actualizar entre prereleases, finaliza/cancela pendientes y revisa inciertos con la versión que los creó. No se promete reanudar planes dev anteriores. No se ofrece rollback automático ni publicación automática del sitio. Las páginas HTTP/texto no demuestran negocio, formularios o pagos. Esta entrega no implementa por sí sola políticas recurrentes desatendidas, SSO, API pública ni escáner de malware.
+Antes de cambiar de prerelease, finaliza/cancela pendientes y revisa inciertos con la versión que los creó. Las programaciones antiguas de desarrollo no se migran al nuevo modelo: créalas de nuevo y aprueba el destinatario/diseño. Las tablas conservadas no se borran automáticamente. No se promete reanudar planes dev anteriores.
 
-[Guía de protecciones](deployment-protection.md), [verificación vigente](verification.txt) y [pendientes de producto](product-roadmap.md). La normativa portátil Nicode Studio permanece en 1.0.0, independiente de esta aplicación.
+La comparativa ya refleja el diseñador PDF como implementado. Continúan pendientes otras capacidades de producto y validaciones externas: proveedores comerciales/Akeeba Pro real, copia externa y restauración de su archivo, hosting/carga, recepción externa y revisión independiente. Esta entrega no implementa políticas de futuras actualizaciones desatendidas, SSO, API pública ni escáner de malware; no se ocultan esos huecos cambiando su etiqueta.
+
+[Guía de informes](reports.md), [verificación vigente](verification.txt), [comparativa](competitive-analysis.md) y [pendientes de producto](product-roadmap.md). La normativa portátil Nicode Studio permanece en 1.0.0, independiente de esta aplicación.

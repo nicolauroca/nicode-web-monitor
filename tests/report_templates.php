@@ -1,0 +1,84 @@
+<?php
+declare(strict_types=1);
+/** Disposable Joomla DB/ACL and real report rendering; SMTP effects are injected here. */
+if(($argv[2]??'')!=='--allow-disposable-writes'||!is_file($argv[1].'/.nwm-disposable-core'))exit(2);
+$_SERVER['HTTP_HOST']='localhost';$_SERVER['REQUEST_URI']='/cli';
+define('_JEXEC',1);define('JPATH_BASE',realpath($argv[1]));require JPATH_BASE.'/includes/defines.php';require JPATH_BASE.'/includes/framework.php';
+use Joomla\CMS\Factory;use Joomla\CMS\User\User;use Joomla\Database\DatabaseInterface;
+use Nicode\Component\NicodeWebMonitor\Administrator\Service as S;
+$c=Factory::getContainer();$c->alias('session','session.cli')->alias(Joomla\Session\SessionInterface::class,'session.cli');Factory::$application=$c->get(Joomla\CMS\Application\ConsoleApplication::class);Factory::$application->createExtensionNamespaceMap();Factory::$application->bootComponent('com_nicodewebmonitor');
+$db=$c->get(DatabaseInterface::class);$fixture=json_decode(stream_get_contents(STDIN),true,32,JSON_THROW_ON_ERROR);$site=(int)$fixture['site'];
+$admin=new User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());$reader=new User((int)$fixture['users']['reader']['id']);
+$templates=new S\ReportTemplates($db,$admin);$otherTemplates=new S\ReportTemplates($db,$reader);$checks=[];$ids=[];$otherIds=[];$plans=[];$private=null;
+function check(bool $ok,string $label):void{global $checks;if(!$ok)throw new RuntimeException($label);$checks[]=$label;}
+function rejects(Closure $f,string $label):void{try{$f();}catch(Throwable){check(true,$label);return;}throw new RuntimeException($label);}
+check(!$templates->all()&&!$otherTemplates->all(),'fresh private template namespaces');
+check((int)$db->setQuery('SELECT COUNT(*) FROM #__nwm_report_plans')->loadResult()===0,'fresh disposable report queue');
+try{
+    $design=S\ReportDesign::defaults();$design['client']='Clínica de ejemplo';$design['title']='Título aprobado';
+    $id=$templates->save(0,'Plantilla uno',$design,'');$ids[]=$id;$row=$templates->get($id);
+    check($row['design']===$design&&$row['label']==='Plantilla uno','author retrieves the complete validated design');
+    check(count($templates->all())===1&&$otherTemplates->all()===[],'list never exposes another author template');
+    rejects(fn()=>$otherTemplates->get($id),'template ID does not bypass author ownership');
+    rejects(fn()=>$otherTemplates->save($id,'Stolen',$design,$row['revision']),'another account cannot overwrite a template');
+    rejects(fn()=>$otherTemplates->remove($id,$row['revision'],true),'another account cannot remove a template');
+    rejects(fn()=>$templates->remove($id,$row['revision'],false),'deletion requires explicit confirmation');
+    $updated=$design;$updated['title']='Título editado';$templates->save($id,'Plantilla uno',$updated,$row['revision']);
+    rejects(fn()=>$templates->save($id,'Stale',$design,$row['revision']),'stale editor cannot overwrite a concurrent change');
+    rejects(fn()=>$templates->remove($id,$row['revision'],true),'stale delete cannot remove a changed design');
+    check($templates->get($id)['design']===$updated,'conflicts preserve the current design');
+    $otherIds[]=$otherTemplates->save(0,'Mi diseño',$design,'');check(count($otherTemplates->all())===1,'ordinary component account can design without acquiring maintenance authority');
+    $blocked=clone $reader;$blocked->block=1;rejects(fn()=>(new S\ReportTemplates($db,$blocked))->design(0),'blocked user cannot use the default preview path');
+    rejects(fn()=>(new S\ReportTemplates($db,new User()))->all(),'guest cannot enumerate designs');
+    $vault=new S\CredentialVault(Factory::$application->get('secret'));$registry=new S\SiteRegistry($db,$vault,$admin);
+    $private=$registry->add('Private report target','https://other.example.invalid','93.184.216.34','12345678-1234-4123-8123-'.bin2hex(random_bytes(6)),bin2hex(random_bytes(32)));
+    foreach(['pdf','html','csv'] as $format)rejects(fn()=>(new S\ReportExports($db,$reader))->site($private,30,$format,$design),'site ACL precedes '.$format.' rendering');
+    $html=(new S\ReportExports($db,$reader))->site($site,30,'html',$design);check(str_contains($html,'Clínica de ejemplo')&&!str_contains($html,'Private report target'),'authorized site report excludes another site');
+    $sent=[];$sender=static function($recipient,$bytes,$metadata)use(&$sent){$sent[]=[$recipient,$bytes,$metadata];return true;};
+    $schedule=new S\ReportSchedules($db,$admin,$sender);$schedule->create('','qa@example.invalid',30,86400,true,'pdf',$design);
+    $plan=$schedule->recent()[0];$plans[]=(int)$plan['id'];
+    check(json_decode($plan['definition'],true)===$design&&$plan['format']==='pdf','schedule stores the approved design and format, not a mutable template link');
+    $latest=$templates->get($id);$templates->remove($id,$latest['revision'],true);
+    check($templates->all()===[],'template can be removed independently of scheduled snapshots');
+    $db->setQuery('UPDATE #__nwm_report_plans SET next_run='.(time()-1).' WHERE id='.(int)$plan['id'])->execute();
+    check($schedule->run()['status']==='accepted'&&count($sent)===1,'scheduled PDF follows the same report renderer');
+    check(str_starts_with($sent[0][1],'%PDF-')&&$sent[0][2]['mime']==='application/pdf'&&$sent[0][2]['filename']==='nicode-web-monitor.pdf','scheduled attachment has real PDF bytes and exact MIME');
+    check($schedule->run()['status']==='idle'&&count($sent)===1,'same reserved period is never resent');
+    $db->setQuery('UPDATE #__nwm_report_plans SET next_run='.(time()-1).',definition='.$db->quote('{}').' WHERE id='.(int)$plan['id'])->execute();
+    check($schedule->run()['status']==='generation_failed'&&count($sent)===1,'invalid saved design fails before SMTP and has a known generation outcome');
+    $db->setQuery('UPDATE #__nwm_report_plans SET next_run='.(time()-1).',definition='.$db->quote(json_encode($design)).' WHERE id='.(int)$plan['id'])->execute();$attempts=0;
+    $uncertain=new S\ReportSchedules($db,$admin,static function()use(&$attempts){$attempts++;throw new RuntimeException('Lost transport acknowledgement');});
+    check($uncertain->run()['status']==='uncertain'&&$attempts===1,'lost SMTP acknowledgement remains uncertain');
+    check($uncertain->run()['status']==='idle'&&$attempts===1,'uncertain delivery is not blindly repeated');
+    check((int)$schedule->get((int)$plan['id'])['enabled']===0,'uncertain delivery automatically pauses future periods');
+    $db->setQuery('UPDATE #__nwm_report_plans SET enabled=1,next_run='.(time()-1).' WHERE id='.(int)$plan['id'])->execute();
+    check($uncertain->run()['status']==='idle'&&$attempts===1,'crash-style uncertain reservation is excluded even when its old schedule becomes due');
+    $current=$schedule->get((int)$plan['id']);$revision=S\ReportSchedules::revision($current);
+    rejects(fn()=>$schedule->toggle((int)$plan['id'],true),'uncertain plan cannot be resumed without review');
+    rejects(fn()=>$schedule->remove((int)$plan['id'],$revision,true),'active or uncertain plan cannot lose its delivery reservation');
+    $schedule->toggle((int)$plan['id'],false);
+    rejects(fn()=>$schedule->replace((int)$plan['id'],$revision,'','other@example.invalid',7,86400,true,'html',$design),'editing cannot bypass an uncertain delivery');
+    rejects(fn()=>$schedule->acknowledge((int)$plan['id'],(int)$current['last_run'],false),'manual review requires explicit confirmation');
+    rejects(fn()=>$schedule->acknowledge((int)$plan['id'],(int)$current['last_run']-1,true),'review binds the exact pending attempt');
+    $schedule->acknowledge((int)$plan['id'],(int)$current['last_run'],true);
+    check($schedule->get((int)$plan['id'])['last_state']==='reviewed'&&$attempts===1,'manual review does not claim delivery or repeat SMTP');
+    $schedule->replace((int)$plan['id'],$revision,'','other@example.invalid',7,604800,true,'html',$updated);
+    $replaced=$schedule->get((int)$plan['id']);
+    check($replaced['recipient']==='other@example.invalid'&&$replaced['format']==='html'&&(int)$replaced['enabled']===0&&$replaced['last_state']==='waiting'&&(int)$replaced['last_run']===0,'editing replaces approved content, preserves pause and resets the outcome');
+    rejects(fn()=>$schedule->replace((int)$plan['id'],$revision,'','stale@example.invalid',7,86400,true,'csv',$design),'stale plan editor cannot replace a changed authorization');
+    rejects(fn()=>$schedule->remove((int)$plan['id'],S\ReportSchedules::revision($replaced),false),'plan removal requires explicit confirmation');
+    $schedule->remove((int)$plan['id'],S\ReportSchedules::revision($replaced),true);
+    check($schedule->recent()===[],'paused reviewed plan can be removed without touching templates');
+    rejects(fn()=>$schedule->create('','qa@example.invalid',30,86400,false,'pdf',$design),'external recipient needs explicit standing authorization');
+    rejects(fn()=>$schedule->create('','qa@example.invalid',30,86400,true,'php',$design),'schedule cannot select an arbitrary renderer');
+    rejects(fn()=>(new S\ReportSchedules($db,$reader))->create('','qa@example.invalid',30,86400,true,'pdf',$design),'ordinary report reader cannot authorize external scheduled delivery');
+    for($i=0;$i<25;$i++)$ids[]=$templates->save(0,'Bound '.$i,$design,'');
+    rejects(fn()=>$templates->save(0,'Overflow',$design,''),'per-author bound is enforced transactionally');
+    check(count($otherTemplates->all())===1,'one author quota does not consume another account namespace');
+    echo json_encode(['passed'=>count($checks),'checks'=>$checks],JSON_UNESCAPED_UNICODE),"\n";
+}finally{
+    foreach($plans as $plan)$db->setQuery('DELETE FROM #__nwm_report_plans WHERE id='.$plan.' AND actor='.(int)$admin->id)->execute();
+    foreach(array_unique($ids) as $id)$db->setQuery('DELETE FROM #__nwm_report_templates WHERE id='.$id.' AND actor='.(int)$admin->id)->execute();
+    foreach($otherIds as $id)$db->setQuery('DELETE FROM #__nwm_report_templates WHERE id='.$id.' AND actor='.(int)$reader->id)->execute();
+    if($private)$registry->remove($private);
+}

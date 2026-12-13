@@ -1,6 +1,6 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.5, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.6, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
@@ -64,3 +64,27 @@ La distribución usa una sexta credencial y ACL nwm.deploy. Solo root aprueba ar
 La política por sitio añade restricciones a Paquetes, ofertas de extensiones y Joomla core gestionados por Nicode: copia reciente del perfil exacto o copia específica antes de instalar, y páginas posteriores si se exigen. La política y criterios quedan ligados al plan; cambios, permisos revocados o consentimiento caducado bloquean la continuación. Las reservas se enlazan duraderamente antes de contactar con el proveedor. No repetir inicio ni un paso incierto; se lee la misma operación. Cancelar solo retira reservas sin petición remota; una copia iniciada conserva su resultado y pasos.
 
 Las páginas requieren el consentimiento independiente page_checks, denegado de entrada. La sonda de portada no lo concede. GET sin cookies/credenciales, origen fijo del sitio, TLS/pinning, sin redirecciones, rutas canónicas sin parámetros ni administrador/API, 512 KiB y diez segundos. Se evalúa HTML estático; no se ejecutan scripts ni se guardan cuerpos. La ausencia de evidencia completa no habilita instalar/continuar. El piloto sigue requiriendo comprobación funcional. La confirmación de core/ofertas liga también la política capturada; la comprobación previa nunca instala. Los estados de trabajos distinguen instalación incierta, instalación técnica y páginas posteriores. Las herramientas nativas que se abren fuera de Nicode conservan sus controles propios. [Guía](deployment-protection.md).
+
+## Documentos y programaciones
+
+Los diseños son privados por autor, con cuota serializada y revisión obligatoria
+para editar/borrar. No conceden acceso a un sitio. Exportar y ejecutar una
+programación vuelve a evaluar el acceso del autor a los sitios actuales. Cambiar
+el diseño, destinatario, formato o intervalo de una programación exige nueva
+autorización explícita. El diseño aprobado se guarda completo: cambiar o eliminar
+su plantilla original no cambia lo que se envía.
+
+El PDF usa Dompdf 3.1.6 con dependencias fijadas y aisladas bajo un espacio de
+nombres propio. No se carga Composer dentro de Joomla ni hay descargas al generar.
+Los recursos incorporan licencias, revisiones y hashes de procedencia. No acepta
+HTML/CSS de usuario, URL de imágenes ni opciones del motor; desactiva recursos
+remotos, PHP y JavaScript. PNG/JPEG acotados se decodifican con GD y se vuelven a
+codificar para retirar metadatos. Texto y valores remotos se escapan; CSV neutraliza
+fórmulas. Fuentes empaquetadas y temporales aleatorios privados fuera del webroot;
+la limpieza solo recorre la carpeta creada por la operación, sin seguir enlaces.
+
+La reserva del periodo precede al envío SMTP. Una entrega incierta queda pausada
+y fuera de la selección del ejecutor aunque se interrumpa la persistencia de esa
+pausa. Revisar exige el intento exacto y no marca entrega ni reenvía ese periodo.
+Los ensayos del transporte nativo usan un receptor TLS local, incluida CA no fiable
+y pérdida de confirmación después de DATA; no acreditan un buzón externo.

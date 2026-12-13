@@ -3,5 +3,9 @@
 *.png binary
 *.woff2 binary
 *.ttf binary
+*.icc binary
 # Preserve upstream license wording/spacing.
 tools/brand/fuentes/OFL-Sora.txt whitespace=-blank-at-eol
+# Keep bundled upstream sources, metrics and license text intact.
+extensions/com_nicodewebmonitor/administrator/pdf/vendor/** whitespace=-blank-at-eol,-blank-at-eof
+extensions/com_nicodewebmonitor/administrator/pdf/fonts/OFL-Sora.txt whitespace=-blank-at-eol

@@ -1,8 +1,16 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.5. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.6. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
+El objetivo vigente es cerrar recorridos limitados y añadir capacidades coherentes,
+sin maquillar estados de validación. Dev.6 incorpora el diseñador de informes con
+PDF de servidor incluido, marca del cliente, plantillas privadas y programación
+con diseño aprobado independiente de la plantilla original. Incluye edición,
+pausa, retirada y revisión exacta de entregas inciertas sin repetirlas. Ver reports.md.
+El encargo exige recorridos completos dentro del soporte declarado: no cambiar un
+estado de la comparativa a Sí sin implementar y comprobar el alcance descrito.
+Añadir capacidades coherentes sin reutilizar permisos que no las autorizan.
 El propietario ha encargado todos los bloques de cierre, sin pedir otra aprobación
 tras cada incremento. La entrega sigue siendo desarrollo previo a beta. No exigir
 compatibilidad con anteriores dev ni introducir capas de migración por ese motivo.
@@ -159,8 +167,12 @@ bloquea concurrencia por grupo de servidor. Una actualización mantiene su plan;
 no programar todas las ofertas por el hecho de aparecer en caché. Inciertos no se
 reintentan. Copias en cola avanzan por pasos con secuencia comprobada.
 ReportSchedules reserva periodo y envío antes de SMTP; revalida al propietario y
-los sitios actuales. CSV sanea fórmulas, indica fechas/cobertura y exporta hasta cien
-sitios por informe. Historial de inventario sigue limitado a cien observaciones.
+los sitios actuales. PDF/HTML/CSV usan el diseño aprobado, fechas/cobertura y hasta
+cien sitios por informe; CSV sanea fórmulas. ReportTemplates aplica propiedad/cuota
+y revisión concurrente. ReportDocument incluye el runtime PDF aislado y offline;
+no acepta HTML/CSS/URL de usuario y usa temporales privados fuera del webroot.
+ReportSchedules guarda el diseño completo en report_plans, pausa incertidumbres
+y exige revisión exacta antes de reanudar, sin reenviar el periodo. Historial de inventario sigue limitado a cien observaciones.
 La tarea nicode.operations realiza el traspaso DB de copias recurrentes y usa
 carriles acotados de distribución/trabajos/informes con orden rotatorio y presupuesto
 de 20 s; transporte de mantenimiento 15 s y SMTP 5 s. No inicia una llamada sin
@@ -189,7 +201,7 @@ necesitan contrato, UI, permisos, fallos y recuperación. Solo instalaciones des
 para escritura; no ejecutar suites mutantes simultáneas sobre el mismo Joomla.
 Quedan validaciones externas de hosting/cron/SMTP/observador, Akeeba Pro real,
 restauración comercial y más casos funcionales, cartera grande, accesibilidad ampliada y auditoría independiente.
-Renderizador PDF del servidor, feed completo de vulnerabilidades de terceros,
+El PDF de servidor y el diseñador están implementados. Feed completo de vulnerabilidades de terceros,
 escáner profundo de malware, SSO y Lighthouse no están implementados. Mantener estos límites
 visibles y no llamar final o totalmente seguro a la prerelease.
 
@@ -236,7 +248,7 @@ Panopticon está archivado y su fabricante anunció EOL el 08/12/2026; solo benc
 funcional, no alternativa mantenida. Akeeba Backup Pro es un producto distinto.
 Prioridades: recuperación/operación real, ampliar selección de ofertas por destino,
 políticas recurrentes, integridad/avisos de extensiones, ciclo remoto de extensiones,
-informes/SSO/API/Lighthouse y matriz soportada. Programar un plan actual no autoriza
+SSO/API/Lighthouse y matriz soportada. Programar un plan actual no autoriza
 versiones futuras. No declarar paridad, exclusividad ni superioridad de seguridad
 sin evidencia. La revisión de documentación no cambia la versión de aplicación.
 La revisión ampliada recoge gestión de usuarios, alertas de archivos/accesos,
@@ -245,7 +257,7 @@ No están implementados. Separar huecos de código de validaciones externas;
 restaurar un clon en laboratorio no implementa staging y las estadísticas de
 usuarios no autorizan edición remota de cuentas. Guía: competitive-analysis.md.
 
-Protecciones unificadas (dev.5)
+Protecciones unificadas
 MaintenanceProtection sustituye la clase específica de distribución; no hay alias
 ni migración de planes dev anteriores. Tabla operation_protection con PK kind+operation,
 identidad de vinculación, política/criterios, fecha core, copia y punto de verificación.
@@ -269,8 +281,9 @@ nativa local está documentada en recovery.txt; no acredita el proveedor comerci
 
 Laboratorios locales vigentes
 Dos Joomla desechables con ambos paquetes independientes; otro clon se obtuvo por
-restauración nativa en carpeta y DB distintas. En dev.5 pasaron core_panel 42
-(6.2.0 → 6.2.1, Central/CLI) y core_http --installed-worker 14 (6.2.0 → 6.2.2).
+restauración nativa en carpeta y DB distintas. Las actualizaciones oficiales y
+recuperaciones se ensayan con los fixtures documentados en testing.txt; sus
+resultados históricos permanecen en Git, sin atribuirlos a cada nuevo paquete.
 Las versiones instaladas ahora son 6.2.1 en los dos laboratorios iniciales y 6.2.2
 en el clon. No deducir la versión actual del nombre antiguo de la carpeta.
 Entornos, credenciales, CA, capturas y resultados brutos permanecen fuera de Git.

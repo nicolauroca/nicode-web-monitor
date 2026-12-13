@@ -9,6 +9,13 @@ CREATE TABLE IF NOT EXISTS `#__nwm_sites` (
  PRIMARY KEY (`id`), UNIQUE KEY `site_identity` (`site_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS `#__nwm_report_templates` (
+ `id` int unsigned NOT NULL AUTO_INCREMENT, `actor` int unsigned NOT NULL,
+ `label` varchar(120) NOT NULL, `definition` mediumtext NOT NULL,
+ `revision` char(64) NOT NULL, `updated_at` bigint NOT NULL,
+ PRIMARY KEY (`id`), KEY `actor` (`actor`,`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS `#__nwm_page_checks` (
  `id` bigint unsigned NOT NULL AUTO_INCREMENT, `site` int unsigned NOT NULL, `actor` int unsigned NOT NULL,
  `label` varchar(120) NOT NULL, `path` varchar(1536) NOT NULL, `marker` varchar(240) NOT NULL,
@@ -160,9 +167,10 @@ CREATE TABLE IF NOT EXISTS `#__nwm_site_metadata` (
  `site` int unsigned NOT NULL, `client` varchar(120) NOT NULL DEFAULT '',
  `tags` text NOT NULL, `server_group` varchar(120) NOT NULL DEFAULT '', PRIMARY KEY (`site`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-CREATE TABLE IF NOT EXISTS `#__nwm_report_schedules` (
+CREATE TABLE IF NOT EXISTS `#__nwm_report_plans` (
  `id` int unsigned NOT NULL AUTO_INCREMENT, `actor` int unsigned NOT NULL,
  `client` varchar(120) NOT NULL, `recipient` varchar(254) NOT NULL,
+ `format` varchar(8) NOT NULL DEFAULT 'csv', `definition` mediumtext NULL,
  `days` int NOT NULL, `frequency` int NOT NULL, `next_run` bigint NOT NULL,
  `enabled` tinyint NOT NULL DEFAULT 1, `last_state` varchar(24) NOT NULL DEFAULT 'waiting',
  `last_run` bigint NOT NULL DEFAULT 0, PRIMARY KEY (`id`), KEY `pending` (`enabled`,`next_run`)

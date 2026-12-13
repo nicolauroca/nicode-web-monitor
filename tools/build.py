@@ -3,13 +3,13 @@ import hashlib
 from pathlib import Path
 import zipfile
 
-TEXT_SUFFIXES = {'.php', '.xml', '.sql', '.ini', '.txt', '.css', '.js', '.json', '.md', '.svg'}
+TEXT_SUFFIXES = {'.php', '.xml', '.sql', '.ini', '.txt', '.css', '.js', '.json', '.md', '.svg', '.afm', '.ufm', '.map', '.config', '.html', '.lgpl', '.license'}
 
 def source_bytes(path):
     data = path.read_bytes()
     # Git archives use LF while Windows checkouts may use CRLF. Normalize only
     # known text sources; binary assets must remain byte-for-byte intact.
-    if path.suffix.lower() in TEXT_SUFFIXES or path.name == 'LICENSE':
+    if path.suffix.lower() in TEXT_SUFFIXES or path.name in {'LICENSE', '.htaccess'}:
         data = data.replace(b'\r\n', b'\n')
     return data
 

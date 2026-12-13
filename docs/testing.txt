@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.5 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.6 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -174,3 +174,32 @@ respuesta perdida sin repetición, caducidad core, reloj/cursor de páginas y es
 de la cola. onboarding_http.py --protected-updates-tests añade interfaz/CSRF/tabla
 1440/390/320 px, sin ejecutar el instalador del destino sintético. Se incluye en
 --operations-tests; --without-js mantiene los formularios.
+
+Informes: diseño, documentos y entrega
+php tests/report_design.php
+Requiere DOM/mbstring y GD para los casos de logotipo. Comprueba límites, escape,
+selección/orden, CSV, PDF real, aislamiento frente a otra clase Dompdf y hashes del
+runtime. El número de hashes se informa separado de los controles funcionales;
+comprobar 321 archivos no equivale a 321 escenarios de producto.
+
+report_templates.php recibe setup de backup_roles_fixture.php; setup → suite →
+cleanup en finally. Usa DB/ACL Joomla reales y el generador PDF incluido. El sender
+inyectado prueba estados de cola, no entrega SMTP. Comprueba propiedad, cuota,
+concurrencia, snapshot aprobado, permisos, edición, borrado y pausa/revisión de
+incertidumbre sin repetir el periodo.
+
+python tests/report_smtp_tls.py --site JOOMLA_ROOT --php PHP --certificate CERT --private-key KEY --output PRIVATE_NEW_DIR --allow-disposable-writes
+Requiere pypdf de tests/requirements-reports.txt. Utiliza Joomla/PHPMailer nativos
+y un receptor SMTP TLS privado, sin reemplazar el servicio protegido de correo.
+La CA de fixture se establece en el proceso PHP antes de arrancar; no modifica
+configuration.php ni el php.ini del sistema. Verifica MIME, PDF recibido, marca,
+contenido, reserva del periodo, pérdida de ACK y rechazo de CA no fiable. No envía
+mensajes a destinatarios externos.
+
+onboarding_http.py --reports-tests añade navegación, CSRF, plantilla multipart,
+revisión concurrente, vista previa/descarga PDF, edición de planes y 1440/390/320 px.
+Se incluye también en --operations-tests; repetir con --without-js. Instalar tanto
+las dependencias habituales del navegador como tests/requirements-reports.txt en
+un entorno privado. Renderizar las páginas PDF a PNG y revisarlas visualmente,
+además de contrastar texto Unicode, fuentes y logotipo. La reconstrucción del
+runtime y su comparación independiente se documentan en tools/report-pdf/README.md.

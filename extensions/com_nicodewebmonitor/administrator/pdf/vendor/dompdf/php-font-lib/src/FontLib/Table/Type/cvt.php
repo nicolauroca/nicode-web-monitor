@@ -1,0 +1,27 @@
+<?php
+/** Modified by Nicode Web Monitor, 2026-12-13: isolated namespace build. See THIRD-PARTY-NOTICES.txt. */
+/**
+ * @package php-font-lib
+ * @link    https://github.com/dompdf/php-font-lib
+ * @license http://www.gnu.org/copyleft/lesser.html GNU Lesser General Public License
+ */
+
+namespace Nicode\WebMonitor\PdfVendor\FontLib\Table\Type;
+use Nicode\WebMonitor\PdfVendor\FontLib\Table\Table;
+
+/**
+ * `cvt ` font table.
+ *
+ * @package php-font-lib
+ */
+class cvt extends Table {
+  private $rawData;
+  protected function _parse() {
+    $font = $this->getFont();
+    $font->seek($this->entry->offset);
+    $this->rawData = $font->read($this->entry->length);
+  }
+  function _encode() {
+    return $this->getFont()->write($this->rawData, $this->entry->length);
+  }
+}

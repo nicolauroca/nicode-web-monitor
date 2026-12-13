@@ -230,7 +230,76 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 catch(\Throwable){$this->app->enqueueMessage('No se ha renovado la consulta. Comprueba el consentimiento reciente del Conector, la versión compartida y la disponibilidad del proveedor.','warning');}
                 $this->app->redirect('index.php?option=com_nicodewebmonitor&site='.$id.'&section=advisories',303);return;
             }
-            if(in_array($task,['portfolioExport','reportSchedule','reportToggle'],true)){
+            if(in_array($task,['reportTemplateSave','reportTemplatePreview','reportTemplateRemove','reportTemplateReload','reportExport'],true)){
+                $db=Factory::getContainer()->get(DatabaseInterface::class);$post=$this->input->post;
+                $templates=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportTemplates($db,$user);
+                $designClass=\Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportDesign::class;
+                $template=$post->getInt('template');$redirect='index.php?option=com_nicodewebmonitor&screen=reports';
+                try{
+                    if($task==='reportExport'){
+                        $format=$post->getCmd('format');$design=$templates->design($template);$id=$post->getInt('id');
+                        $exports=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportExports($db,$user);
+                        $bytes=$id>0?$exports->site($id,$post->getInt('days',30),$format,$design):$exports->portfolio($post->getString('client'),$post->getInt('days',30),$format,$design);
+                        $mime=\Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportExports::FORMATS[$format];
+                        $this->app->setHeader('Content-Type',$mime,true);$this->app->setHeader('Content-Disposition','attachment; filename="nicode-web-monitor.'.$format.'"',true);
+                        $this->app->setHeader('Cache-Control','private, no-store',true);$this->app->setHeader('X-Content-Type-Options','nosniff',true);
+                        $this->app->sendHeaders();echo $bytes;$this->app->close();return;
+                    }
+                    $redirect.='&view=template&template='.$template;$current=$templates->design($template);
+                    if($task==='reportTemplateReload'){
+                        $this->app->setUserState('com_nicodewebmonitor.report_draft',null);$this->app->enqueueMessage('Borrador descartado. Se ha cargado la revisión guardada.');
+                    }elseif($task==='reportTemplateRemove'){
+                        $templates->remove($template,$post->getString('revision'),$post->getString('confirmed')==='1');
+                        $this->app->setUserState('com_nicodewebmonitor.report_draft',null);$redirect='index.php?option=com_nicodewebmonitor&screen=reports&view=templates';
+                        $this->app->enqueueMessage('Plantilla eliminada. Las programaciones conservan el diseño aprobado al crearlas.');
+                    }else{
+                        $design=$current;
+                        foreach(['title'=>160,'organization'=>120,'client'=>120,'intro'=>1200,'footer'=>300] as $key=>$maximum)$design[$key]=mb_substr($post->getString($key),0,$maximum);
+                        $design['accent']=mb_substr($post->getString('accent'),0,8);$design['layout']=substr($post->getCmd('layout'),0,16);$design['sections']=[];
+                        for($slot=1;$slot<=4;$slot++)if(($section=substr($post->getCmd('section_'.$slot),0,24))!=='')$design['sections'][]=$section;
+                        if($post->getString('clear_logo')==='1')$design['logo']='';
+                        $draft=['id'=>$template,'label'=>mb_substr($post->getString('label'),0,120),'revision'=>substr($post->getString('revision'),0,64),'design'=>$design];
+                        $this->app->setUserState('com_nicodewebmonitor.report_draft',$draft);
+                        $upload=$this->input->files->get('logo',null,'array');
+                        if(is_array($upload)&&($upload['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
+                            if($post->getString('clear_logo')==='1'||($upload['error']??-1)!==UPLOAD_ERR_OK||($upload['size']??0)>262144||!is_uploaded_file($upload['tmp_name']??''))throw new \InvalidArgumentException('Invalid report logo');
+                            $design['logo']=$designClass::logo(file_get_contents($upload['tmp_name']));
+                        }
+                        $design=$designClass::clean($design);$draft['design']=$design;$this->app->setUserState('com_nicodewebmonitor.report_draft',$draft);
+                        if($task==='reportTemplatePreview'){
+                            $bytes=\Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportDocument::pdf([$designClass::sample()],$design);
+                            $this->app->setHeader('Content-Type','application/pdf',true);$this->app->setHeader('Content-Disposition','attachment; filename="vista-previa-informe.pdf"',true);
+                            $this->app->setHeader('Cache-Control','private, no-store',true);$this->app->sendHeaders();echo $bytes;$this->app->close();return;
+                        }
+                        $saved=$templates->save($template,$draft['label'],$design,$draft['revision']);$this->app->setUserState('com_nicodewebmonitor.report_draft',null);
+                        $redirect='index.php?option=com_nicodewebmonitor&screen=reports&view=template&template='.$saved;
+                        $this->app->enqueueMessage('Plantilla guardada. Puedes descargar un informe o elegirla al programar un envío.');
+                    }
+                }catch(\Throwable $error){
+                    if((int)$error->getCode()===403)throw $error;
+                    $messages=[
+                        'Template name required'=>'Escribe un nombre para la plantilla.',
+                        'Template changed; reload before saving'=>'Otra pestaña cambió esta plantilla. Conservamos tu borrador; copia lo necesario o descártalo y recarga la revisión guardada.',
+                        'Invalid report layout'=>'Revisa el título, la organización y los bloques: elige al menos uno, sin repetir.',
+                        'Invalid report section'=>'Selecciona solo los bloques disponibles.',
+                        'GD is required for report logos'=>'El PHP de esta web necesita GD para validar e incluir logotipos.',
+                        'Cannot decode report logo'=>'No se puede leer ese logotipo. Elige un PNG/JPEG válido.',
+                        'Normalized logo exceeds the image budget'=>'El logotipo supera el límite al procesarlo. Usa una imagen más pequeña.',
+                        'PDF temporary storage must be outside the web root'=>'Configura el directorio temporal de PHP fuera del sitio para generar PDF.',
+                        'Private PHP temporary directory required'=>'El directorio temporal privado de PHP debe existir y permitir escritura.',
+                        'Choose between one and one hundred authorized sites'=>'Elige una cartera con entre uno y cien sitios autorizados.',
+                    ];
+                    $this->app->enqueueMessage('No se ha completado el informe. '.($messages[$error->getMessage()]??'Revisa los campos y el formato elegido. Si estabas editando, conservamos el borrador para corregirlo.'),'error');
+                }
+                $this->app->redirect($redirect,303);return;
+            }
+            if(in_array($task,['portfolioExport','reportSchedule','reportToggle','reportPlanEdit','reportPlanRemove','reportPlanReview','reportPlanReload'],true)){
+                $reportRedirect='index.php?option=com_nicodewebmonitor&screen=reports&view=plans';
+                if(in_array($task,['reportSchedule','reportPlanEdit'],true)){
+                    $post=$this->input->post;$reportId=$task==='reportPlanEdit'?$post->getInt('schedule'):0;
+                    $reportRedirect='index.php?option=com_nicodewebmonitor&screen=reports&view='.($reportId>0?'plan&schedule='.$reportId:'schedule');
+                    $this->app->setUserState('com_nicodewebmonitor.report_plan_draft',['id'=>$reportId,'client'=>mb_substr($post->getString('client'),0,120),'recipient'=>substr($post->getString('recipient'),0,254),'days'=>$post->getInt('days',30),'frequency'=>$post->getInt('frequency'),'format'=>substr($post->getCmd('format'),0,8),'template'=>$post->getInt('template'),'revision'=>substr($post->getString('revision'),0,64)]);
+                }
                 try{
                     $db=Factory::getContainer()->get(DatabaseInterface::class);
                     if($task==='portfolioExport'){
@@ -238,11 +307,22 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                         $this->app->setHeader('Content-Type','text/csv; charset=utf-8',true);$this->app->setHeader('Content-Disposition','attachment; filename="nicode-web-monitor.csv"',true);$this->app->sendHeaders();echo $csv;$this->app->close();return;
                     }
                     $schedules=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportSchedules($db,$user);
-                    if($task==='reportToggle')$schedules->toggle($this->input->post->getInt('schedule'),$this->input->post->getString('enabled')==='1');
-                    else $schedules->create($this->input->post->getString('client'),$this->input->post->getString('recipient'),$this->input->post->getInt('days',30),$this->input->post->getInt('frequency'),$this->input->post->getString('confirmed')==='1');
+                    if($task==='reportPlanReload'){
+                        $id=$this->input->post->getInt('schedule');$schedules->get($id);$this->app->setUserState('com_nicodewebmonitor.report_plan_draft',null);
+                        $this->app->redirect('index.php?option=com_nicodewebmonitor&screen=reports&view=plan&schedule='.$id,303);return;
+                    }
+                    if($task==='reportPlanReview')$schedules->acknowledge($this->input->post->getInt('schedule'),$this->input->post->getInt('expected_run'),$this->input->post->getString('confirmed')==='1');
+                    elseif($task==='reportPlanRemove')$schedules->remove($this->input->post->getInt('schedule'),$this->input->post->getString('revision'),$this->input->post->getString('confirmed')==='1');
+                    elseif($task==='reportPlanEdit'){
+                        $post=$this->input->post;$id=$post->getInt('schedule');$saved=$schedules->get($id);
+                        $design=$post->getInt('template')===-1?json_decode($saved['definition'],true,16,JSON_THROW_ON_ERROR):(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportTemplates($db,$user))->design($post->getInt('template'));
+                        $schedules->replace($id,$post->getString('revision'),$post->getString('client'),$post->getString('recipient'),$post->getInt('days'),$post->getInt('frequency'),$post->getString('confirmed')==='1',$post->getCmd('format'),$design);
+                    }elseif($task==='reportToggle')$schedules->toggle($this->input->post->getInt('schedule'),$this->input->post->getString('enabled')==='1');
+                    else $schedules->create($this->input->post->getString('client'),$this->input->post->getString('recipient'),$this->input->post->getInt('days',30),$this->input->post->getInt('frequency'),$this->input->post->getString('confirmed')==='1',$this->input->post->getCmd('format','csv'),(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportTemplates($db,$user))->design($this->input->post->getInt('template')));
                     $this->app->enqueueMessage('Programación guardada. Revisa la tarea de trabajos e informes y el SMTP de Joomla.');
-                }catch(\Throwable){$this->app->enqueueMessage('No se ha confirmado el informe. Elige entre uno y cien sitios autorizados y revisa destinatario, permisos y programación.','warning');}
-                $this->app->redirect('index.php?option=com_nicodewebmonitor&screen=reports',303);return;
+                    $this->app->setUserState('com_nicodewebmonitor.report_plan_draft',null);$reportRedirect='index.php?option=com_nicodewebmonitor&screen=reports&view=plans';
+                }catch(\Throwable $error){if((int)$error->getCode()===403)throw $error;$this->app->enqueueMessage('No se ha confirmado el informe. Revisa destinatario, permisos, formato y revisión de la programación. Una entrega incierta necesita pausa y revisión manual; no se reenvía automáticamente.','warning');}
+                $this->app->redirect($reportRedirect,303);return;
             }
             if(in_array($task,['coreOffers','corePrepare'],true)){
                 $id=$this->input->post->getInt('id');\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::permit($user,$id,'nwm.coreupdate');
@@ -269,12 +349,10 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     if($task==='portfolioSave'){$portfolio->save($id,$post->getString('label'),$post->getString('client'),explode(',',$post->getString('tags')),$post->getString('server_group'));$audit->record($id,$user,'portfolio_save','complete');}
                     elseif($task==='sitePermissions'){$grants=[];foreach(\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::ACTIONS as $key)$grants[$key]=in_array($key,$post->get('permissions',[],'array'),true);$siteAccess->assign($id,$post->getInt('group'),$grants,$user);$audit->record($id,$user,'site_permissions','complete');}
                     elseif($task==='integrationSave'){$eventDelivery->save($id,$post->getString('enabled')==='1',$post->getString('recipient'),$post->getString('webhook'),$post->getString('signing_secret'),$post->getString('confirmed')==='1');$audit->record($id,$user,'integration_save','complete');}
-                    elseif($task==='reportHtml'){
-                        $report=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\Reports(Factory::getContainer()->get(DatabaseInterface::class),$user))->summary($id,$post->getInt('days',30));
-                        $this->app->setHeader('Content-Type','text/html; charset=utf-8',true);$this->app->setHeader('Content-Disposition','attachment; filename="nicode-web-monitor.html"',true);$this->app->sendHeaders();require JPATH_ADMINISTRATOR.'/components/com_nicodewebmonitor/tmpl/report-export.php';$this->app->close();return;
-                    }elseif($task==='reportCsv'){
-                        $csv=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\Reports(Factory::getContainer()->get(DatabaseInterface::class),$user))->csv($id,$post->getInt('days',30));
-                        $this->app->setHeader('Content-Type','text/csv; charset=utf-8',true);$this->app->setHeader('Content-Disposition','attachment; filename="nicode-web-monitor.csv"',true);$this->app->sendHeaders();echo $csv;$this->app->close();return;
+                    elseif(in_array($task,['reportHtml','reportCsv'],true)){
+                        $format=$task==='reportHtml'?'html':'csv';
+                        $bytes=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportExports(Factory::getContainer()->get(DatabaseInterface::class),$user))->site($id,$post->getInt('days',30),$format,\Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportDesign::defaults());
+                        $this->app->setHeader('Content-Type',\Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportExports::FORMATS[$format],true);$this->app->setHeader('Content-Disposition','attachment; filename="nicode-web-monitor.'.$format.'"',true);$this->app->sendHeaders();echo $bytes;$this->app->close();return;
                     }elseif($task==='actionRead'){
                         $r=$guidedMaintenance->call($id,'actions','config_preview');
                         if(!preg_match('/^[a-f0-9]{64}$/D',$r['revision']??'')||!is_array($r['values']??null)||array_diff(array_keys($r['values']),['caching','cachetime','gzip','debug','offline']))throw new \RuntimeException('Invalid preview');

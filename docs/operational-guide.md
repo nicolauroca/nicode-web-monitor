@@ -1,6 +1,6 @@
 # Operación de Nicode Web Monitor
 
-Versión **1.2.0-dev.5**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+Versión **1.2.0-dev.6**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
 
 ## Conectar y compartir
 
@@ -70,7 +70,7 @@ El directorio busca y ordena todas las filas autorizadas antes de paginar de 25 
 
 Mantenimiento → Trabajos permite lotes de hasta veinte sitios, programación, pausa y cancelación de pendientes. La tarea revalida los permisos del autor antes de cada efecto y excluye trabajos simultáneos de un mismo grupo de servidor. Los trabajos inciertos no se repiten solos.
 
-La ficha del sitio permite descargar un informe HTML autónomo con la marca y guardarlo como PDF mediante la impresión del navegador. Informes exporta CSV por sitio o cliente, con fechas y cobertura, hasta cien sitios por exportación. Las cifras de inventario se basan en las cien últimas consultas conservadas; no reconstruyen todo el pasado. Los informes pueden enviarse por SMTP cada día, semana o treinta días, con destinatario y consentimiento explícitos.
+Informes separa descarga, plantillas y programaciones. El diseñador permite marca/logotipo, textos y orden de bloques. PDF se genera en Central; HTML y CSV siguen disponibles para el sitio o la cartera, con fechas/cobertura y hasta cien sitios. Las cifras de inventario corresponden a las consultas conservadas, sin reconstruir datos perdidos. Los envíos PDF/HTML/CSV conservan el diseño aprobado y requieren destinatario y consentimiento explícitos. Ante incertidumbre se pausan; la revisión manual no acredita recepción ni reenvía. Se pueden editar próximos envíos o eliminar una programación pausada. [Guía de informes](reports.md).
 
 ## Ejecutar y distribuir
 

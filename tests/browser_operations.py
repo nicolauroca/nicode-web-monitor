@@ -30,12 +30,13 @@ def exercise_operations(page,context,base,central,connector,output,check):
     response=context.request.post(page.url,form={'task':'actionApply','id':page.url.split('site=')[1].split('&')[0],csrf:'1'})
     check(response.ok and 'No se ha confirmado la acción' in response.text(),'unconfirmed configuration action is rejected by server')
     page.goto(site_url+'&section=reports');page.wait_for_load_state('networkidle')
+    page.locator('select[name=format]').select_option('html')
     with page.expect_download() as downloaded:
-        page.get_by_role('button',name='Descargar informe imprimible',exact=True).click()
+        page.get_by_role('button',name='Descargar informe',exact=True).click()
     report=downloaded.value
     destination=output/'site-report.html';report.save_as(str(destination))
     text=destination.read_text(encoding='utf-8')
-    check('data:font/woff2;base64,' in text and '<!doctype html>' in text,'printable report is an autonomous HTML document with embedded brand font')
+    check('data:font/ttf;base64,' in text and '<!doctype html>' in text,'printable report is an autonomous HTML document with embedded brand font')
     check('<script' not in text and '<iframe' not in text and '<link' not in text,'printable report contains no executable scripts or external styles')
     sections={'organization':'Organización del sitio','actions':'Acciones operativas','alerts':'Incidencias y recuperaciones','reports':'Informe del sitio','advisories':'Avisos de seguridad de Joomla','availability':'Disponibilidad pública'}
     for width in [1440,390,320]:

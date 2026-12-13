@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.5 — interfaz de Central
+Nicode Web Monitor 1.2.0-dev.6 — interfaz de Central
 
 El toolbar nativo Joomla contiene Sitios, Comprobaciones, Mantenimiento, Extensiones,
 Paquetes, Informes, Añadir sitio y Opciones según ACL. No duplicar ese menú en el cuerpo.
@@ -85,3 +85,15 @@ Cada preparación muestra condición previa y una acción separada de copia; ins
 y encolar siguen necesitando otra confirmación. Resultado técnico y páginas posteriores
 son estados distintos. Trabajos enlaza la actualización exacta; postchecking solo
 consulta estado, y una falta previa conocida pausa sin efecto. Guía: deployment-protection.md.
+
+Informes y diseño
+Toolbar → Informes abre cuatro destinos: descargar, plantillas, programaciones y
+nuevo envío. Cada editor tiene retorno al listado. PDF/HTML/CSV y selección de
+plantilla se comparten con el informe individual del sitio. El historial de
+actividad del sitio se abre aparte y conserva su paginación; no alarga la página
+de descarga. Plantillas privadas: marca, logotipo PNG/JPEG, orden de bloques y
+vista previa de muestra que no guarda ni envía. La programación congela el diseño
+aprobado; Gestionar separa estado, pausa, edición con nueva autorización y borrado.
+Una entrega incierta pausa la programación: revisar el intento exacto no acredita
+recepción ni reenvía. El periodo desconocido y la cobertura permanecen visibles.
+Guía del contrato, recursos y límites: reports.md.

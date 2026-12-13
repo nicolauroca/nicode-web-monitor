@@ -32,6 +32,13 @@ final class Reports
         foreach($rows as $row){$report=$this->summary((int)$row['id'],$days);if($first){fputcsv($file,array_map(self::cell(...),array_keys($report)),',','"','');$first=false;}fputcsv($file,array_map(self::cell(...),array_values($report)),',','"','');}
         rewind($file);$bytes=stream_get_contents($file);fclose($file);return $bytes;
     }
+    public function portfolioRows(string $client,int $days):array{
+        $client=ReportDesign::text($client,120);
+        $sites=(new SiteRegistry($this->db,new CredentialVault(\Joomla\CMS\Factory::getApplication()->get('secret')),$this->user))->all();
+        $sites=array_values(array_filter($sites,static fn($site)=>$client===''||($site['client']??'')===$client));
+        if(!$sites||count($sites)>100)throw new \RuntimeException('Choose between one and one hundred authorized sites');
+        return array_map(fn($site)=>$this->summary((int)$site['id'],$days),$sites);
+    }
     public function extensions(string $query):array{
         if($this->user->guest||!$this->user->authorise('core.manage','com_nicodewebmonitor'))throw new \RuntimeException('Access denied',403);
         $query=trim($query);if(strlen($query)<2||strlen($query)>120)return [];$found=[];

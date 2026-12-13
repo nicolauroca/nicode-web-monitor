@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.5 — capturas y recuperación local
+Nicode Web Monitor 1.2.0-dev.6 — capturas y recuperación local
 
 Una captura completa por sí sola no demuestra que una instalación Joomla pueda restaurarse.
 Las primitivas locales de tools permiten ensayar recuperación en destinos aislados;
@@ -51,14 +51,3 @@ la cabecera y argumentos de cada fixture antes de ejecutarlo. Algunas pruebas
 requieren esquemas y servidores aislados adicionales, no el Joomla del usuario.
 El estado de verificación de esta revisión se limita a verification.txt; los
 ensayos históricos de recuperación no son validación del instalador actual.
-
-Ensayo local actual
-En dev.5 se ha usado SiteSnapshot con FileSnapshot y DatabaseSnapshot sobre Joomla
-6.2.0 y ambos paquetes. La recuperación creó un directorio y una base distintos:
-13.560 entradas de archivos contrastadas, 117 tablas y 1.490 filas comparadas.
-Tras ajustar únicamente la configuración del clon, un proceso nuevo comprobó
-versiones runtime/manifiesto/DB y cero errores de esquema. El frontend permaneció
-offline; el administrador autenticó y renderizó Central y Conector. El origen se
-conservó. Esto acredita ese caso local, no recuperación universal de extensiones,
-un archivo Akeeba, destino externo ni funciones de negocio. No modifica recibos
-del proveedor ni marca automáticamente otras copias como restauradas.

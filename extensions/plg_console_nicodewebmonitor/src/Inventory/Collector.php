@@ -7,7 +7,7 @@ use Joomla\Database\DatabaseInterface;
 final class Collector
 {
     public function __construct(private DatabaseInterface $database, private string $joomlaVersion,
-        private ?array $sharing=null, private array $configuration=[], private string $root='',private bool $publicMonitoring=false,private bool $advisories=false) {}
+        private ?array $sharing=null, private array $configuration=[], private string $root='',private bool $publicMonitoring=false,private bool $advisories=false,private bool $pageChecks=false) {}
 
     /** The monitored component owns the policy, including for local CLI monitoring. */
     public static function forSite(DatabaseInterface $db,string $version): self
@@ -19,7 +19,7 @@ final class Collector
         if($raw===null || !is_array($params))$saved=[];
         $config=\Joomla\CMS\Factory::getConfig();$safe=[];
         foreach(['sitename','offline','offset','editor','caching','cachetime','cache_handler','sef','sef_rewrite','sef_suffix','gzip','robots','session_handler','lifetime','force_ssl','debug','debug_lang','error_reporting'] as $key)$safe[$key]=$config->get($key);
-        return new self($db,$version,$saved,$safe,JPATH_ROOT,in_array($params['public_monitoring']??false,[true,1,'1'],true),in_array($params['external_advisories']??false,[true,1,'1'],true));
+        return new self($db,$version,$saved,$safe,JPATH_ROOT,in_array($params['public_monitoring']??false,[true,1,'1'],true),in_array($params['external_advisories']??false,[true,1,'1'],true),in_array($params['page_checks']??false,[true,1,'1'],true));
     }
 
     public function collect(): array
@@ -33,10 +33,10 @@ final class Collector
             catch(\Throwable){$sections[$category]=['status'=>'error','reason'=>'collection_failed','data'=>null];}
         }
         return InventorySchema::normalise([
-            'schema_version'=>InventorySchema::VERSION,'collector_version'=>'1.2.0-dev.2',
+            'schema_version'=>InventorySchema::VERSION,'collector_version'=>'1.2.0-dev.3',
             'collected_at'=>gmdate('Y-m-d\TH:i:s\Z'),'execution_context'=>'local_cli',
             'status'=>in_array('error',array_column($sections,'status'),true)?'partial':'complete',
-            'sections'=>$sections,'capabilities'=>['remote_inventory'=>false,'remote_updates'=>false,'remote_backups'=>false,'public_monitoring'=>$this->publicMonitoring,'external_advisories'=>$this->advisories],
+            'sections'=>$sections,'capabilities'=>['remote_inventory'=>false,'remote_updates'=>false,'remote_backups'=>false,'page_checks'=>$this->pageChecks,'public_monitoring'=>$this->publicMonitoring,'external_advisories'=>$this->advisories],
         ],['local_cli']);
     }
 

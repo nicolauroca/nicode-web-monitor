@@ -8,7 +8,7 @@ foreach($sites as &$row)$row['health']=\Nicode\Component\NicodeWebMonitor\Admini
 $priorityFilters=['all'=>'Todas las prioridades','critical'=>'Prioritarias','review'=>'Para revisar','updates'=>'Extensiones pendientes','php'=>'PHP requiere revisión','joomla'=>'Joomla requiere revisión','security'=>'Señales de configuración','storage'=>'Espacio escaso','unknown'=>'Datos insuficientes'];
 $priorityFilter=isset($priorityFilters[$priorityFilter??'all'])?($priorityFilter??'all'):'all';
 $canReferences=$user->authorise('nwm.monitor','com_nicodewebmonitor');
-$uiVersion='1.2.0-dev.2';
+$uiVersion='1.2.0-dev.3';
 $canCreate=$user->authorise('core.create','com_nicodewebmonitor');
 $canAdmin=$user->authorise('core.admin','com_nicodewebmonitor');
 $canDelete=$user->authorise('core.delete','com_nicodewebmonitor');
@@ -33,6 +33,8 @@ if($canAdmin)$siteLabels['organization']='Organización';
 $siteLabels['reports']='Informes';$siteLabels['alerts']='Incidencias';
 $siteLabels['advisories']='Avisos de seguridad';
 $siteLabels['tools']='Más herramientas';
+if($user->authorise('nwm.monitor','com_nicodewebmonitor'))$siteLabels['pagechecks']='Páginas clave';
+if($user->authorise('nwm.deploy','com_nicodewebmonitor'))$siteLabels['protection']='Protecciones de distribución';
 if($user->authorise('nwm.actions','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.actions')))$siteLabels['actions']='Acciones';
 if($user->authorise('nwm.monitor','com_nicodewebmonitor'))$siteLabels['availability']='Disponibilidad';
 if($canMaintain)$siteLabels['maintenance']='Mantenimiento';

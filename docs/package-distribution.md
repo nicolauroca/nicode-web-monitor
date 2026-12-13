@@ -1,6 +1,6 @@
 # Distribuir paquetes desde Central
 
-Nicode Web Monitor **1.2.0-dev.2**, desarrollo previo a beta. Este recorrido instala
+Nicode Web Monitor **1.2.0-dev.3**, desarrollo previo a beta. Este recorrido instala
 extensiones nuevas o actualiza su identidad exacta mediante el instalador de Joomla.
 No sustituye una prueba funcional ni convierte un paquete de terceros en código seguro.
 
@@ -26,8 +26,8 @@ No sustituye una prueba funcional ni convierte un paquete de terceros en código
    revisión permite avanzar manualmente. Preparar descarga e inspecciona, no instala.
 7. Revisa los destinos y confirma los planes listos. Los demás quedan excluidos.
    La confirmación queda ligada al archivo, requisitos y estado observado de cada sitio.
-8. El Conector del piloto ejecuta mediante CLI y otro proceso verifica versiones,
-   propietarios y esquema. Comprueba frontend, administrador y funciones reales del
+8. Antes de encolar se cumplen las protecciones de copia del destino. [Configurar copias previas y páginas](deployment-protection.md). El Conector del piloto ejecuta mediante CLI y otro proceso verifica versiones,
+   propietarios y esquema. Las páginas exigidas deben pasar después de esa verificación. Comprueba frontend, administrador y funciones reales del
    piloto antes de confirmar la continuación de los demás.
 9. Se distribuye de forma secuencial. Un fallo, bloqueo o incertidumbre detiene la
    continuación. No se fuerza una reinstalación ni se repiten scripts de instalación.
@@ -102,6 +102,10 @@ ejecución secuencial y la caducidad pueden exigir dividir lotes o renovar venta
 locales antes de preparar; renovar una ventana no revive planes ya caducados.
 Cancela sus pendientes y crea otro lote para los destinos restantes. No equivale
 a instalar mil sitios simultáneamente.
+
+El catálogo admite versiones numéricas estables. Las prereleases de Nicode se
+instalan/actualizan mediante los paquetes completos y canales nativos de Joomla;
+no se presentan como paquetes estables de este catálogo.
 
 Los paquetes anidados, identidades o formatos no reconocidos, paquetes de idioma y
 extensiones de tipo `file` se rechazan. El núcleo de Joomla utiliza su flujo específico.

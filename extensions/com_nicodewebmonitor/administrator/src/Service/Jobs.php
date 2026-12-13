@@ -6,8 +6,8 @@ use Joomla\CMS\User\User;use Joomla\Database\DatabaseInterface;
 final class Jobs
 {
     private const MAP=['inventory'=>'nwm.monitor','cache'=>'nwm.actions','backup'=>'nwm.backup','update'=>'nwm.update'];
-    public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?\Closure $execute=null,private ?ControlClient $control=null){}
-    public function enqueue(array $sites,string $kind,array $payload,int $when,bool $confirmed):void{
+    public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?\Closure $execute=null,private ?ControlClient $control=null,private ?\Closure $backupRequest=null){}
+    public function enqueue(array $sites,string $kind,array $payload,int $when,bool $confirmed):array{
         $acl=self::MAP[$kind]??throw new \InvalidArgumentException();if(!$confirmed||!$sites||count($sites)>20||$when<time()-60||$when>time()+604800)throw new \InvalidArgumentException('Invalid job confirmation');
         $sites=array_values(array_unique(array_map('intval',$sites)));foreach($sites as $site)SiteAccess::permit($this->user,$site,$acl);
         if(count($this->db->setQuery('SELECT id FROM #__nwm_sites WHERE id IN ('.implode(',',$sites).')')->loadColumn())!==count($sites))throw new \InvalidArgumentException('Site missing');
@@ -18,9 +18,9 @@ final class Jobs
             $op=$this->db->setQuery('SELECT site,status,receipt FROM #__nwm_update_operations WHERE operation='.$this->db->quote($payload['operation']))->loadAssoc();$review=json_decode($op['receipt']??'{}',true);
             if(!$op||(int)$op['site']!==$sites[0]||$op['status']!=='prepared'||($review['review']['hash']??'')!==$payload['review_hash'])throw new \InvalidArgumentException('Update plan differs');
         }
-        $this->db->transactionStart(true);try{
-            foreach($sites as $site){$row=(object)['site'=>$site,'actor'=>(int)$this->user->id,'kind'=>$kind,'payload'=>json_encode($payload,JSON_THROW_ON_ERROR),'state'=>'pending','scheduled_at'=>$when,'updated_at'=>time()];$this->db->insertObject('#__nwm_jobs',$row);}
-            $this->db->transactionCommit(true);
+        $ids=[];$this->db->transactionStart(true);try{
+            foreach($sites as $site){$row=(object)['site'=>$site,'actor'=>(int)$this->user->id,'kind'=>$kind,'payload'=>json_encode($payload,JSON_THROW_ON_ERROR),'state'=>'pending','scheduled_at'=>$when,'updated_at'=>time()];$this->db->insertObject('#__nwm_jobs',$row,'id');$ids[]=(int)$row->id;}
+            $this->db->transactionCommit(true);return $ids;
         }catch(\Throwable $e){$this->db->transactionRollback(true);throw $e;}
     }
     public function change(int $job,string $state):void{
@@ -35,7 +35,7 @@ final class Jobs
     }
     public function run():array{
         if($this->user->guest||$this->user->block||!$this->user->authorise('core.admin','com_nicodewebmonitor')||!DurableDispatch::ready($this->db))throw new \RuntimeException('Task owner unavailable');
-        $rows=$this->db->setQuery("SELECT j.*,m.server_group FROM #__nwm_jobs j LEFT JOIN #__nwm_site_metadata m ON m.site=j.site WHERE (j.state IN ('pending','provider_started') OR (j.state='uncertain' AND j.kind='backup' AND j.updated_at<".(time()-60).')) AND j.scheduled_at<='.time().' ORDER BY j.scheduled_at,j.id',0,100)->loadAssocList();
+        $rows=$this->db->setQuery("SELECT j.*,m.server_group FROM #__nwm_jobs j JOIN #__nwm_sites s ON s.id=j.site LEFT JOIN #__nwm_site_metadata m ON m.site=j.site WHERE (j.state IN ('pending','provider_started') OR (j.state='uncertain' AND j.kind='backup' AND j.updated_at<".(time()-60).')) AND j.scheduled_at<='.time().' ORDER BY j.updated_at,j.scheduled_at,j.id',0,100)->loadAssocList();
         foreach($rows as $job){
             $site=(int)$job['site'];$actor=new User((int)$job['actor']);$kind=$job['kind'];
             if(!isset(self::MAP[$kind])||!SiteAccess::allows($actor,$site,self::MAP[$kind])||!SiteAccess::allows($this->user,$site)){ $this->save((int)$job['id'],'revoked');continue; }
@@ -49,12 +49,16 @@ final class Jobs
                     elseif($kind==='inventory')$ok=(new SiteRegistry($this->db,$this->vault,$actor))->inspect($site)['ok']??false;
                     elseif($kind==='cache')$ok=((new GuidedMaintenance($this->db,$this->vault,$actor,$this->control))->call($site,'actions','cache_clear',['groups'=>['com_content','com_modules','com_plugins','mod_menu','page']],true,true)['status']??'')==='complete';
                     elseif($kind==='backup'){
-                        $provider=new ProviderBackups($this->db,$actor,new GuidedMaintenance($this->db,$this->vault,$actor,$this->control));$op=$payload['provider_operation']??null;
+                        $provider=new ProviderBackups($this->db,$actor,new GuidedMaintenance($this->db,$this->vault,$actor,$this->control),$this->backupRequest);$op=$payload['provider_operation']??null;
                         if($job['state']==='uncertain'){
                             if(!is_string($op))throw new \RuntimeException('Read existing backup before any new effect');
-                            $provider->step($op,false,false,-1);
+                            $prior=$this->db->setQuery('SELECT status FROM #__nwm_provider_backups WHERE operation='.$this->db->quote($op).' AND site='.$site)->loadResult();
+                            if($prior==='reserved')$provider->start($op,true);else $provider->step($op,false,false,-1);
                         }
-                        elseif($op===null){$op=$provider->begin($site,$payload['profile'],true);$payload['provider_operation']=$op;$this->db->setQuery('UPDATE #__nwm_jobs SET payload='.$this->db->quote(json_encode($payload)).' WHERE id='.(int)$job['id'])->execute();}
+                        elseif($op===null){
+                            $this->db->transactionStart(true);try{$op=$provider->reserve($site,$payload['profile'],true);$payload['provider_operation']=$op;$this->db->setQuery('UPDATE #__nwm_jobs SET payload='.$this->db->quote(json_encode($payload)).' WHERE id='.(int)$job['id'])->execute();$this->db->transactionCommit(true);}catch(\Throwable $e){$this->db->transactionRollback(true);throw $e;}
+                            $provider->start($op,true);
+                        }
                         else{
                             $prior=$this->db->setQuery('SELECT status,step FROM #__nwm_provider_backups WHERE operation='.$this->db->quote($op).' AND site='.$site)->loadAssoc();if(!$prior)throw new \RuntimeException('Backup missing');
                             $provider->step($op,$prior['status']==='running',true,(int)$prior['step']);
@@ -62,7 +66,7 @@ final class Jobs
                         $status=$this->db->setQuery('SELECT status FROM #__nwm_provider_backups WHERE operation='.$this->db->quote($op).' AND site='.$site)->loadResult();$ok=$status==='complete';$state=$status==='running'?'provider_started':($status==='failed'?'failed':'uncertain');
                     }else $ok=(new UpdateCoordinator($this->db,$this->vault,$actor))->run($payload['operation'],true,true,false,$payload['review_hash'])['ok']??false;
                     if($ok)$state='complete';elseif($kind==='inventory')$state='failed';
-                }catch(\Throwable){}
+                }catch(\Throwable $e){if($kind==='backup'&&($payload['provider_operation']??null)===null&&$e->getMessage()==='backup_busy')$state='pending';}
                 $this->save((int)$job['id'],$state);(new Audit($this->db))->record($site,$actor,'job_'.$kind,$state==='complete'?'complete':'uncertain');return ['status'=>$state,'processed'=>1];
             }finally{$this->db->setQuery('SELECT RELEASE_LOCK('.$lock.')')->loadResult();}
         }return ['status'=>'idle','processed'=>0];

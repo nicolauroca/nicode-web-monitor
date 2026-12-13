@@ -36,7 +36,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=actions',303);return;
                 }
                 if($task==='savePublicMonitoring'){
-                    $connection->savePublicMonitoring($user,$this->input->post->getString('allowed')==='1',$this->input->post->getString('advisories')==='1');
+                    $connection->savePublicMonitoring($user,$this->input->post->getString('allowed')==='1',$this->input->post->getString('advisories')==='1',$this->input->post->getString('page_checks')==='1');
                     $this->app->enqueueMessage('Permiso de monitorización pública guardado. Se aplica al renovar el inventario de Central.');
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=public',303);return;
                 }
@@ -110,6 +110,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         $state=$connection->state();
         $maintenancePermissions=$maintenance->state();
         $publicMonitoringAllowed=$connection->publicMonitoring();
+        $pageChecksAllowed=$connection->pageChecks();
         $externalAdvisoriesAllowed=$connection->externalAdvisories();
         $localMaintenanceState=$localMaintenance->state();
         $backupProviderState=$backupAccount->state();

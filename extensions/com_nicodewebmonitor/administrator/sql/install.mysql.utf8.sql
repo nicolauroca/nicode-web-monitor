@@ -9,6 +9,30 @@ CREATE TABLE IF NOT EXISTS `#__nwm_sites` (
  PRIMARY KEY (`id`), UNIQUE KEY `site_identity` (`site_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS `#__nwm_page_checks` (
+ `id` bigint unsigned NOT NULL AUTO_INCREMENT, `site` int unsigned NOT NULL, `actor` int unsigned NOT NULL,
+ `label` varchar(120) NOT NULL, `path` varchar(1536) NOT NULL, `marker` varchar(240) NOT NULL,
+ `maximum_ms` int NOT NULL, `interval_seconds` int NOT NULL, `enabled` tinyint NOT NULL DEFAULT 1,
+ PRIMARY KEY (`id`), KEY `site` (`site`,`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_page_observations` (
+ `id` bigint unsigned NOT NULL AUTO_INCREMENT, `site` int unsigned NOT NULL, `check_id` bigint unsigned NOT NULL,
+ `config_hash` char(64) NOT NULL, `site_identity` char(36) NOT NULL, `observed_at` bigint NOT NULL,
+ `state` varchar(24) NOT NULL, `detail` varchar(40) NOT NULL, `http_status` int NULL, `duration_ms` int NULL,
+ PRIMARY KEY (`id`), KEY `check_time` (`check_id`,`id`), KEY `site` (`site`,`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_maintenance_policies` (
+ `site` int unsigned NOT NULL, `policy` text NOT NULL, PRIMARY KEY (`site`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_deployment_turns` (
+ `deployment` char(32) NOT NULL, `last_run` bigint NOT NULL, PRIMARY KEY (`deployment`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_deployment_protection` (
+ `operation` varchar(64) NOT NULL, `site` int unsigned NOT NULL, `policy` text NOT NULL,
+ `backup_operation` varchar(64) NOT NULL DEFAULT '', `backup_reserved_at` bigint NOT NULL DEFAULT 0, `verified_at` bigint NOT NULL DEFAULT 0,
+ `state` varchar(32) NOT NULL DEFAULT 'pending', PRIMARY KEY (`operation`), KEY `site` (`site`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS `#__nwm_inventory` (
  `site` int unsigned NOT NULL,
  `received_at` bigint NOT NULL,

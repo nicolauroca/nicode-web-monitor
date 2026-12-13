@@ -1,0 +1,42 @@
+"""Native consent, progressive public checks and deployment guard forms; no Akeeba Pro simulation in UI."""
+from browser_central_navigation import enter_site
+
+def exercise_protection_ui(page,context,base,central,connector,output,check):
+    page.set_viewport_size({'width':1440,'height':1000})
+    page.goto(connector+'&screen=public');page.wait_for_load_state('networkidle')
+    form=page.locator('form').filter(has=page.locator('input[value=savePublicMonitoring]'))
+    homepage=form.locator('input[name=allowed]').is_checked();advisories=form.locator('input[name=advisories]').is_checked()
+    check(form.locator('input[name=page_checks]').count()==1,'Conector has independent explicit consent for additional public pages')
+    form.locator('input[name=page_checks]').check();form.get_by_role('button',name='Guardar permisos',exact=True).click();page.wait_for_load_state('networkidle')
+    check(form.locator('input[name=page_checks]').is_checked() and form.locator('input[name=allowed]').is_checked()==homepage and form.locator('input[name=advisories]').is_checked()==advisories,'page consent preserves homepage and advisory decisions')
+    enter_site(page,central,'overview');page.get_by_role('button',name='Actualizar inventario de Self monitored central',exact=True).click();page.wait_for_load_state('networkidle')
+    enter_site(page,central,'tools');page.get_by_role('link',name='Páginas clave Respuesta y texto público después de instalar',exact=False).click();page.wait_for_load_state('networkidle');pages_url=page.url
+    check('Sin configurar' in page.inner_text('body'),'new checks show unconfigured coverage instead of success')
+    original_theme=page.evaluate("document.documentElement.dataset.bsTheme||''")
+    for theme in ['light','dark']:
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        ratio=page.get_by_role('link',name='Añadir página clave',exact=True).evaluate('''a=>{const c=document.createElement('canvas').getContext('2d');const rgb=v=>{c.clearRect(0,0,1,1);c.fillStyle=v;c.fillRect(0,0,1,1);return [...c.getImageData(0,0,1,1).data]};const lum=v=>{const x=v.slice(0,3).map(n=>{n/=255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4});return x[0]*.2126+x[1]*.7152+x[2]*.0722};const style=getComputedStyle(a),x=lum(rgb(style.color)),y=lum(rgb(style.backgroundColor));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}''')
+        check(ratio>=4.5,f'{theme}: native primary action link keeps readable text contrast')
+    page.evaluate('(theme)=>{if(theme)document.documentElement.dataset.bsTheme=theme;else delete document.documentElement.dataset.bsTheme}',original_theme)
+    page.get_by_role('link',name='Añadir página clave',exact=True).click();page.wait_for_load_state('networkidle')
+    form=page.locator('form').filter(has=page.locator('input[value=pageCheckSave]'))
+    for key,value in {'label':'Browser public page','path':'/contacto','marker':'Texto público de prueba'}.items():form.locator('input[name='+key+']').fill(value)
+    form.locator('input[name=confirmed]').check();form.get_by_role('button',name='Guardar comprobación').click();page.wait_for_load_state('networkidle')
+    check(page.locator('.nwm-check-results').count()==1 and 'Browser public page' in page.inner_text('body'),'page criteria save into a compact list rather than an expanded dashboard')
+    check(page.locator('input[value=pageCheckRun]').count()==0,'list does not expose every page workflow at once')
+    for width in [1440,390,320]:
+        page.set_viewport_size({'width':width,'height':1000});page.goto(pages_url);page.wait_for_load_state('networkidle')
+        check(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'{width}: public checks fit page width')
+        if width<600:check(page.locator('.nwm-check-results').evaluate('(el)=>el.scrollWidth>el.clientWidth'),f'{width}: public check columns scroll without shrinking words')
+        page.screenshot(path=str(output/f'public-checks-{width}.png'),full_page=True)
+    page.set_viewport_size({'width':1440,'height':1000});page.get_by_role('link',name='Entrar',exact=True).click();page.wait_for_load_state('networkidle')
+    check(page.locator('input[value=pageCheckRun]').count()==1,'entering a page opens only that criterion and its explicit action')
+    form=page.locator('form').filter(has=page.locator('input[value=pageCheckRun]'));form.locator('input[name=confirmed]').check();form.get_by_role('button',name='Comprobar página',exact=True).click();page.wait_for_load_state('networkidle')
+    check('No se ha confirmado.' not in page.inner_text('body'),'public page POST is accepted without weakening private-address protections')
+    enter_site(page,central,'protection');form=page.locator('form').filter(has=page.locator('input[value=deploymentPolicySave]'))
+    check(form.locator('select[name=profile]').count()==1 and form.locator('input[name=profile]').count()==0,'backup profiles are selected by label instead of asking for technical identifiers')
+    form.locator('input[name=page_checks]').check();form.locator('select[name=maximum_age]').select_option('3600');form.locator('input[name=confirmed]').check();form.get_by_role('button',name='Guardar protecciones').click();page.wait_for_load_state('networkidle')
+    check(form.locator('input[name=page_checks]').is_checked(),'saved deployment policy requires configured post-install pages')
+    form.locator('input[name=page_checks]').uncheck();form.locator('input[name=confirmed]').check();form.get_by_role('button',name='Guardar protecciones').click();page.wait_for_load_state('networkidle')
+    check(not form.locator('input[name=page_checks]').is_checked(),'explicit policy edit restores manual-only guard for the independent installer UI regression')
+    page.screenshot(path=str(output/'deployment-protection.png'),full_page=True)

@@ -37,7 +37,7 @@ foreach ($packageIds as $p) {
 }
 check(true, 'every_package_relation_matches_live_database');
 check($result['sections']['storage']['status'] === 'denied', 'new_storage_category_requires_local_consent');
-check($result['capabilities'] === ['remote_inventory' => false, 'remote_updates' => false, 'remote_backups' => false], 'no_remote_capabilities_claimed');
+check($result['capabilities'] === ['remote_inventory' => false, 'remote_updates' => false, 'remote_backups' => false,'public_monitoring'=>false,'page_checks'=>false,'external_advisories'=>false], 'no_remote_or_public_permissions_implicitly_claimed');
 check((bool) preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $result['collected_at']), 'utc_timestamp');
 $row = ['extension_id'=>1, 'name'=>'Example', 'type'=>'plugin', 'element'=>'example', 'folder'=>'system', 'client_id'=>0, 'enabled'=>0,
     'params'=>'DO_NOT_EXPORT_PARAMS', 'manifest_cache'=>json_encode(['version'=>'1.2.3-rc1', 'secret'=>'DO_NOT_EXPORT_MANIFEST']), 'download_key'=>'DO_NOT_EXPORT_KEY'];

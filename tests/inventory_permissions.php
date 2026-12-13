@@ -39,6 +39,10 @@ try{
     rejects(fn()=>$connection->saveSharing($admin,['users'=>['bad']]),'nested policy value rejected');
     rejects(fn()=>$connection->saveSharing($admin,['invented'=>1]),'unknown category rejected');
     check($before===$db->setQuery("SELECT params FROM #__extensions WHERE element='com_nicodeconnector'")->loadResult(),'rejected disclosure saves have no effects');
+    rejects(fn()=>$connection->savePublicMonitoring($reader,false,false,true),'reader cannot grant page-check consent');
+    $connection->savePublicMonitoring($admin,true,true,false);check(!Collector::forSite($db,JVERSION)->collect()['capabilities']['page_checks'],'homepage/advisory permission does not imply page checks');
+    $connection->savePublicMonitoring($admin,false,false,true);$external=Collector::forSite($db,JVERSION)->collect()['capabilities'];check($external['page_checks']&&!$external['public_monitoring']&&!$external['external_advisories'],'page permission is independently exported by installed collector');
+    $connection->savePublicMonitoring($admin,false,false,false);check(!Collector::forSite($db,JVERSION)->collect()['capabilities']['page_checks'],'page consent revocation is reflected in the next inventory');
     $invalid=json_decode($before,true)?:[];$invalid['inventory_sharing']=null;
     $db->setQuery('UPDATE #__extensions SET params='.$db->quote(json_encode($invalid))." WHERE type='component' AND element='com_nicodeconnector'")->execute();
     check(count(array_filter($connection->sharing()))===0,'explicit null policy is not interpreted as default permission');
@@ -74,7 +78,7 @@ try{
     $summary=$registry->all()[0]['inventory_summary'];
     check($summary['joomla']['version']===null&&$summary['runtime']['php_version']===null&&$summary['updates']['total']===null,'deny-all removes old dashboard values');
     $process=proc_open([PHP_BINARY,__DIR__.'/lifecycle_step.php',JPATH_BASE,'--allow-disposable-writes'],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes);
-    fwrite($pipes[0],json_encode(['action'=>'install','zip'=>realpath(__DIR__.'/../dist/pkg_nicodeconnector-1.2.0-dev.2.zip')]));fclose($pipes[0]);
+    fwrite($pipes[0],json_encode(['action'=>'install','zip'=>realpath(__DIR__.'/../dist/pkg_nicodeconnector-1.2.0-dev.3.zip')]));fclose($pipes[0]);
     $installed=stream_get_contents($pipes[1]);$errors=stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);
     check(proc_close($process)===0&&str_contains($installed,'"ok":true'),'native connector package reinstalls successfully');
     check(count(array_filter($connection->sharing()))===0&&$connection->state()['state']==='connected','package reinstall preserves deny-all and the existing connection');

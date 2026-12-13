@@ -22,7 +22,7 @@ try{
  $service->toggle($second,true);$db->setQuery('UPDATE #__nwm_backup_schedules SET actor='.(int)$reader->id.' WHERE id='.$second)->execute();$service->run();check($db->setQuery('SELECT state FROM #__nwm_backup_schedules WHERE id='.$second)->loadResult()==='revoked','recurrence rechecks current actor permissions');
  $op='provider-'.bin2hex(random_bytes(16));$row=(object)['operation'=>$op,'site'=>$site,'profile'=>3,'status'=>'uncertain','updated_at'=>time()];$db->insertObject('#__nwm_provider_backups',$row);
  $provider=new S\ProviderBackups($db,$admin,new S\GuidedMaintenance($db,$vault,$admin));$save=new ReflectionMethod($provider,'save');$old=time()-20000;
- $receipt=['operation'=>$op,'status'=>'complete','step'=>1,'progress'=>100,'completed_at'=>$old];$save->invoke($provider,$op,$receipt);$save->invoke($provider,$op,[...$receipt,'completed_at'=>time()]);
+ $receipt=['operation'=>$op,'profile'=>3,'status'=>'complete','step'=>1,'progress'=>100,'completed_at'=>$old];rejects(fn()=>$save->invoke($provider,$op,[...$receipt,'profile'=>1]),'receipt for a different profile cannot prove backup readiness');$save->invoke($provider,$op,$receipt);$save->invoke($provider,$op,[...$receipt,'completed_at'=>time()]);
  check((int)$db->setQuery('SELECT completed_at FROM #__nwm_backup_completions WHERE operation='.$db->quote($op))->loadResult()===$old,'rereading an old completed backup cannot move its completion date forward');
  check(!$service->freshness($site,3,7200)['recent'],'old backup remains stale despite a fresh status read');
  $op2='provider-'.bin2hex(random_bytes(16));$row->operation=$op2;$db->insertObject('#__nwm_provider_backups',$row);$save->invoke($provider,$op2,[...$receipt,'operation'=>$op2,'completed_at'=>time()+3600]);

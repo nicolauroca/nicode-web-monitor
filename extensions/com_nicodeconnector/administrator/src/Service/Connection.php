@@ -32,12 +32,13 @@ final class Connection
     }
 
     public function publicMonitoring():bool{return (bool)$this->params('component','com_nicodeconnector')->get('public_monitoring',false);}
+    public function pageChecks():bool{return (bool)$this->params('component','com_nicodeconnector')->get('page_checks',false);}
     public function externalAdvisories():bool{return (bool)$this->params('component','com_nicodeconnector')->get('external_advisories',false);}
-    public function savePublicMonitoring(User $user,bool $allow,bool $advisories=false):void{
+    public function savePublicMonitoring(User $user,bool $allow,bool $advisories=false,bool $pageChecks=false):void{
         if($user->guest||$user->block||!$user->authorise('core.admin','com_nicodeconnector'))throw new \RuntimeException('Access denied',403);
         $lock=$this->db->quote('nwm-connector:'.substr(hash('sha256',$this->db->getPrefix().JPATH_ROOT),0,40));
         if(!(int)$this->db->setQuery('SELECT GET_LOCK('.$lock.',0)')->loadResult())throw new \RuntimeException('connection_busy');
-        try{$p=$this->params('component','com_nicodeconnector');$p->set('public_monitoring',$allow);$p->set('external_advisories',$advisories);$this->save('component','com_nicodeconnector',$p);}
+        try{$p=$this->params('component','com_nicodeconnector');$p->set('public_monitoring',$allow);$p->set('external_advisories',$advisories);$p->set('page_checks',$pageChecks);$this->save('component','com_nicodeconnector',$p);}
         finally{$this->db->setQuery('SELECT RELEASE_LOCK('.$lock.')')->loadResult();}
     }
 
@@ -125,7 +126,7 @@ final class Connection
                 $params=$this->params('component','com_nicodeconnector');
                 $retained=new Registry();
                 if(array_key_exists('inventory_sharing',$params->toArray()))$retained->set('inventory_sharing',$this->sharing());
-                foreach(['public_monitoring','external_advisories','release_channel'] as $key)if(array_key_exists($key,$params->toArray()))$retained->set($key,$params->get($key));
+                foreach(['public_monitoring','external_advisories','page_checks','release_channel'] as $key)if(array_key_exists($key,$params->toArray()))$retained->set($key,$params->get($key));
                 $this->save('component','com_nicodeconnector',$retained);
                 $this->db->transactionCommit();
             } catch (\Throwable $e) { $this->db->transactionRollback(); throw $e; }

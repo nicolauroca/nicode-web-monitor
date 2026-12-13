@@ -88,6 +88,7 @@ final class InventorySchema
             $capabilities[$key]=$input['capabilities'][$key];
         }
         $capabilities['public_monitoring']=($input['capabilities']['public_monitoring']??false)===true;
+        $capabilities['page_checks']=($input['capabilities']['page_checks']??false)===true;
         $capabilities['external_advisories']=($input['capabilities']['external_advisories']??false)===true;
         if($input['execution_context']==='remote_https' && !$capabilities['remote_inventory'])throw new \UnexpectedValueException('invalid_inventory');
         $sections=[];$fields=self::fields();$rows=self::rowFields();$hasError=false;

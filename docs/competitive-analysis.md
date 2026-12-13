@@ -1,6 +1,6 @@
 # Referencias de mercado y criterio de cobertura
 
-**Nicode Web Monitor 1.2.0-dev.2 · desarrollo previo a beta · consulta: 13/12/2026.** Prestaciones declaradas por sus fabricantes; no hemos contratado ni ensayado estos servicios. La seguridad y la compatibilidad no se acreditan contando funciones.
+**Nicode Web Monitor 1.2.0-dev.3 · desarrollo previo a beta · consulta: 13/12/2026.** Prestaciones declaradas por sus fabricantes; no hemos contratado ni ensayado estos servicios. La seguridad y la compatibilidad no se acreditan contando funciones.
 
 | Referencia | Oferta gratuita | Oferta de pago / alcance relevante |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ El autoalojamiento y una Central dentro de Joomla **no son exclusivos de Nicode*
 | --- | --- | --- |
 | Inventario, versiones y prioridades | Trece categorías consentidas, Joomla/PHP, actualizaciones, configuración/disco y fecha de observación | Matriz de hosting y observación prolongada; actualmente los paquetes Nicode requieren Joomla 6 |
 | Actualizar core y extensiones | Fuentes registradas, checksum/requisitos, revisión y confirmación; cola de Joomla con CLI y verificación fresca | Licencias/proveedores reales y políticas recurrentes de actualización desatendida |
-| Instalar/actualizar paquetes en uno, varios o todos | ZIP aprobado por root, selección fija, requisitos por destino, dependencias/conflictos declarados, piloto, CLI, resultados individuales y cancelación previa | Catálogo comercial curado; desinstalación masiva; validación funcional automática de páginas clave y copia previa automática ligada a cada despliegue |
+| Instalar/actualizar paquetes en uno, varios o todos | ZIP aprobado por root, selección fija, requisitos por destino, dependencias/conflictos declarados, piloto, CLI, copia previa/requisito de copia reciente y comprobaciones HTTP/texto posteriores vinculadas al plan | Catálogo comercial curado, desinstalación masiva y pruebas funcionales completas de negocio |
 | Copias recurrentes y aviso de atraso | Perfil local aprobado, frecuencia, periodos transaccionales, no solapamiento incierto, finalización estable y alerta por todos los perfiles activos | Akeeba Pro real, destino externo y restauración funcional completa; no hay restauración automática |
 | Disponibilidad, TLS y avisos | Sonda consentida, tiempos HTTP, cobertura desconocida, incidentes, recuperación, silencios, SMTP y webhooks firmados | Observador en otra máquina y recepción externa prolongada; el tiempo HTTP no es Lighthouse |
 | Seguridad y diagnóstico | Seis ámbitos separados, ACL por sitio, revocación, incertidumbre duradera y OSV exacto para Joomla | Escáner profundo de malware/integridad, fuente mantenida de vulnerabilidades de terceros y auditoría independiente |
@@ -23,4 +23,4 @@ El autoalojamiento y una Central dentro de Joomla **no son exclusivos de Nicode*
 
 Distribuir un ZIP no demuestra que todos sus scripts sean compatibles. Requisitos ausentes, desconocidos o contradictorios bloquean; se exige evidencia del fabricante y prueba funcional del piloto. No desactivar TLS, firewall ni controles del hosting para imitar una función de otro producto.
 
-Esta entrega cubre la distribución y la recurrencia de copias que faltaban en la base de gestión. **No acredita paridad completa con las versiones comerciales ni cierra los pendientes de la tabla.** [Guía de distribución](package-distribution.md), [criterios de beta](product-roadmap.md) y [evidencia actual](verification.txt).
+Esta entrega añade políticas de copia previa y comprobaciones posteriores de páginas, con consentimiento independiente y detención de lotes. **No acredita paridad completa con las versiones comerciales ni cierra los pendientes de la tabla.** [Guía de distribución](package-distribution.md), [criterios de beta](product-roadmap.md) y [evidencia actual](verification.txt).

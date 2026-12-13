@@ -6,6 +6,14 @@ use Joomla\Database\DatabaseInterface;
 final class GuidedMaintenance
 {
     public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?ControlClient $client=null){}
+    /** Read-only local preflight. It does not claim that a remote grant remains valid. */
+    public function ready(int $site,string $capability):void{
+        $spec=CapabilityPolicy::get($capability);SiteAccess::permit($this->user,$site,$spec['acl']);
+        $row=$this->db->setQuery('SELECT * FROM #__nwm_sites WHERE id='.$site)->loadAssoc();if(!$row)throw new \RuntimeException('Site missing');
+        $sealed=$this->db->setQuery('SELECT credential FROM #__nwm_'.$spec['table'].'_credentials WHERE site='.$site)->loadResult();if(!$sealed)throw new \RuntimeException('capability_not_accepted');
+        $token=$this->vault->open($row['site_id'].$spec['suffix'],$sealed);
+        if($row['connection_type']==='local'){$plugin=$this->db->setQuery("SELECT enabled,params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadAssoc();$settings=json_decode($plugin['params']??'{}',true);if(!$plugin||!(int)$plugin['enabled']||($settings['site_id']??'')!==$row['site_id']||!CapabilityPolicy::authenticate($capability,$token,$settings))throw new \RuntimeException('action_not_permitted');}
+    }
     public function call(int $site,string $capability,string $action,array $fields=[],bool $write=false,bool $confirmed=false,?string $localArchive=null):array{
         $spec=CapabilityPolicy::get($capability);
         [$expected,$verb]=CapabilityPolicy::ACTIONS[$action]??throw new \InvalidArgumentException('Invalid action');

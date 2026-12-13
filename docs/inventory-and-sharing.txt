@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.2 — inventario y permisos de consulta
+Nicode Web Monitor 1.2.0-dev.3 — inventario y permisos de consulta
 
 Decisión del sitio supervisado
 En el Conector, Información que compartes > Elegir categorías de información.
@@ -129,7 +129,7 @@ La duración de consulta la mide Central y no es carga de la web. site-health.tx
 documenta la interpretación; no se introduce una nueva categoría ni override.
 
 Metadata de consentimiento externo
-public_monitoring y external_advisories son booleanos, false salvo true explícito.
+public_monitoring, page_checks y external_advisories son booleanos, false salvo true explícito.
 Son independientes de las trece categorías. La sonda y OSV necesitan esa metadata en
 una observación de los últimos quince minutos, con tolerancia de reloj de un minuto.
 La revocación se conoce al recibir otro inventario o al caducar ese consentimiento.

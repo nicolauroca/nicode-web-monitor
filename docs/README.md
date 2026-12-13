@@ -1,6 +1,6 @@
 # Documentación vigente — Nicode Web Monitor
 
-Versión de desarrollo: **1.2.0-dev.2**. No es una beta final ni una versión de
+Versión de desarrollo: **1.2.0-dev.3**. No es una beta final ni una versión de
 producción. La compatibilidad con anteriores versiones de desarrollo no forma
 parte del contrato actual.
 
@@ -25,6 +25,7 @@ parte del contrato actual.
 - [Acciones desde Central](central-actions.md): catálogo, prioridades, permisos y confirmaciones.
 - [Planificación y revisión de actualizaciones](update-planning.md): ofertas, preparaciones, revisión y confirmación ligada al plan.
 - [Distribución de paquetes](package-distribution.md): instalar o actualizar en todos los sitios o una selección, requisitos, piloto, CLI y resultados por destino.
+- [Copias previas y páginas clave](deployment-protection.md): consentimiento independiente, políticas por sitio, comprobación posterior y resolución de estados.
 - [Hoja de cierre de producto](product-roadmap.md): bloques pendientes y condiciones para beta/estable.
 - [Mantenimiento experimental](maintenance.txt): copias, extensiones y Joomla core.
 - [Recuperación](recovery.txt): límites de las capturas y restauración aislada.

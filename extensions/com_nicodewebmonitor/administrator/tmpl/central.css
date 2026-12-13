@@ -47,3 +47,6 @@
 
 .nwm-central .nwm-target-picker{max-height:24rem;overflow:auto;overscroll-behavior:contain}.nwm-central .nwm-target-picker th{position:sticky;top:0;background:var(--nwm-surface,#fff);z-index:1}.nwm-central .nwm-target-picker input[type=checkbox]{min-width:20px;min-height:20px}
 .nwm-central :is(.nwm-deployment-results,.nwm-target-picker) table{min-width:44rem;table-layout:auto}.nwm-central .nwm-deployment-results th{white-space:nowrap}.nwm-central .nwm-deployment-results td{min-width:9rem}
+
+.nwm-central .nwm-check-results table{min-width:44rem}.nwm-central .nwm-check-results th{white-space:nowrap}.nwm-central :is(.nwm-check-results,.nwm-deployment-results) details{margin-block:8px}
+.nwm-central a.btn:not(.btn-link){color:var(--btn-color,var(--bs-btn-color,#fff))}.nwm-central a.btn:not(.btn-link):is(:hover,:focus-visible){color:var(--btn-hover-color,var(--bs-btn-hover-color,#fff))}

@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.2 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.3 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -129,3 +129,20 @@ backup_roles_fixture.php: setup → suite → cleanup en finally. DB/ACL son nat
 las llamadas remotas se simulan. Comprueban permisos, leases, selección fija,
 piloto, incertidumbre, ausencia de bloqueo entre preparaciones, cancelación,
 periodos transaccionales y que una copia reciente no oculte otro perfil atrasado.
+
+Protecciones y páginas clave
+php tests/page_check_contract.php
+python tests/page_checks_tls.py --site JOOMLA_ROOT --php PHP --certificate CERT --private-key KEY --output PRIVATE_NEW_DIR --allow-disposable-writes
+El contrato comprueba normalización, rutas hostiles, HTML inerte y criterios sin I/O.
+TLS usa DB/ACL Joomla y transporte reales contra páginas sintéticas, con CA/loopback
+inyectados solo en constructor. Rechaza redirecciones, cuerpos excesivos, permisos
+ausentes/caducados, texto oculto y mezcla de resultados; no guarda respuestas.
+deployment_protection.php y backup_workflow.php reciben el JSON de setup de
+backup_roles_fixture.php. Setup → suite → cleanup en finally. DB/ACL son reales;
+proveedor simulado. Verifican enlace duradero antes de efecto, respuesta perdida
+sin repetir inicio, perfil exacto, copia caducada, cancelación previa, política
+ligada al lote, consentimiento y umbral posterior a instalar.
+onboarding_http.py --protection-tests recorre consentimiento independiente,
+listado → detalle → formulario, resultado, políticas y tablas 1440/390/320 px.
+También se incluye en --operations-tests; --without-js mantiene los formularios
+nativos. El test no transforma un destino privado en un destino público permitido.

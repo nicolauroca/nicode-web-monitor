@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.2 — ejecución continua
+Nicode Web Monitor 1.2.0-dev.3 — ejecución continua
 
 Comprobaciones prepara idempotentemente la tarea nativa nicode.monitor. No crea
 tareas al instalar. Respeta pausas y personalizaciones existentes. Comprueba hasta
@@ -43,3 +43,13 @@ NWM_OBSERVER_TOKEN en el entorno. Verifica TLS, destino público, respuesta reci
 y estado running; cualquier fallo termina distinto de cero. El servidor externo
 necesita su propio sistema de alertas. No se ha desplegado ese observador ni enviado
 correo real en infraestructura del propietario desde este repositorio.
+
+Páginas clave
+Después del inventario y de la sonda, monitor intenta una página activa del sitio,
+si queda presupuesto suficiente para el timeout configurado. No convierte un
+presupuesto insuficiente en fallo de la web. Intervalos 5/15/60 minutos y máximo
+diez criterios; no se promete frecuencia efectiva sin cron/capacidad de la cartera.
+page_checks es consentimiento propio, independiente de public_monitoring y OSV.
+Sin permiso reciente, no hay petición ni condición verde. Una página buena no
+recupera otra fallida. Las protecciones de Paquetes avanzan las páginas posteriores
+de una en una; los resultados previos a instalar no sirven. Ver deployment-protection.md.

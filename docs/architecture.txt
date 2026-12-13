@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.2 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.3 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor,
@@ -66,3 +66,12 @@ DeploymentDispatch conserva diario/gate antes de instalar. CLI y reconciliación
 se ejecutan en procesos independientes. Ver package-distribution.md.
 BackupSchedules reserva periodos junto con Jobs y detecta atraso por todos los
 perfiles activos. Backup completions conserva fechas fijas, no fechas de consulta.
+
+PageCheckContract valida rutas y criterios sin I/O; PageChecks aplica ACL, consentimiento
+page_checks reciente, HTTPS/pinning y cuotas, conservando solo observaciones acotadas.
+DeploymentProtection captura política y criterios por destino antes de aprobar el lote.
+ProviderBackups separa reserva y primer efecto; Jobs y protección enlazan la operación
+en transacción antes del POST. Jobs.enqueue devuelve sus IDs antes de COMMIT.
+Las campañas y trabajos rotan por turno, incluso con resultados inciertos o actores
+revocados. Los registros huérfanos de trabajos no provocan llamadas. Esta protección
+se aplica a Paquetes; no se atribuye a los flujos separados de ofertas o core.

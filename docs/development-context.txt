@@ -1,5 +1,5 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.2. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.3. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
@@ -33,7 +33,7 @@ InventorySchema sigue siendo schema_version=2 y la fuente de las trece categorí
 Solo cuatro son esenciales de entrada. Denegar precede a cualquier lector y produce
 data=null. La recepción nueva reemplaza la observación anterior, sin mezclar datos
 viejos de categorías revocadas. Datos de usuarios/contenido solo agregados.
-La metadata añade public_monitoring y external_advisories, ambos false salvo true
+La metadata añade public_monitoring, page_checks y external_advisories, todos false salvo true
 explícito. Las consultas externas necesitan consentimiento de los últimos 15 minutos
 con tolerancia de reloj de 60 segundos. La revocación se conoce al refrescar o caducar.
 
@@ -186,3 +186,23 @@ restauración completa, cartera grande, accesibilidad ampliada y auditoría inde
 Renderizador PDF del servidor, feed completo de vulnerabilidades de terceros,
 escáner profundo de malware, SSO y Lighthouse no están implementados. Mantener estos límites
 visibles y no llamar final o totalmente seguro a la prerelease.
+
+Protecciones de distribución (dev.3)
+PageChecks usa permiso local page_checks separado de portada/OSV. Rutas canónicas
+del sitio, GET sin cookies/credenciales, TLS/pinning, cero redirecciones, 512 KiB,
+HTML estático y resultados sin cuerpo. PageCheckContract es verificable sin Joomla.
+DeploymentProtection captura política/huella de criterios en una tabla por operación.
+Copia manual declarada, evidencia reciente o copia específica; ésta se reserva y
+enlaza en transacción antes del primer POST. start usa CAS desde reserved a uncertain.
+Una pérdida de respuesta no inicia otra copia ni repite un paso incierto.
+Los IDs de Jobs se devuelven antes de COMMIT; no consultar insertid después para
+ligar un periodo. Cancelar solo retira reservas sin efectos; copias iniciadas se
+conservan para consulta/pasos desde Copias. Los recibos de otro perfil se rechazan.
+Tras CLI/verificación fresca, páginas obligatorias posteriores bloquean el resto.
+La confirmación funcional del piloto vuelve a exigir resultados actuales; un HTTP
+correcto no acredita negocio, JS, pagos ni restauración. Esta política solo aplica
+a Paquetes, no a core/ofertas. Metadata actualiza consentimiento en inventario.
+Campañas usan turno propio; también rotan candidatos sin autoridad. Jobs ordena por
+último turno e ignora sitios inexistentes para no acaparar el cron con huérfanos.
+Guía de operación: deployment-protection.md. Sin compatibilidad de planes dev previos;
+finalizar/cancelar y revisar incertidumbres antes de cambiar de prerelease.

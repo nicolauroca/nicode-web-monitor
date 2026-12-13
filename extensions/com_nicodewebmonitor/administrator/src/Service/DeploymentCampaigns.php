@@ -7,7 +7,8 @@ use Joomla\Database\DatabaseInterface;
 /** Snapshot selected targets, review individually, approve exact plans, pilot before rollout. */
 final class DeploymentCampaigns
 {
-    public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ArtifactStore $artifacts,private ?\Closure $transport=null,private ?ControlClient $client=null) {}
+    public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ArtifactStore $artifacts,private ?\Closure $transport=null,private ?ControlClient $client=null,private ?\Closure $protectionFactory=null) {}
+    private function protection():DeploymentProtection{return $this->protectionFactory?($this->protectionFactory)($this->user):new DeploymentProtection($this->db,$this->vault,$this->user,client:$this->client);}
     private function locked(\Closure $action): void
     {
         $lock=$this->db->quote('nwm-deploy:'.substr(hash('sha256',JPATH_ROOT.$this->db->getPrefix()),0,40));
@@ -25,7 +26,7 @@ final class DeploymentCampaigns
         $id=bin2hex(random_bytes(16));$this->db->transactionStart(true);
         try{
             $row=(object)['id'=>$id,'artifact'=>$artifact,'actor'=>(int)$this->user->id,'central_url'=>$centralUrl,'state'=>'reviewing','created_at'=>time(),'pilot'=>$pilot];$this->db->insertObject('#__nwm_deployments',$row);
-            foreach($records as $site=>$identity){$row=(object)['operation'=>'deploy-'.bin2hex(random_bytes(16)),'deployment'=>$id,'site'=>$site,'site_identity'=>$identity,'state'=>'selected','receipt'=>'{}','updated_at'=>time()];$this->db->insertObject('#__nwm_deployment_targets',$row);(new Audit($this->db))->record($site,$this->user,'deployment_selected','requested');}
+            foreach($records as $site=>$identity){$row=(object)['operation'=>'deploy-'.bin2hex(random_bytes(16)),'deployment'=>$id,'site'=>$site,'site_identity'=>$identity,'state'=>'selected','receipt'=>'{}','updated_at'=>time()];$this->db->insertObject('#__nwm_deployment_targets',$row);$this->protection()->capture($row->operation,$site);(new Audit($this->db))->record($site,$this->user,'deployment_selected','requested');}
             $this->db->transactionCommit(true);
         }catch(\Throwable $e){$this->db->transactionRollback(true);throw $e;}
         return $id;
@@ -46,7 +47,7 @@ final class DeploymentCampaigns
     }
     public function fingerprint(array $campaign): string
     {
-        return DeploymentPlan::hash(array_map(static fn($r)=>['operation'=>$r['operation'],'site'=>(int)$r['site'],'state'=>$r['state'],'review_hash'=>$r['review_hash'],'expires_at'=>json_decode($r['receipt'],true)['expires_at']??0],$campaign['targets']));
+        return DeploymentPlan::hash(array_map(fn($r)=>['operation'=>$r['operation'],'site'=>(int)$r['site'],'state'=>$r['state'],'review_hash'=>$r['review_hash'],'expires_at'=>json_decode($r['receipt'],true)['expires_at']??0,'protection'=>$this->protection()->review($r['operation'])['snapshot']],$campaign['targets']));
     }
     public function approve(string $id,string $review,bool $confirmed): void { $this->locked(fn()=>$this->approveUnlocked($id,$review,$confirmed)); }
     private function approveUnlocked(string $id,string $review,bool $confirmed): void
@@ -54,7 +55,7 @@ final class DeploymentCampaigns
         $campaign=$this->get($id);if(!$confirmed||$campaign['state']!=='reviewing'||!hash_equals($this->fingerprint($campaign),$review))throw new \RuntimeException('Campaign review changed');
         $ready=array_values(array_filter($campaign['targets'],static fn($r)=>$r['state']==='ready'));
         if(!$ready||!in_array((int)$campaign['pilot'],array_map(static fn($r)=>(int)$r['site'],$ready),true))throw new \RuntimeException('Pilot must be ready');
-        foreach($ready as $target)if((json_decode($target['receipt'],true)['expires_at']??0)<time())throw new \RuntimeException('Preparation expired');
+        foreach($ready as $target){if((json_decode($target['receipt'],true)['expires_at']??0)<time())throw new \RuntimeException('Preparation expired');$this->protection()->unchanged($target['operation']);}
         $this->db->transactionStart(true);try{
             // Compare row states under lock; another review cannot silently replace an approval.
             $this->db->setQuery('SELECT id FROM #__nwm_deployments WHERE id='.$this->db->quote($id).' FOR UPDATE')->loadResult();
@@ -70,6 +71,7 @@ final class DeploymentCampaigns
     {
         $campaign=$this->get($id);$pilot=array_values(array_filter($campaign['targets'],static fn($r)=>(int)$r['site']===(int)$campaign['pilot']));
         if(!$confirmed||$campaign['state']!=='pilot_review'||count($pilot)!==1||$pilot[0]['state']!=='verified')throw new \RuntimeException('Pilot review required');
+        if($this->protection()->after($pilot[0]['operation'],false,true)!=='passed')throw new \RuntimeException('Pilot page checks required');
         $this->db->setQuery("UPDATE #__nwm_deployments SET state='rolling' WHERE id=".$this->db->quote($id)." AND state='pilot_review'")->execute();
     }
     public function recheck(string $id,bool $confirmed): void { $this->locked(fn()=>$this->recheckUnlocked($id,$confirmed)); }
@@ -77,7 +79,7 @@ final class DeploymentCampaigns
     {
         $campaign=$this->get($id);if(!$confirmed||$campaign['state']!=='reviewing')throw new \RuntimeException('Review must remain unapproved');
         foreach($campaign['targets'] as $target)if(in_array($target['state'],['ready','blocked','uncertain'],true)&&$target['approved_hash']===''){
-            $this->db->setQuery("UPDATE #__nwm_deployment_targets SET state='selected',operation=".$this->db->quote('deploy-'.bin2hex(random_bytes(16))).",receipt='{}',review_hash='',lease='',lease_hash='',lease_until=0,updated_at=".time().' WHERE operation='.$this->db->quote($target['operation'])." AND approved_hash=''")->execute();
+            $op='deploy-'.bin2hex(random_bytes(16));$this->db->transactionStart(true);try{$this->protection()->capture($op,(int)$target['site']);$this->db->setQuery("UPDATE #__nwm_deployment_targets SET state='selected',operation=".$this->db->quote($op).",receipt='{}',review_hash='',lease='',lease_hash='',lease_until=0,updated_at=".time().' WHERE operation='.$this->db->quote($target['operation'])." AND approved_hash=''")->execute();$this->db->setQuery('DELETE FROM #__nwm_deployment_protection WHERE operation='.$this->db->quote($target['operation']))->execute();$this->db->transactionCommit(true);}catch(\Throwable $e){$this->db->transactionRollback(true);throw $e;}
         }
     }
     public function cancel(string $id,bool $confirmed): void { $this->locked(fn()=>$this->cancelUnlocked($id,$confirmed)); }
@@ -86,6 +88,7 @@ final class DeploymentCampaigns
         $campaign=$this->get($id);if(!$confirmed)throw new \RuntimeException('Confirmation required');
         $this->db->setQuery("UPDATE #__nwm_deployments SET state='cancelled' WHERE id=".$this->db->quote($id))->execute();
         foreach($campaign['targets'] as $target){
+            try{$this->protection()->cancel($target['operation']);}catch(\Throwable){/* A running or unauthorised backup is retained for explicit review. */}
             if($target['state']==='verified')continue;
             if(in_array($target['state'],['queued','queueing','uncertain','blocked','failed'],true)&&$target['approved_hash']!==''){
                 try{$receipt=$this->call($target,'deploy_cancel',['operation'=>$target['operation'],'review_hash'=>$target['approved_hash']],true);$this->save($target,($receipt['status']??'')==='cancelled'?'cancelled':'uncertain',$receipt);}
@@ -115,6 +118,7 @@ final class DeploymentCampaigns
         $this->db->transactionStart(true);
         try{
             $this->db->setQuery('UPDATE #__nwm_deployment_targets SET state='.$this->db->quote($state).',receipt='.$this->db->quote(json_encode($receipt,JSON_THROW_ON_ERROR)).',review_hash='.$this->db->quote($hash).',updated_at='.time().$closeLease.' WHERE operation='.$this->db->quote($target['operation']))->execute();
+            if($state==='verified')$this->protection()->verified($target['operation']);
             if($target['state']!==$state)(new Audit($this->db))->record((int)$target['site'],$this->user,'deployment_'.$state,match($state){'verified'=>'complete','uncertain'=>'uncertain','blocked'=>'denied',default=>'requested'});
             $this->db->transactionCommit(true);
         }catch(\Throwable $e){$this->db->transactionRollback(true);throw $e;}
@@ -126,16 +130,19 @@ final class DeploymentCampaigns
         try{
             if($only!==null){$campaign=$this->get($only);$actor=new User((int)$campaign['actor']);}
             else{
-                $candidates=$this->db->setQuery("SELECT d.id,d.actor FROM #__nwm_deployments d WHERE d.state IN ('pilot','rolling') OR (d.state='reviewing' AND EXISTS (SELECT 1 FROM #__nwm_deployment_targets t WHERE t.deployment=d.id AND t.state IN ('selected','preparing','uncertain'))) OR (d.state='cancelled' AND EXISTS (SELECT 1 FROM #__nwm_deployment_targets t WHERE t.deployment=d.id AND t.state='uncertain' AND t.approved_hash<>'')) ORDER BY (SELECT MIN(t.updated_at) FROM #__nwm_deployment_targets t WHERE t.deployment=d.id),d.created_at",0,100)->loadAssocList();
+                $candidates=$this->db->setQuery("SELECT d.id,d.actor FROM #__nwm_deployments d LEFT JOIN #__nwm_deployment_turns r ON r.deployment=d.id WHERE d.state IN ('pilot','rolling') OR (d.state='reviewing' AND EXISTS (SELECT 1 FROM #__nwm_deployment_targets t WHERE t.deployment=d.id AND t.state IN ('selected','preparing','uncertain'))) OR (d.state='cancelled' AND EXISTS (SELECT 1 FROM #__nwm_deployment_targets t WHERE t.deployment=d.id AND t.state='uncertain' AND t.approved_hash<>'')) ORDER BY COALESCE(r.last_run,0),d.created_at,d.id",0,20)->loadAssocList();
                 $campaign=null;
                 foreach($candidates as $candidate){
+                    // Also rotate revoked/invalid actors; they cannot starve later valid campaigns.
+                    $this->served($candidate['id']);
                     $actor=new User((int)$candidate['actor']);
-                    try{(new self($this->db,$this->vault,$actor,$this->artifacts,$this->transport,$this->client))->get($candidate['id']);$campaign=$this->get($candidate['id']);break;}catch(\Throwable){}
+                    try{(new self($this->db,$this->vault,$actor,$this->artifacts,$this->transport,$this->client,$this->protectionFactory))->get($candidate['id']);$campaign=$this->get($candidate['id']);break;}catch(\Throwable){}
                 }
                 if(!$campaign)return ['status'=>'idle'];
             }
             if($actor->guest||$actor->block||!$actor->authorise('nwm.deploy','com_nicodewebmonitor'))throw new \RuntimeException('Campaign actor revoked');
-            $runner=new self($this->db,$this->vault,$actor,$this->artifacts,$this->transport,$this->client);
+            $this->served($campaign['id']);
+            $runner=new self($this->db,$this->vault,$actor,$this->artifacts,$this->transport,$this->client,$this->protectionFactory);
             $pollTargets=$campaign['targets'];
             usort($pollTargets,static fn($a,$b)=>[(int)$a['updated_at'],(int)$a['site']]<=>[(int)$b['updated_at'],(int)$b['site']]);
             foreach($pollTargets as $target)if(in_array($target['state'],['queued','queueing','uncertain','preparing'],true)&&!($campaign['state']==='reviewing'&&array_filter($campaign['targets'],static fn($r)=>$r['state']==='selected'))){
@@ -165,6 +172,8 @@ final class DeploymentCampaigns
                 return ['status'=>'review_ready','processed'=>0];
             }
             if(array_filter($campaign['targets'],static fn($r)=>$r['approved_hash']!==''&&in_array($r['state'],['blocked','failed','cancelled'],true)))return ['status'=>'attention_required'];
+            if($campaign['state']==='cancelled')return ['status'=>'waiting'];
+            foreach($campaign['targets'] as $target)if($target['state']==='verified'&&$runner->protection()->after($target['operation'],true)!=='passed')return ['status'=>'page_checks_required','processed'=>1];
             $pilot=array_values(array_filter($campaign['targets'],static fn($r)=>(int)$r['site']===(int)$campaign['pilot']));
             if($campaign['state']==='pilot'&&($pilot[0]['state']??'')==='verified'){$this->db->setQuery("UPDATE #__nwm_deployments SET state='pilot_review' WHERE id=".$this->db->quote($campaign['id']))->execute();return ['status'=>'pilot_review'];}
             if(!in_array($campaign['state'],['pilot','rolling'],true))return ['status'=>'waiting'];
@@ -172,6 +181,8 @@ final class DeploymentCampaigns
                 if($target['state']!=='approved'||($campaign['state']==='pilot'&&(int)$target['site']!==(int)$campaign['pilot']))continue;
                 // One active deployment at a time across campaigns, including uncertain effects.
                 if((int)$this->db->setQuery("SELECT COUNT(*) FROM #__nwm_deployment_targets WHERE state IN ('queueing','queued','uncertain') AND approved_hash<>''")->loadResult())return ['status'=>'waiting'];
+                $review=json_decode($target['receipt'],true);if((int)($review['expires_at']??0)<time()){$runner->save($target,'blocked',[...$review,'status'=>'blocked','reason'=>'preparation_expired']);return ['status'=>'attention_required'];}
+                $protection=$runner->protection()->before($target['operation']);if($protection!=='ready')return ['status'=>$protection,'processed'=>1];
                 $this->db->setQuery("UPDATE #__nwm_deployment_targets SET state='queueing',updated_at=".time().' WHERE operation='.$this->db->quote($target['operation']))->execute();
                 try{$receipt=$runner->call($target,'deploy_queue',['operation'=>$target['operation'],'review_hash'=>$target['approved_hash']],true);$runner->save($target,($receipt['status']??'')==='queued'?'queued':'uncertain',$receipt);}catch(\Throwable){$runner->save($target,'uncertain',['operation'=>$target['operation'],'status'=>'uncertain']);}
                 return ['status'=>'queued','processed'=>1];
@@ -180,4 +191,5 @@ final class DeploymentCampaigns
             return ['status'=>'idle','processed'=>0];
         }finally{$this->db->setQuery('SELECT RELEASE_LOCK('.$lock.')')->loadResult();}
     }
+    private function served(string $id):void{$this->db->setQuery('INSERT INTO #__nwm_deployment_turns (deployment,last_run) VALUES ('.$this->db->quote($id).','.(int)(microtime(true)*1000000).') ON DUPLICATE KEY UPDATE last_run=VALUES(last_run)')->execute();}
 }

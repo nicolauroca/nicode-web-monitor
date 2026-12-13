@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.2 — interfaz de Conector
+Nicode Web Monitor 1.2.0-dev.3 — interfaz de Conector
 
 Toolbar nativo de Joomla: Conexión, Permisos de consulta, Accesos, Avanzado,
 Monitorización pública y Opciones según estado/ACL. Barra corporativa compacta,
@@ -44,3 +44,9 @@ global de otras extensiones.
 No introducir enlaces comerciales, logos Studio como icono de producto, dependencia
 de JavaScript para guardar, ni títulos que indiquen éxito sin confirmación. Respetar
 los guiones de accesibilidad y detalle progresivo de docs/brand/administrator-ux.md.
+
+Páginas públicas adicionales
+La pantalla Monitorización pública separa portada/certificado, páginas clave y OSV.
+page_checks está denegado de entrada; guardar no habilita mantenimiento ni modifica
+las otras decisiones. El siguiente inventario comunica el cambio. No recoger
+cookies, navegación de visitantes ni sesiones para las comprobaciones públicas.

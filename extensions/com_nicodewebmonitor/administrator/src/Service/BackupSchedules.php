@@ -52,8 +52,7 @@ final class BackupSchedules
                 $this->db->transactionStart(true);try{
                     $current=$this->db->setQuery('SELECT enabled,next_run FROM #__nwm_backup_schedules WHERE id='.$id.' FOR UPDATE')->loadAssoc();
                     if(!$current||(int)$current['enabled']!==1||(int)$current['next_run']>time()){$this->db->transactionRollback(true);continue;}
-                    (new Jobs($this->db,$this->vault,$actor))->enqueue([$site],'backup',['profile'=>(int)$plan['profile']],time(),true);
-                    $job=(int)$this->db->insertid();$next=time()+(int)$plan['frequency'];
+                    $job=(new Jobs($this->db,$this->vault,$actor))->enqueue([$site],'backup',['profile'=>(int)$plan['profile']],time(),true)[0];$next=time()+(int)$plan['frequency'];
                     $this->db->setQuery("UPDATE #__nwm_backup_schedules SET state='queued',last_job=".$job.',next_run='.$next.' WHERE id='.$id)->execute();$this->db->transactionCommit(true);
                     return ['status'=>'complete','scheduled'=>1];
                 }catch(\Throwable $e){$this->db->transactionRollback(true);throw $e;}

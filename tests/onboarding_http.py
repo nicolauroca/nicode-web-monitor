@@ -23,6 +23,7 @@ from browser_central_navigation import enter_site, open_category, open_toolbar
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--operations-tests',action='store_true')
 p.add_argument('--deployment-tests',action='store_true')
+p.add_argument('--protection-tests',action='store_true')
 for name in ['site','php','certificate','private-key','output']:
     p.add_argument('--'+name,type=Path,required=True)
 p.add_argument('--browser',help='Chrome/Chromium executable path')
@@ -330,6 +331,9 @@ try:
         if a.operations_tests:
             from browser_operations import exercise_operations
             exercise_operations(page,context,base,central,connector,a.output,check)
+        if a.operations_tests or a.protection_tests:
+            from browser_protection import exercise_protection_ui
+            exercise_protection_ui(page,context,base,central,connector,a.output,check)
         if a.operations_tests or a.deployment_tests:
             from browser_operations import exercise_deployment_ui
             exercise_deployment_ui(page,context,base,central,connector,a.output,check,site,a.php)

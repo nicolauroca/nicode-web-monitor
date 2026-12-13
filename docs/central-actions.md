@@ -1,11 +1,13 @@
 # Acciones desde Central
 
-**1.2.0-dev.2, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
+**1.2.0-dev.3, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
 
 | Acción | Autorización en Central | Consentimiento en Conector | Confirmación y resultado |
 | --- | --- | --- | --- |
 | Ver inventario guardado | Componente y pertenencia al sitio | Categorías compartidas en la observación | GET sin red; fecha y cobertura visibles |
 | Renovar inventario | Acceso al sitio | Credencial de inventario vigente | POST/CSRF; guarda una nueva observación o un fallo explícito |
+| Páginas clave | nwm.monitor y sitio; configurar exige administración de Central | page_checks reciente e independiente | GET público, HTTP/tiempo/texto; acciones manuales por POST/CSRF, sin cookies ni cuerpos retenidos |
+| Protecciones de Paquetes | nwm.deploy y sitio; configurar exige administración | Copias necesitan backups aceptado/perfil local; páginas requieren page_checks | Política ligada al lote, reserva antes de efectos y bloqueo hasta copia/páginas conformes; no aplica al flujo separado de core/ofertas |
 | Sonda pública | nwm.monitor y sitio | public_monitoring reciente | Configuración local del sitio; resultado HTTP/TLS y huecos desconocidos |
 | Avisos OSV | nwm.monitor y sitio | external_advisories reciente | POST explícito; identidad exacta y cobertura limitada |
 | Actualizar extensión | nwm.update y sitio | Capacidad updates aceptada | Proveedor/integridad/revisión; confirmación ligada al permiso; resultado o incertidumbre |

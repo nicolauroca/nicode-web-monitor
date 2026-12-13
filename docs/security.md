@@ -1,6 +1,6 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.2, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.3, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
@@ -58,3 +58,9 @@ Quedan ensayos adversarios y revisión independiente, matriz real de hosting, ca
 
 
 La distribución usa una sexta credencial y ACL nwm.deploy. Solo root aprueba archivos ejecutables y sus requisitos. Los enlaces de descarga se limitan al destino y caducan; se retiran al confirmar la preparación. El Conector rechaza cualquier origen que no sea su Central vinculado. El plan incluye baseline de todas las extensiones y no autoriza adopción de hijos ajenos, retrocesos ni ejecución bajo una autorización local renovada. El instalador solo corre en CLI, con reserva previa y verificación posterior fresca. Un resultado incierto conserva la exclusión. Las dependencias no declaradas y el comportamiento de scripts no pueden demostrarse compatibles mediante metadatos: el piloto requiere revisión funcional.
+
+## Protecciones de despliegue y páginas
+
+La política por sitio añade restricciones a Paquetes: copia reciente del perfil exacto o copia específica antes de instalar, y páginas posteriores si se exigen. La política y criterios quedan ligados al plan; cambios, permisos revocados o consentimiento caducado bloquean la continuación. Las reservas se enlazan duraderamente antes de contactar con el proveedor. No repetir inicio ni un paso incierto; se lee la misma operación. Cancelar solo retira reservas sin petición remota; una copia iniciada conserva su resultado y pasos.
+
+Las páginas requieren el consentimiento independiente page_checks, denegado de entrada. La sonda de portada no lo concede. GET sin cookies/credenciales, origen fijo del sitio, TLS/pinning, sin redirecciones, rutas canónicas sin parámetros ni administrador/API, 512 KiB y diez segundos. Se evalúa HTML estático; no se ejecutan scripts ni se guardan cuerpos. La ausencia de evidencia completa no habilita instalar/continuar. El piloto sigue requiriendo comprobación funcional. Los flujos de core y ofertas no adquieren por ello copia previa automática. [Guía](deployment-protection.md).

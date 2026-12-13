@@ -72,6 +72,8 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if(!is_array($actionPreview)||($actionPreview['at']??0)<time()-300||($actionPreview['site']??0)!==$selectedSiteId)$actionPreview=[];
         $guidedOfferState=$this->app->getUserState('com_nicodewebmonitor.guided_offer',[]);
         $publicMonitor=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\PublicMonitor(Factory::getContainer()->get(DatabaseInterface::class),$user);
+        $pageChecks=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\PageChecks(Factory::getContainer()->get(DatabaseInterface::class),$user);
+        $deploymentProtection=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\DeploymentProtection(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
         $probeSettings=$selectedSiteId>0&&$viewSection==='availability'?$publicMonitor->settings($selectedSiteId):[];
         $publicProbes=$selectedSiteId>0&&$viewSection==='availability'?$publicMonitor->recent($selectedSiteId):[];
         if(!is_array($guidedOfferState)||($guidedOfferState['received_at']??0)<time()-300)$guidedOfferState=[];
@@ -101,6 +103,18 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task !== 'display') {
             if ($this->input->getMethod() !== 'POST' || !Session::checkToken('post')) {
                 throw new \RuntimeException('Invalid request', 403);
+            }
+            if(in_array($task,['pageCheckSave','pageCheckRemove','pageCheckRun','deploymentPolicySave'],true)){
+                $post=$this->input->post;$id=$post->getInt('id');$section=$task==='deploymentPolicySave'?'protection':'pagechecks';
+                try{
+                    $confirmed=$post->getString('confirmed')==='1';
+                    if($task==='pageCheckSave')$pageChecks->save($id,$post->getInt('check'),['label'=>$post->getString('label'),'path'=>$post->getString('path'),'marker'=>$post->getString('marker'),'maximum_ms'=>$post->getInt('maximum_ms'),'interval_seconds'=>$post->getInt('interval_seconds'),'enabled'=>$post->getString('enabled')==='1'],$confirmed);
+                    elseif($task==='pageCheckRemove')$pageChecks->remove($id,$post->getInt('check'),$confirmed);
+                    elseif($task==='pageCheckRun'){if(!$confirmed)throw new \RuntimeException('Confirmation required');$pageChecks->run($id,$post->getInt('check')?:null,true);}
+                    else $deploymentProtection->save($id,['backup_mode'=>$post->getCmd('backup_mode'),'profile'=>$post->getInt('profile'),'maximum_age'=>$post->getInt('maximum_age'),'page_checks'=>$post->getString('page_checks')==='1'],$confirmed);
+                    $this->app->enqueueMessage('Solicitud procesada. Consulta el estado y la fecha; un dato desconocido no acredita una comprobación superada.');
+                }catch(\Throwable){$this->app->enqueueMessage('No se ha confirmado. Revisa permisos, consentimiento de monitorización pública, ruta local y criterios. Para exigir páginas, configura primero al menos una comprobación activa.','error');}
+                $this->app->redirect('index.php?option=com_nicodewebmonitor&site='.$id.'&section='.$section.($task==='pageCheckRun'&&$post->getInt('check')>0?'&stage=detail&check='.$post->getInt('check'):''),303);return;
             }
             if(in_array($task,['artifactUpload','artifactRetire','deploymentCreate','deploymentReview','deploymentApprove','deploymentContinue','deploymentRecheck','deploymentCancel'],true)){
                 $post=$this->input->post;$campaign=$post->getString('campaign','');$redirect='index.php?option=com_nicodewebmonitor&screen=packages';
@@ -133,13 +147,13 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 }catch(\Throwable){$this->app->enqueueMessage('No se ha confirmado la solicitud. Comprueba los requisitos oficiales, tus permisos, la selección, la caducidad de los planes y las operaciones existentes. No repitas una instalación con resultado incierto.','error');}
                 $this->app->redirect($redirect,303);return;
             }
-            if(in_array($task,['providerProfiles','providerBegin','providerStep','backupScheduleCreate','backupScheduleToggle'],true)){
+            if(in_array($task,['providerProfiles','protectionProfiles','providerBegin','providerStep','providerStart','providerCancelReservation','backupScheduleCreate','backupScheduleToggle'],true)){
                 // Provider operation identity is checked again by its coordinator.
                 $id=$this->input->post->getInt('id');\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::permit($user,$id,'nwm.backup');
                 try{
                     if($task==='backupScheduleCreate')$backupSchedules->create($id,$this->input->post->getInt('profile'),$this->input->post->getInt('frequency'),$this->input->post->getString('confirmed')==='1');
                     elseif($task==='backupScheduleToggle')$backupSchedules->toggle($this->input->post->getInt('schedule'),$this->input->post->getString('enabled')==='1');
-                    elseif($task==='providerProfiles'){
+                    elseif(in_array($task,['providerProfiles','protectionProfiles'],true)){
                         $r=$guidedMaintenance->call($id,'backups','backup_profiles');$items=[];
                         foreach(array_slice($r['profiles']??[],0,20) as $p)if(is_int($p['id']??null)&&is_string($p['label']??null))$items[]=['id'=>$p['id'],'label'=>mb_substr($p['label'],0,120)];
                         $this->app->setUserState('com_nicodewebmonitor.backup_profiles',['site'=>$id,'at'=>time(),'items'=>$items]);
@@ -147,10 +161,12 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                         if($this->input->post->getString('mode')==='queue')$jobs->enqueue([$id],'backup',['profile'=>$this->input->post->getInt('profile')],time()+max(0,min(10080,$this->input->post->getInt('delay',0)))*60,$this->input->post->getString('confirmed')==='1');
                         else $providerBackups->begin($id,$this->input->post->getInt('profile'),$this->input->post->getString('confirmed')==='1');
                     }
+                    elseif($task==='providerStart')$providerBackups->start($this->input->post->getString('operation'),$this->input->post->getString('confirmed')==='1');
+                    elseif($task==='providerCancelReservation')$providerBackups->cancelReservation($this->input->post->getString('operation'),$this->input->post->getString('confirmed')==='1');
                     else $providerBackups->step($this->input->post->getString('operation'),$this->input->post->getString('advance')==='1',$this->input->post->getString('confirmed')==='1',$this->input->post->getInt('expected_step',-1));
                     $this->app->enqueueMessage('Consulta procesada. Revisa el estado de la copia antes de continuar.');
                 }catch(\Throwable){$this->app->enqueueMessage('No se ha confirmado la petición al proveedor. Revisa su preparación en Conector y consulta la operación existente; no inicies otra copia a ciegas.','error');}
-                $this->app->redirect('index.php?option=com_nicodewebmonitor&site='.$id.'&section=maintenance&tool=backups',303);return;
+                $this->app->redirect('index.php?option=com_nicodewebmonitor&site='.$id.($task==='protectionProfiles'?'&section=protection':'&section=maintenance&tool=backups'),303);return;
             }
             if($task==='observerRotate'){
                 $token=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\CentralHealth(Factory::getContainer()->get(DatabaseInterface::class)))->rotate($user,$this->input->post->getString('confirmed')==='1');

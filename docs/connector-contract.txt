@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.2 — protocolo de conexión
+Nicode Web Monitor 1.2.0-dev.3 — protocolo de conexión
 
 Seguridad de transporte
 HTTPS obligatorio según el entorno fiable de PHP. No se confía automáticamente
@@ -103,7 +103,7 @@ Joomla exige el fingerprint de CorePlan para encolar; HTTP no instala. El ejecut
 local independiente verifica en un proceso nuevo. Cancelar exige el mismo plan y que
 no exista reserva de instalación. No se repiten ni se toman por un TTL diarios inciertos.
 
-public_monitoring y external_advisories añaden consentimiento booleano independiente,
+public_monitoring, page_checks y external_advisories añaden consentimiento booleano independiente,
 con denegación por defecto y vigencia corta. health es una ruta de Central con token
 separado de solo lectura y presupuesto propio; solo muestra estado del programador.
 No comparte inventarios, número de sitios, credenciales ni historial de clientes.
@@ -113,3 +113,8 @@ Preparar admite únicamente operación, endpoint del Central, bearer temporal,
 SHA-256 y perfil validado; status es GET y no instala. Queue exige review_hash.
 El plan liga requisitos, baseline y autoridad local exacta; permiso renovado
 invalida la ejecución anterior. Cancelar no interrumpe un instalador ya reservado.
+
+La metadata de inventario añade page_checks, booleano independiente y false salvo
+true explícito. No amplía permisos de portada ni OSV. La observación debe ser reciente
+(quince minutos y tolerancia de un minuto) antes de consultar páginas o cumplir
+protecciones de despliegue. El esquema de trece categorías continúa en versión 2.

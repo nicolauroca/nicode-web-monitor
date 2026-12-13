@@ -217,3 +217,14 @@ Lectura y revisión requieren nwm.monitor y ACL del sitio. Revisión liga IDs ex
 de una página/detalle y huella inmutable: los registros posteriores siguen pendientes.
 No conserva secretos, inventarios previos completos ni cambios volátiles, no envía
 avisos y no constituye auditoría/malware. Guía vigente: inventory-changes.md.
+
+Comparativa y prioridades de cierre
+competitive-analysis.md separa Nicode implementado/validación pendiente, Watchful
+Free/Premium, mySites.guru pago/auditoría gratuita y YourSites. NC no significa No.
+Panopticon está archivado y su fabricante anunció EOL el 08/12/2026; solo benchmark
+funcional, no alternativa mantenida. Akeeba Backup Pro es un producto distinto.
+Prioridades: recuperación/operación real, unificar protecciones Paquetes/ofertas/core,
+políticas recurrentes, integridad/avisos de extensiones, ciclo remoto de extensiones,
+informes/SSO/API/Lighthouse y matriz soportada. Programar un plan actual no autoriza
+versiones futuras. No declarar paridad, exclusividad ni superioridad de seguridad
+sin evidencia. La revisión de documentación no cambia la versión de aplicación.

@@ -1,26 +1,110 @@
-# Referencias de mercado y criterio de cobertura
+# Comparativa de gestión Joomla y pendientes de Nicode
 
-**Nicode Web Monitor 1.2.0-dev.4 · desarrollo previo a beta · consulta: 13/12/2026.** Prestaciones declaradas por sus fabricantes; no hemos contratado ni ensayado estos servicios. La seguridad y la compatibilidad no se acreditan contando funciones.
+**Nicode Web Monitor 1.2.0-dev.4 · desarrollo previo a beta · revisión: 13/12/2026.**
 
-| Referencia | Oferta gratuita | Oferta de pago / alcance relevante |
-| --- | --- | --- |
-| mySites.guru | Auditoría inicial gratuita; no equivale a monitorización permanente gratuita | Actualizaciones, instalador masivo, automatización, auditoría de archivos, copias, disponibilidad, equipos, acceso administrativo e informes. [Funciones oficiales](https://mysites.guru/features/) y [oferta](https://mysites.guru/) |
-| Watchful | Plan Free permanente: actualizaciones individuales y por lotes, instalación remota, programación de copias, aviso de copias antiguas e informes PDF con marca | Premium añade automatización de actualizaciones, perfiles adicionales de copias, disponibilidad/TLS, informes programados, SSO y API. [Comparación oficial Free/Premium](https://watchful.net/pricing/) |
-| Akeeba Panopticon | Aplicación PHP libre y autoalojada; no es un componente Central de Joomla. Actualizaciones manuales/automáticas, equipos e integración de copias; instalación masiva e integridad de core incorporadas en su línea 2 | Las integraciones comerciales, como Akeeba Backup Professional, requieren su propia licencia. [Producto](https://www.akeeba.com/products/panopticon.html), [arquitectura y conectores](https://github.com/akeeba/panopticon), [publicaciones](https://github.com/akeeba/panopticon/releases) |
-| YourSites | No consta un plan gratuito permanente equivalente en su catálogo consultado | Componente de Joomla que centraliza sitios: instala/desinstala extensiones por lotes, actualiza core/extensiones, programa copias y comprueba páginas tras actualizar. [Funciones](https://www.yoursites.net/features), [planes](https://www.yoursites.net/pricing), [compatibilidad declarada](https://www.yoursites.net/downloads/download-yoursites) |
+Comparación con las funciones publicadas por sus fabricantes. No hemos contratado
+ni ensayado estos servicios. En Nicode se distingue código implementado de validación
+externa pendiente: [evidencia vigente](verification.txt). No se asigna un porcentaje
+de paridad ni se deduce seguridad o fiabilidad a partir del número de funciones.
 
-El autoalojamiento y una Central dentro de Joomla **no son exclusivos de Nicode**. Panopticon y YourSites deben formar parte del benchmark, además de los dos servicios inicialmente comparados. No confundir la licencia del gestor con las licencias y requisitos de sus proveedores de copias/extensiones.
+## Productos, gratuidad y estado
 
-| Mínimo funcional de gestión de una cartera Joomla | Nicode implementado | Cierre pendiente |
-| --- | --- | --- |
-| Inventario, versiones y prioridades | Trece categorías consentidas, Joomla/PHP, actualizaciones, configuración/disco, fecha de observación y cambios revisables entre inventarios | Matriz de hosting y observación prolongada; actualmente los paquetes Nicode requieren Joomla 6 |
-| Actualizar core y extensiones | Fuentes registradas, checksum/requisitos, revisión y confirmación; cola de Joomla con CLI y verificación fresca | Licencias/proveedores reales y políticas recurrentes de actualización desatendida |
-| Instalar/actualizar paquetes en uno, varios o todos | ZIP aprobado por root, selección fija, requisitos por destino, dependencias/conflictos declarados, piloto, CLI, copia previa/requisito de copia reciente y comprobaciones HTTP/texto posteriores vinculadas al plan | Catálogo comercial curado, desinstalación masiva y pruebas funcionales completas de negocio |
-| Copias recurrentes y aviso de atraso | Perfil local aprobado, frecuencia, periodos transaccionales, no solapamiento incierto, finalización estable y alerta por todos los perfiles activos | Akeeba Pro real, destino externo y restauración funcional completa; no hay restauración automática |
-| Disponibilidad, TLS y avisos | Sonda consentida, tiempos HTTP, cobertura desconocida, incidentes, recuperación, silencios, SMTP y webhooks firmados | Observador en otra máquina y recepción externa prolongada; el tiempo HTTP no es Lighthouse |
-| Seguridad y diagnóstico | Seis ámbitos separados, ACL por sitio, revocación, incertidumbre duradera y OSV exacto para Joomla | Escáner profundo de malware/integridad, fuente mantenida de vulnerabilidades de terceros y auditoría independiente |
-| Equipos e informes | Clientes/tags/servidores, ACL, búsqueda entre sitios, CSV, HTML imprimible, envíos programados y actividad | Diseñador de informes/white-label completo, PDF de servidor, SSO y API pública de gestión |
+| Producto | Gratuito | Pago / modelo | Estado que importa al comparar |
+| --- | --- | --- | --- |
+| Nicode Web Monitor | Código GPL; Central autoalojado en Joomla | Hosting y proveedores comerciales pueden tener coste | Prebeta; Central y Conector requieren Joomla 6. |
+| mySites.guru | Una auditoría inicial; no es un plan permanente de gestión gratis | Servicio alojado, suscripción con todas sus herramientas | [Funciones](https://mysites.guru/features/) y [planes](https://mysites.guru/pricing/). |
+| Watchful | Plan Free permanente | Premium añade automatización, monitorización y otras herramientas | [Comparación oficial Free/Premium](https://watchful.net/pricing/). |
+| YourSites | No consta plan gratuito permanente equivalente | Componente de Joomla bajo suscripción | [Planes](https://www.yoursites.net/pricing), [funciones](https://www.yoursites.net/features) y [compatibilidad declarada](https://www.yoursites.net/downloads/download-yoursites). |
+| Panopticon | Aplicación PHP libre autoalojada; integraciones comerciales separadas | No es un componente de Joomla | **Fin de vida anunciado el 08/12/2026 y repositorio archivado.** Referencia funcional, no alternativa mantenida acreditada. [Aviso del fabricante](https://www.akeeba.com/news/1792-software-discontinuation-notices-december-2026.html), [repositorio](https://github.com/getpanopticon/panopticon). |
 
-Distribuir un ZIP no demuestra que todos sus scripts sean compatibles. Requisitos ausentes, desconocidos o contradictorios bloquean; se exige evidencia del fabricante y prueba funcional del piloto. No desactivar TLS, firewall ni controles del hosting para imitar una función de otro producto.
+## Comparativa funcional
 
-Esta entrega añade seguimiento de cambios entre inventarios, con revisión por sitio y purga al recibir permisos revocados. Conserva las políticas de copia previa y páginas posteriores que detienen lotes. **No acredita paridad completa con las versiones comerciales ni cierra los pendientes de la tabla.** [Guía de distribución](package-distribution.md), [criterios de beta](product-roadmap.md) y [evidencia actual](verification.txt).
+**Sí** significa implementado en Nicode o declarado por el fabricante; no prueba
+igual alcance o madurez. **Parcial** indica límites que se explican debajo.
+**NC** significa no confirmado en las fuentes consultadas, no que la función no exista.
+Las columnas de terceros enlazan sus fuentes; no se presupone que una prestación
+publicitada para WordPress también esté disponible para Joomla.
+
+| Función | Nicode dev.4 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
+| --- | --- | --- | --- | --- | --- |
+| Consultar versiones y gestionar actualizaciones | Sí, guiadas | Sí | Sí | Sí | Sí |
+| Instalar/actualizar ZIP en sitios seleccionados | Sí, con piloto | Sí | Sí | Sí | Sí |
+| Futuras actualizaciones desatendidas por política | No | No | Sí | Sí | NC: sí programa consultas |
+| Copias programadas y detección de atraso | Parcial: proveedor simulado | Sí | Sí | Sí | Sí, Akeeba Pro |
+| Múltiples perfiles de copia programados | Implementado; falta proveedor real | No | Sí | NC | NC |
+| Disponibilidad pública y caducidad TLS | Sí | No | Sí | Sí | Sí |
+| Páginas después de actualizar | Parcial: Paquetes, HTTP/texto | NC | No en Auto Updater | NC para equivalente exacto | Sí |
+| Escaneo de archivos / intrusión | No | Básico y bajo demanda | Automatizado | Sí | NC |
+| Feed de vulnerabilidades de extensiones | No; solo OSV para Joomla core | No | Sí | Sí | NC |
+| Lighthouse | No | No | Sí | Sí | NC |
+| PDF con marca personalizable | Parcial: HTML imprimible y CSV | Sí | Sí | Informes con marca | NC |
+| Envío programado de informes | Sí, pendiente recepción externa | No | Sí | NC para programación equivalente | NC |
+| Acceso directo al administrador / SSO | No | No | Sí | Sí | Sí |
+| API pública de gestión | No | No | Sí | Sí | NC |
+| Activar/desactivar plugins desde Central | No | No | Sí | NC | NC |
+| Desinstalar extensiones en varios sitios | No | NC | NC | NC | Sí |
+| Central como componente dentro de Joomla | Sí | No, servicio alojado | No, servicio alojado | No, servicio alojado | Sí |
+| Gestionar Joomla y WordPress | Solo Joomla 6 | Ambos | Ambos | Ambos | Ambos; también ClassicPress |
+
+Precisiones que cambian la lectura:
+
+- **Actualizaciones:** en Nicode hay revisión y confirmación de planes concretos;
+  programar un plan no habilita automáticamente versiones futuras. Los ZIP aprobados
+  sí admiten distribución por lotes. No equivale a actualizar de una vez todas las
+  ofertas comerciales de todos los proveedores. [Contrato actual](update-planning.md).
+- **Protecciones:** las políticas de copia previa y páginas posteriores de Nicode
+  se aplican a **Paquetes**. Falta unificarlas con las rutas separadas de ofertas y
+  Joomla core. El HTTP/texto estático no prueba renderizado ni negocio.
+- **Watchful:** su [Auto Updater](https://watchful.net/docs/configure-automatic-updates/)
+  declara que no comprueba apariencia/funcionalidad después de actualizar. Esto no
+  acredita superioridad global de Nicode. El [gestor de licencias Premium](https://watchful.net/watchful-features/premium-plugin-updates/)
+  se anuncia para WordPress; no se generaliza a extensiones Joomla.
+- **mySites.guru:** las [políticas automáticas por extensión](https://mysites.guru/blog/automatic-updates-for-any-joomla-extension/)
+  y los [informes con marca](https://mysites.guru/blog/create-custom-client-white-label-reports-for-your-joomla-and-wordpress-sites/)
+  están documentados. Su auditoría gratuita no desbloquea gratis todas las columnas
+  de pago. No se ha verificado una equivalencia exacta de cada control de Nicode.
+- **YourSites:** sus páginas declaran copias previas y comprobación posterior, así
+  que esas funciones tampoco son exclusivas nuestras. Su [descarga vigente](https://www.yoursites.net/downloads/download-yoursites)
+  declara Central compatible con Joomla 5.4/6 y clientes de varias ramas anteriores;
+  ese alcance supera actualmente el requisito Joomla 6 de Nicode.
+- **Panopticon:** sus [publicaciones archivadas](https://github.com/getpanopticon/panopticon/releases)
+  acreditan instalación masiva, integridad de core y API/MCP. Se conserva ese benchmark
+  sin presentarlo como producto con soporte activo después del anuncio de fin de vida.
+
+## Qué aporta Nicode y qué no es exclusivo
+
+Tenemos trece categorías elegidas localmente, seis ámbitos de credenciales separados,
+ACL por sitio, piloto ligado al plan, requisitos e integridad antes de efectos,
+reconciliación duradera de incertidumbre y revisión exacta de cambios con purga al
+recibir categorías denegadas. Son decisiones verificables de nuestro diseño.
+
+No se ha acreditado que los demás carezcan de controles equivalentes ni que Nicode
+sea más seguro. Autoalojarse y ejecutar Central dentro de Joomla tampoco son
+exclusivos: YourSites comparte ese modelo. El historial de cambios de inventario
+no equivale a alertas de cambios de archivos, auditoría de autores o malware.
+
+## Qué queda, por prioridad
+
+1. **Cerrar recuperación real y calidad operativa:** Akeeba Pro real, copia externa,
+   restauración funcional completa, recepción SMTP/webhook y observador externo;
+   hosting/cron, carga y revisión independiente de seguridad. Son condiciones de
+   cierre, aunque la integración ya tenga código y fixtures.
+2. **Unificar el ciclo de actualización:** mismos controles de copia previa y
+   páginas posteriores en Paquetes, ofertas y core; gestión de ofertas por selección
+   con planes exactos por destino, sin una aprobación genérica de cualquier versión.
+3. **Automatización recurrente:** permitir software/versiones elegidas, ventanas y
+   exclusiones, pausa, requisitos/copia y detención ante fallo o incertidumbre.
+   Mantener la autorización local; el trabajo programado actual no cubre esto.
+4. **Seguridad de archivos y avisos:** integridad de core frente a referencias
+   fiables, tratamiento de modificaciones legítimas, escaneo de archivos y fuente
+   mantenida de vulnerabilidades de terceros. OSV para Joomla no cierra ese bloque.
+5. **Ciclo de extensiones:** activar/desactivar y desinstalar por selección con
+   dependencias, propietarios, confirmación y recuperación; no están implementados.
+6. **Producto para agencias:** diseñador de informes/PDF/marca del cliente, SSO,
+   API pública y Lighthouse. No presentar el HTML imprimible como un diseñador PDF.
+7. **Cobertura soportada:** decidir si ampliamos a Joomla 5 y fijar una matriz real
+   Joomla/PHP/DB/hosting. No prometer compatibilidad universal ni con ramas abandonadas.
+
+No están cerradas la paridad comercial ni las condiciones de beta/estable.
+[Hoja de cierre](product-roadmap.md), [protecciones](deployment-protection.md),
+[cambios de inventario](inventory-changes.md) y [evidencia actual](verification.txt).

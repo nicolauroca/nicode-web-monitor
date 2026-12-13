@@ -16,7 +16,26 @@
 
 ## Diferencias funcionales que siguen abiertas
 
-No están implementados: políticas recurrentes de actualización desatendida, desinstalación masiva, escáner profundo de malware/integridad, feed mantenido de vulnerabilidades de terceros, SSO, Lighthouse, API pública de gestión ni diseñador de informes/PDF de servidor. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
+No están implementados: políticas recurrentes de actualización desatendida, activación/desactivación remota y desinstalación masiva, escáner profundo de malware/integridad, feed mantenido de vulnerabilidades de terceros, SSO, Lighthouse, API pública de gestión ni diseñador de informes/PDF de servidor. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
+
+## Orden de cierre actual
+
+1. Demostrar copia externa/restauración real con Akeeba Pro, entrega de avisos y
+   observador externo; completar matriz de hosting/carga y auditoría independiente.
+2. Unificar copia previa y páginas posteriores entre Paquetes, ofertas y core;
+   ampliar la selección de ofertas por destino sin perder revisiones exactas.
+3. Implementar políticas recurrentes de actualización con ventanas, exclusiones,
+   pausa y detención por fallo/incertidumbre. Una cola de un plan no equivale a esto.
+4. Integridad de archivos de core y cobertura mantenida de vulnerabilidades de
+   extensiones; distinguir alteraciones legítimas, desconocido y fallo de escaneo.
+5. Activación/desactivación y desinstalación por selección, con dependencias y
+   propietarios; después informes con marca del cliente, SSO/API y Lighthouse.
+6. Decidir alcance Joomla 5 frente al actual Joomla 6 y fijar matriz soportada.
+
+La [comparativa revisada](competitive-analysis.md) separa Free/Premium y prestaciones
+no confirmadas. Panopticon queda como referencia funcional archivada: el fabricante
+anunció su fin de vida el 8 de diciembre de 2026; no se presenta como alternativa
+mantenida. Esto no altera el estado de Akeeba Backup Professional, que es otro producto.
 
 ## Qué significa final
 

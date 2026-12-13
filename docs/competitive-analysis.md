@@ -30,14 +30,14 @@ publicitada para WordPress también esté disponible para Joomla.
 | Consultar versiones y gestionar actualizaciones | Sí, guiadas | Sí | Sí | Sí | Sí |
 | Instalar/actualizar ZIP en sitios seleccionados | Sí, con piloto | Sí | Sí | Sí | Sí |
 | Futuras actualizaciones desatendidas por política | No | No | Sí | Sí | NC: sí programa consultas |
-| Copias programadas y detección de atraso | Parcial: proveedor simulado | Sí | Sí | Sí | Sí, Akeeba Pro |
+| Copias programadas y detección de atraso | Implementado; falta Akeeba Pro real | Sí | Sí | Sí | Sí, Akeeba Pro |
 | Múltiples perfiles de copia programados | Implementado; falta proveedor real | No | Sí | NC | NC |
 | Disponibilidad pública y caducidad TLS | Sí | No | Sí | Sí | Sí |
 | Páginas después de actualizar | Parcial: tres flujos, HTTP/texto | NC | No en Auto Updater | NC para equivalente exacto | Sí |
 | Escaneo de archivos / intrusión | No | Básico y bajo demanda | Automatizado | Sí | NC |
 | Feed de vulnerabilidades de extensiones | No; solo OSV para Joomla core | No | Sí | Sí | NC |
 | Lighthouse | No | No | Sí | Sí | NC |
-| PDF con marca personalizable | Parcial: HTML imprimible y CSV | Sí | Sí | Informes con marca | NC |
+| Diseñador PDF con marca del cliente | No; HTML/CSV e impresión manual | Sí | Sí | Marca sí; PDF NC | NC |
 | Envío programado de informes | Sí, pendiente recepción externa | No | Sí | NC para programación equivalente | NC |
 | Acceso directo al administrador / SSO | No | No | Sí | Sí | Sí |
 | API pública de gestión | No | No | Sí | Sí | NC |
@@ -45,6 +45,13 @@ publicitada para WordPress también esté disponible para Joomla.
 | Desinstalar extensiones en varios sitios | No | NC | NC | NC | Sí |
 | Central como componente dentro de Joomla | Sí | No, servicio alojado | No, servicio alojado | No, servicio alojado | Sí |
 | Gestionar Joomla y WordPress | Solo Joomla 6 | Ambos | Ambos | Ambos | Ambos; también ClassicPress |
+| Alertas de cambios de archivos y accesos administrativos | No; cambios de inventario sin avisos | NC para equivalente exacto | NC para equivalente exacto | Sí | NC |
+| Buscar/gestionar usuarios de los sitios | No; solo estadísticas agregadas | NC | NC | Sí | NC |
+| Analizar código de un ZIP antes de instalar | Parcial: archivo, manifiestos y requisitos; sin analizador de código | NC | NC | Sí, Preflight | NC |
+| Editor remoto de archivos | No | NC | NC | Sí | NC |
+| Clonar sitios como función del producto | No; restauración aislada ensayada en laboratorio | NC | NC | NC | Sí, clonado documentado |
+| Clientes Joomla con PostgreSQL | No; MySQL/MariaDB | NC | NC | NC | Sí, versión 1.75.0 |
+| Integración MCP | No | NC | NC | Beta documentada | NC |
 
 Precisiones que cambian la lectura:
 
@@ -64,10 +71,20 @@ Precisiones que cambian la lectura:
   y los [informes con marca](https://mysites.guru/blog/create-custom-client-white-label-reports-for-your-joomla-and-wordpress-sites/)
   están documentados. Su auditoría gratuita no desbloquea gratis todas las columnas
   de pago. No se ha verificado una equivalencia exacta de cada control de Nicode.
+  También documenta [gestión de usuarios](https://mysites.guru/blog/manage-users-across-every-joomla-and-wordpress-site/),
+  [alertas de archivos/accesos](https://mysites.guru/blog/get-real-time-alerting-of-modified-files-admin-logins-and-much-more-with-mysites-guru/),
+  [editor de archivos](https://mysites.guru/blog/web-file-manager-for-joomla-and-wordpress/)
+  y [MCP en beta/API](https://mysites.guru/blog/manage-every-site-from-claude-desktop/).
+  [Preflight](https://mysites.guru/preflight/) añade comprobadores de código y
+  análisis estático al ZIP para suscriptores y usuarios de prueba; inspeccionar
+  estructura/manifiestos y requisitos en Nicode no equivale a ese análisis.
+  Sus informes con marca no se contabilizan como PDF de servidor sin confirmación.
 - **YourSites:** sus páginas declaran copias previas y comprobación posterior, así
   que esas funciones tampoco son exclusivas nuestras. Su [descarga vigente](https://www.yoursites.net/downloads/download-yoursites)
   declara Central compatible con Joomla 5.4/6 y clientes de varias ramas anteriores;
   ese alcance supera actualmente el requisito Joomla 6 de Nicode.
+  El mismo changelog documenta clonado y, en 1.75.0, soporte de clientes PostgreSQL;
+  no se atribuyen esas funciones a Nicode por haber restaurado un clon en laboratorio.
 - **Panopticon:** sus [publicaciones archivadas](https://github.com/getpanopticon/panopticon/releases)
   acreditan instalación masiva, integridad de core y API/MCP. Se conserva ese benchmark
   sin presentarlo como producto con soporte activo después del anuncio de fin de vida.
@@ -105,6 +122,25 @@ no equivale a alertas de cambios de archivos, auditoría de autores o malware.
    API pública y Lighthouse. No presentar el HTML imprimible como un diseñador PDF.
 7. **Cobertura soportada:** decidir si ampliamos a Joomla 5 y fijar una matriz real
    Joomla/PHP/DB/hosting. No prometer compatibilidad universal ni con ramas abandonadas.
+
+## Separar implementación de validación
+
+Hay trabajo de código pendiente que se puede continuar sin una licencia comercial:
+selección de ofertas por destino, políticas recurrentes, ciclo de extensiones,
+integridad de archivos, informes con marca, SSO/API y Lighthouse. No presentar todo
+el retraso como dependencia de Akeeba, hosting o auditoría externa.
+
+La recuperación nativa de Joomla ya se ha demostrado localmente en dev.5. Continúa
+pendiente validar Akeeba Pro real, su archivo en destino externo y restauración;
+la entrega externa de avisos, hosting, carga y revisión independiente son pruebas
+distintas de implementar funciones. No son un porcentaje de avance.
+
+La comparativa ampliada incluye gestión de usuarios, alertas de archivos/accesos,
+análisis de código de ZIP, editor de archivos, clones, PostgreSQL y MCP. Siguen sin
+implementarse en Nicode. Para adoptarlas hacen falta contratos y consentimientos
+propios: los datos agregados de usuarios, el inventario o el permiso de actualizar
+no autorizan por sí solos a editar cuentas, archivos o exponer otra API. Extender
+compatibilidad a otro CMS o motor de DB exige una decisión explícita de alcance.
 
 No están cerradas la paridad comercial ni las condiciones de beta/estable.
 [Hoja de cierre](product-roadmap.md), [protecciones](deployment-protection.md),

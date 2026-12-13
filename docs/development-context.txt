@@ -233,6 +233,11 @@ políticas recurrentes, integridad/avisos de extensiones, ciclo remoto de extens
 informes/SSO/API/Lighthouse y matriz soportada. Programar un plan actual no autoriza
 versiones futuras. No declarar paridad, exclusividad ni superioridad de seguridad
 sin evidencia. La revisión de documentación no cambia la versión de aplicación.
+La revisión ampliada recoge gestión de usuarios, alertas de archivos/accesos,
+análisis estático de ZIP, editor remoto, clonado de producto, PostgreSQL y MCP.
+No están implementados. Separar huecos de código de validaciones externas;
+restaurar un clon en laboratorio no implementa staging y las estadísticas de
+usuarios no autorizan edición remota de cuentas. Guía: competitive-analysis.md.
 
 Protecciones unificadas (dev.5)
 MaintenanceProtection sustituye la clase específica de distribución; no hay alias

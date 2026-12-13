@@ -18,6 +18,18 @@
 
 No están implementados: políticas recurrentes de actualización desatendida, activación/desactivación remota y desinstalación masiva, escáner profundo de malware/integridad, feed mantenido de vulnerabilidades de terceros, SSO, Lighthouse, API pública de gestión ni diseñador de informes/PDF de servidor. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
 
+La comparativa ampliada registra además gestión remota de usuarios, alertas de
+archivos/accesos, análisis estático de código de paquetes, editor de archivos,
+clonado de sitios como función del producto y MCP, ausentes en Nicode. Los datos
+actuales de usuarios son agregados y la recuperación nativa está ensayada en
+laboratorio; no equivalen a esos recorridos de producto. PostgreSQL y otros CMS
+quedan fuera del soporte actual y requieren definir alcance. No introducir esas
+capacidades reutilizando sin más permisos de inventario o mantenimiento.
+
+Los huecos funcionales requieren implementación; no todos dependen de licencias
+o validación externa. Los ensayos con Akeeba Pro, entrega externa, hosting, carga y
+auditoría independiente son condiciones de calidad separadas.
+
 ## Orden de cierre actual
 
 1. Demostrar copia externa/restauración real con Akeeba Pro, entrega de avisos y

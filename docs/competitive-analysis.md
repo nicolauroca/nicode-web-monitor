@@ -1,6 +1,6 @@
 # Comparativa de producto y prioridades
 
-Revisión: 27 de noviembre de 2026. Estado de Nicode Web Monitor **1.1.1-dev.15**, desarrollo previo a beta.
+Revisión: 13 de diciembre de 2026. Estado de Nicode Web Monitor **1.1.1-dev.16**, desarrollo previo a beta.
 
 Se han consultado las páginas oficiales de [mySites.guru](https://mysites.guru/features/), su [directorio y semáforos](https://mysites.guru/blog/site-information-all-in-one-place-with-mysites-guru/), [Watchful](https://watchful.net/watchful-features/) y [Akeeba Panopticon](https://www.akeeba.com/products/panopticon.html). Describen prestaciones comerciales; esta comparación no es un ensayo de sus servicios ni afirma paridad de Nicode.
 
@@ -13,7 +13,7 @@ Se han consultado las páginas oficiales de [mySites.guru](https://mysites.guru/
 | Seguridad | Fin de soporte, configuración compartida, permisos separados y TLS verificado | P1: fuente mantenida de avisos Joomla/extensiones, rangos afectados y fecha; después auditoría de archivos con alcance definido. No mostrar “limpio” sin escaneo |
 | Disco y tareas | Espacio del sistema de archivos, tareas fallidas/bloqueadas/sin resultado | Alertas configurables e historial de capacidad; cuotas solo si el proveedor las expone |
 | Copias | Captura y diario experimentales, credencial propia y confirmaciones | Integración de proveedores, programación y antigüedad; verificar restauración antes de prometer recuperación |
-| Actualizaciones | Preparación, ejecución y reconciliación experimentales por capacidad | Cola por servidor, comprobaciones previas, recuperación probada y después lotes autorizados |
+| Actualizaciones | Extensiones: ofertas fechadas, descubrimiento de preparaciones, revisión ligada al permiso y ejecución/reconciliación experimental; core mantiene preparación local | Cola por servidor, comprobaciones previas, recuperación probada y después lotes autorizados |
 | Roles y actividad | ACL Joomla, credenciales por propósito y diarios de mantenimiento | Informes de actividad y equipos con alcance por cliente/sitio |
 | Informes para clientes | No hay informes comerciales ni exportación general | P2: CSV y reportes fechados, con datos denegados y conservación explícitos |
 | Organización por cliente/servidor | Búsqueda por nombre/URL y filtros de prioridad/consulta | P2: etiquetas, grupos y vistas guardadas |
@@ -25,4 +25,4 @@ La mejora buscada es explicar cada resultado y permitir actuar sobre su causa. L
 
 El catálogo detallado de acciones, permisos, configuración y diseño de las
 confirmaciones se mantiene en [central-actions.md](central-actions.md). La entrega
-actual reorganiza herramientas existentes; no habilita todas las propuestas.
+actual añade revisión de paquetes preparados; no habilita todas las propuestas. La [hoja de cierre](product-roadmap.md) fija las condiciones pendientes de beta/estable.

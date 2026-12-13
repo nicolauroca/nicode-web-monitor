@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.15 — pruebas
+Nicode Web Monitor 1.1.1-dev.16 — pruebas
 
 Reglas
 Usar un Joomla desechable, base vacía/controlada y directorios privados nuevos.
@@ -33,6 +33,18 @@ paquetes nativos con ZIP hijos y conservación de binarios. Los usuarios solo
 necesitan los dos pkg_. Comprobar todos los PHP con php -l antes de entregar.
 
 Pruebas rápidas sin Joomla
+php tests/update_planning.php
+php tests/update_planning_view.php
+php tests/update_contract.php
+Verifican lectura y cotas de preparaciones, huella obligatoria, metadatos saneados,
+catálogo fechado/ambiguo/denegado, búsqueda completa, 25 filas, páginas aisladas,
+escape y ausencia de ejecución sin condiciones. Las pruebas de vista usan un token
+HTML sintético; las garantías CSRF/ACL reales corresponden a los ensayos HTTP.
+php tests/update_coordinator_review.php JOOMLA_ROOT --allow-disposable-writes
+Requiere Joomla/MariaDB desechables: tablas temporales, ACL y vault reales,
+transporte simulado sin red. Prueba invalidación de revisión, formularios antiguos,
+caducidad, gate pendiente, incertidumbre duradera y plan idéntico al reconciliar.
+
 php tests/public_address.php
 php tests/transport.php
 php tests/alerts.php

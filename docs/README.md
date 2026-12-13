@@ -1,6 +1,6 @@
 # Documentación vigente — Nicode Web Monitor
 
-Versión de desarrollo: **1.1.1-dev.15**. No es una beta final ni una versión de
+Versión de desarrollo: **1.1.1-dev.16**. No es una beta final ni una versión de
 producción. La compatibilidad con anteriores versiones de desarrollo no forma
 parte del contrato actual.
 
@@ -22,6 +22,8 @@ parte del contrato actual.
 - [Comprobaciones automáticas](automatic-monitoring.txt): preparación, estados,
   ejecución en el hosting y correo.
 - [Acciones desde Central](central-actions.md): catálogo, prioridades, permisos y confirmaciones.
+- [Planificación y revisión de actualizaciones](update-planning.md): ofertas, preparaciones, revisión y confirmación ligada al plan.
+- [Hoja de cierre de producto](product-roadmap.md): bloques pendientes y condiciones para beta/estable.
 - [Mantenimiento experimental](maintenance.txt): copias, extensiones y Joomla core.
 - [Recuperación](recovery.txt): límites de las capturas y restauración aislada.
 - [Pruebas](testing.txt): comandos, requisitos y separación de los ensayos.

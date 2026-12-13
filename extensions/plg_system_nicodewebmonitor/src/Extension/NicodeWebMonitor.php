@@ -67,9 +67,12 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
                 [(string)$this->params->get('token_hash', ''), (string)$this->params->get('backup_token_hash', ''), (string)$this->params->get('core_token_hash','')]);
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status, $body] = $endpoint->handle($_SERVER, $_GET, $body === false ? '' : $body,
-                fn (string $id, bool $execute) => (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeExtensionUpdate(
-                    $this->database, $storage, JPATH_ROOT, (bool)$app->get('offline'),
-                    (string)$this->params->get('maintenance_storage','')))->handle($id, $execute));
+                function (string $id, bool $execute, bool $review, ?string $expectedReview) use ($app, $storage): array {
+                    $provider = new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeExtensionUpdate(
+                        $this->database, $storage, JPATH_ROOT, (bool)$app->get('offline'),
+                        (string)$this->params->get('maintenance_storage',''));
+                    return $id === '' ? $provider->preparations() : $provider->handle($id, $execute, $review, $expectedReview);
+                });
         } elseif (in_array($task, ['backup', 'backup_tree', 'backup_database', 'backup_site'], true)) {
             $storage = (string) $this->params->get('backup_storage', '');
             $endpoint = new BackupEndpoint((string) $this->params->get('site_id', ''),

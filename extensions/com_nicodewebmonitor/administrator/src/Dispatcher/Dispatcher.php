@@ -24,13 +24,22 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         $viewSection=$this->input->get->getCmd('section','overview');
         $viewCategory=$this->input->get->getCmd('category','');
         $viewTool=$this->input->get->getCmd('tool','');
+        $viewOperation=$this->input->get->getString('operation','');
+        $viewOffer=$this->input->get->getInt('offer',0);
+        $viewUpdateStage=$this->input->get->getCmd('stage','');
+        $updateSearch=substr($this->input->get->getString('q',''),0,256);
+        $updatePage=max(1,$this->input->get->getInt('upage',1));
         $priorityFilter=$this->input->get->getCmd('health','all');
         $registry = new SiteRegistry(Factory::getContainer()->get(DatabaseInterface::class), new CredentialVault($this->app->get('secret')), $user);
         $backups = new BackupCoordinator(Factory::getContainer()->get(DatabaseInterface::class), new CredentialVault($this->app->get('secret')), $user);
         $canBackup = !$user->guest && !$user->block && $user->authorise('nwm.backup', 'com_nicodewebmonitor');
         $updates = new \Nicode\Component\NicodeWebMonitor\Administrator\Service\UpdateCoordinator(Factory::getContainer()->get(DatabaseInterface::class), new CredentialVault($this->app->get('secret')), $user);
         $canUpdate = !$user->guest && !$user->block && $user->authorise('nwm.update', 'com_nicodewebmonitor');
-        $updateOperations = $selectedSiteId>0 && $viewSection==='maintenance' && $viewTool==='extensions' && $canUpdate ? $updates->recent($selectedSiteId) : [];
+        $updateOperations = $selectedSiteId>0 && $viewSection==='maintenance' && $viewTool==='extensions' && $canUpdate ? $updates->recent($selectedSiteId, $viewOperation !== '' ? $viewOperation : null) : [];
+        $updateObservation = $selectedSiteId>0 && $viewSection==='maintenance' && $viewTool==='extensions' && $canUpdate ? $registry->latest($selectedSiteId) : ['ok'=>false];
+        $availablePreparations = $this->app->getUserState('com_nicodewebmonitor.update_preparations', []);
+        if (!is_array($availablePreparations) || ($availablePreparations['read_at'] ?? 0) < time()-300
+            || ($availablePreparations['read_at'] ?? 0) > time()+60) { $availablePreparations = []; }
         $coreUpdates = new \Nicode\Component\NicodeWebMonitor\Administrator\Service\CoreUpdateCoordinator(Factory::getContainer()->get(DatabaseInterface::class), new CredentialVault($this->app->get('secret')), $user);
         $canCoreUpdate = !$user->guest && !$user->block && $user->authorise('nwm.coreupdate', 'com_nicodewebmonitor');
         $coreUpdateOperations = $selectedSiteId>0 && $viewSection==='maintenance' && $viewTool==='joomla' && $canCoreUpdate ? $coreUpdates->recent($selectedSiteId) : [];
@@ -60,13 +69,18 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 $id=(int)$db->setQuery('SELECT site FROM '.$db->quoteName($table).' WHERE operation='.$db->quote($post->getString('operation')))->loadResult();
             }
             $tool=['backup'=>'backups','update'=>'extensions','core'=>'joomla'][$kind];
-            return 'index.php?option=com_nicodewebmonitor'.($id>0?'&site='.$id.'&section=maintenance&tool='.$tool:'&screen=maintenance');
+            $operation=$post->getString('operation','');
+            return 'index.php?option=com_nicodewebmonitor'.($id>0?'&site='.$id.'&section=maintenance&tool='.$tool:'&screen=maintenance')
+                .($kind==='update' && $id>0 && preg_match('/^[a-z0-9-]{8,64}$/D',$operation)?'&operation='.rawurlencode($operation):'')
+                .($kind==='update' && $operation==='' && $post->getCmd('task')==='updateDiscover'
+                    ?($post->getInt('offer')>0?'&offer='.$post->getInt('offer'):'&stage=prepared'):'')
+                .($kind==='update'?'&q='.rawurlencode(substr($this->input->get->getString('q',''),0,256)).'&upage='.max(1,$this->input->get->getInt('upage',1)):'');
         };
         if ($task !== 'display') {
             if ($this->input->getMethod() !== 'POST' || !Session::checkToken('post')) {
                 throw new \RuntimeException('Invalid request', 403);
             }
-            if (!in_array($task, ['refreshReferences', 'issueCode', 'setupMonitoring', 'notificationRetry', 'remove', 'inspect', 'backupEnroll', 'backupBegin', 'backupAdvance', 'backupContinue', 'backupStatus', 'updateEnroll', 'updateBegin', 'updateExecute', 'updateStatus', 'coreUpdateEnroll', 'coreUpdateBegin', 'coreUpdateExecute', 'coreUpdateStatus'], true)) {
+            if (!in_array($task, ['refreshReferences', 'issueCode', 'setupMonitoring', 'notificationRetry', 'remove', 'inspect', 'backupEnroll', 'backupBegin', 'backupAdvance', 'backupContinue', 'backupStatus', 'updateEnroll', 'updateDiscover', 'updateSelect', 'updateReview', 'updateBegin', 'updateExecute', 'updateStatus', 'coreUpdateEnroll', 'coreUpdateBegin', 'coreUpdateExecute', 'coreUpdateStatus'], true)) {
                 throw new \RuntimeException('Unknown task', 404);
             }
             if($task==='refreshReferences'){
@@ -109,17 +123,36 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 }
                 $post = $this->input->post;
                 try {
-                    if ($task === 'updateEnroll') {
+                    if ($task === 'updateDiscover') {
+                        $id = $post->getInt('id');
+                        // Clear old discovery first: a failed read must not look like a fresh success.
+                        $this->app->setUserState('com_nicodewebmonitor.update_preparations', []);
+                        $result = $updates->discover($id);
+                        if (!($result['ok'] ?? false)) { throw new \RuntimeException('Discovery failed'); }
+                        $site = $registry->find($id);
+                        $this->app->setUserState('com_nicodewebmonitor.update_preparations',
+                            ['site_id'=>$site['site_id'], 'read_at'=>time(), 'items'=>$result['items'], 'truncated'=>$result['truncated']]);
+                    } elseif ($task === 'updateSelect') {
+                        $id = $post->getInt('id'); $operation = $post->getString('operation');
+                        if (!$updates->recent($id, $operation)) { $updates->begin($id, $operation, true); }
+                        $result = $updates->run($operation, false, false, true);
+                        if (!($result['ok'] ?? false)) { throw new \RuntimeException('Review failed'); }
+                    } elseif ($task === 'updateReview') {
+                        $result = $updates->run($post->getString('operation'), false, false, true);
+                        if (!($result['ok'] ?? false)) { throw new \RuntimeException('Review failed'); }
+                    } elseif ($task === 'updateEnroll') {
                         $updates->enroll($post->getInt('id'), $post->getString('update_credential'));
                     } elseif ($task === 'updateBegin') {
                         $updates->begin($post->getInt('id'), $post->getString('operation'), $post->getString('confirmed') === '1');
                     } else {
-                        $result = $updates->run($post->getString('operation'), $task === 'updateExecute', $post->getString('confirmed') === '1');
+                        $result = $updates->run($post->getString('operation'), $task === 'updateExecute', $post->getString('confirmed') === '1', false, $post->getString('review_hash'));
                         if (!($result['ok'] ?? false)) { throw new \RuntimeException('Update request failed'); }
                     }
-                    $this->app->enqueueMessage('Update journal updated. Review the operation state.');
+                    $this->app->enqueueMessage($task==='updateDiscover'?'Preparaciones consultadas. Selecciona una para comprobar el paquete y revisar sus condiciones.':($task==='updateReview'||$task==='updateSelect'?'Revisión recibida. Comprueba las versiones y condiciones antes de confirmar.':'Estado de la actualización guardado. Revisa el resultado de la operación.'));
                 } catch (\Throwable) {
-                    $this->app->enqueueMessage('Update not confirmed. Query status before any further action. No automatic retry was made.', 'error');
+                    $this->app->enqueueMessage(in_array($task,['updateDiscover','updateSelect','updateReview'],true)
+                        ?'No se ha podido completar la revisión. Comprueba la autorización del Conector, el paquete preparado y su ventana de mantenimiento. Esta consulta no instala extensiones.'
+                        :'No se ha confirmado la actualización. Consulta su estado antes de realizar otra acción; no se ha repetido la instalación automáticamente.', 'error');
                 }
                 $this->app->redirect($maintenanceReturn('update'));
                 return;

@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.15 — mantenimiento experimental
+Nicode Web Monitor 1.1.1-dev.16 — mantenimiento experimental
 
 Alcance y acceso
 La conexión sencilla habilita inventario. Copias, actualizaciones de extensiones
@@ -8,9 +8,12 @@ permite elegir Copias, Extensiones o Joomla; no mezcla sus formularios. El acces
 Mantenimiento permite elegir el sitio. Solo se muestran sus formularios y sus
 últimas 100 operaciones de cada capacidad; el filtro por sitio se aplica antes
 del límite. Tras una acción se vuelve al sitio y herramienta de la operación real. Los avisos
-esenciales quedan junto a la confirmación; la ayuda extensa está bajo (i), el acceso
-avanzado se despliega y solo la primera operación se abre inicialmente. No son
-mantenimiento desatendido.
+esenciales quedan junto a la confirmación y la ayuda extensa está bajo (i).
+Extensiones separa catálogo, oferta, preparaciones, autorización y operación en
+páginas propias. Se descubre la preparación sin introducir su referencia técnica
+y se revisa antes de confirmar el permiso exacto; ver update-planning.md.
+Copias/core conservan el acceso avanzado y las operaciones plegables con la primera
+abierta. No son mantenimiento desatendido.
 La nueva conexión local del propio central solo proporciona inventario. No configura
 un transporte de mantenimiento remoto para ese registro; usar las herramientas
 locales correspondientes y sus precondiciones para ensayos de mantenimiento.
@@ -83,7 +86,11 @@ php tools/prepare_extension_update.php JOOMLA_ROOT PRIVATE_UPDATE_DIR TRUSTED_ZI
 La preparación valida identidad/versiones, copia los bytes y crea un permiso de
 quince minutos. No instala ni detiene escritores. El ID tiene 8-64 caracteres
 minúsculos, dígitos o guiones y no se reutiliza.
-En el panel registrar ese ID y confirmar ejecución por separado. El remoto valida
+En Central, Extensiones → Ver paquetes preparados → Consultar preparaciones.
+Seleccionar una inicia la revisión completa sin instalar; no se introduce el ID
+en un campo. La ficha muestra versiones, hijos y condiciones antes de confirmar
+con un checkbox nuevo. El POST liga la confirmación a la huella del permiso revisado;
+si se modifica o vence, hace falta otra revisión. El remoto valida
 offline, permiso, hash, identidad instalada y versiones antes de usar el instalador
 nativo. Reserva incertidumbre antes de efectos; verifica ID/versiones después.
 Un timeout requiere consultar estado y revisar efectos, nunca reenviar instalación.
@@ -121,8 +128,10 @@ verified exige observar versiones y esquema nativo desde un proceso nuevo.
 Diarios y contratos
 Inventario usa GET con bearer de lectura. Backup utiliza backup_site: POST JSON
 site_id/operation/action=step/confirmed=true/sequence; GET action=status reconcilia.
-Extensiones y core: POST site_id/operation/action=update/confirmed=true; GET
-action=status. Rutas bajo index.php?option=com_nicodewebmonitor&task=RUTA.
+Core: POST site_id/operation/action=update/confirmed=true; GET action=status.
+Extensiones añade review_hash al POST y lecturas GET action=preparations/review
+antes de confirmar; action=status reconcilia una operación iniciada.
+Rutas bajo index.php?option=com_nicodewebmonitor&task=RUTA.
 Todos requieren HTTPS fiable, bearer separado y comprobación de identidad.
 Los recibos proyectan estado/plan/secuencia, sin rutas, secretos, archivos o SQL.
 El central reserva estado incierto ANTES de escrituras y añade observaciones
@@ -131,5 +140,5 @@ por operación, con tiempo UTC, actor, secuencia y digest. No es un log externo
 inmutable ni reconstruye efectos previos a que existiera el registro.
 
 Catálogo de ampliaciones y criterios UX: central-actions.md. Las nuevas acciones
-de configuración, caché, selección directa de actualizaciones y lotes siguen siendo
+de configuración, caché, preparación automática desde proveedores y lotes siguen siendo
 propuestas; no se añaden endpoints de escritura por cambiar la interfaz.

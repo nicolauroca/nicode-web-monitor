@@ -1,6 +1,6 @@
 # Acciones desde Central: catálogo y diseño
 
-Revisión: 27 de noviembre de 2026. Nicode Web Monitor **1.1.1-dev.15**, desarrollo previo a beta.
+Revisión: 13 de diciembre de 2026. Nicode Web Monitor **1.1.1-dev.16**, desarrollo previo a beta.
 
 ## Qué ofrecen las referencias
 
@@ -16,7 +16,7 @@ Estas referencias justifican prioridades de producto. No se les atribuye edició
 | --- | --- | --- |
 | Recoger inventario, ver diagnóstico e historial | Disponible, con permisos locales de consulta | Mantener lectura separada de las escrituras |
 | Buscar nuevas actualizaciones en los proveedores del sitio | Solo se lee la caché existente | P1: permiso propio, llamada explícita y límites; recoger inventario no debe refrescar proveedores silenciosamente |
-| Actualizar plugins, módulos, componentes, plantillas y librerías | Motor experimental para paquetes preparados localmente; confirmación en Central | P1: elegir extensión/versiones en UI y automatizar preparación controlada desde proveedores registrados del propio sitio |
+| Actualizar plugins, módulos, componentes, plantillas y librerías | Motor experimental para paquetes locales; descubrimiento, revisión completa y confirmación ligada al permiso revisado | P1: elegir extensión/versiones en UI y automatizar preparación controlada desde proveedores registrados del propio sitio |
 | Actualizar paquetes con varios hijos | Motor experimental; conjunto completo validado | P1: presentar el padre y todos los hijos afectados, dependencias y posibles efectos parciales |
 | Actualizar Joomla | Motor experimental: preparación local, cola, ejecutor CLI y verificación independiente | P1: asistente guiado y estado verificable del ejecutor; después programación y lotes |
 | Crear una copia y consultar su resultado | Captura experimental por pasos; restauración no acreditada | P1: integración de proveedor, copia previa a actualizar, antigüedad y comprobación de recuperación |
@@ -53,7 +53,7 @@ La primera configuración remota no debe incluir conexión de base de datos, sec
 6. Ejecutar una sola vez, guardar incertidumbre antes de efectos y verificar con observaciones nuevas.
 7. Mostrar resultado por elemento. Si se pierde la respuesta, ofrecer Consultar estado; no reintentar instalación a ciegas.
 
-El objetivo es que el usuario seleccione qué actualizar. El recorrido experimental actual sigue necesitando al operador local para preparar el paquete y su referencia. La nueva organización visual no sustituye esa preparación ni constituye una actualización automática desde los proveedores.
+El catálogo permite seleccionar una oferta compartida y descubrir preparaciones coincidentes sin introducir referencias técnicas. Cada preparación necesita una revisión completa antes de una confirmación ligada a la huella de su permiso. El operador local todavía prepara el paquete, recuperación y credencial; no hay descarga automática desde proveedores. Contrato y límites en [update-planning.md](update-planning.md).
 
 ## Diseño de la interfaz
 
@@ -62,8 +62,8 @@ Sitios → ficha → Mantenimiento → Copias / Extensiones / Joomla. La entrada
 Dentro de una herramienta:
 
 - Una frase de alcance y el estado de credencial registrada en Central. Esto no acredita autorización remota ni preparación del paquete.
-- Preparación, operaciones y resultado separados. Las credenciales están bajo Configurar acceso avanzado y se abren inicialmente si faltan. No se imprimen valores guardados.
-- Una operación abierta inicialmente y el resto plegadas, con estado y fecha visibles en el encabezado; el historial técnico queda desplegable.
+- En Extensiones: catálogo, oferta, autorización, preparaciones, operaciones y ficha de operación en páginas separadas. Búsqueda sobre todas las ofertas y paginación de 25 filas. Credenciales solo en su formulario propio; nunca se imprimen valores guardados. Copias/core conservan su preparación avanzada plegable.
+- En Extensiones se entra en una operación y se muestra solo su revisión/resultado. Copias/core conservan operaciones plegables con la primera abierta; el historial técnico queda desplegable.
 - Ayuda `(i)` mediante un control nativo de teclado y táctil con título comprensible. No depende de hover, JS ni texto solo en un tooltip.
 - Riesgo esencial visible junto a la acción y antes de confirmar. Los detalles ampliables explican el motivo y la preparación, sin sustituir el aviso.
 - Consentimiento nuevo para cada ejecución de riesgo. No recordar “no volver a preguntar” para instalar, sustituir datos, usuarios o permisos.

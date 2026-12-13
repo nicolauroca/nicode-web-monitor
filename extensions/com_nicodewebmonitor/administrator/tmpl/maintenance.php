@@ -6,7 +6,7 @@ $maintenanceCredentialStored=$maintenanceCredentialStored??false;
 $canDispatch=($selectedSite['connection_type']??'https')!=='local';
 $tools=[];
 if($canBackup)$tools['backups']=['Copias de seguridad','Captura de archivos y base de datos por pasos. No acredita una restauración probada.','Crear una operación → avanzar → verificar estado','server'];
-if($canUpdate)$tools['extensions']=['Extensiones','Plugins, módulos, componentes, plantillas, librerías y paquetes preparados.','Preparar en el sitio → registrar → confirmar ejecución','settings'];
+if($canUpdate)$tools['extensions']=['Extensiones','Ofertas detectadas, revisión de paquetes preparados y actualización confirmada.','Elegir → comprobar preparación → confirmar → verificar','settings'];
 if($canCoreUpdate)$tools['joomla']=['Joomla','Actualización del propio Joomla mediante cola y ejecutor independiente.','Preparar en el sitio → encolar → verificar en otro proceso','monitor'];
 $maintenanceHelp=static function(string $title,string $body)use($escape): string{
     return '<details class="nwm-inline-help"><summary><span class="nwm-info-icon" aria-hidden="true">i</span><span>'.$escape($title).'</span></summary><div>'.$escape($body).'</div></details>';

@@ -15,7 +15,32 @@ final class NativeExtensionUpdate
     public function __construct(private DatabaseInterface $db, private string $storage,
         private string $webRoot, private bool $offline, private string $maintenanceStorage = '') {}
 
-    public function handle(string $operation, bool $execute): array
+    /** Discovery reads bounded permit metadata only. Every selected item needs a full review. */
+    public function preparations(): array
+    {
+        foreach ([$this->storage, $this->storage.'/prepared'] as $dir) { BackupEndpoint::privateDirectory($dir, $this->webRoot); }
+        $items = []; $scanned = 0; $truncated = false;
+        foreach (new \DirectoryIterator($this->storage.'/prepared') as $entry) {
+            if ($entry->isDot()) { continue; }
+            if (++$scanned > 200 || count($items) >= 50) { $truncated = true; break; }
+            $id = $entry->getFilename();
+            if ($entry->isLink() || !$entry->isDir() || !preg_match('/^[a-z0-9-]{8,64}$/D', $id)) { continue; }
+            if (file_exists($this->storage.'/journal/'.$id)) { continue; }
+            $path = $entry->getPathname().'/permit.json';
+            if (!is_file($path) || is_link($path) || filesize($path) > 65536) { continue; }
+            try {
+                $bytes = (string)file_get_contents($path);
+                $permit = json_decode($bytes, true, 32, JSON_THROW_ON_ERROR);
+                if (($permit['operation'] ?? null) !== $id || ($permit['expires_at'] ?? 0) < time()
+                    || ($permit['expires_at'] ?? 0) > time()+900 || ($permit['writers_stopped'] ?? null) !== true
+                    || ($permit['recovery_verified'] ?? null) !== true) { continue; }
+                $items[] = ['operation'=>$id] + UpdateReview::project($permit, hash('sha256', $bytes), $this->offline);
+            } catch (\Throwable) { /* Invalid metadata is not an executable candidate. */ }
+        }
+        return ['items'=>$items, 'truncated'=>$truncated];
+    }
+
+    public function handle(string $operation, bool $execute, bool $review = false, ?string $expectedReview = null): array
     {
         if (!preg_match('/^[a-z0-9-]{8,64}$/D', $operation)) { throw new \RuntimeException('Invalid operation'); }
         foreach ([$this->storage, $this->storage.'/journal', $this->storage.'/prepared'] as $dir) {
@@ -28,17 +53,23 @@ final class NativeExtensionUpdate
             return isset($receipt['plan']['before'])
                 ? PackageReceipt::project((new PackageOperation($this->storage.'/journal'))->status($operation)) : $receipt;
         }
-        if (!$execute) { throw new \OutOfBoundsException('Unknown operation'); }
+        if (!$execute && !$review) { throw new \OutOfBoundsException('Unknown operation'); }
         $dir = $this->storage.'/prepared/'.$operation;
         BackupEndpoint::privateDirectory($dir, $this->webRoot);
         $file = $dir.'/permit.json';
-        if (!$this->offline || !is_file($file) || is_link($file) || filesize($file)>65536) {
+        if ((!$this->offline && !$review) || !is_file($file) || is_link($file) || filesize($file)>65536) {
             throw new \RuntimeException('Maintenance required');
         }
-        $permit = json_decode((string)file_get_contents($file), true, 32, JSON_THROW_ON_ERROR);
+        $permitBytes = (string)file_get_contents($file);
+        $permitHash = hash('sha256', $permitBytes);
+        if ($expectedReview !== null && !hash_equals($expectedReview, $permitHash)) {
+            throw new \RuntimeException('Reviewed preparation changed');
+        }
+        $permit = json_decode($permitBytes, true, 32, JSON_THROW_ON_ERROR);
         if (($permit['kind'] ?? null)==='compound-package-v1') {
-            return PackageReceipt::project((new NativePackageUpdate($this->db,$this->storage,$this->webRoot,
-                $this->offline,$this->maintenanceStorage))->handle($operation,$execute));
+            $receipt = (new NativePackageUpdate($this->db,$this->storage,$this->webRoot,
+                $this->offline,$this->maintenanceStorage))->handle($operation,$execute,$review,$expectedReview);
+            return ($receipt['status'] ?? '') === 'prepared' ? $receipt : PackageReceipt::project($receipt);
         }
         if (($permit['operation'] ?? null) !== $operation || ($permit['writers_stopped'] ?? null) !== true
             || ($permit['recovery_verified'] ?? null) !== true
@@ -109,8 +140,14 @@ final class NativeExtensionUpdate
         if ($inspect() !== ['extension_id'=>$plan['extension_id'], 'version'=>$plan['from']]) {
             throw new \RuntimeException('Installed baseline changed');
         }
+        if ($review) { return UpdateReview::project($permit, $permitHash, $this->offline,
+            (new MaintenanceGate($this->maintenanceStorage, $this->webRoot))->currentOwner() === null); }
         return (new MaintenanceGate($this->maintenanceStorage, $this->webRoot))->run('extension:'.$operation,
-            fn () => $core->run($operation, $plan, true, true, $inspect, function ($digest) use ($package, $manifest): bool {
+            function () use ($core, $operation, $plan, $identity, $inspect, $package, $manifest, $file, $permitHash, $permit): array {
+            clearstatcache(true, $file);
+            if (is_link($file) || !is_file($file) || !hash_equals($permitHash, hash_file('sha256', $file))
+                || $permit['expires_at'] < time()) { throw new \RuntimeException('Reviewed preparation expired or changed'); }
+            return $core->run($operation, $plan, true, true, $inspect, function ($digest) use ($package, $manifest): bool {
             if (!hash_equals($digest, hash_file('sha256', $package))) { throw new \RuntimeException('Package changed'); }
             $p = InstallerHelper::unpack($package, true);
             if (!$p) { throw new \RuntimeException('Unpack failed'); }
@@ -123,6 +160,7 @@ final class NativeExtensionUpdate
                 }
                 return $installer->install($p['extractdir']);
             } finally { \Joomla\Filesystem\Folder::delete($p['extractdir']); }
-        }, $identity['type'] === 'library'));
+        }, $identity['type'] === 'library');
+        });
     }
 }

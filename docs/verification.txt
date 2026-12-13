@@ -1,48 +1,66 @@
-Nicode Web Monitor 1.1.1-dev.15 — verificación vigente
+Nicode Web Monitor 1.1.1-dev.16 — verificación vigente
 
-Fecha: 8 de diciembre de 2026 (Europe/Madrid).
-DESARROLLO previo a beta. Alcance: navegación por niveles y contexto de trabajo.
-Entorno desechable: Joomla 6.2.0, PHP 8.5.8 Windows, MariaDB 10.4.28,
-HTTPS/CGI local y Chrome. Ambos paquetes instalados en el mismo Joomla.
-No se utiliza la instalación ni las credenciales del propietario.
+Fecha: 13 de diciembre de 2026 (Europe/Madrid).
+DESARROLLO previo a beta. Alcance: catálogo, descubrimiento y revisión ligada al
+permiso de actualizaciones preparadas; regresión de navegación y consentimiento.
+Solo laboratorios desechables: Central Joomla 6.2.0 y remoto Joomla 6.1.4,
+PHP 8.5.8 Windows y MariaDB 10.4.28. HTTPS/CGI local y Chrome/Atum.
+No se usa la instalación ni las credenciales del propietario.
 
-Alcance de las comprobaciones
-- Instalación de ambos pkg_ sobre el laboratorio.
-- Navegador con JavaScript: 373 comprobaciones de navegación, contexto, guardado,
-  permisos y autoseguimiento; incluye claro/oscuro y 1440/390/320 px, sin errores JS.
-- Navegador sin JavaScript: 173 comprobaciones de páginas independientes, rutas,
-  consentimiento, formularios, errores de guardado y revocación. No repite el
-  directorio ampliado del Central ni espera protección de borradores del cliente.
-- Conector: páginas aisladas, toolbar nativo, migas, Volver, Atrás/Adelante,
-  rutas desconocidas y ausencia de formularios ajenos a la tarea seleccionada.
-- Cancelar una salida conserva el borrador; aceptar descarta sin guardar la
-  política. Guardar utiliza el formulario nativo y no dispara otro aviso.
-- Central: filtros combinados, entrada a fichas, vuelta al listado y contexto
-  de búsqueda/estado/prioridad. Rutas nativas por sitio, categoría y herramienta.
-- Consentimiento de trece categorías: guardar, denegar, no omitir autorización,
-  borrar datos revocados en observaciones nuevas y distinguir metadatos de datos.
-- Conexión del Joomla consigo mismo, estados pendientes/desactivados, revocación,
-  CSRF, confirmaciones, presupuesto HTTP, recursos locales y ambos temas visuales.
-- inventory_view.php: 8 comprobaciones de escape y valores desconocidos sobre el ZIP.
-- Sintaxis de 146 PHP, 11 XML, 32 Python, 3 JavaScript del producto y el guard
-  admin-navigation.js adicional; enlaces de docs y git diff --check.
-- Siete paquetes reproducibles LF/CRLF, fuentes e iconos intactos, con el guard
-  común de navegación exacto en los dos componentes anidados en pkg_.
+Pruebas de esta revisión
+- Navegador JS ampliado: 380 comprobaciones de conexión local, navegación,
+  permisos, estados, temas claro/oscuro y 1440/390/320 px. Tras ajustar la condición
+  de credencial y el formulario de confirmación, pasada enfocada: 271.
+- Navegador sin JavaScript: 173 comprobaciones de formularios, consentimiento,
+  revocación y páginas independientes. No repite el directorio ampliado ni espera
+  el guard de borradores del cliente. El mantenimiento HTTP usa formularios
+  nativos sin JavaScript en las pruebas siguientes.
+- HTTPS Central → Conector → instalador nativo: 48 comprobaciones para un plugin
+  sintético. Credenciales separadas, roles Joomla reales, CSRF, descubrimiento sin
+  pedir IDs, lectura sin instalar, revisión, ejecución, recibo y respuesta perdida.
+- Paquete compuesto por HTTPS: 31 comprobaciones. Revisión de padre/hijos,
+  actualización real, respuesta perdida, reconciliación, fallo parcial de un hijo,
+  gate retenido y rechazo de reinstalación. Los IDs de librerías sustituidas se
+  conservan como observaciones distintas. Ensayo nativo de paquete: 26.
+- Actualización nativa de módulos de ambos clientes y componente: 57;
+  plantillas de ambos clientes: 42; librería: 27. Incluyen revisión sin instalación,
+  identidad/cliente, cambio del permiso revisado, gate pendiente y efectos reales.
+- update_coordinator_review.php: 25. ACL/vault Joomla y tablas MariaDB temporales;
+  transporte simulado. Confirma estados duraderos, revisión anterior invalidada,
+  autorización local ausente, formulario viejo, caducidad, online/gate, bloqueo de
+  repetición y rechazo de otro plan incluso después de una actualización confirmada.
+- maintenance_history.php: 20; self_monitoring.php: 13; plug_and_play.php: 27;
+  inventory_permissions.php: 68. Autoseguimiento sin DNS, identidad, revocación,
+  trece categorías y separación de datos/credenciales entre capacidades.
+- Contrato de actualización: 31; planificación pura: 29; representación: 22.
+  Versiones desconocidas/ambiguas, fuentes antiguas, denegación, metadatos acotados,
+  escape, páginas separadas, búsqueda completa, 25 filas y ausencia de ejecución
+  sin permiso revisado, credencial, confirmación y condiciones.
+- Regresiones puras: public_address 25; transport 16; alerts 16;
+  inventory_view 8 sobre el ZIP; package_receipt 14.
+- Sintaxis: 194 PHP (73 extensiones, 43 tools, 78 tests), 34 Python, 11 XML y
+  4 JavaScript, incluido el guard corporativo. Enlaces locales de Markdown y
+  git diff --check. Siete ZIP reproducibles entre fuentes LF/CRLF.
+- Kit normativo independiente 1.0.0: 87 comprobaciones, sin modificarlo ni
+  atribuir sus comprobaciones a la seguridad del producto.
 
 Control y límites
-Solo datos sintéticos de laboratorio. El catálogo del fixture se fecha únicamente
-para probar sus observaciones y se restaura al limpiar; no renueva referencias
-oficiales distribuidas. Los reemplazos HTTP/DNS se retiran al terminar. Capturas,
-credenciales, instalaciones, diarios e inventarios quedan fuera de Git.
+Solo archivos, paquetes y datos sintéticos. Los instaladores reales sí se ejecutan
+para esas extensiones de prueba. Los reemplazos de CA/destino pertenecen solo a
+copias instaladas del laboratorio y se retiran en finally. Se restauran parámetros,
+usuarios y configuración. Los ZIP conservan TLS y destinos públicos de producción.
+No se guardan credenciales, inventarios, diarios, instalaciones ni capturas en Git.
 
-sessionStorage conserva solo filtros de directorio por ruta/pestaña y depende del
-navegador. Sin almacenamiento, la búsqueda sigue operativa. El guard de borradores
-compara campos en memoria, excluye ocultos/contraseñas y no persiste ni envía valores.
-Sin JS se mantienen formularios y navegación; no aparece el aviso de borradores
-ni se restauran los filtros de cliente. La prioridad GET sigue funcionando.
+Los inventarios del fixture usan referencias sintéticas frescas solo en laboratorio;
+no se redatan las referencias oficiales distribuidas. Disponibilidad pública,
+licencias, compatibilidad general y recuperación no se deducen del inventario.
+La revisión lee metadatos/ZIP y observa offline y gate; escritores detenidos y
+recuperación siguen siendo declaraciones del operador, no pruebas independientes.
 
-Se verifica Atum, sin afirmar compatibilidad visual universal o auditoría WCAG.
-No se ejecutan actualizaciones reales de core/extensiones ni restauraciones,
-pruebas específicas de roles o una matriz completa de hostings/PHP/bases. No es
-una auditoría de seguridad independiente. Cambiar versiones de otros fixtures
-no significa haberlos ejecutado esta vez; la evidencia histórica queda en Git.
+No se prueban esta vez actualizaciones reales de Joomla core ni restauraciones,
+entrega a buzón externo, cron real del hosting, auditoría independiente o una
+matriz completa de PHP/MySQL/hostings/proxies. El ensayo MySQL adaptado no se ha
+ejecutado; MariaDB no acredita esa matriz. No se afirma auditoría WCAG ni
+compatibilidad visual universal. La lectura de preparaciones sigue requiriendo
+configuración avanzada y preparación local, no es actualización automática de ofertas.
+Cambiar versiones de otros fixtures no equivale a haberlos ejecutado esta vez.

@@ -1,6 +1,6 @@
 # Seguridad: alcance y revisión vigente
 
-Nicode Web Monitor **1.1.1-dev.15**, 29 de noviembre de 2026. Desarrollo previo
+Nicode Web Monitor **1.1.1-dev.16**, 13 de diciembre de 2026. Desarrollo previo
 a beta; esta revisión interna no es una auditoría independiente ni certifica
 ausencia de vulnerabilidades. La evidencia ejecutada está en [verification.txt](verification.txt).
 
@@ -103,6 +103,19 @@ Esto limita trabajo de la aplicación después de arrancar Joomla. No sustituye
 límites del servidor, WAF, protección de red ni defensa frente a DDoS. Un atacante
 distribuido puede agotar el cupo global y afectar consultas legítimas. La colección
 local interna no atraviesa el presupuesto HTTP; no es una ruta seleccionable por JSON.
+
+## Revisión ligada al permiso preparado
+
+Extensiones incorpora descubrimiento de metadatos y revisión completa de paquetes
+locales antes de confirmar. Ambas lecturas requieren la credencial independiente
+de actualizaciones y no instalan ni reservan el gate remoto. Central invalida
+una revisión anterior si falla una nueva; solo ejecuta con el hash que mostró el
+formulario, offline observado, gate disponible y permiso vigente. Conector vuelve
+a comprobar paquete, identidad, versión y hash del permiso antes de efectos.
+Se conserva el plan aprobado junto al marcador duradero de incertidumbre y la
+reconciliación rechaza otro plan. Una captura recuperable y escritores detenidos
+siguen siendo declaraciones locales, no pruebas que esta lectura pueda acreditar.
+Contrato, cotas y límites: [update-planning.md](update-planning.md).
 
 ## Validación que sigue pendiente antes de producción
 

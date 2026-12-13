@@ -76,8 +76,8 @@ params={'site_id':site_id,'token_hash':hashlib.sha256(inventory.encode()).hexdig
     'backup_token_hash':hashlib.sha256(backup.encode()).hexdigest(),
     'update_token_hash':hashlib.sha256(token.encode()).hexdigest(),'update_storage':str(store),
     'maintenance_storage':str(store/'maintenance')}
-fixture('install',packages=[str(repo/'dist/plg_system_nicodewebmonitor-1.1.1-dev.15.zip')])
-fixture('install',target=central,packages=[str(repo/'dist/com_nicodewebmonitor-1.1.1-dev.15.zip')])
+fixture('install',packages=[str(repo/'dist/plg_system_nicodewebmonitor-1.1.1-dev.16.zip')])
+fixture('install',target=central,packages=[str(repo/'dist/com_nicodewebmonitor-1.1.1-dev.16.zip')])
 remote=None;roledata=None
 path=central/'administrator/components/com_nicodewebmonitor/src/Service/UpdateCoordinator.php'
 original=path.read_bytes()
@@ -124,7 +124,10 @@ socket.getaddrinfo=lambda host,port,family=0,type=0,proto=0,flags=0:resolve(host
 client=ssl.create_default_context(cafile=str(a.certificate))
 def request(op='native-update-01',execute=False,credential=token,tls=True,changes=None,raw=None):
     data={'site_id':site_id,'operation':op,'action':'update' if execute else 'status'}
-    if execute:data['confirmed']=True
+    if execute:
+        data['confirmed']=True
+        permit=store/'prepared'/op/'permit.json'
+        data['review_hash']=hashlib.sha256(permit.read_bytes()).hexdigest() if permit.exists() else '0'*64
     if changes:data.update(changes)
     url=f"{'https' if tls else 'http'}://localhost:{secure.server_port if tls else plain.server_port}/index.php?option=com_nicodewebmonitor&task=update_extension"
     if not execute:url+='&'+urllib.parse.urlencode(data)
@@ -156,7 +159,10 @@ def session(role):
     csrf=re.search(r'name="([a-f0-9]{32})" value="1"',html).group(1)
     u=roledata['users'][role]
     call({'option':'com_login','task':'login','username':u['username'],'passwd':u['password'],csrf:1},base)
-    code,html=call();check(code==200 and 'aria-label="Nicode Web Monitor — Central"' in html,role+' authenticated')
+    code,html=call()
+    if code!=200 or 'aria-label="Nicode Web Monitor — Central"' not in html:
+        (store/('session-'+role+'.html')).write_text(html,encoding='utf-8')
+    check(code==200 and 'aria-label="Nicode Web Monitor — Central"' in html,role+' authenticated')
     csrf=re.search(r'name="([a-f0-9]{32})" value="1"',html).group(1)
     _,html=call(url=base+'?option=com_nicodewebmonitor&site='+str(roledata['site'])+'&section=maintenance&tool=extensions')
     return call,csrf,html
@@ -196,27 +202,34 @@ try:
     check(not list((store/'journal').glob('*/started.json')) and not (store/'maintenance/owner.json').exists()
         and fixture('inspect')['version']=='1.0.0','rejected updates have no native effects or shared reservation')
     replacement='(new UpdateClient('+json.dumps(str(a.certificate.resolve()).replace('\\','/'))+", ['127.0.0.1']))"
-    check(original.count(b'(new UpdateClient())')==1,'single local transport override')
+    check(original.count(b'(new UpdateClient())')==2,'discovery and operation transports receive test-only CA override')
     path.write_bytes(original.replace(b'(new UpdateClient())',replacement.encode()))
     roledata=roles('setup',site_id=site_id,url=f'https://localhost:{secure.server_port}',backup_token=backup,update_token=token)
-    call,csrf,html=session('reader');check('Actualizaciones preparadas de extensiones' not in html,'reader cannot see update forms')
+    call,csrf,html=session('reader');check('aria-label="Actualizaciones de extensiones"' not in html,'reader cannot see update forms')
     check(call({'task':'updateBegin','id':roledata['site'],'operation':'native-update-01','confirmed':'1',csrf:1})[0]==403,'reader update denied')
-    call,csrf,html=session('backup_operator');check('Actualizaciones preparadas de extensiones' not in html,'backup operator has no update permission')
+    check(call({'task':'updateDiscover','id':roledata['site'],csrf:1})[0]==403,'inventory readers cannot discover update preparations')
+    call,csrf,html=session('backup_operator');check('aria-label="Actualizaciones de extensiones"' not in html,'backup operator has no update permission')
     check(call({'task':'updateExecute','operation':'native-update-01','confirmed':'1',csrf:1})[0]==403,'backup permission cannot execute updates')
-    call,csrf,html=session('operator');check('Actualizaciones preparadas de extensiones' in html,'update operator has forms')
+    call,csrf,html=session('operator');check('aria-label="Actualizaciones de extensiones"' in html,'update operator has forms')
     check(call({'task':'updateEnroll','id':roledata['site'],'update_credential':token,csrf:1})[0]==403,'operator cannot enroll credentials')
     check(call({'task':'updateBegin','id':roledata['site'],'operation':'native-update-01','confirmed':'1'})[0]==403,'CSRF required')
+    check(call({'task':'updateDiscover','id':roledata['site']})[0]==403,'discovery requires native CSRF')
     def panel(task,op='native-update-01',confirm='1'):
-        return call({'task':task,'id':roledata['site'],'operation':op,'confirmed':confirm,csrf:1})
+        permit=store/'prepared'/op/'permit.json'
+        digest=hashlib.sha256(permit.read_bytes()).hexdigest() if permit.exists() else '0'*64
+        return call({'task':'updateSelect' if task=='updateBegin' else task,'id':roledata['site'],'operation':op,'confirmed':confirm,'review_hash':digest,csrf:1})
     prepared=subprocess.run([str(a.php),str(repo/('tools/prepare_plugin_update.php' if kind=='plugin' else 'tools/prepare_extension_update.php')),str(site),str(store),str(v2),
         'native-update-01','--writers-stopped-and-recovery-verified'],text=True,capture_output=True,timeout=30)
     check(prepared.returncode==0 and json.loads(prepared.stdout)['installed'] is False,'documented local preparation CLI leaves installation unchanged')
-    check('estado: ready' in panel('updateBegin')[1],'operator registers prepared update')
+    code,discovery=call({'task':'updateDiscover','id':roledata['site'],csrf:1})
+    check(code==200 and 'Revisar esta preparación' in discovery,'operator discovers candidates without entering an operation reference')
+    check(fixture('inspect')['version']=='1.0.0' and not (store/'maintenance/owner.json').exists(),'discovery has no native effects or maintenance reservation')
+    check('data-nwm-update-status="prepared"' in panel('updateBegin')[1],'operator reviews prepared update without installation')
     before=post_effects;panel('updateExecute',confirm='0')
     check(post_effects==before and fixture('inspect')['version']=='1.0.0','panel confirmation denial has no remote effects')
     code,html=panel('updateExecute')
     (store/'panel-result.html').write_text(html,encoding='utf-8')
-    check(code==200 and 'estado: updated' in html,'native update through panel and verified TLS')
+    check(code==200 and 'data-nwm-update-status="updated"' in html,'native update through panel and verified TLS')
     current=fixture('inspect')
     if kind=='library':
         receipt=request()[1]
@@ -229,9 +242,9 @@ try:
     if kind=='library': remote['id']=current['id']
     prepare('native-update-02',v3,'1.1.0','1.2.0');panel('updateBegin','native-update-02')
     drop=True;code,html=panel('updateExecute','native-update-02')
-    check('estado: uncertain' in html and fixture('inspect')['version']=='1.2.0','lost response after native install leaves central uncertain')
+    check('data-nwm-update-status="uncertain"' in html and fixture('inspect')['version']=='1.2.0','lost response after native install leaves central uncertain')
     before=post_effects;panel('updateExecute','native-update-02');check(post_effects==before,'uncertain operation cannot retry')
-    code,html=panel('updateStatus','native-update-02');check('estado: uncertain' not in html and html.count('estado: updated')==2,'status read reconciles lost response')
+    code,html=panel('updateStatus','native-update-02');check('data-nwm-update-status="uncertain"' not in html and 'data-nwm-update-status="updated"' in html,'status read reconciles lost response')
     fixture('configure',params=dict(params,update_token_hash=''))
     check(request()[0]==503,'credential revocation disables status')
     result={'extension_kind':kind,'passed':len(checks),'checks':checks,'native_installer':True,'real_joomla_users':True,'central_panel':True,

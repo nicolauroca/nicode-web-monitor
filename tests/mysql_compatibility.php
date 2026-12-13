@@ -52,10 +52,15 @@ try{
  check($notices->run(true,'test@example.invalid')['accepted']===1,'notification transition reservation and update');
  foreach(['update'=>'UpdateCoordinator','core'=>'CoreUpdateCoordinator']as$kind=>$name){
   $class='Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service\\'.$name;
-  $service=new $class($db,$vault,$admin,static fn(...$args)=>['ok'=>true,'receipt'=>['status'=>$kind==='core'?'verified':'updated']]);
+  $plan=['extension_id'=>7,'from'=>'1.0','to'=>'1.1','package_sha256'=>str_repeat('a',64)];
+  $service=new $class($db,$vault,$admin,static fn(...$args)=>['ok'=>true,'receipt'=>($kind==='update'&&($args[7]??false))
+   ?['status'=>'prepared','plan'=>$plan,'review'=>['hash'=>str_repeat('b',64),'expires_at'=>time()+600,'offline'=>true,'maintenance_available'=>true,'identity'=>['type'=>'plugin','element'=>'example','folder'=>'system','client_id'=>0],'targets'=>[]]]
+   :['status'=>$kind==='core'?'verified':'updated','plan'=>$plan]]);
   $service->enroll($site,bin2hex(random_bytes(32)));$operation='mysql-'.$kind;
-  $service->begin($site,$operation,true);$service->run($operation,true,true);
-  check(count($service->recent()[0]['history'])===3,$kind.' nested transactions and maintenance history');
+  $service->begin($site,$operation,true);
+  if($kind==='update'){$service->run($operation,false,false,true);$service->run($operation,true,true,false,str_repeat('b',64));}
+  else $service->run($operation,true,true);
+  check(count($service->recent()[0]['history'])===($kind==='core'?3:4),$kind.' nested transactions and maintenance history');
  }
  $db->transactionStart();$before=count($registry->all());$registry->remove($site);$db->transactionRollback();
  check(count($registry->all())===$before,'nested deletion rollback restores site and dependent rows');

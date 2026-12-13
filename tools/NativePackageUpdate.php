@@ -12,7 +12,7 @@ final class NativePackageUpdate
     public function __construct(private DatabaseInterface $db, private string $storage,
         private string $webRoot, private bool $offline, private string $maintenanceStorage) {}
 
-    public function handle(string $operation, bool $execute): array
+    public function handle(string $operation, bool $execute, bool $review = false, ?string $expectedReview = null): array
     {
         if (!preg_match('/^[a-z0-9-]{8,64}$/D', $operation)) { throw new \RuntimeException('Invalid operation'); }
         foreach ([$this->storage, $this->storage.'/journal', $this->storage.'/prepared'] as $path) { $this->privateDirectory($path); }
@@ -21,15 +21,21 @@ final class NativePackageUpdate
         if (is_link($journal)) { throw new \RuntimeException('Linked journal denied'); }
         // A recorded attempt must never run the installer again, even after permit expiry.
         if (is_dir($journal)) { return $core->status($operation); }
-        if (!$execute) { throw new \OutOfBoundsException('Unknown operation'); }
+        if (!$execute && !$review) { throw new \OutOfBoundsException('Unknown operation'); }
         $dir = $this->storage.'/prepared/'.$operation;
         $this->privateDirectory($dir);
-        $validate = function () use ($dir, $operation): array {
+        $validatedHash = null;
+        $validate = function () use ($dir, $operation, $review, $expectedReview, &$validatedHash): array {
             $file = $dir.'/permit.json';
-            if (!$this->offline || !is_file($file) || is_link($file) || filesize($file)>65536) {
+            if ((!$this->offline && !$review) || !is_file($file) || is_link($file) || filesize($file)>65536) {
                 throw new \RuntimeException('Maintenance required');
             }
-            $permit = json_decode((string)file_get_contents($file), true, 32, JSON_THROW_ON_ERROR);
+            $bytes = (string)file_get_contents($file);
+            $validatedHash = hash('sha256', $bytes);
+            if ($expectedReview !== null && !hash_equals($expectedReview, hash('sha256', $bytes))) {
+                throw new \RuntimeException('Reviewed preparation changed');
+            }
+            $permit = json_decode($bytes, true, 32, JSON_THROW_ON_ERROR);
             if (($permit['kind']??null)!=='compound-package-v1' || ($permit['operation']??null)!==$operation
                 || ($permit['writers_stopped']??null)!==true || ($permit['recovery_verified']??null)!==true
                 || !is_int($permit['expires_at']??null) || $permit['expires_at']<time() || $permit['expires_at']>time()+900) {
@@ -42,6 +48,8 @@ final class NativePackageUpdate
             return $permit;
         };
         $permit = $validate();
+        if ($review) { return UpdateReview::project($permit, $validatedHash, $this->offline,
+            (new MaintenanceGate($this->maintenanceStorage, $this->webRoot))->currentOwner() === null); }
         return (new MaintenanceGate($this->maintenanceStorage, $this->webRoot))->run('extension:'.$operation,
             function () use ($validate, $permit, $operation, $core, $dir): array {
                 if ($validate()!==$permit) { throw new \RuntimeException('Permit changed'); }

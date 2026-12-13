@@ -82,12 +82,17 @@ def exercise_dashboard(page, central, output, check, javascript=True):
             help=page.locator('.nwm-inline-help > summary').first;help.focus();help.press('Enter')
             check(page.locator('.nwm-inline-help[open]').count()==1,f'{width}: {tool} information help works by keyboard')
             help.press('Enter')
+            if tool=='extensions':
+                check(page.locator('input[value=updateExecute]').count()==0 and page.locator('.nwm-update-table tbody tr').count()<=25,f'{width}: offer catalog has bounded rows and no execution form')
+                page.get_by_role('link',name='Ver operaciones de actualización de este sitio',exact=False).click();page.wait_for_load_state('networkidle')
+                page.locator('.nwm-section-links a[href*="operation="]').first.click();page.wait_for_load_state('networkidle')
+                check(page.locator('[data-nwm-update-status="prepared"]').count()==1,f'{width}: entering an operation replaces the catalog with its review')
             form=page.locator('form').filter(has=page.locator('input[value='+task+']'))
             operation_card=form.locator('xpath=ancestor::article')
             operation_details=operation_card.locator('.nwm-maint-operation')
             if operation_details.count() and operation_details.get_attribute('open') is None:operation_details.locator(':scope > summary').click()
             check(form.count()==1 and form.locator('input[name=confirmed]').get_attribute('required') is not None and not form.locator('input[name=confirmed]').is_checked(),f'{width}: {tool} execution requires a new explicit confirmation')
-            check(form.is_visible() and operation_card.locator('.nwm-action-warning').is_visible(),f'{width}: {tool} critical warning is visible with its action while optional help is closed')
+            check(form.is_visible() and operation_card.locator('.nwm-action-warning').first.is_visible(),f'{width}: {tool} critical warning is visible with its action while optional help is closed')
             check(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'{width}: {tool} fits viewport')
             if tool=='joomla':
                 uncertain=page.locator('.nwm-update').filter(has_text='-uncertain')

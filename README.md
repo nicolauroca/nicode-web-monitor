@@ -3,7 +3,7 @@
 Monitorización de inventario y mantenimiento experimental de varios Joomla desde
 un Joomla central. Software libre, GPL-2.0-or-later; desarrollo público.
 
-**1.1.1-dev.15: desarrollo previo a beta.** La validación en los hostings del propietario
+**1.1.1-dev.16: desarrollo previo a beta.** La validación en los hostings del propietario
 está pendiente. No se promete compatibilidad con versiones anteriores de desarrollo.
 
 La [normativa transversal de Nicode Studio](docs/nicode-studio/NICODE-STUDIO-NORMA.md)
@@ -13,12 +13,12 @@ de los instaladores Joomla de este producto.
 
 ## Instalar y conectar
 
-Descarga los dos ZIP `pkg_` de la [prerelease de desarrollo](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.1.1-dev.15).
+Descarga los dos ZIP `pkg_` de la [prerelease de desarrollo](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.1.1-dev.16).
 Los archivos automáticos «Source code» de GitHub no son instaladores Joomla.
 Para construir desde el repositorio: `python tools/build.py`.
 
-1. Instala `dist/pkg_nicodemonitor-1.1.1-dev.15.zip` en el Joomla central.
-2. Instala `dist/pkg_nicodeconnector-1.1.1-dev.15.zip` en cada Joomla supervisado.
+1. Instala `dist/pkg_nicodemonitor-1.1.1-dev.16.zip` en el Joomla central.
+2. Instala `dist/pkg_nicodeconnector-1.1.1-dev.16.zip` en cada Joomla supervisado.
 3. En **Componentes → Nicode Web Monitor — Central**, pulsa **Añadir sitio**, indica su nombre y genera un código.
 4. En **Componentes → Nicode Web Monitor — Conector** del supervisado, introduce la dirección del
    central, pega el código y pulsa **Conectar**.
@@ -37,6 +37,12 @@ señales compartidas y duración de consulta en un directorio a todo el ancho. *
 abre su ficha: Resumen, Diagnóstico, Inventario, Historial, Conexión y Mantenimiento. El inventario
 se explora categoría a categoría, con migas y enlaces para volver. Alta y programación
 tienen pantallas propias. [Navegación del Central](docs/central-ui.txt).
+
+Extensiones permite explorar ofertas, descubrir paquetes preparados y revisar
+versiones/condiciones antes de una confirmación ligada al permiso exacto. La
+preparación local sigue siendo experimental: [alcance y límites](docs/update-planning.md).
+La [hoja de cierre de producto](docs/product-roadmap.md) recoge el trabajo restante
+para beta y estable, sin presentar propuestas como funciones disponibles.
 
 El Conector presenta un panel de estado, central vinculada, tipo de conexión y
 fecha de vinculación, con instrucciones específicas para cada estado. El diseño

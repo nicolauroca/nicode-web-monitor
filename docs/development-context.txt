@@ -13,7 +13,7 @@ de migración o conservación de formularios antiguos por ese motivo. El esquema
 de referencia es administrator/sql/install.mysql.utf8.sql. Los SQL históricos de
 updates conservados sirven a fixtures antiguos; no constituyen una promesa de
 migración. Eliminar fixtures históricos cuando se sustituya su cobertura actual.
-La versión actual es 1.1.1-dev.15 y la verificación vigente está en verification.txt.
+La versión actual es 1.1.1-dev.16 y la verificación vigente está en verification.txt.
 
 Invariante del instalador
 Los dos pkg_ tienen su propio script de preflight, incluido expresamente por
@@ -172,9 +172,18 @@ central-actions.md es el catálogo vigente de acciones actuales y propuestas, co
 comparación de mySites.guru, Watchful y Panopticon. No confundir preparación local
 experimental con actualización guiada automática. Mantenimiento tiene un selector
 y páginas tool=backups/extensions/joomla; solo se cargan sus operaciones. Ayuda
-(i) accesible por teclado/táctil, riesgo esencial fuera de la ayuda, credenciales
-plegadas y operaciones con la primera abierta. Los formularios, tokens y guardas
-de los proveedores no cambian. La conexión local sigue sirviendo inventario y
+(i) accesible por teclado/táctil y riesgo esencial fuera de la ayuda. Copias/core
+conservan credenciales y operaciones plegables; Extensiones tiene páginas propias.
+Las guardas de los proveedores se conservan. La conexión local sigue sirviendo inventario y
 remite a herramientas Joomla propias; no inventar un transporte de escritura.
-Configuración remota, caché, actualizaciones desde ofertas y lotes requieren sus
-contratos y permisos separados; no hay una API genérica de configuración o consola.
+Extensiones incorpora catálogo de ofertas de inventario, páginas por oferta/
+autorización/preparaciones/operación, búsqueda completa y 25 filas por página.
+UpdateReview es fuente compartida empaquetada con namespace independiente.
+Descubrimiento lee hasta 50 permisos/200 entradas; revisión completa no instala
+ni reserva mantenimiento. Ejecutar requiere huella exacta del permiso revisado;
+fallar una revisión nueva invalida la anterior. Se conserva el plan junto al estado
+incierto y la reconciliación rechaza otro plan. No pedir IDs al usuario ni restaurar
+el formulario de referencia técnica. update-planning.md define contrato y límites.
+Preparación/descarga automática desde ofertas, permisos guiados, configuración
+remota, caché y lotes siguen pendientes; no hay una API genérica o consola.
+product-roadmap.md fija el orden y las condiciones de cierre del producto.

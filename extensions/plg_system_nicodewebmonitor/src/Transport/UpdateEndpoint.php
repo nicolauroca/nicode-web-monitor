@@ -40,24 +40,44 @@ final class UpdateEndpoint
             if ($body !== '') { return [400, ['error'=>'body_not_allowed']]; }
             $r = $query;
         }
+        $list = $method === 'GET' && $this->scope === 'extension_update' && is_array($r) && ($r['action'] ?? null) === 'preparations';
+        if ($list) {
+            if (count($r) !== 2 || ($r['site_id'] ?? null) !== $this->siteId) { return [400, ['error'=>'invalid_request']]; }
+            try {
+                $found = $provider('', false, true, null);
+                if (!is_array($found['items'] ?? null) || !array_is_list($found['items']) || count($found['items']) > 50
+                    || !is_bool($found['truncated'] ?? null)) { throw new \RuntimeException('Invalid discovery'); }
+                $items = [];
+                foreach ($found['items'] as $item) {
+                    if (!is_string($item['operation'] ?? null) || !preg_match('/^[a-z0-9-]{8,64}$/D', $item['operation'])) { throw new \RuntimeException('Invalid operation'); }
+                    $items[] = ['operation'=>$item['operation']] + \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\UpdateReview::validate($item);
+                }
+                return [200, ['site_id'=>$this->siteId, 'scope'=>$this->scope, 'status'=>'preparations', 'items'=>$items, 'truncated'=>$found['truncated']]];
+            } catch (\Throwable) { return [409, ['error'=>'preparations_unavailable']]; }
+        }
+        $review = $method === 'GET' && $this->scope === 'extension_update' && is_array($r) && ($r['action'] ?? null) === 'review';
+        $bound = $method === 'POST' && $this->scope === 'extension_update';
         if (!is_array($r) || array_is_list($r)
-            || count($r) !== ($method === 'POST' ? 4 : 3)
+            || count($r) !== ($method === 'POST' ? ($bound ? 5 : 4) : 3)
             || ($r['site_id'] ?? null) !== $this->siteId
             || !is_string($r['operation'] ?? null)
             || !preg_match('/^[a-z0-9-]{8,64}$/D', $r['operation'])
-            || ($r['action'] ?? null) !== ($method === 'POST' ? 'update' : 'status')
-            || ($method === 'POST' && ($r['confirmed'] ?? null) !== true)) {
+            || ($r['action'] ?? null) !== ($method === 'POST' ? 'update' : ($review ? 'review' : 'status'))
+            || ($method === 'POST' && ($r['confirmed'] ?? null) !== true)
+            || ($bound && (!is_string($r['review_hash'] ?? null) || !preg_match('/^[a-f0-9]{64}$/D', $r['review_hash'])))) {
             return [400, ['error'=>'invalid_request']];
         }
         try {
-            $receipt = $provider($r['operation'], $method === 'POST');
-            if (!in_array($receipt['status'] ?? null, $this->scope === 'core_update'
+            $receipt = $provider($r['operation'], $method === 'POST', $review, $bound ? $r['review_hash'] : null);
+            if (($receipt['status'] ?? null) === 'prepared' && $review) {
+                $receipt = \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\UpdateReview::validate($receipt);
+            } elseif (!in_array($receipt['status'] ?? null, $this->scope === 'core_update'
                 ? ['queued','uncertain','verified'] : ['uncertain','updated'], true)) {
                 throw new \RuntimeException('Invalid provider state');
             }
-            return [in_array($receipt['status'], ['updated','verified'], true) ? 200 : 202,
+            return [in_array($receipt['status'], ['prepared','updated','verified'], true) ? 200 : 202,
                 ['site_id'=>$this->siteId, 'operation'=>$r['operation'], 'scope'=>$this->scope]
-                + array_intersect_key($receipt, array_flip(['status','plan','installed_extension_id','compound']))];
+                + array_intersect_key($receipt, array_flip(['status','plan','review','installed_extension_id','compound']))];
         } catch (\OutOfBoundsException) { return [404, ['error'=>'operation_unknown']]; }
         catch (\Throwable) { return [409, ['error'=>'update_not_confirmed']]; }
     }

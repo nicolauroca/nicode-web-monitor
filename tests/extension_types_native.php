@@ -54,6 +54,24 @@ try {
         $bad['identity']['client_id']=$client===0?1:0;file_put_contents($permitPath,json_encode($bad));
         try{$provider->handle($op,true);throw new LogicException('Wrong client accepted');}catch(RuntimeException $e){check(!is_dir($root.'/journal/'.$op),'wrong client rejected without effects');}
         file_put_contents($permitPath,$original);
+        $review=$provider->handle($op,false,true);
+        check($review['status']==='prepared' && $review['plan']['extension_id']===$id
+            && $review['review']['hash']===hash('sha256',$original) && $review['review']['maintenance_available']
+            && !is_dir($root.'/journal/'.$op) && !is_file($root.'/gate/owner.json'),'full review has no install or maintenance reservation');
+        $online=new NativeExtensionUpdate($db,$root,JPATH_BASE,false,$root.'/gate');
+        check(!$online->handle($op,false,true)['review']['offline'],'review reports actual online state');
+        $found=$provider->preparations();
+        check(in_array($op,array_column($found['items'],'operation'),true),'bounded discovery finds local preparation');
+        try{$provider->handle($op,true,false,str_repeat('0',64));throw new LogicException('Unreviewed permit accepted');}
+        catch(RuntimeException $e){check(!is_dir($root.'/journal/'.$op) && !is_file($root.'/gate/owner.json'),'changed review rejected before reserving effects');}
+        $changed=json_decode($original,true);$changed['expires_at']++;
+        file_put_contents($permitPath,json_encode($changed));
+        try{$provider->handle($op,true,false,$review['review']['hash']);throw new LogicException('Changed permit accepted');}
+        catch(RuntimeException $e){check(!is_dir($root.'/journal/'.$op),'even changed permit metadata invalidates approval');}
+        file_put_contents($permitPath,$original);
+        file_put_contents($root.'/gate/owner.json',json_encode(['owner'=>'backup:other-operation']));
+        try {check(!$provider->handle($op,false,true)['review']['maintenance_available'],'review exposes a pending shared maintenance owner');}
+        finally {unlink($root.'/gate/owner.json');}
         if($type==='library'){
             $db->setQuery('UPDATE #__extensions SET package_id='.$id.' WHERE extension_id='.$id)->execute();
             try{
@@ -63,7 +81,7 @@ try {
                 catch(RuntimeException $e){check(str_contains($e->getMessage(),'Package-owned library unsupported'),'CLI rejects package-owned library');}
             }finally{$db->setQuery('UPDATE #__extensions SET package_id=0 WHERE extension_id='.$id)->execute();}
         }
-        $result=$provider->handle($op,true);check($result['status']==='updated','provider update '.$type.$client);
+        $result=$provider->handle($op,true,false,$review['review']['hash']);check($result['status']==='updated','provider update '.$type.$client);
         $row=$db->setQuery('SELECT extension_id,manifest_cache FROM #__extensions WHERE '.$where)->loadAssoc();
         check(($type==='library'?((int)$row['extension_id']!==$id && $result['plan']['extension_id']===$id && $result['installed_extension_id']===(int)$row['extension_id']):(int)$row['extension_id']===$id) && json_decode($row['manifest_cache'],true)['version']==='1.1.0','honest original/current identity and new version');
         $path=JPATH_BASE.($client?'/administrator':'').(['module'=>'/modules/','component'=>'/components/','template'=>'/templates/','library'=>'/libraries/'][$type]).$element;

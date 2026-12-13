@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.15 — interfaz del Conector
+Nicode Web Monitor 1.1.1-dev.16 — interfaz del Conector
 
 Organización vigente
 El toolbar nativo ofrece Conexión, Permisos de consulta, Accesos, Avanzado y

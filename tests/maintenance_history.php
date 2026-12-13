@@ -14,6 +14,7 @@ require $services . 'CredentialVault.php'; require $services . 'BackupCoordinato
 $container = Factory::getContainer();
 $container->alias('session','session.cli')->alias(\Joomla\Session\SessionInterface::class,'session.cli');
 Factory::$application = $container->get(\Joomla\CMS\Application\ConsoleApplication::class);
+Factory::$application->createExtensionNamespaceMap();
 $db = $container->get(DatabaseInterface::class);
 $adminId = (int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult();
 $admin = new User($adminId);
@@ -37,12 +38,16 @@ try {
   $calls=0;$lost=true;
   $transport=function(...$args)use(&$calls,&$lost,$kind,$db){
    $calls++;
+   $plan=['extension_id'=>7,'from'=>'1.0','to'=>'1.1','package_sha256'=>str_repeat('a',64)];
+   if($kind==='update' && ($args[7]??false))return ['ok'=>true,'receipt'=>['status'=>'prepared','plan'=>$plan,
+    'review'=>['hash'=>str_repeat('b',64),'expires_at'=>time()+600,'offline'=>true,'maintenance_available'=>true,
+    'identity'=>['type'=>'plugin','element'=>'example','folder'=>'system','client_id'=>0],'targets'=>[]]]];
    if($lost) {
     $last=$db->setQuery('SELECT status FROM #__nwm_maintenance_events ORDER BY id DESC')->loadResult();
     check($last==='uncertain','durable history before '.$kind.' dispatch');
     return ['ok'=>false,'error'=>'transport_failed'];
    }
-   return ['ok'=>true,'receipt'=>['status'=>$kind==='core'?'verified':'updated']];
+   return ['ok'=>true,'receipt'=>['status'=>$kind==='core'?'verified':'updated','plan'=>$plan]];
   };
   $service=new $class($db,$vault,$admin,$transport);
   $service->enroll($site,bin2hex(random_bytes(32)));
@@ -57,16 +62,18 @@ try {
   check(count($service->recent())===100 && $service->recent($site)[0]['operation']===$id && count($service->recent($site))===1,$kind.' site scope precedes global display limit');
   check($service->recent($site+2)===[],$kind.' missing site has no other operations');
   $db->setQuery('DELETE FROM '.$table.' WHERE site='.($site+1))->execute();
-  $service->run($id,true,true);$lost=false;$service->run($id);
+  if($kind==='update')$service->run($id,false,false,true);
+  if($kind==='update')$service->run($id,true,true,false,str_repeat('b',64));else $service->run($id,true,true);
+  $lost=false;$service->run($id);
   $history=$service->recent()[0]['history'];
-  check(array_column($history,'status')===[$kind==='core'?'verified':'updated','uncertain','ready'],$kind.' lost response and reconciliation retained');
+  check(array_column($history,'status')===($kind==='core'?['verified','uncertain','ready']:['updated','uncertain','prepared','ready']),$kind.' lost response and reconciliation retained: '.implode(',',array_column($history,'status')));
   check(count(array_unique(array_column($history,'actor_id')))===1 && (int)$history[0]['actor_id']===$adminId,$kind.' actor attributed');
   $reader=new class($adminId) extends User { public function authorise($a,$asset=null){return $a==='core.manage';} };
   try {(new $class($db,$vault,$reader))->recent();throw new LogicException('ACL bypass');}
   catch(RuntimeException $e){check($e->getCode()===403,$kind.' history ACL');}
   for($i=0;$i<52;$i++){$service->run($id);}
   check(count($service->recent()[0]['history'])===50,$kind.' display bounded to 50');
-  check((int)$db->setQuery('SELECT COUNT(*) FROM #__nwm_maintenance_events WHERE kind='.$db->quote($kind))->loadResult()===55,$kind.' display limit does not delete older events');
+  check((int)$db->setQuery('SELECT COUNT(*) FROM #__nwm_maintenance_events WHERE kind='.$db->quote($kind))->loadResult()===($kind==='core'?55:56),$kind.' display limit does not delete older events');
   $table=$kind==='core'?'#__nwm_core_update_operations':'#__nwm_update_operations';
   $db->setQuery('UPDATE '.$table.' SET site_id='.$db->quote('99999999-1234-4123-8123-123456789abc'))->execute();
   check($service->recent()[0]['history']===[],$kind.' reused operation cannot expose another identity history');

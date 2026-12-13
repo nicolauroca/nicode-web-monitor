@@ -21,14 +21,18 @@ final class UpdateClient
     }
 
     /** IP is explicitly enrolled, validated and pinned: DNS cannot change the destination. */
-    public function request(string $baseUrl, string $address, string $siteId, #[\SensitiveParameter] string $token, string $operation, bool $execute = false, bool $confirmed = false): array
+    public function request(string $baseUrl, string $address, string $siteId, #[\SensitiveParameter] string $token, string $operation,
+        bool $execute = false, bool $confirmed = false, bool $review = false, ?string $reviewHash = null, bool $discover = false): array
     {
         $sent = false;
         $failure = static function (string $error) use (&$sent, $execute): array {
             return ['ok'=>false, 'error'=>$error, 'reconcile_required'=>$sent && $execute];
         };
         if (!preg_match('/^[a-z0-9][a-z0-9-]{7,63}$/D', $operation)
-            || ($execute && !$confirmed)) {
+            || ($execute && !$confirmed) || ($review && ($execute || $this->scope !== 'extension_update'))
+            || ($discover && ($execute || $review || $this->scope !== 'extension_update'))
+            || ($execute && $this->scope === 'extension_update'
+                && (!is_string($reviewHash) || !preg_match('/^[a-f0-9]{64}$/D', $reviewHash)))) {
             return $failure('invalid_operation');
         }
         if (!extension_loaded('curl')) {
@@ -47,9 +51,13 @@ final class UpdateClient
         // Hostnames only; removes alternate IP spellings and cURL URL parser ambiguity.
         $port = parse_url($url, PHP_URL_PORT) ?: 443;
         $resolved = str_contains($address, ':') ? '[' . $address . ']' : $address;
-        $request = ['site_id'=>$siteId, 'operation'=>$operation, 'action'=>!$execute ? 'status' : 'update'];
+        $request = ['site_id'=>$siteId, 'operation'=>$operation, 'action'=>$execute ? 'update' : ($review ? 'review' : 'status')];
+        if ($discover) { $request = ['site_id'=>$siteId, 'action'=>'preparations']; }
         if (!$execute) { $url .= '&' . http_build_query($request, '', '&', PHP_QUERY_RFC3986); }
-        else { $request += ['confirmed'=>true]; }
+        else {
+            $request += ['confirmed'=>true];
+            if ($this->scope === 'extension_update') { $request['review_hash'] = $reviewHash; }
+        }
         $body = '';
         $headersSize = 0;
         $tooLarge = false;
@@ -129,7 +137,24 @@ final class UpdateClient
             } catch (\JsonException) {
                 return $failure('invalid_json');
             }
-            $receipt = $this->receipt($data, $siteId, $operation, $execute, $status);
+            if ($discover) {
+                if ($status !== 200 || !is_array($data) || ($data['site_id'] ?? null) !== $siteId
+                    || ($data['scope'] ?? null) !== $this->scope || ($data['status'] ?? null) !== 'preparations'
+                    || !is_array($data['items'] ?? null) || !array_is_list($data['items']) || count($data['items']) > 50
+                    || !is_bool($data['truncated'] ?? null)) { return $failure('invalid_receipt'); }
+                $items = []; $seen = [];
+                try {
+                    foreach ($data['items'] as $item) {
+                        $id = $item['operation'] ?? null;
+                        if (!is_string($id) || !preg_match('/^[a-z0-9-]{8,64}$/D', $id) || isset($seen[$id])) { return $failure('invalid_receipt'); }
+                        $seen[$id] = true;
+                        $items[] = ['operation'=>$id] + UpdateReview::validate($item);
+                    }
+                } catch (\Throwable) { return $failure('invalid_receipt'); }
+                return ['ok'=>true, 'received_at'=>gmdate('Y-m-d\TH:i:s\Z'), 'reconcile_required'=>false,
+                    'items'=>$items, 'truncated'=>$data['truncated']];
+            }
+            $receipt = $this->receipt($data, $siteId, $operation, $execute, $status, $review);
             if ($receipt === null) { return $failure('invalid_receipt'); }
             return ['ok'=>true, 'received_at'=>gmdate('Y-m-d\TH:i:s\Z'),
                 'reconcile_required'=>in_array($receipt['status'], ['uncertain','queued'], true), 'receipt'=>$receipt];
@@ -141,8 +166,15 @@ final class UpdateClient
         }
     }
 
-    private function receipt(mixed $data, string $siteId, string $operation, bool $execute, int $http): ?array
+    private function receipt(mixed $data, string $siteId, string $operation, bool $execute, int $http, bool $review = false): ?array
     {
+        if ($review && !$execute && $this->scope === 'extension_update' && is_array($data)
+            && ($data['site_id'] ?? null) === $siteId && ($data['operation'] ?? null) === $operation
+            && ($data['scope'] ?? null) === $this->scope && ($data['status'] ?? null) === 'prepared' && $http === 200) {
+            try {
+                return ['site_id'=>$siteId, 'operation'=>$operation, 'scope'=>$this->scope] + UpdateReview::validate($data);
+            } catch (\Throwable) { return null; }
+        }
         if (!is_array($data) || ($data['site_id'] ?? null) !== $siteId
             || ($data['operation'] ?? null) !== $operation || ($data['scope'] ?? null) !== $this->scope
             || !in_array($data['status'] ?? null, $this->scope === 'core_update' ? ['queued','verified','uncertain'] : ['updated','uncertain'], true)

@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.15 — protocolo de conexión
+Nicode Web Monitor 1.1.1-dev.16 — protocolo de conexión
 
 Seguridad de transporte
 HTTPS obligatorio según el entorno fiable de PHP. No se confía automáticamente
@@ -85,3 +85,7 @@ Mantenimiento
 Las rutas backup/backup_tree/backup_database/backup_site, update_extension y
 update_core requieren credenciales y permisos distintos. Vincular inventario no
 las habilita ni proporciona sus secretos. Consultar maintenance.txt.
+Extensiones añade lecturas autenticadas action=preparations y action=review, y
+exige review_hash en el POST de ejecución. El núcleo conserva su contrato separado.
+Proyecciones, límites y confirmación: update-planning.md. Ambos paquetes completos
+deben ser de esta misma versión de desarrollo.

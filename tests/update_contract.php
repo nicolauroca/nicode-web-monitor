@@ -3,6 +3,9 @@
 require __DIR__.'/../extensions/plg_system_nicodewebmonitor/src/Transport/UpdateEndpoint.php';
 require __DIR__.'/../extensions/com_nicodewebmonitor/administrator/src/Service/InventoryClient.php';
 require __DIR__.'/../extensions/com_nicodewebmonitor/administrator/src/Service/UpdateClient.php';
+require __DIR__.'/../tools/UpdateReview.php';
+class_alias(\Nicode\Maintenance\UpdateReview::class, 'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service\\UpdateReview');
+class_alias(\Nicode\Maintenance\UpdateReview::class, 'Nicode\\Plugin\\System\\NicodeWebMonitor\\Maintenance\\UpdateReview');
 use Nicode\Plugin\System\NicodeWebMonitor\Transport\UpdateEndpoint;
 use Nicode\Component\NicodeWebMonitor\Administrator\Service\UpdateClient;
 $checks=[];
@@ -10,7 +13,7 @@ function check($ok,$name){global $checks;if(!$ok)throw new RuntimeException($nam
 $token=str_repeat('1',64);$site='12345678-1234-4123-8123-123456789012';
 $endpoint=new UpdateEndpoint($site,hash('sha256',$token),[]);
 $server=['HTTPS'=>'on','REQUEST_METHOD'=>'POST','CONTENT_TYPE'=>'application/json','HTTP_AUTHORIZATION'=>'Bearer '.$token];
-$r=['site_id'=>$site,'operation'=>'contract-update','action'=>'update','confirmed'=>true];$calls=0;
+$r=['site_id'=>$site,'operation'=>'contract-update','action'=>'update','confirmed'=>true,'review_hash'=>str_repeat('a',64)];$calls=0;
 $provider=function()use(&$calls){$calls++;throw new RuntimeException('private internal detail');};
 foreach([
     [array_replace($server,['HTTPS'=>'off','HTTP_X_FORWARDED_PROTO'=>'https']),[],json_encode($r),403,'untrusted proxy cannot enable TLS'],
@@ -25,7 +28,7 @@ check($calls===0,'invalid requests never invoke provider');
 $response=$endpoint->handle($server,[],json_encode($r),$provider);
 check($response===[409,['error'=>'update_not_confirmed']] && $calls===1,'provider exception is sanitized');
 $client=new UpdateClient();
-$result=$client->request('https://example.invalid','127.0.0.1',$site,$token,'contract-update',true,true);
+$result=$client->request('https://example.invalid','127.0.0.1',$site,$token,'contract-update',true,true,reviewHash:str_repeat('a',64));
 check($result['error']==='invalid_enrollment' && !$result['reconcile_required'],'production client refuses private address before sending');
 $receipt=new ReflectionMethod(UpdateClient::class,'receipt');
 $valid=['site_id'=>$site,'operation'=>'contract-update','scope'=>'extension_update','status'=>'updated',
@@ -53,6 +56,7 @@ check($receipt->invoke($coreClient,$coreValid,$site,'contract-update',false,200)
 $coreValid['status']='updated';
 check($receipt->invoke($coreClient,$coreValid,$site,'contract-update',false,200)===null,'core cannot masquerade as synchronous extension update');
 $coreEndpoint=new UpdateEndpoint($site,hash('sha256',$token),[],'core_update');
+unset($r['review_hash']);
 $reply=$coreEndpoint->handle($server,[],json_encode($r),fn()=>['status'=>'queued','plan'=>$valid['plan'],'internal_path'=>'private','writer_pid'=>123]);
 check($reply[0]===202 && $reply[1]['scope']==='core_update' && !isset($reply[1]['internal_path'],$reply[1]['writer_pid']),'core queue receipt strips internal fields');
 $collision=new UpdateEndpoint($site,hash('sha256',$token),[hash('sha256',$token)],'core_update');

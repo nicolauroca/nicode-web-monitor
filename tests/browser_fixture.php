@@ -82,6 +82,15 @@ if ($action === 'seed') {
             foreach(['backup'=>'#__nwm_backup_operations','update'=>'#__nwm_update_operations','core'=>'#__nwm_core_update_operations'] as $kind=>$table){
                 $operation=$kind==='backup'?'backup-'.substr(hash('sha256',$uuid),0,32):'fixture-'.$kind.'-'.substr(hash('sha256',$uuid),0,12);
                 $record=(object)['operation'=>$operation,'site'=>$id,'site_id'=>$uuid,'status'=>'ready','receipt'=>'{}','updated_at'=>time()];
+                if($kind==='update'){
+                    (new \Nicode\Component\NicodeWebMonitor\Administrator\Service\UpdateCoordinator($db,
+                        new CredentialVault($app->get('secret')),new User($adminId)))->enroll($id,bin2hex(random_bytes(32)));
+                    $record->status='prepared';
+                    $record->receipt=json_encode(\Nicode\Component\NicodeWebMonitor\Administrator\Service\UpdateReview::project([
+                        'identity'=>['type'=>'plugin','element'=>'nwm_browser_qa','folder'=>'system','client_id'=>0],
+                        'expires_at'=>time()+900,'plan'=>['extension_id'=>7,'from'=>'1.0','to'=>'1.1','package_sha256'=>str_repeat('a',64)]
+                    ],str_repeat('b',64),true,true));
+                }
                 if($kind==='backup')$record->next_sequence=0;
                 $db->insertObject($table,$record);
                 if($kind==='core'){$record->operation.='-uncertain';$record->status='uncertain';$db->insertObject($table,$record);}

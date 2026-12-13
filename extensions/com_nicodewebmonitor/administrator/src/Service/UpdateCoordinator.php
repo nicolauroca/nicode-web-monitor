@@ -60,6 +60,7 @@ final class UpdateCoordinator
         $this->permit();
         if (!$confirmed || !preg_match('/^[a-z0-9-]{8,64}$/D', $id)) { throw new \InvalidArgumentException('Confirmation required'); }
         $row = $this->site($site);
+        if (($row['connection_type'] ?? 'https') === 'local') { throw new \RuntimeException('Local maintenance requires native tools'); }
         if (!$this->db->setQuery('SELECT site FROM #__nwm_update_credentials WHERE site=' . $site)->loadResult()) {
             throw new \RuntimeException('Update credential unavailable');
         }
@@ -71,15 +72,37 @@ final class UpdateCoordinator
         return $id;
     }
 
+    /** Explicit read, never called while rendering a GET page; no update journal or installer effects. */
+    public function discover(int $site): array
+    {
+        $this->permit(); $row = $this->site($site);
+        if (($row['connection_type'] ?? 'https') === 'local') { return ['ok'=>false, 'error'=>'local_maintenance_not_supported']; }
+        $sealed = $this->db->setQuery('SELECT credential FROM #__nwm_update_credentials WHERE site='.$site)->loadResult();
+        try { $token = $this->vault->open($row['site_id'].':update', (string)$sealed); }
+        catch (\Throwable) { return ['ok'=>false, 'error'=>'credential_unavailable']; }
+        $args = [$row['base_url'], $row['address'], $row['site_id'], $token, 'preparations', false, false, false, null, true];
+        try { return $this->transport ? ($this->transport)(...$args) : (new UpdateClient())->request(...$args); }
+        catch (\Throwable) { return ['ok'=>false, 'error'=>'transport_failed']; }
+    }
+
     /** Bounded display projection; never return credentials or raw receipts. */
-    public function recent(?int $site=null): array
+    public function recent(?int $site=null, ?string $operation=null): array
     {
         $this->permit();
-        $rows = $this->db->setQuery('SELECT operation,site,status,updated_at,receipt FROM #__nwm_update_operations'.($site!==null?' WHERE site='.(int)$site:'').' ORDER BY updated_at DESC,operation DESC', 0, 100)->loadAssocList();
+        if ($operation !== null && !preg_match('/^[a-z0-9-]{8,64}$/D', $operation)) { return []; }
+        $where = $site !== null ? ['site='.(int)$site] : [];
+        if ($operation !== null) { $where[] = 'operation='.$this->db->quote($operation); }
+        $rows = $this->db->setQuery('SELECT operation,site,status,updated_at,receipt FROM #__nwm_update_operations'
+            .($where ? ' WHERE '.implode(' AND ', $where) : '').' ORDER BY updated_at DESC,operation DESC', 0, 100)->loadAssocList();
         foreach ($rows as &$row) {
             $row['history'] = (new MaintenanceHistory($this->db))->recent('update', $row['operation']);
             $receipt = json_decode($row['receipt'],true);
             unset($row['receipt']);
+            if (is_array($receipt['plan'] ?? null)) { $row['plan'] = array_intersect_key($receipt['plan'], array_flip(['extension_id','from','to','package_sha256'])); }
+            if (is_array($receipt) && ($receipt['status'] ?? '') === 'prepared') {
+                try { $row += UpdateReview::validate($receipt); }
+                catch (\Throwable) { /* A malformed review cannot enable execution. */ }
+            }
             if (is_array($receipt) && isset($receipt['compound'])) {
                 try { $row['compound']=PackageReceipt::validate($receipt); }
                 catch (\Throwable) { /* Invalid stored observations are not rendered. */ }
@@ -88,10 +111,10 @@ final class UpdateCoordinator
         return $rows;
     }
 
-    public function run(string $operation, bool $advance = false, bool $confirmed = false): array
+    public function run(string $operation, bool $advance = false, bool $confirmed = false, bool $review = false, ?string $reviewHash = null): array
     {
         $this->permit();
-        if (!preg_match('/^[a-z0-9-]{8,64}$/D', $operation) || ($advance && !$confirmed)) {
+        if (!preg_match('/^[a-z0-9-]{8,64}$/D', $operation) || ($advance && (!$confirmed || $review))) {
             throw new \InvalidArgumentException('Invalid operation or confirmation');
         }
         $lock = $this->db->quote('nwm-update:' . substr(hash('sha256', $this->db->getPrefix() . JPATH_ROOT . $operation), 0, 48));
@@ -101,25 +124,41 @@ final class UpdateCoordinator
         try {
             $op = $this->db->setQuery('SELECT * FROM #__nwm_update_operations WHERE operation=' . $this->db->quote($operation))->loadAssoc();
             if (!$op) { return ['ok'=>false, 'error'=>'operation_unknown']; }
-            if ($advance && !in_array($op['status'], ['ready'], true)) {
+            if (($advance && $op['status'] !== 'prepared') || ($review && !in_array($op['status'], ['ready','prepared'], true))) {
                 return ['ok'=>false, 'error'=>'reconciliation_required_or_complete'];
             }
             $row = $this->site((int)$op['site']);
+            if (($row['connection_type'] ?? 'https') === 'local') { return ['ok'=>false, 'error'=>'local_maintenance_not_supported']; }
             if ($row['site_id'] !== $op['site_id']) { return ['ok'=>false, 'error'=>'identity_mismatch']; }
-            $sealed = $this->db->setQuery('SELECT credential FROM #__nwm_update_credentials WHERE site=' . (int)$op['site'])->loadResult();
-            try { $token = $this->vault->open($row['site_id'] . ':update', (string)$sealed); }
-            catch (\Throwable) { return ['ok'=>false, 'error'=>'credential_unavailable']; }
+            $approved = json_decode($op['receipt'], true);
+            if ($advance) {
+                try { $approved = UpdateReview::validate($approved); }
+                catch (\Throwable) { return ['ok'=>false, 'error'=>'review_required']; }
+                if (!is_string($reviewHash) || !hash_equals($approved['review']['hash'], $reviewHash)
+                    || $approved['review']['expires_at'] < time() || !$approved['review']['offline'] || !$approved['review']['maintenance_available']) {
+                    return ['ok'=>false, 'error'=>'review_expired_or_changed'];
+                }
+            }
             // Autocommit is required: a crash after dispatch must leave the durable uncertain marker.
             if (!DurableDispatch::ready($this->db)) {
                 return ['ok'=>false, 'error'=>'autocommit_required'];
             }
-            if ($advance) { $this->save($operation, 'uncertain', ''); }
+            // A failed new review invalidates the previous approval, including an already-open form.
+            if ($review && $op['status'] === 'prepared') { $this->save($operation, 'ready', ''); }
+            $sealed = $this->db->setQuery('SELECT credential FROM #__nwm_update_credentials WHERE site=' . (int)$op['site'])->loadResult();
+            try { $token = $this->vault->open($row['site_id'] . ':update', (string)$sealed); }
+            catch (\Throwable) { return ['ok'=>false, 'error'=>'credential_unavailable']; }
+            if ($advance) { $this->save($operation, 'uncertain', $op['receipt']); }
             try {
-                $args = [$row['base_url'], $row['address'], $row['site_id'], $token, $operation, $advance, $confirmed];
+                $args = [$row['base_url'], $row['address'], $row['site_id'], $token, $operation, $advance, $confirmed, $review, $reviewHash];
                 $result = $this->transport ? ($this->transport)(...$args) : (new UpdateClient())->request(...$args);
             } catch (\Throwable) { $result = ['ok'=>false, 'error'=>'transport_failed', 'reconcile_required'=>$advance]; }
             if ($result['ok'] ?? false) {
                 $receipt = $result['receipt']; // Validated and whitelisted by UpdateClient.
+                if (isset($approved['plan']) && !$review
+                    && ($receipt['plan'] ?? null) !== $approved['plan']) {
+                    return ['ok'=>false, 'error'=>'reviewed_plan_mismatch', 'reconcile_required'=>true];
+                }
                 if ($op['status'] === 'updated' && $receipt['status'] !== 'updated') {
                     return ['ok'=>false,'error'=>'journal_conflict','reconcile_required'=>true];
                 }

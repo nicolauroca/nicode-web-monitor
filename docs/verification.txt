@@ -1,66 +1,77 @@
-Nicode Web Monitor 1.1.1-dev.16 — verificación vigente
+Nicode Web Monitor 1.2.0-dev.1 — verificación de la entrega
 
-Fecha: 13 de diciembre de 2026 (Europe/Madrid).
-DESARROLLO previo a beta. Alcance: catálogo, descubrimiento y revisión ligada al
-permiso de actualizaciones preparadas; regresión de navegación y consentimiento.
-Solo laboratorios desechables: Central Joomla 6.2.0 y remoto Joomla 6.1.4,
-PHP 8.5.8 Windows y MariaDB 10.4.28. HTTPS/CGI local y Chrome/Atum.
-No se usa la instalación ni las credenciales del propietario.
+13 de diciembre de 2026, Europe/Madrid. Desarrollo previo a beta.
+Laboratorios desechables: Joomla 6.2.0 y 6.1.4, actualizado durante el ensayo a
+6.2.0 y después a 6.2.1; PHP 8.5.8 Windows, MariaDB 10.4.28. Esta combinación de
+laboratorio no constituye una matriz soportada completa. No se ha modificado
+ningún hosting del propietario ni enviado correo a destinatarios externos.
 
-Pruebas de esta revisión
-- Navegador JS ampliado: 380 comprobaciones de conexión local, navegación,
-  permisos, estados, temas claro/oscuro y 1440/390/320 px. Tras ajustar la condición
-  de credencial y el formulario de confirmación, pasada enfocada: 271.
-- Navegador sin JavaScript: 173 comprobaciones de formularios, consentimiento,
-  revocación y páginas independientes. No repite el directorio ampliado ni espera
-  el guard de borradores del cliente. El mantenimiento HTTP usa formularios
-  nativos sin JavaScript en las pruebas siguientes.
-- HTTPS Central → Conector → instalador nativo: 48 comprobaciones para un plugin
-  sintético. Credenciales separadas, roles Joomla reales, CSRF, descubrimiento sin
-  pedir IDs, lectura sin instalar, revisión, ejecución, recibo y respuesta perdida.
-- Paquete compuesto por HTTPS: 31 comprobaciones. Revisión de padre/hijos,
-  actualización real, respuesta perdida, reconciliación, fallo parcial de un hijo,
-  gate retenido y rechazo de reinstalación. Los IDs de librerías sustituidas se
-  conservan como observaciones distintas. Ensayo nativo de paquete: 26.
-- Actualización nativa de módulos de ambos clientes y componente: 57;
-  plantillas de ambos clientes: 42; librería: 27. Incluyen revisión sin instalación,
-  identidad/cliente, cambio del permiso revisado, gate pendiente y efectos reales.
-- update_coordinator_review.php: 25. ACL/vault Joomla y tablas MariaDB temporales;
-  transporte simulado. Confirma estados duraderos, revisión anterior invalidada,
-  autorización local ausente, formulario viejo, caducidad, online/gate, bloqueo de
-  repetición y rechazo de otro plan incluso después de una actualización confirmada.
-- maintenance_history.php: 20; self_monitoring.php: 13; plug_and_play.php: 27;
-  inventory_permissions.php: 68. Autoseguimiento sin DNS, identidad, revocación,
-  trece categorías y separación de datos/credenciales entre capacidades.
-- Contrato de actualización: 31; planificación pura: 29; representación: 22.
-  Versiones desconocidas/ambiguas, fuentes antiguas, denegación, metadatos acotados,
-  escape, páginas separadas, búsqueda completa, 25 filas y ausencia de ejecución
-  sin permiso revisado, credencial, confirmación y condiciones.
-- Regresiones puras: public_address 25; transport 16; alerts 16;
-  inventory_view 8 sobre el ZIP; package_receipt 14.
-- Sintaxis: 194 PHP (73 extensiones, 43 tools, 78 tests), 34 Python, 11 XML y
-  4 JavaScript, incluido el guard corporativo. Enlaces locales de Markdown y
-  git diff --check. Siete ZIP reproducibles entre fuentes LF/CRLF.
-- Kit normativo independiente 1.0.0: 87 comprobaciones, sin modificarlo ni
-  atribuir sus comprobaciones a la seguridad del producto.
+Actualizaciones y proveedores
+- core_http.py --installed-worker: 14 comprobaciones completas, actualización
+  oficial Joomla 6.2.0 -> 6.2.1. Cola HTTPS, respuesta perdida, lectura del mismo
+  recibo, ejecutor instalado en Conector, repetición sin reinstalar, otro proceso
+  de verificación, esquema sin errores y liberación de mantenimiento.
+  También se obtuvo recibo verified del salto 6.1.4 -> 6.2.0; la primera pasada
+  detectó un fallo del fixture al buscar un campo deliberadamente omitido de la
+  respuesta pública. Se corrigió el fixture y la pasada completa a 6.2.1 pasó.
+- provider_preparation.py: 9. Fuentes registradas en DB, feeds y descargas TLS
+  reales, comprobación de hashes, preparación nativa de extensión y paquete
+  oficial Joomla sin instalar ni encolar. Proveedor TLS local de prueba;
+  no acredita un proveedor comercial o su sistema de licencias.
+- update_http.py: 48; package_http.py: 31. Instalador Joomla real por TLS entre
+  los dos laboratorios, revisión ligada al plan, permisos y respuesta perdida.
+- core_dispatch.py: 24. Exclusión, caída del proceso, cancelación previa y
+  reconciliación de cancelación interrumpida, con efectos simulados.
+- provider_feed.php: 13. Identidad, estabilidad, plataforma/PHP/DB, integridad,
+  dependencias desconocidas, HTTPS, colecciones y rechazo de entidades XML.
 
-Control y límites
-Solo archivos, paquetes y datos sintéticos. Los instaladores reales sí se ejecutan
-para esas extensiones de prueba. Los reemplazos de CA/destino pertenecen solo a
-copias instaladas del laboratorio y se retiran en finally. Se restauran parámetros,
-usuarios y configuración. Los ZIP conservan TLS y destinos públicos de producción.
-No se guardan credenciales, inventarios, diarios, instalaciones ni capturas en Git.
+Permisos, operación y copias
+- operations_native.php: 61. ACL por sitio en servidor, grants cifrados,
+  métodos/confirmación, incidentes sin falsa recuperación por inventario antiguo,
+  entrega incierta sin repetición, cobertura, exportación, carteras, cola,
+  informes programados, observador de solo lectura y canales independientes.
+  Joomla/DB reales; efectos externos simulados.
+- provider_native.php: 16. Cuenta API Joomla real y permisos restringidos,
+  protocolo de copias, secuencias, duplicados, exclusión y respuesta perdida.
+  Proveedor simulado: Akeeba Professional real NO probado.
+- security_native.php: 63. Límites compartidos/concurrencia, fallo cerrado,
+  cinco ámbitos de credenciales, revocación, rollback y retirada del Conector.
+- self_monitoring.php: 13; inventory_permissions.php: 68;
+  maintenance_history.php: 20; update_coordinator_review.php: 25;
+  schema_repair.php: 14; scheduler.php: 10; lifecycle_native.php: 11.
+  Incluye coexistencia, propietarios independientes y pausa de ambas tareas.
+- notifications.php: 20. notifications_smtp.py: un mensaje aceptado por SMTP
+  TLS local con verificación del certificado, sin intento duplicado; no entrega
+  en un buzón externo.
 
-Los inventarios del fixture usan referencias sintéticas frescas solo en laboratorio;
-no se redatan las referencias oficiales distribuidas. Disponibilidad pública,
-licencias, compatibilidad general y recuperación no se deducen del inventario.
-La revisión lee metadatos/ZIP y observa offline y gate; escritores detenidos y
-recuperación siguen siendo declaraciones del operador, no pruebas independientes.
+Instalación, interfaz y transporte
+- connector_clean_install.py: 24 sobre Joomla 6.2.0 sin ninguna extensión Nicode.
+  Ausencias reales de Sodium/cURL, diagnóstico español, ningún hijo tras rechazo,
+  instalación sin Central, reinstalación y desinstalación sin esos módulos.
+- onboarding_http.py --operations-tests: 181 en Chrome/Atum, TLS real local,
+  permisos guiados del propio Central, lectura de opciones sin DNS a sí mismo,
+  rechazo de escritura sin confirmar, HTML imprimible autónomo y pantallas nuevas
+  de Central/Conector en 1440/390/320 px sin desbordamiento de página.
+- onboarding_http.py --without-js --central-design: 225. Lista y filtros de
+  servidor, detalle separado, retorno, mantenimiento, recursos de marca, contraste
+  y navegación nativa con JavaScript desactivado. No es una auditoría WCAG completa.
+- safe_http.py: 15. TLS, pinning, destinos privados, redirecciones, separación
+  de credenciales entre orígenes, límites, archivos exclusivos y limpieza parcial.
+- Contratos: public_address 25; transport 16; update_contract 32;
+  update_planning 29; update_planning_view 22; inventory_view 8; alerts 16;
+  site_health 29.
+- Sintaxis: 247 PHP, 16 XML, 4 JavaScript y 39 Python sin errores.
+- build_reproducible.py: siete ZIP idénticos entre LF y CRLF, binarios conservados.
+- standards_package.py: 87; 66 archivos del kit corporativo 1.0.0, reproducible
+  y sin modificar sus insumos congelados.
 
-No se prueban esta vez actualizaciones reales de Joomla core ni restauraciones,
-entrega a buzón externo, cron real del hosting, auditoría independiente o una
-matriz completa de PHP/MySQL/hostings/proxies. El ensayo MySQL adaptado no se ha
-ejecutado; MariaDB no acredita esa matriz. No se afirma auditoría WCAG ni
-compatibilidad visual universal. La lectura de preparaciones sigue requiriendo
-configuración avanzada y preparación local, no es actualización automática de ofertas.
-Cambiar versiones de otros fixtures no equivale a haberlos ejecutado esta vez.
+Límites de esta validación
+No auditoría independiente, matriz completa de hosting/PHP/DB o prueba de gran
+cartera. Faltan Akeeba Pro real, destino externo y restauración funcional completa
+actual, recepción de correo/webhook y observador en infraestructura externa del
+propietario. La preparación nativa probada no acredita compatibilidad con todos
+los proveedores. OSV para Joomla tiene cobertura limitada, sin feed completo de
+vulnerabilidades de terceros. No hay renderizador PDF en servidor ni ejecutor
+independiente para actualizar extensiones del propio Central; usa Joomla nativo.
+Las copias en cola son ejecuciones programadas, no series recurrentes diarias.
+No es una versión final ni una declaración de seguridad absoluta.

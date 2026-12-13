@@ -34,14 +34,14 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
         }
         $task = $app->getInput()->get->getString('task', '');
         // Central and connector may share the same Joomla.
-        if ($task === 'connection.claim') return;
+        if (in_array($task,['connection.claim','capability.claim','health'],true)) return;
         if(!in_array(strtolower((string)($_SERVER['HTTPS']??'')),['on','1'],true)){
             $this->respond($app,$task,403,['protocol_version'=>1,'error'=>'https_required']);return;
         }
         try{
             $budget=(new \Nicode\Plugin\System\NicodeWebMonitor\Transport\RequestBudget(
                 $this->database,'connector',$app->get('secret')))->consume(
-                    in_array($task,['backup','backup_tree','backup_database','backup_site','update_extension','update_core'],true)?'maintenance':'inventory',
+                    in_array($task,['backup','backup_tree','backup_database','backup_site','update_extension','update_core','capability.verify','control'],true)?'maintenance':'inventory',
                     (string)($_SERVER['REMOTE_ADDR']??''));
         }catch(\Throwable){
             $this->respond($app,$task,503,['protocol_version'=>1,'error'=>'security_unavailable']);return;
@@ -49,22 +49,52 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
         if(!$budget['ok']){
             $this->respond($app,$task,429,['protocol_version'=>1,'error'=>'rate_limited'],$budget['retry_after']);return;
         }
-        if ($task === 'update_core') {
+        if ($task === 'capability.verify') {
+            $status=401;$body=['ok'=>false,'error'=>'unauthorized'];
+            try{
+                $capability=(string)($_GET['capability']??'');$grantId=(string)($_GET['grant_id']??'');
+                if(($_SERVER['REQUEST_METHOD']??'')!=='GET'||count($_GET)!==5||($_GET['site_id']??'')!==$this->params->get('site_id')
+                    ||!preg_match('/^[a-f0-9]{64}$/D',$grantId))throw new \RuntimeException();
+                if(preg_match('/^Bearer ([a-f0-9]{64})$/D',(string)($_SERVER['HTTP_AUTHORIZATION']??''),$m)
+                    &&\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CapabilityPolicy::authenticate($capability,$m[1],$this->params->toArray())
+                    &&hash_equals((string)$this->params->get('grant_'.$capability,''),$grantId)){
+                    $status=200;$body=['ok'=>true,'site_id'=>$this->params->get('site_id'),'capability'=>$capability,'grant_id'=>$grantId];
+                }
+            }catch(\Throwable){}
+        } elseif ($task === 'control') {
+            $endpoint=new \Nicode\Plugin\System\NicodeWebMonitor\Transport\ControlEndpoint($this->params->toArray());
+            $raw=file_get_contents('php://input',false,null,0,8193);
+            [$status,$body]=$endpoint->handle($_SERVER,$_GET,$raw===false?'':$raw,function(string $action,array $input)use($app):array{
+                if($action==='core_cancel')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreDispatch($this->params->get('update_storage',''),new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\MaintenanceGate($this->params->get('maintenance_storage',''),JPATH_ROOT),JPATH_ROOT))->cancel($input['operation'],$input['expected_plan']);
+                if(in_array($action,['core_offers','core_prepare'],true)){
+                    $provider=new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreProvider($this->database,$this->params->toArray(),new \Nicode\Plugin\System\NicodeWebMonitor\Connection\SafeHttp());
+                    return $action==='core_offers'?['items'=>array_map(static fn($o)=>array_intersect_key($o,array_flip(['extension_id','from','to','hash_algorithm'])),$provider->offers())]:$provider->prepare($input['from'],$input['to'],(bool)$app->get('offline'));
+                }
+                if(in_array($action,['offers','prepare_update'],true)){
+                    $id=$input['extension_id'];if(!is_scalar($id)||!preg_match('/^[1-9][0-9]{0,9}$/D',(string)$id))throw new \InvalidArgumentException();
+                    $provider=new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\ProviderUpdates($this->database,new \Nicode\Plugin\System\NicodeWebMonitor\Connection\SafeHttp(),(new Version())->getShortVersion());
+                    if($action==='offers')return ['items'=>array_map(static fn($offer)=>array_intersect_key($offer,array_flip(['extension_id','name','type','element','from','to','source_id','hash_algorithm'])),$provider->offers((int)$id))];
+                    return $provider->prepare((int)$id,$input['from'],$input['to'],$this->params->toArray(),(bool)$app->get('offline'));
+                }
+                if(str_starts_with($action,'backup_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\BackupProvider($this->database,$this->params->toArray()))->handle($action,$input);
+                return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeActions($this->params->toArray()))->run($action,$input);
+            });
+        } elseif ($task === 'update_core') {
             $endpoint = new \Nicode\Plugin\System\NicodeWebMonitor\Transport\UpdateEndpoint(
                 (string)$this->params->get('site_id',''), (string)$this->params->get('core_token_hash',''),
                 [(string)$this->params->get('token_hash',''), (string)$this->params->get('backup_token_hash',''),
-                    (string)$this->params->get('update_token_hash','')], 'core_update');
+                    (string)$this->params->get('update_token_hash',''),(string)$this->params->get('action_token_hash','')], 'core_update');
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status,$body] = $endpoint->handle($_SERVER,$_GET,$body === false ? '' : $body,
-                fn (string $id, bool $execute) => (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreDispatch(
+                fn (string $id, bool $execute,bool $review=false,?string $expectedPlan=null) => (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreDispatch(
                     (string)$this->params->get('update_storage',''),
                     new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\MaintenanceGate(
-                        (string)$this->params->get('maintenance_storage',''), JPATH_ROOT), JPATH_ROOT))->handle($id,$execute,(bool)$app->get('offline')));
+                        (string)$this->params->get('maintenance_storage',''), JPATH_ROOT), JPATH_ROOT))->handle($id,$execute,(bool)$app->get('offline'),$expectedPlan));
         } elseif ($task === 'update_extension') {
             $storage = (string)$this->params->get('update_storage', '');
             $endpoint = new \Nicode\Plugin\System\NicodeWebMonitor\Transport\UpdateEndpoint(
                 (string)$this->params->get('site_id', ''), (string)$this->params->get('update_token_hash', ''),
-                [(string)$this->params->get('token_hash', ''), (string)$this->params->get('backup_token_hash', ''), (string)$this->params->get('core_token_hash','')]);
+                [(string)$this->params->get('token_hash', ''), (string)$this->params->get('backup_token_hash', ''), (string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash','')]);
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status, $body] = $endpoint->handle($_SERVER, $_GET, $body === false ? '' : $body,
                 function (string $id, bool $execute, bool $review, ?string $expectedReview) use ($app, $storage): array {
@@ -77,7 +107,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $storage = (string) $this->params->get('backup_storage', '');
             $endpoint = new BackupEndpoint((string) $this->params->get('site_id', ''),
                 (string) $this->params->get('backup_token_hash', ''),
-                [(string)$this->params->get('token_hash',''),(string)$this->params->get('update_token_hash',''),(string)$this->params->get('core_token_hash','')], $storage, JPATH_ROOT, $task === 'backup_tree', $task === 'backup_database', $task === 'backup_site');
+                [(string)$this->params->get('token_hash',''),(string)$this->params->get('update_token_hash',''),(string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash','')], $storage, JPATH_ROOT, $task === 'backup_tree', $task === 'backup_database', $task === 'backup_site');
             // Bound the read even when Content-Length is missing or false.
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status, $body] = $endpoint->handle($_SERVER, $_GET, $body === false ? '' : $body,
@@ -152,7 +182,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
         header('Referrer-Policy: no-referrer');
         if($retryAfter>0)header('Retry-After: '.$retryAfter);
         if ($status === 401) { header('WWW-Authenticate: Bearer realm="Nicode Web Monitor"'); }
-        if ($status === 405) { header('Allow: ' . (in_array($task, ['backup', 'backup_tree', 'backup_database', 'backup_site', 'update_extension','update_core'], true) ? 'GET, POST' : 'GET')); }
+        if ($status === 405) { header('Allow: ' . (in_array($task, ['backup', 'backup_tree', 'backup_database', 'backup_site', 'update_extension','update_core','control'], true) ? 'GET, POST' : 'GET')); }
         echo json_encode($body, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);
         $app->close();
     }

@@ -105,7 +105,6 @@ final class CoreUpdatePreflight
         return ['status' => $blocked ? 'blocked' : 'preflight_passed', 'blockers' => $blocked,
             'installed' => $installed, 'package' => $package, 'execution_authorized' => false,
             'remaining_requirements' => ['stop_all_other_writers', 'verify_recovery_on_separate_clone',
-                'check_extension_and_platform_compatibility', 'explicit_operation_confirmation',
-                'native_update_provider_not_implemented']];
+                'check_extension_and_platform_compatibility', 'explicit_operation_confirmation']];
     }
 }

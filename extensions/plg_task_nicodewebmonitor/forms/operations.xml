@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form><fields name="params"><fieldset name="task_params" label="Trabajos de Nicode Web Monitor"><field name="user_id" type="user" label="Administrador ejecutor" description="Requiere administrar Central. Cada trabajo vuelve a comprobar los permisos de quien lo confirmó." required="true" /></fieldset></fields></form>

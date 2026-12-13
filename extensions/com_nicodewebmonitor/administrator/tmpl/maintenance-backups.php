@@ -1,60 +1,14 @@
 <?php
-/** @license GPL-2.0-or-later */
 defined('_JEXEC') or die;
 use Joomla\CMS\HTML\HTMLHelper;
+if(($viewUpdateStage??'')==='native'){require __DIR__.'/maintenance-backups-native.php';return;}
+$profiles=$this->app->getUserState('com_nicodewebmonitor.backup_profiles',[]);
+if(!is_array($profiles)||($profiles['site']??0)!==(int)$selectedSite['id']||($profiles['at']??0)<time()-300)$profiles=[];
+$providerRows=$providerBackups->recent((int)$selectedSite['id']);
 ?>
-<?php if ($canBackup ?? false): ?>
-<section aria-label="Copias de seguridad">
-<h2>Copias de seguridad</h2>
-<p class="nwm-tool-summary">Captura experimental de archivos y base de datos. Una copia completa no acredita una restauración probada.</p>
-<?= $maintenanceHelp('Cómo funciona la captura','Captura archivos y base de datos con el proveedor de copias del Conector y una credencial independiente. Detén todos los procesos que escriban antes de avanzar; marcar la confirmación aquí no los detiene. Crea una única operación y avanza por pasos o con un lote confirmado. Ante un resultado incierto, consulta su estado antes de hacer nada más. Una copia completa no acredita una restauración probada.') ?>
-<?php foreach ($sites as $site): if($canDispatch): ?>
-<details><summary>Preparar copia de <?= $escape($site['label']) ?></summary>
-<?php if ($canDispatch && $user->authorise('core.admin', 'com_nicodewebmonitor')): ?><details class="nwm-maint-access" <?= !$maintenanceCredentialStored?'open':'' ?>><summary>Configurar acceso avanzado</summary><p>Usa la credencial de esta capacidad preparada en el Conector. Conectar inventario no concede este acceso.</p>
-<form method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>" autocomplete="off">
-<input type="hidden" name="task" value="backupEnroll"><input type="hidden" name="id" value="<?= (int)$site['id'] ?>">
-<label for="backup-secret-<?= (int)$site['id'] ?>">Credencial independiente de copias</label>
-<input class="form-control" id="backup-secret-<?= (int)$site['id'] ?>" name="backup_credential" type="password" required pattern="[a-f0-9]{64}" maxlength="64" autocomplete="new-password">
-<?= HTMLHelper::_('form.token') ?><button class="btn btn-outline-primary" type="submit">Guardar credencial de copias</button></form>
-</details><?php endif; ?>
-<?php if($canDispatch): ?><form method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>">
-<input type="hidden" name="task" value="backupBegin"><input type="hidden" name="id" value="<?= (int)$site['id'] ?>">
-<label><input type="checkbox" name="confirmed" value="1" required> Crear una operación nueva para <?= $escape($site['label']) ?> (todavía no captura datos remotos).</label>
-<?= HTMLHelper::_('form.token') ?><button class="btn btn-primary" type="submit">Crear operación de copia</button></form><?php endif; ?>
-</details>
-<?php endif; endforeach; ?>
-<h3>Últimas 100 operaciones</h3>
-<p>Este registro muestra el estado actual de cada operación. Despliega su historial para consultar las observaciones guardadas.</p>
-<?php if(!$sites): ?><p>No hay sitios registrados para preparar una copia.</p><?php endif; ?>
-<?php foreach ($backupOperations as $operationIndex=>$operation): ?>
-<article class="nwm-backup" style="overflow-wrap:anywhere" data-site="<?= (int)$operation['site'] ?>" data-operation="<?= $escape($operation['operation']) ?>" data-sequence="<?= (int)$operation['next_sequence'] ?>">
-<details class="nwm-maint-operation" <?= $operationIndex===0?'open':'' ?>><summary><span>Copia · <?= $escape($operationLabels[$operation['status']]??$operation['status']) ?></span><time><?= $escape(gmdate('Y-m-d H:i:s', (int)$operation['updated_at'])) ?> UTC</time></summary><div class="nwm-maint-operation-body">
-<h4><?= $escape($operation['operation']) ?></h4>
-<p>Sitio #<?= (int)$operation['site'] ?>; estado: <?= $escape($operation['status']) ?> (<?= $escape($operationLabels[$operation['status']]??'Consultar estado') ?>); siguiente paso: <?= (int)$operation['next_sequence'] ?>; actualizado <?= $escape(gmdate('Y-m-d H:i:s', (int)$operation['updated_at'])) ?> UTC.</p>
-<form method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>">
-<input type="hidden" name="task" value="backupStatus"><input type="hidden" name="operation" value="<?= $escape($operation['operation']) ?>">
-<?= HTMLHelper::_('form.token') ?><button class="btn btn-outline-primary" type="submit">Consultar estado de la copia</button></form>
-<?php if ($operation['status']==='uncertain'): ?><p class="nwm-action-warning" role="status">Resultado sin confirmar. Consulta el estado antes de avanzar o crear otra operación.</p><?php endif; ?>
-<?php if ($canDispatch && in_array($operation['status'], ['ready','progress'], true)): ?>
-<p class="nwm-action-warning">Detén todos los procesos que escriben antes de avanzar. Poner Joomla offline no detiene cron, colas ni otros administradores.</p>
-<form method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>">
-<input type="hidden" name="task" value="backupAdvance"><input type="hidden" name="operation" value="<?= $escape($operation['operation']) ?>">
-<label><input type="checkbox" name="confirmed" value="1" required> He detenido todos los procesos que escriben. Quiero avanzar un paso en esta operación.</label>
-<?= HTMLHelper::_('form.token') ?><button class="btn btn-primary" type="submit">Avanzar un paso</button></form>
-<form class="nwm-backup-runner" method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>" hidden>
-<input type="hidden" name="task" value="backupContinue"><input type="hidden" name="operation" value="<?= $escape($operation['operation']) ?>">
-<input type="hidden" name="expected_sequence" value="<?= (int)$operation['next_sequence'] ?>">
-<label><input type="checkbox" name="confirmed" value="1" required> Los procesos que escriben siguen detenidos. Autorizo hasta 100 pasos consecutivos en esta pestaña.</label>
-<?= HTMLHelper::_('form.token') ?><button class="btn btn-primary" type="submit">Ejecutar pasos de copia</button>
-<button class="btn btn-outline-secondary nwm-backup-pause" type="button" disabled>Pausar tras el paso actual</button>
-<p class="nwm-backup-progress" role="status" aria-live="polite">Preparada. Mantén esta pestaña abierta. Pausar permite terminar la petición actual; no deshace una captura.</p>
-</form>
-<?php endif; ?>
-<details><summary>Historial de mantenimiento (últimas 50 observaciones)</summary>
-<p>Observaciones guardadas para esta operación. Las fechas se muestran en UTC.</p>
-<ol><?php foreach ($operation['history'] ?? [] as $event): ?>
-<li><?= $escape(gmdate('Y-m-d H:i:s', (int)$event['recorded_at'])) ?> — <?= $escape($event['status']) ?>; usuario #<?= (int)$event['actor_id'] ?><?php if ($event['next_sequence'] !== null): ?>; siguiente paso <?= (int)$event['next_sequence'] ?><?php endif; ?></li>
-<?php endforeach; ?></ol></details>
-</div></details></article>
-<?php endforeach; ?></section>
-<?php endif; ?>
+<section class="nwm-panel nwm-detail-panel" aria-label="Copias de seguridad"><h2>Copias con proveedor</h2><p>El Conector debe preparar Akeeba Backup Professional y aprobar sus perfiles. El destino externo y la conservación se configuran allí. Una copia terminada no acredita una restauración probada.</p>
+<?= $maintenanceHelp('Cómo se confirma una copia','Cada paso se registra antes de contactar con el proveedor. Si se pierde su respuesta, consulta el estado de la misma operación; no inicies otra a ciegas. El proveedor administra el destino, el cifrado y la conservación elegidos localmente. Comprueba periódicamente la restauración en una instalación aislada.') ?>
+<?php if($canDispatch): ?><form method="post"><input type="hidden" name="task" value="providerProfiles"><input type="hidden" name="id" value="<?= (int)$selectedSite['id'] ?>"><?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Consultar perfiles permitidos</button></form>
+<?php if($profiles): ?><form method="post"><input type="hidden" name="task" value="providerBegin"><input type="hidden" name="id" value="<?= (int)$selectedSite['id'] ?>"><label for="provider-profile">Perfil de copia</label><select class="form-select" id="provider-profile" name="profile"><?php foreach($profiles['items'] as $profile): ?><option value="<?= (int)$profile['id'] ?>"><?= $escape($profile['label']) ?></option><?php endforeach; ?></select><label for="provider-mode">Ejecución</label><select class="form-select" id="provider-mode" name="mode"><option value="manual">Avanzar manualmente por pasos</option><option value="queue">Completar mediante la cola de trabajos</option></select><label for="provider-delay">Inicio en cola</label><select class="form-select" id="provider-delay" name="delay"><option value="0">Próxima ejecución</option><option value="60">Dentro de una hora</option><option value="1440">Dentro de 24 horas</option></select><p>La cola necesita la tarea «Nicode: trabajos e informes» y el cron del hosting. Revisa su estado en Trabajos.</p><p><label><input type="checkbox" name="confirmed" value="1" required> Confirmo realizar la copia con el perfil y la programación elegidos y su consumo de recursos y almacenamiento.</label></p><?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Iniciar copia</button></form><?php endif; ?><?php endif; ?>
+<?php if($providerRows): ?><div class="nwm-table-wrap" tabindex="0" role="region" aria-label="Tabla de resultados desplazable"><table class="table"><thead><tr><th>Fecha UTC</th><th>Perfil</th><th>Estado</th><th>Progreso</th><th>Acción</th></tr></thead><tbody><?php foreach($providerRows as $op): ?><tr><td><?= $escape($date($op['updated_at'])) ?></td><td>#<?= (int)$op['profile'] ?></td><td><?= $escape(['running'=>'En curso','complete'=>'Terminada por el proveedor','failed'=>'Fallida','uncertain'=>'Resultado incierto'][$op['status']]??'Sin confirmación') ?></td><td><?= (int)$op['progress'] ?> %</td><td><form method="post"><input type="hidden" name="task" value="providerStep"><input type="hidden" name="id" value="<?= (int)$selectedSite['id'] ?>"><input type="hidden" name="operation" value="<?= $escape($op['operation']) ?>"><input type="hidden" name="expected_step" value="<?= (int)$op['step'] ?>"><?= HTMLHelper::_('form.token') ?><?php if($op['status']==='running'): ?><label><input type="checkbox" name="confirmed" value="1" required> Continuar copia</label><button class="btn btn-primary" name="advance" value="1">Avanzar un paso</button><?php else: ?><button class="btn btn-secondary">Consultar estado</button><?php endif; ?></form></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
+<p><a href="<?= $escape($maintenanceUrl('backups').'&stage=native') ?>">Captura nativa experimental y sus diarios →</a></p></section>

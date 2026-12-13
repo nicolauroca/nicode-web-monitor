@@ -33,8 +33,7 @@ if((int)$db->setQuery('SELECT COUNT(*) FROM #__nwm_sites')->loadResult()!==0)thr
 $admin=new User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());
 $registry=new SiteRegistry($db,new CredentialVault($app->get('secret')),$admin);$id=0;
 try {
-    $registry->add('SMTP fixture','https://example.invalid','93.184.216.34','c3c6d3e1-f65b-4000-8000-'.bin2hex(random_bytes(6)),bin2hex(random_bytes(32)));
-    $id=(int)$db->insertid();
+    $id=$registry->add('SMTP fixture','https://example.invalid','93.184.216.34','c3c6d3e1-f65b-4000-8000-'.bin2hex(random_bytes(6)),bin2hex(random_bytes(32)));
     $notices=new Notifications($db,$admin,mailerFactory:$factory);
     $sent=$notices->run(true,'recipient@example.invalid');
     if($sent['accepted']!==1)throw new RuntimeException('Local TLS SMTP acceptance failed');

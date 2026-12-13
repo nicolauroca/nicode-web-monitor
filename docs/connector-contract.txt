@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.16 — protocolo de conexión
+Nicode Web Monitor 1.2.0-dev.1 — protocolo de conexión
 
 Seguridad de transporte
 HTTPS obligatorio según el entorno fiable de PHP. No se confía automáticamente
@@ -81,11 +81,28 @@ El plugin aplica presupuesto HTTP antes de colección/mantenimiento y puede devo
 El cliente limita cuerpo a 2 MiB, cabeceras a 32 KiB y tiempos; rechaza identidad,
 estructura, redirecciones o TLS incorrectos. No reintenta automáticamente.
 
-Mantenimiento
-Las rutas backup/backup_tree/backup_database/backup_site, update_extension y
-update_core requieren credenciales y permisos distintos. Vincular inventario no
-las habilita ni proporciona sus secretos. Consultar maintenance.txt.
-Extensiones añade lecturas autenticadas action=preparations y action=review, y
-exige review_hash en el POST de ejecución. El núcleo conserva su contrato separado.
-Proyecciones, límites y confirmación: update-planning.md. Ambos paquetes completos
-deben ser de esta misma versión de desarrollo.
+Mantenimiento y grants
+CapabilityPolicy fija updates/core/backups/actions y acciones/métodos permitidos.
+Conector genera credenciales, publica sus hashes localmente y envía a capability.claim
+un grant ligado a la prueba cifrada de vinculación. Central verifica mediante
+capability.verify en el destino matriculado; el modo local solo se invoca desde
+código instalado. El grant se cifra como pendiente y no activa acceso hasta aceptación
+administrativa con ACL de sitio/capacidad. La solicitud pendiente caduca en 24 horas.
+Repetir el mismo grant conserva su aceptación; otro grant sustituye el pendiente.
+
+control expone solo ofertas/preparación, copias, caché y opciones fijas. Cada acción
+comprueba TLS, método, UUID, secreto propio, campos exactos y confirmación de POST.
+No se aceptan rutas, URLs de descarga, grupos de caché libres ni claves de config
+arbitrarias. Los callbacks remotos no pueden ampliar política de lectura ni escoger
+transporte local. Los secretos de proveedor permanecen en el sitio supervisado.
+
+Las rutas de captura experimental, update_extension y update_core siguen separadas.
+Extensiones usa lecturas action=preparations/review y exige review_hash en la escritura.
+Joomla exige el fingerprint de CorePlan para encolar; HTTP no instala. El ejecutor
+local independiente verifica en un proceso nuevo. Cancelar exige el mismo plan y que
+no exista reserva de instalación. No se repiten ni se toman por un TTL diarios inciertos.
+
+public_monitoring y external_advisories añaden consentimiento booleano independiente,
+con denegación por defecto y vigencia corta. health es una ruta de Central con token
+separado de solo lectura y presupuesto propio; solo muestra estado del programador.
+No comparte inventarios, número de sitios, credenciales ni historial de clientes.

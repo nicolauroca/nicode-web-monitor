@@ -36,3 +36,11 @@
 @media(max-width:1000px){.nwm-central .nwm-maint-tools{grid-template-columns:1fr}.nwm-central .nwm-maint-tool{padding:20px}.nwm-central .nwm-maint-tool p{flex:0}.nwm-central .nwm-maintenance-body .nwm-backup,.nwm-central .nwm-maintenance-body .nwm-update{padding:16px}}
 
 .nwm-central .nwm-maint-access-state{font-size:12px;color:var(--nwm-muted);margin:0 0 18px;padding:12px 15px;background:var(--nwm-soft);border-radius:7px}.nwm-central .nwm-maint-operation>summary{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;cursor:pointer;min-height:34px;font-weight:600;font-size:13px}.nwm-central .nwm-maint-operation>summary time{font-size:11px;font-weight:400;color:var(--nwm-muted)}.nwm-central .nwm-maint-operation-body{border-top:1px solid var(--nwm-line);padding-top:18px;margin-top:12px}.nwm-central .nwm-tool-summary{font-size:13px;color:var(--nwm-muted)}
+
+/* Operational detail keeps tables inside their own keyboard-scrollable viewport. */
+.nwm-central .nwm-table-wrap{min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;margin-block:16px}
+.nwm-central .nwm-table-wrap:focus-visible{outline:2px solid var(--nwm-accent);outline-offset:3px}
+.nwm-central .nwm-pagination{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-block:20px}
+.nwm-central .nwm-site-tabs a[aria-current=location]{border-color:var(--nwm-accent);color:var(--nwm-accent)}
+.nwm-central .nwm-detail-panel code{overflow-wrap:anywhere;white-space:pre-wrap}
+.nwm-central .nwm-detail-panel :is(input,select){max-width:100%;min-width:0}

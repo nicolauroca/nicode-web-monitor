@@ -1,132 +1,58 @@
-Nicode Web Monitor 1.1.1-dev.16 — arquitectura
+Nicode Web Monitor 1.2.0-dev.1 — arquitectura vigente
 
-Producto e instalación
-Central: pkg_nicodemonitor contiene com_nicodewebmonitor + plg_task_nicodewebmonitor.
-Sitio: pkg_nicodeconnector contiene com_nicodeconnector + plg_system_nicodewebmonitor.
-Los paquetes no comparten piezas, por lo que pueden instalarse y retirarse de forma
-independiente. blockChildUninstall evita dejar instalaciones incompletas.
-Los nombres visibles son Nicode Web Monitor — Central y Nicode Web Monitor — Conector.
-La identidad interna com_nicodeconnector no depende del texto traducido del menú.
-El plugin de consola es una herramienta opcional para inventario local por CLI.
-El preflight de Central asegura la columna connection_type en tablas ya existentes,
-antes de los SQL de Joomla. No confía exclusivamente en el marcador de #__schemas:
-una reinstalación puede conservar una tabla antigua y marcar el esquema actual.
+Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
+pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor,
+propietario pkg_nicodeconnector. Su ejecutor CLI va dentro del componente Conector.
+Ninguna instalación depende de piezas propiedad del otro paquete. Pueden coexistir.
 
-Componentes
-com_nicodewebmonitor administra sitios, comprobaciones, alertas, correo y operaciones
-experimentales. Sus formularios mutan por POST con CSRF y permisos explícitos.
-Su aplicación frontend atiende exclusivamente connection.claim para vinculación.
-com_nicodeconnector proporciona la pantalla local Conectar/Estado/Desconectar.
-No depende del componente central. Puede instalarse en el mismo Joomla que él.
-El motor system sirve inventario y las rutas de mantenimiento antes de renderizar
-el frontend. Deja pasar connection.claim al componente central, incluso cuando
-ambas funciones comparten instalación.
+El inventario usa Collector + InventorySchema (fuente única en el plugin console),
+copiados por build.py con namespaces independientes. Central guarda solo el último
+inventario permitido y cien resultados de consulta. La conexión al propio Joomla
+usa LocalInventory y comprobación de identidad/credencial, sin DNS ni HTTP a sí mismo.
 
-Código compartido
-tools/connection contiene PublicAddress y JsonClient. El build los copia con
-namespaces propios a ambos componentes. El conector recibe una copia namespaced
-de CredentialVault; no necesita arrancar el central para cifrar un intento pendiente.
-El inventario tiene una única fuente, en el plugin CLI, copiada al motor system.
-InventorySchema se copia también a ambos componentes con namespace independiente;
-define catálogo, tipos y campos admitidos. Collector::forSite lee la política de
-com_nicodeconnector antes de invocar los lectores. Central no puede cambiarla.
-Las primitivas de mantenimiento tienen su fuente en tools y se empaquetan con
-namespace del plugin. No editar copias generadas en dist o en un Joomla instalado.
+La vinculación y los grants de capacidades son intercambios distintos. PairingService
+verifica el inventario antes del alta; CapabilityGrants verifica consentimiento local
+y mantiene credenciales pendientes hasta aceptación. CredentialVault liga cada secreto
+a identidad y finalidad. CapabilityPolicy fija ámbitos, métodos y acciones admitidas.
 
-Vinculación
-PairingService emite códigos secretos de 256 bits, guarda solo SHA-256 y permite
-un código activo por administrador, durante diez minutos. Valida los permisos del
-emisor también al consumirlo. Un bloqueo de fila serializa reclamaciones.
-Connection persiste identidad y token pendiente cifrado antes de abrir la red.
-Activa únicamente el hash de inventario del motor system. El central resuelve un
-destino público, fija esa IP, comprueba HTTPS, credencial e identidad, y guarda
-el sitio junto con su primer resultado. El código queda ligado a esa petición.
-Cuando Central y Conector pertenecen al mismo Joomla y la URL coincide, Connection
-invoca claimLocal directamente y LocalInventory verifica identidad, hash y motor
-habilitado antes de recoger datos en proceso. No utiliza DNS ni cURL. La tabla
-nwm_sites indica connection_type=local y address vacío; el modo remoto usa https.
-Las consultas manuales y periódicas respetan ese modo. La ruta HTTP solo ejecuta
-claim remoto: no acepta un selector de transporte en JSON. El recibo queda ligado
-también al modo local/https, para impedir su sustitución.
-Una respuesta perdida se recupera repitiendo la misma petición dentro del plazo,
-sin alta ni comprobación duplicada. Otra identidad/URL/credencial se rechaza.
-Al confirmar, el conector borra el secreto pendiente y conserva solo su hash.
-La revocación local vacía el hash; no depende de que el central esté disponible.
+SiteAccess utiliza assets hijos de Joomla. Registry, coordinadores, acciones, tareas,
+reportes y metadatos aplican permisos por sitio en servidor. TransactionalAsset mantiene
+las operaciones de árbol en transacciones InnoDB sin LOCK TABLES implícito.
+Fleet ordena/filtra antes de paginar. Portfolio añade cliente, etiquetas y servidor.
 
-Datos
-El central cifra credenciales con XChaCha20-Poly1305 y una clave derivada del secret
-de Joomla. El dato asociado liga cada secreto a sitio y, para mantenimiento, propósito.
-Conservar configuración y base de datos conjuntamente: perder/cambiar el secret
-impide descifrar credenciales guardadas. nwm_inventory conserva una única observación
-normalizada y limitada por sitio, con resumen pequeño para el listado. No mantiene
-un histórico de payloads; cada recepción sustituye completamente la anterior,
-incluidas las denegaciones. Se guardan además resúmenes de comprobaciones,
-como máximo 100 por sitio; la UI muestra 10.
-Las alertas se calculan sobre ese historial. Un dato desconocido no se convierte
-en saludable. La antigüedad de referencia para inventario es 24 horas.
-Tablas: nwm_sites, nwm_inventory, nwm_checks, nwm_pairing, nwm_notifications,
-nwm_backup_credentials, nwm_backup_operations, nwm_update_credentials,
-nwm_update_operations, nwm_core_update_credentials, nwm_core_update_operations,
-nwm_maintenance_events. Joomla aplica su prefijo real a todos los nombres.
+SafeHttp transporta proveedores, sondas y webhooks con TLS/pinning y límites. No hay
+URL de descarga o ruta libre enviada desde Central. ProviderUpdates/CoreProvider
+usan fuentes registradas en Joomla, revisan compatibilidad e integridad y preparan en
+almacenamiento privado. El permiso revisado determina la instalación de extensiones;
+CorePlan determina la cola Joomla. MaintenanceGate excluye mantenimiento conflictivo.
 
-Permisos
-core.manage permite acceder al central; core.create emite códigos y registra sitios;
-core.delete elimina registros. nwm.monitor ejecuta lotes automáticos.
-core.admin prepara la programación y configura credenciales de mantenimiento,
-permisos y correo. nwm.backup, nwm.update y nwm.coreupdate son independientes.
-El conector exige core.manage para entrar y core.admin para conectar, revocar o
-configurar qué categorías comparte. Esa política local persiste al desconectar.
-Una cuenta bloqueada no puede utilizarse para delegar comprobaciones.
+CoreDispatch encola y permite cancelación únicamente antes de la reserva de efectos.
+El ejecutor CLI instalado hace una operación y requiere otro proceso para reconciliar
+la sustitución del propio Joomla. El núcleo del Central admite este transporte local;
+la actualización de sus extensiones utiliza herramientas nativas de Joomla.
 
-Versiones y diagnóstico
-La conexión rechaza un componente y motor de versiones distintas con un mensaje
-que pide los paquetes completos. El modo local exige también la misma versión de
-Central. Los fallos de transporte devuelven códigos estables y mensajes específicos,
-sin mostrar cuerpos remotos, tokens ni excepciones internas. La UI muestra la
-versión de desarrollo y que no es definitiva.
+BackupAccount administra una cuenta API limitada de Akeeba 10.5+ bajo consentimiento
+root local. BackupProvider conserva diarios por paso, secuencia y efectos inciertos.
+El destino y conservación de Akeeba pertenecen al perfil local. La captura experimental
+nativa y las herramientas de recuperación aislada continúan separadas.
 
-Alcance
-Central separa el directorio y las fichas por URL. SiteRegistry::find obtiene
-solo el registro seleccionado y su historial; solo Inventario carga el payload
-guardado. Los coordinadores limitan el listado de operaciones dentro del sitio,
-sin cargar los de otros sitios. Los formularios mantienen autorización en servidor.
-central-ui.txt describe navegación, retornos y composición de vistas.
+NativeActions solo admite grupos de caché y cinco opciones operativas. SafeConfiguration
+muestra valores permitidos, exige revisión vigente y reemplaza atómicamente el archivo.
+No hay consola remota, acceso arbitrario al filesystem ni edición de secretos.
 
-Trece categorías de inventario con consentimiento por sitio, descritas en
-inventory-and-sharing.txt. Solo las cuatro esenciales están permitidas de entrada.
-Usuarios y contenido se agregan; no se comparten identidades o textos.
-El almacenamiento observado es del sistema de archivos, sin cuota del hosting. Estos resultados
-no equivalen a supervisar disponibilidad pública, detectar malware o comprobar
-que las copias sean recuperables. El mantenimiento sigue siendo experimental y
-separado de la instalación sencilla de inventario.
-Para sitios remotos se observa el PHP web. El inventario local conserva el contexto
-real del proceso: local_web desde administrador y local_cli desde tareas CLI;
-el PHP de consola puede diferir del servidor web.
+PublicMonitor registra observaciones públicas; Incidents deduplica transiciones;
+EventDelivery reserva envíos antes de SMTP/webhook. Advisories usa OSV con consentimiento
+y cobertura limitada. Audit registra actor y resultado sin payloads. Jobs revalida
+permisos y serializa por servidor. Reports/ReportSchedules exportan resúmenes fechados
+y protegen los CSV frente a fórmulas. CentralHealth/observer.py separan la vigilancia
+de Central de su propio servidor.
 
-Diagnóstico: SiteHealth es una evaluación pura sobre el resumen permitido.
-InventoryStore conserva campos acotados de configuración/disco/tareas, recuentos
-deduplicados y duración medida por Central. ReleaseReference interpreta hechos
-públicos; ReleaseCatalog guarda caché por fuente sin alterar opciones ajenas;
-ReferenceHttp limita las dos fuentes oficiales y mantiene TLS/pinning. No hay
-servicio externo de análisis de los inventarios. Consultar site-health.txt.
+El esquema de referencia es administrator/sql/install.mysql.utf8.sql. El preflight
+crea las tablas actuales y asegura connection_type si una tabla conservada carece
+de ella; no confiar solo en #__schemas ni ocultar la falta con un valor de SELECT.
+Esto no establece compatibilidad general con anteriores dev. Las tablas se conservan
+al desinstalar. Los diarios inciertos no se borran ni se toman por un TTL.
 
-Instalación de paquetes
-Cada propietario pkg_ incorpora script.php y scriptfile en su propio manifiesto.
-Preflight comprueba Joomla/Sodium/cURL y falla con un diagnóstico específico antes
-de ejecutar hijos. Los componentes conservan el guard para instalaciones internas
-individuales. No hay dependencia del Central para instalar el Conector ni helpers
-compartidos entre propietarios. La desinstalación puede ejecutarse sin los módulos.
-
-RequestBudget se incluye con namespace propio en Central y motor Conector. Cada
-uno establece su tabla de contadores al instalar/actualizar, sin tablas compartidas
-entre paquetes. Ventanas fijas y buckets acotados; no se guardan IPs ni secretos.
-security.md documenta cupos, revocación y límites de esta revisión interna.
-
-Planificación de extensiones
-UpdateCatalog proyecta ofertas del inventario fechado sin consultar proveedores.
-UpdateReview es fuente común en tools, empaquetada con namespace independiente en
-Central y motor Conector. Descubrimiento y revisión no instalan; el POST de ejecución
-lleva la huella exacta del permiso revisado. Central conserva el plan junto al estado
-incierto y compara los recibos posteriores. Sesión de interfaz: una única lista
-acotada de candidatos, ligada al sitio y con caducidad visible de cinco minutos.
-Contrato y límites: update-planning.md. Criterios de cierre: product-roadmap.md.
+VERSION es la versión de aplicación. Los pkg tienen feeds Joomla separados y hashes
+reproducibles; no hay estable publicada. La normativa Studio 1.0.0 es documental,
+independiente y portátil. Más contrato y decisiones en development-context.txt.

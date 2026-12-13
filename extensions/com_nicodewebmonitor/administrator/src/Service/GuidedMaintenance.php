@@ -1,0 +1,37 @@
+<?php
+declare(strict_types=1);
+namespace Nicode\Component\NicodeWebMonitor\Administrator\Service;
+use Joomla\CMS\User\User;
+use Joomla\Database\DatabaseInterface;
+final class GuidedMaintenance
+{
+    public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?ControlClient $client=null){}
+    public function call(int $site,string $capability,string $action,array $fields=[],bool $write=false,bool $confirmed=false):array{
+        $spec=CapabilityPolicy::get($capability);
+        [$expected,$verb]=CapabilityPolicy::ACTIONS[$action]??throw new \InvalidArgumentException('Invalid action');
+        if($capability!==$expected||$write!==($verb==='POST'))throw new \InvalidArgumentException('Invalid action capability or method');
+        SiteAccess::permit($this->user,$site,$spec['acl']);
+        if($this->user->guest||$this->user->block||!$this->user->authorise('core.manage','com_nicodewebmonitor')||!$this->user->authorise($spec['acl'],'com_nicodewebmonitor')||($write&&!$confirmed))throw new \RuntimeException('Access denied',403);
+        $row=$this->db->setQuery('SELECT * FROM #__nwm_sites WHERE id='.$site)->loadAssoc();
+        if(!$row)throw new \RuntimeException('Site missing');
+        $sealed=$this->db->setQuery('SELECT credential FROM #__nwm_'.$spec['table'].'_credentials WHERE site='.$site)->loadResult();
+        if(!$sealed)throw new \RuntimeException('capability_not_accepted');
+        $token=$this->vault->open($row['site_id'].$spec['suffix'],$sealed);
+        if($row['connection_type']==='local'){
+            $plugin=$this->db->setQuery("SELECT enabled,params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadAssoc();
+            $settings=json_decode($plugin['params']??'{}',true);
+            if(!$plugin||!(int)$plugin['enabled']||($settings['site_id']??'')!==$row['site_id']||!CapabilityPolicy::authenticate($capability,$token,$settings))throw new \RuntimeException('action_not_permitted');
+            if($capability==='core'){
+                if($action==='core_cancel')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreDispatch($settings['update_storage']??'',new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\MaintenanceGate($settings['maintenance_storage']??'',JPATH_ROOT),JPATH_ROOT))->cancel($fields['operation'],$fields['expected_plan']);
+                $provider=new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreProvider($this->db,$settings,new \Nicode\Plugin\System\NicodeWebMonitor\Connection\SafeHttp());
+                if($action==='core_offers')return ['items'=>array_map(static fn($o)=>array_intersect_key($o,array_flip(['extension_id','from','to','hash_algorithm'])),$provider->offers())];
+                if($action==='core_prepare'&&$write)return $provider->prepare($fields['from'],$fields['to'],(bool)\Joomla\CMS\Factory::getConfig()->get('offline'));
+                throw new \RuntimeException('action_not_permitted');
+            }
+            if($capability==='backups'&&in_array($action,['backup_profiles','backup_start','backup_step','backup_status'],true))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\BackupProvider($this->db,$settings))->handle($action,$fields);
+            if($capability!=='actions')throw new \RuntimeException('Use independent maintenance worker for the central site');
+            return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeActions($settings))->run($action,$fields);
+        }
+        return ($this->client??new ControlClient())->call($row,$token,$action,$fields,$write);
+    }
+}

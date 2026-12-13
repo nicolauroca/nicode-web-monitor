@@ -1,137 +1,56 @@
-# Seguridad: alcance y revisión vigente
+# Seguridad — modelo vigente
 
-Nicode Web Monitor **1.1.1-dev.16**, 13 de diciembre de 2026. Desarrollo previo
-a beta; esta revisión interna no es una auditoría independiente ni certifica
-ausencia de vulnerabilidades. La evidencia ejecutada está en [verification.txt](verification.txt).
+**1.2.0-dev.1, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
-## Modelo de confianza
+## Autoridad y separación
 
-Central guarda credenciales reutilizables para los sitios. Se cifran con una clave
-derivada del secret de Joomla y se ligan al sitio/propósito; el cifrado no protege
-contra un atacante que controle la aplicación Central o su configuración completa.
-Una intrusión en Central puede exponer los datos permitidos y aprovechar las
-capacidades de mantenimiento habilitadas y sus precondiciones locales.
+El administrador local conserva la autoridad sobre su Joomla. Solo un superusuario puede conceder mantenimiento o preparar cuentas/proveedores. Inventario, extensiones, Joomla, copias y acciones tienen credenciales Nicode separadas; aceptar una no concede las demás. El token API de Akeeba es distinto y permanece cifrado localmente.
 
-El Conector concede lectura por categorías y mantenimiento por capacidades
-independientes. Su inventario remoto se trata como entrada no confiable en Central.
-No hay aislamiento por cliente/equipo ni ACL por sitio: los permisos actuales son
-los de cada componente Joomla. No presentar Central como un servicio multicliente
-con separación de datos entre clientes.
+Las cuentas ordinarias de Central necesitan acceso al componente y pertenencia explícita al asset del sitio, además de la acción correspondiente. Se comprueba en servidor para directorio, consultas, historiales, acciones, tareas y exportaciones. Las denegaciones heredadas Joomla tienen prioridad. Los superusuarios conservan autoridad global; administrar el componente no se presenta como un rol aislado de cliente.
 
-La supervisión del mismo Joomla usa un camino local autenticado, no una excepción
-HTTP a la política de destinos públicos. Los dos paquetes y propietarios siguen
-siendo independientes.
+Actualizar extensiones o Joomla ejecuta código de sus paquetes: conceder esas capacidades equivale a delegar una autoridad elevada sobre el sitio. La conexión de inventario no la concede implícitamente.
 
-## Protecciones revisadas en el código
+## Conexión y transporte
 
-| Límite | Protección actual | Alcance |
-| --- | --- | --- |
-| Transporte | HTTPS, certificado/dominio comprobados, sin redirecciones ni proxies heredados | Requiere TLS y entorno PHP/proxy correctamente configurados |
-| Destino de red | URL canónica, validación de todos los resultados DNS y dirección pública fijada | SSRF/DNS rebinding; no permite intranet desde el formulario |
-| Vinculación | Código aleatorio de 256 bits, hash, diez minutos, permisos y recibo ligado a la petición | Quien obtiene el código vigente puede intentar usarlo; no compartirlo |
-| Autenticación | Credenciales por sitio/capacidad; hashes en Conector, cifrado autenticado en Central | No son contraseñas de usuario; deben poder revocarse |
-| Escrituras administrativas | POST, CSRF y ACL; confirmación en servidor para revocar o ejecutar mantenimiento | No confiar en ocultar botones o validar solo en JavaScript |
-| Inventario | Allowlist, límites, consentimiento local, escape al mostrarlo | No se ejecuta PHP/HTML recibido como inventario |
-| Mantenimiento | Credenciales distintas, preparación local, exclusión compartida y conciliación | Operaciones experimentales; una confirmación no acredita recuperación |
+- Código de vinculación de 256 bits y diez minutos; hash en DB, ligado a un administrador. Central verifica inventario antes del alta. La repetición exacta recupera su recibo.
+- Grants de mantenimiento verificados contra el Conector y pendientes hasta aceptación en Central. Secretos cifrados y ligados a identidad/finalidad. Pendientes de aceptación caducan a las 24 horas.
+- HTTPS con verificación de certificado y nombre, destinos públicos validados, pinning y límites de cuerpo/cabeceras/tiempo. No hay interruptor de TLS inseguro ni proxy implícito.
+- SafeHttp valida cada salto de redirección; POST no se redirige. Authorization y X-Joomla-Token se retiran al cambiar de origen. Vinculación e inventario conservan sus contratos de redirección estrictos.
+- Presupuestos HTTP persistentes por ámbito/origen y global, basados en REMOTE_ADDR, sin confiar en cabeceras proxy. Contadores acotados, 429/Retry-After y fallo cerrado. No son protección DDoS ni sustituyen el firewall del hosting.
+- Entradas remotas, inventarios, nombres y respuestas se validan y escapan. No se muestran cuerpos de error, cabeceras, rutas o secretos remotos.
 
-Se han revisado estos límites para decidir el endurecimiento de esta entrega.
-No se afirma que se haya auditado de extremo a extremo cada motor de actualización,
-proveedor, extensión de terceros o sistema de alojamiento.
+El propio Central usa inventario y grants en proceso con comprobación de identidad y credencial. Un payload HTTP no puede elegir el transporte local.
 
-## Cambios aplicados
+## Escrituras y recuperación
 
-### Separación completa de la credencial de copias
+POST, CSRF, permisos de componente/sitio y confirmación explícita. Los campos ocultos no son una medida de autorización por sí solos. Las tareas vuelven a comprobar los permisos actuales del autor y ejecutor.
 
-La revisión encontró una comprobación incompleta: copias rechazaba la credencial
-de inventario, pero no todas las de mantenimiento. El Conector ahora deshabilita
-copias si su hash coincide con inventario, extensiones o Joomla, antes de invocar
-el proveedor. Central también rechaza registrar para copias el secreto ya usado
-en extensiones. Se prueban las tres colisiones y el caso válido con proveedor
-sintético. No se atribuye una intrusión o explotación observada a este hallazgo.
+La preparación usa proveedores registrados para una identidad exacta y exige integridad y requisitos compatibles. No se aceptan rutas o URLs arbitrarias desde Central. Las licencias permanecen en el sitio. Un checksum acredita correspondencia con el proveedor consultado; no demuestra que su código sea inocuo.
 
-### Revocación completa desde el Conector
+La revisión de extensiones queda ligada al permiso exacto; el plan de Joomla, a su fingerprint. Cambiar permiso, baseline, caducidad u otras precondiciones impide instalar. MaintenanceGate y los diarios reservan antes de efectos. Una respuesta incierta nunca habilita reintento automático.
 
-Conector → Accesos incluye **Revocar todos los accesos**, con explicación breve,
-aviso visible y checkbox obligatorio. Requiere permisos core.manage y core.admin
-del Conector, POST y token CSRF. No admite invitados ni cuentas bloqueadas.
+Joomla se instala mediante un ejecutor local independiente y se verifica en otro proceso. Una cancelación solo procede antes de reservar instalación y se registra de forma duradera. No hay rollback automático. El snapshot de DB del adaptador de core no sustituye una copia recuperable completa.
 
-Se vacían juntos los hashes de inventario, copias, extensiones y Joomla y se elimina
-la credencial pendiente. Las dos escrituras se confirman en una transacción; un
-fallo revierte ambas. Se conserva la política de consulta y la configuración local.
-Puede utilizarse aunque el inventario ya esté desconectado y queden credenciales
-avanzadas. Para recuperar acceso se necesita vinculación nueva y renovar los
-secretos avanzados; no restaurar una credencial que se sospeche comprometida.
+SafeConfiguration solo permite caching, cachetime, gzip, debug y offline. Exige revisión vigente y reemplazo atómico. No hay shell, edición libre de archivos ni consulta/modificación de claves o DB. Las acciones operativas respetan la exclusión frente a otro mantenimiento.
 
-La desconexión ordinaria continúa retirando solo inventario. El callback de
-desinstalación del componente Conector ahora retira las cuatro credenciales, para
-no dejar mantenimiento remoto autorizado si el motor permanece instalado.
+La cuenta API de Akeeba requiere 10.5+ y permisos restringidos: iniciar/consultar, perfiles aprobados, sin descarga/configuración ni login interactivo. Se evita el Secret Word y las API antiguas de permiso global. Provisión y protocolo están probados con simulador; falta runtime comercial real.
 
-Revocar impide nuevas autenticaciones. No interrumpe una petición que ya superó
-la autenticación, no cancela la cola CLI y no deshace cambios. Los diarios,
-directorios y propietarios de mantenimiento se conservan para revisar efectos.
-Revocar el Conector de este Joomla no elimina los sitios que su Central supervise.
+## Revocación
 
-### Presupuesto de peticiones HTTP
+Revocar todos retira los cinco hashes Nicode y el estado de conexión/grants pendientes, bloquea la cuenta API creada por Nicode y conserva diarios/gates. Se mantiene la política de categorías y el canal de distribución. Desinstalar Conector bloquea también esa cuenta y retira credenciales; no reutilizar una credencial sospechosa.
 
-| Ruta / capacidad | Por bucket de origen y minuto | Global por instalación y minuto |
-| --- | ---: | ---: |
-| Vinculación pública en Central | 30 | 240 |
-| Inventario HTTP en Conector | 120 | 600 |
-| Mantenimiento HTTP en Conector, compartido entre herramientas | 600 | 1.200 |
+La desconexión ordinaria retira solo inventario y conserva las políticas locales y mantenimiento. Revocar impide nuevas autenticaciones; no cancela una petición ya autorizada, no deshace efectos y no borra una reserva incierta. El ejecutor de core vuelve a exigir autorización local vigente.
 
-Son ventanas fijas de sesenta segundos. Se usa exclusivamente REMOTE_ADDR del
-servidor, sin confiar en Forwarded/X-Forwarded-For. La dirección normalizada pasa
-por HMAC con el secret local a uno de 256 buckets. No se guardan IPs, tokens ni
-claves elegidas por el visitante. Las colisiones, NAT y proxies pueden compartir
-presupuesto. El bucket global tiene slot cero. Máximo 257 filas en Central y 514
-en Conector; el crecimiento no depende del número de visitantes. Las tablas
-pertenecen a sus extensiones y no se comparten entre propietarios.
+Los cambios de parámetros del Conector comparten un bloqueo. El formulario del plugin no lleva secretos/identidad ocultos que puedan restaurar credenciales con un formulario antiguo.
 
-El incremento es atómico en MySQL/MariaDB. Las peticiones concurrentes no pueden
-aumentar el cupo; ante carreras se puede admitir alguna menos. Un reloj anterior
-no reinicia un contador más nuevo. Un origen agotado deja de consumir el global.
-No se leen inventarios, crean altas o ejecutan acciones al rechazar por presupuesto.
-Un fallo del control devuelve 503 y no continúa con el trabajo protegido.
+## Privacidad, alertas y límites
 
-Al superar el cupo se devuelve 429 con Retry-After y JSON privado no cacheable.
-El cliente de vinculación explica que hay que esperar y repetir el mismo intento
-mientras siga vigente. El cliente de inventario muestra el límite como fallo de
-consulta, no como una observación reciente. No hay reintento automático de efectos.
-Un rechazo durante mantenimiento exige consultar estado antes de decidir continuar.
+Trece categorías con denegación previa al lector. Usuarios/contenidos solo agregados. Las nuevas recepciones sustituyen categorías revocadas; denegar no recupera lo ya recibido por otra instalación.
 
-Esto limita trabajo de la aplicación después de arrancar Joomla. No sustituye
-límites del servidor, WAF, protección de red ni defensa frente a DDoS. Un atacante
-distribuido puede agotar el cupo global y afectar consultas legítimas. La colección
-local interna no atraviesa el presupuesto HTTP; no es una ruta seleccionable por JSON.
+Sondas públicas y OSV necesitan permiso local específico reciente. Puede haber un intervalo de hasta quince minutos, más un minuto de tolerancia de reloj, antes de conocer una revocación si no se recibe otro inventario. OSV recibe únicamente versión e identidad exacta del paquete Joomla. Su cobertura limitada no demuestra ausencia de vulnerabilidades de terceros.
 
-## Revisión ligada al permiso preparado
+Webhooks usan HTTPS público, HMAC sobre timestamp y cuerpo y un identificador de evento estable. El receptor debe validar firma, antigüedad y repeticiones. No se siguen redirecciones. SMTP requiere TLS explícito; accepted indica aceptación del transporte. Una entrega incierta no se repite sola.
 
-Extensiones incorpora descubrimiento de metadatos y revisión completa de paquetes
-locales antes de confirmar. Ambas lecturas requieren la credencial independiente
-de actualizaciones y no instalan ni reservan el gate remoto. Central invalida
-una revisión anterior si falla una nueva; solo ejecuta con el hash que mostró el
-formulario, offline observado, gate disponible y permiso vigente. Conector vuelve
-a comprobar paquete, identidad, versión y hash del permiso antes de efectos.
-Se conserva el plan aprobado junto al marcador duradero de incertidumbre y la
-reconciliación rechaza otro plan. Una captura recuperable y escritores detenidos
-siguen siendo declaraciones locales, no pruebas que esta lectura pueda acreditar.
-Contrato, cotas y límites: [update-planning.md](update-planning.md).
+CSV protege prefijos de fórmulas y limita el contenido a resúmenes fechados autorizados. Audit guarda actor/sitio/acción/resultado, no payloads ni credenciales. La autoridad de DB puede modificar ese registro: no es inmutable ni una auditoría externa.
 
-## Validación que sigue pendiente antes de producción
-
-- Revisión independiente y pruebas adversarias sobre una matriz de PHP, motores
-  de base de datos, servidores, proxies y hostings representativos.
-- Revisión completa de preparación, fuentes de paquetes, licencias, ejecución,
-  recuperación y fallos de actualización de extensiones/core. No habilitar lotes
-  o cambios de configuración mediante un ejecutor genérico.
-- Auditoría de accesos, aviso de eventos de seguridad, caducidad y rotación guiada
-  de credenciales. No hay todavía un registro de seguridad inmutable externo.
-- Revisión de dependencias y avisos vigentes de Joomla/PHP/libsodium/cURL en cada
-  despliegue; esta entrega no contiene un escáner CVE ni acredita sus versiones.
-- Protección operativa de Central: MFA para administradores, mínimo privilegio,
-  actualizaciones, copias verificadas, logs sin secretos y respuesta a incidentes.
-  El componente no puede asegurar estos controles del alojamiento por sí solo.
-
-Referencia de revisión: [OWASP ASVS](https://asvs.owasp.org/) y
-[OWASP REST Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html).
-Son criterios de trabajo, no una afirmación de conformidad.
+Quedan ensayos adversarios y revisión independiente, matriz real de hosting, carga, recuperación y controles del propio servidor: actualizaciones, usuarios/MFA, TLS, correo, backups externos, cron y permisos privados. El observador de Central necesita otro servidor. Solo se usan instalaciones desechables para fixtures; nunca se versionan secretos, inventarios, dumps ni entornos.

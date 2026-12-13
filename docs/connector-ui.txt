@@ -1,80 +1,44 @@
-Nicode Web Monitor 1.1.1-dev.16 — interfaz del Conector
+Nicode Web Monitor 1.2.0-dev.1 — interfaz de Conector
 
-Organización vigente
-El toolbar nativo ofrece Conexión, Permisos de consulta, Accesos, Avanzado y
-Opciones, según estado y permisos. Cada enlace abre una página independiente.
-No son anclas ni paneles apilados debajo del formulario de conexión.
+Toolbar nativo de Joomla: Conexión, Permisos de consulta, Accesos, Avanzado,
+Monitorización pública y Opciones según estado/ACL. Barra corporativa compacta,
+ancho disponible completo, producto a izquierda y Studio a derecha. Recursos
+canónicos en tools/brand, copiados bajo propietario independiente.
 
-- Conexión (entrada): estado o formulario de dos campos, guía contextual y un
-  resumen breve de información compartida. Permite entrar en sus permisos o
-  gestionar el acceso; no incluye el editor de categorías ni formularios de revocación.
-- Permisos de consulta: las trece categorías y su guardado. Dos columnas amplias
-  en escritorio, una en móvil. Sin paneles de conexión, revocación o mantenimiento.
-- Accesos: desconexión ordinaria y revocación completa, con sus consecuencias,
-  checkbox, CSRF y permisos. Es accesible incluso sin inventario conectado cuando
-  quedan credenciales avanzadas. No mezcla formularios de permisos de consulta.
-- Avanzado: alcance experimental de copias/actualizaciones y enlace a su preparación
-  local si la cuenta puede gestionar plugins. No ejecuta operaciones.
-- Opciones: configuración nativa de Joomla, solo con core.admin.
+Conexión muestra estado o formulario de URL/código. No hay campos técnicos de UUID,
+IP, digest o parámetros de tareas. No atribuir una última comprobación a connected_at.
+El tipo local identifica supervisión del mismo Joomla, sin DNS ni HTTP a sí mismo.
+Permisos de consulta guarda las trece categorías como una decisión coherente, sin
+mezclar desconexión ni mantenimiento. Los perfiles necesitan Guardar.
+Accesos separa desconexión y revocación completa, con sus consecuencias, checkbox,
+POST/CSRF y comprobación en servidor. La ordinaria solo retira inventario; la completa
+retira cinco ámbitos y bloquea la cuenta API de copias creada por Nicode.
 
-Las páginas secundarias identifican Conexión / sección mediante migas y ofrecen
-Volver a la conexión. GET solo navega; Atrás/Adelante siguen el historial nativo.
-screen=connection/sharing/access/advanced son rutas internas, no parámetros que el
-usuario tenga que conocer. Una dirección desconocida muestra Sección no disponible.
+Avanzado lista las cuatro capacidades de mantenimiento: permitir/renovar/reenviar
+y revocar. Concederlas exige superusuario local. El intercambio genera/verifica
+credenciales sin copiarlas; Central aún debe aceptarlas. ZIP es necesario para
+preparar actualizaciones, sin convertirlo en requisito del inventario.
+La ventana, opciones permitidas, proveedor de copias y canal de distribución tienen
+pantallas independientes y enlaces de vuelta. No acumular todos los flujos en
+accordion de una misma página ni recuperar los campos técnicos del plugin.
 
-Identidad y presentación
-Raíz al 100 % del ancho útil y franja compartida de 56 px al ras del inicio.
-A la izquierda, icono propio de Web Monitor, nombre y Conector; al extremo derecho,
-isotipo original y etiqueta Nicode Studio. En móvil se conserva el símbolo con
-nombre accesible. Un único h1 de producto, sin duplicarlo en la cabecera global.
-Documentación y acceso autorizado al otro componente en la franja, con menú nativo
-compacto en móvil. Sora, SVG y recursos locales, temas claro/oscuro y CSS acotado.
-Fuentes canónicas en tools/brand; normas en brand/administrator-shell.md y
-brand/administrator-ux.md. Cada paquete instala su propia copia independiente.
+La ventana local identifica almacenamiento privado, duración y offline; el operador
+confirma privacidad de carpeta, recuperación y otros escritores detenidos. Offline
+no detiene cron/administradores. Muestra el comando del ejecutor instalado; el
+hosting configura el cron. Cerrar ventana impide nuevas preparaciones, no revierte
+operaciones ya iniciadas ni vuelve a publicar automáticamente el sitio.
 
-Estados de conexión
-- Sin vinculación: dirección del central y código temporal, con guía de tres pasos.
-  Usar este Joomla rellena la URL local cuando Central está instalado y autorizado;
-  no conecta automáticamente. No se piden UUID, hash, credencial o IP.
-- Pendiente: repetir exactamente la dirección y el código anteriores. Cancelar
-  desde Accesos antes de generar otro. La recuperación mantiene el POST original.
-- Conectado: dominio/URL del central, transporte y fecha de vinculación verificada
-  en UTC. Esta fecha no acredita la última comprobación ni disponibilidad en vivo.
-- Acceso desactivado: estado de atención, sin verde de conexión activa; orientación
-  para revocar desde Accesos y conectar de nuevo.
-- Sin core.admin: estado y permisos legibles, sin formularios de modificación.
-  Accesos/Avanzado/Opciones no se ofrecen y los servicios siguen autorizando cada POST.
+Acciones permitidas controla cachés, consulta de opciones, caché/compresión, debug
+y offline de manera independiente. El sitio conserva la decisión en cada petición.
+Proveedor de copias aprueba perfiles Akeeba y prepara una cuenta API limitada con
+confirmación root. El token nunca se muestra ni viaja a Central. La ausencia del
+proveedor compatible produce un siguiente paso concreto, sin simular disponibilidad.
 
-Permisos y borradores
-Solo core.admin puede cambiar la política de consulta. Esencial/Todo/Nada modifican
-la selección local; requieren Guardar y existe alternativa sin JavaScript. Denegar
-no borra datos ya recibidos por Central. Nuevas categorías requieren consentimiento.
-Guardar usa POST con CSRF y retorno 303 a screen=sharing; no vuelve a una pantalla
-general ni oculta el resultado debajo de otros paneles.
+Monitorización pública decide por separado sonda y avisos OSV. Explica qué se comparte
+y cuándo la siguiente observación comunica el cambio. El consentimiento no amplía
+categorías de inventario. El canal se decide por paquete y no cambia la estabilidad
+global de otras extensiones.
 
-admin-navigation.js protege el formulario marcado data-nicode-dirty. Con cambios,
-salir mediante enlaces pide confirmar el descarte o permite quedarse. Recargar/cerrar
-utiliza el aviso del navegador. Se comparan campos editables solo en memoria; no se
-guardan borradores, contraseñas, tokens ni credenciales. Guardar no dispara un segundo
-aviso. Sin JS funcionan las rutas y el guardado; hay que guardar antes de salir.
-
-Accesos y mantenimiento
-Dentro de Accesos, Gestionar conexión abre de entrada ante un intento pendiente o
-acceso desactivado. Desconectar retira solo inventario; eliminar el registro del
-central es independiente. Revocar todos los accesos retira cuatro ámbitos, conserva
-política/diarios/bloqueos y avisa de peticiones iniciadas o en cola. Confirmación y
-CSRF siguen siendo obligatorios. Avanzado remite a preparación local separada.
-
-Accesibilidad y mejora progresiva
-Etiquetas visibles, ayuda asociada, errores junto al campo, foco de teclado y estados
-escritos además del color. Las URLs largas se ajustan; Mostrar/Ocultar vuelve a ocultar
-el código al regresar. No se conserva el código en almacenamiento del navegador.
-JavaScript mejora selección, validación, protección de borradores y dobles envíos.
-No sustituye los POST nativos ni las validaciones del servidor, ni hace llamadas AJAX.
-
-Verificación
-onboarding_http.py --design-states incluye browser_connector_navigation.py: pantallas
-aisladas, migas, Volver, Atrás, descarte cancelado/aceptado, rutas desconocidas, móvil
-y temas. --inventory-sharing comprueba el guardado y su cumplimiento local/remoto;
---without-js prueba los formularios sin JavaScript. Solo instalaciones desechables.
-verification.txt registra lo ejecutado realmente; capturas y datos quedan en .local.
+No introducir enlaces comerciales, logos Studio como icono de producto, dependencia
+de JavaScript para guardar, ni títulos que indiquen éxito sin confirmación. Respetar
+los guiones de accesibilidad y detalle progresivo de docs/brand/administrator-ux.md.

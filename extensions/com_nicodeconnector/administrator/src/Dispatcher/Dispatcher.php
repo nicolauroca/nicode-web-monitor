@@ -16,10 +16,41 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if (!$this->app->isClient('administrator')) throw new \RuntimeException('Access denied',403);
         $this->checkAccess(); $user=$this->app->getIdentity();
         $connection=new Connection(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')));
+        $maintenance=new \Nicode\Component\NicodeConnector\Administrator\Service\MaintenancePermissions(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')));
+        $localMaintenance=new \Nicode\Component\NicodeConnector\Administrator\Service\LocalMaintenance(Factory::getContainer()->get(DatabaseInterface::class),$this->app->get('secret'));
+        $backupAccount=new \Nicode\Component\NicodeConnector\Administrator\Service\BackupAccount(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')));
+        $distribution=new \Nicode\Component\NicodeConnector\Administrator\Service\ReleaseChannel(Factory::getContainer()->get(DatabaseInterface::class),'nicodeconnector');
         $task=$this->input->getCmd('task','display');
         if ($task!=='display') {
             if ($this->input->getMethod()!=='POST' || !Session::checkToken('post') || !$user->authorise('core.admin','com_nicodeconnector') || $user->guest || $user->block) throw new \RuntimeException('Access denied',403);
             try {
+                if($task==='changeReleaseChannel'){$distribution->save($user,$this->input->post->getCmd('channel'),$this->input->post->getString('confirmed')==='1');$this->app->enqueueMessage('Canal del paquete Conector guardado.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=distribution',303);return;}
+                if($task==='setupBackupProvider'){
+                    $backupAccount->setup($user,$this->input->post->get('profiles',[],'array'),$this->input->post->getString('confirmed')==='1');
+                    $this->app->enqueueMessage('Cuenta API de copias preparada. La credencial permanece cifrada en este Joomla.');
+                    $this->app->redirect('index.php?option=com_nicodeconnector&screen=backup',303);return;
+                }
+                if($task==='saveActionPolicy'){
+                    $localMaintenance->policy($user,$this->input->post->get('allowed',[],'array'));
+                    $this->app->enqueueMessage('Permisos de acciones guardados. Se aplican a cada petición.');
+                    $this->app->redirect('index.php?option=com_nicodeconnector&screen=actions',303);return;
+                }
+                if($task==='savePublicMonitoring'){
+                    $connection->savePublicMonitoring($user,$this->input->post->getString('allowed')==='1',$this->input->post->getString('advisories')==='1');
+                    $this->app->enqueueMessage('Permiso de monitorización pública guardado. Se aplica al renovar el inventario de Central.');
+                    $this->app->redirect('index.php?option=com_nicodeconnector&screen=public',303);return;
+                }
+                if(in_array($task,['prepareWindow','closeWindow'],true)){
+                    if($task==='closeWindow')$localMaintenance->close($user);
+                    else $localMaintenance->prepare($user,$this->input->post->getString('private_path'),$this->input->post->getString('private_confirmed')==='1',$this->input->post->getString('writers_stopped')==='1',$this->input->post->getString('recovery_verified')==='1',$this->input->post->getString('set_offline')==='1');
+                    $this->app->enqueueMessage($task==='closeWindow'?'Ventana cerrada para nuevas preparaciones. Revisa las operaciones pendientes antes de reactivar procesos.':'Ventana local preparada durante quince minutos. Puedes preparar una actualización desde Central.');
+                    $this->app->redirect('index.php?option=com_nicodeconnector&screen=window',303);return;
+                }
+                if($task==='maintenancePermission'){
+                    $maintenance->change($user,$this->input->post->getCmd('capability'),$this->input->post->getString('allow')==='1',$this->input->post->getString('confirmed')==='1');
+                    $this->app->enqueueMessage($this->input->post->getString('allow')==='1'?'Autorización enviada a Central. Su administrador debe aceptarla antes de utilizarla.':'Acceso retirado en este sitio. Las operaciones iniciadas conservan su estado para revisión.');
+                    $this->app->redirect('index.php?option=com_nicodeconnector&screen=advanced',303);return;
+                }
                 if ($task==='revokeAll') {
                     $connection->revokeAll($user,$this->input->post->getString('confirmed')==='1');
                     $this->app->enqueueMessage('Todos los accesos remotos revocados. Las operaciones ya iniciadas o en cola requieren revisión local; sus diarios y bloqueos se conservan.');
@@ -35,6 +66,14 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     $connection->disconnect(); $this->app->enqueueMessage('Acceso de inventario revocado. Puedes eliminar el registro del panel central.');
                 } else { throw new \RuntimeException('Invalid request'); }
             } catch (\Throwable $e) {
+                if(in_array($task,['prepareWindow','closeWindow'],true)){
+                    $this->app->enqueueMessage('No se ha confirmado la preparación. Comprueba los permisos, la carpeta privada y el modo offline. Revisa el estado antes de continuar.','error');
+                    $this->app->redirect('index.php?option=com_nicodeconnector&screen=window',303);return;
+                }
+                if($task==='maintenancePermission'){
+                    $this->app->enqueueMessage($e->getMessage()==='reconnect_required'?'Vuelve a vincular ambos paquetes actuales para habilitar el intercambio seguro de permisos.':'No se ha confirmado el cambio. Revisa el permiso local; puedes reenviar la autorización pendiente sin generar otra credencial.','error');
+                    $this->app->redirect('index.php?option=com_nicodeconnector&screen=advanced',303);return;
+                }
                 if($task==='saveSharing'){
                     $this->app->enqueueMessage('No se ha podido confirmar el guardado. Revisa los permisos que aparecen en esta página antes de volver a guardar.','error');
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=sharing',303);return;
@@ -69,6 +108,11 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
             $this->app->redirect('index.php?option=com_nicodeconnector'); return;
         }
         $state=$connection->state();
+        $maintenancePermissions=$maintenance->state();
+        $publicMonitoringAllowed=$connection->publicMonitoring();
+        $externalAdvisoriesAllowed=$connection->externalAdvisories();
+        $localMaintenanceState=$localMaintenance->state();
+        $backupProviderState=$backupAccount->state();
         $sharing=$connection->sharing();
         $sharingCategories=\Nicode\Component\NicodeConnector\Administrator\Service\InventorySchema::categories();
         $this->app->setHeader('Cache-Control','no-store, private',true);

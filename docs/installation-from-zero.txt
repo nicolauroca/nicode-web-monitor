@@ -1,7 +1,8 @@
-Nicode Web Monitor 1.1.1-dev.16 — instalación y conexión
+Nicode Web Monitor 1.2.0-dev.1 — instalación y conexión
 
 Requisitos
-Joomla 6, PHP y base de datos compatibles con esa instalación. PHP necesita cURL,
+Joomla 6, PHP 8.3+ y MySQL/MariaDB compatibles con esa instalación.
+PostgreSQL no está soportado por estos paquetes. Preparar actualizaciones requiere ZIP. PHP necesita cURL,
 Sodium y las extensiones nativas de Joomla. Ambos sitios deben servir HTTPS con
 certificados válidos y ser accesibles mediante nombres de dominio públicos.
 El servidor debe transmitir Authorization a PHP y establecer HTTPS de forma fiable.
@@ -14,11 +15,11 @@ Python 3 se utiliza solo al reconstruir los paquetes desde el repositorio.
 1. Obtener los instaladores
 Desde la raíz del repositorio: python tools/build.py
 Los dos archivos para usuarios son:
- - dist/pkg_nicodemonitor-1.1.1-dev.16.zip: panel central y plugin de tareas.
- - dist/pkg_nicodeconnector-1.1.1-dev.16.zip: componente de conexión y motor system.
+ - dist/pkg_nicodemonitor-1.2.0-dev.1.zip: panel central y plugin de tareas.
+ - dist/pkg_nicodeconnector-1.2.0-dev.1.zip: componente de conexión y motor system.
 El build también genera ZIP individuales para pruebas y un plugin CLI opcional;
 no instalarlos en el recorrido normal. Descargar los dos pkg_ de la prerelease
-1.1.1-dev.16, no «Source code» ni los ZIP de una release anterior.
+1.2.0-dev.1, no «Source code» ni los ZIP de una release anterior.
 
 Comprobación de requisitos
 El paquete comprueba Joomla 6+, Sodium y cURL en el PHP que ejecuta esta web
@@ -101,7 +102,7 @@ Reinstalar un paquete actual no es una limpieza de las tablas conservadas. Antes
 de reutilizar un laboratorio viejo, decidir explícitamente qué datos conservar.
 
 Si Central muestra 1054 Unknown column connection_type
-Instalar los dos ZIP completos de 1.1.1-dev.16 encima de los existentes, sin
+Instalar los dos ZIP completos de 1.2.0-dev.1 encima de los existentes, sin
 desinstalar, borrar tablas ni ejecutar SQL manualmente. El instalador Central
 comprueba las columnas reales y añade connection_type si falta, conservando sitios,
 credenciales e historial, incluso si Joomla ya marcaba el esquema como actualizado.
@@ -122,3 +123,9 @@ compartidas. El catálogo oficial tiene fecha y se refresca con la tarea; Actual
 referencias fuerza su consulta con permisos de monitorización. Los campos denegados
 se habilitan únicamente desde Información que compartes del Conector si el
 propietario lo decide. site-health.txt define los criterios y sus límites.
+
+Funciones ampliadas
+La vinculación continúa siendo solo inventario. Para mantenimiento utiliza los grants
+Conector → Avanzado y Central → sitio → Conexión. Proveedores, sonda, equipos, trabajos,
+informes y canales se describen en operational-guide.md. No configurar hashes del plugin.
+Las nuevas capacidades son de desarrollo y verification.txt distingue qué se ha probado.

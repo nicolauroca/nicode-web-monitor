@@ -56,7 +56,7 @@ final class UpdateClient
         if (!$execute) { $url .= '&' . http_build_query($request, '', '&', PHP_QUERY_RFC3986); }
         else {
             $request += ['confirmed'=>true];
-            if ($this->scope === 'extension_update') { $request['review_hash'] = $reviewHash; }
+            $request['review_hash'] = $reviewHash;
         }
         $body = '';
         $headersSize = 0;
@@ -168,7 +168,7 @@ final class UpdateClient
 
     private function receipt(mixed $data, string $siteId, string $operation, bool $execute, int $http, bool $review = false): ?array
     {
-        if ($review && !$execute && $this->scope === 'extension_update' && is_array($data)
+        if ($review && !$execute && is_array($data)
             && ($data['site_id'] ?? null) === $siteId && ($data['operation'] ?? null) === $operation
             && ($data['scope'] ?? null) === $this->scope && ($data['status'] ?? null) === 'prepared' && $http === 200) {
             try {
@@ -177,8 +177,8 @@ final class UpdateClient
         }
         if (!is_array($data) || ($data['site_id'] ?? null) !== $siteId
             || ($data['operation'] ?? null) !== $operation || ($data['scope'] ?? null) !== $this->scope
-            || !in_array($data['status'] ?? null, $this->scope === 'core_update' ? ['queued','verified','uncertain'] : ['updated','uncertain'], true)
-            || $http !== (in_array($data['status'], ['updated','verified'], true) ? 200 : 202)) { return null; }
+            || !in_array($data['status'] ?? null, $this->scope === 'core_update' ? ['queued','verified','uncertain','cancelled'] : ['updated','uncertain'], true)
+            || $http !== (in_array($data['status'], ['updated','verified','cancelled'], true) ? 200 : 202)) { return null; }
         $plan = $data['plan'] ?? null;
         if (!is_array($plan) || !is_int($plan['extension_id'] ?? null) || $plan['extension_id'] < 1
             || !is_string($plan['from'] ?? null) || !is_string($plan['to'] ?? null)

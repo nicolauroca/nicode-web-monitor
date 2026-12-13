@@ -1,144 +1,67 @@
-Nicode Web Monitor 1.1.1-dev.16 — mantenimiento experimental
+Nicode Web Monitor 1.2.0-dev.1 — mantenimiento
 
-Alcance y acceso
-La conexión sencilla habilita inventario. Copias, actualizaciones de extensiones
-y core siguen siendo operaciones experimentales y deliberadas. El panel las agrupa
-en la ficha de cada sitio: Sitios > Entrar > Mantenimiento > herramienta. La entrada
-permite elegir Copias, Extensiones o Joomla; no mezcla sus formularios. El acceso general
-Mantenimiento permite elegir el sitio. Solo se muestran sus formularios y sus
-últimas 100 operaciones de cada capacidad; el filtro por sitio se aplica antes
-del límite. Tras una acción se vuelve al sitio y herramienta de la operación real. Los avisos
-esenciales quedan junto a la confirmación y la ayuda extensa está bajo (i).
-Extensiones separa catálogo, oferta, preparaciones, autorización y operación en
-páginas propias. Se descubre la preparación sin introducir su referencia técnica
-y se revisa antes de confirmar el permiso exacto; ver update-planning.md.
-Copias/core conservan el acceso avanzado y las operaciones plegables con la primera
-abierta. No son mantenimiento desatendido.
-La nueva conexión local del propio central solo proporciona inventario. No configura
-un transporte de mantenimiento remoto para ese registro; usar las herramientas
-locales correspondientes y sus precondiciones para ensayos de mantenimiento.
-La UI no presenta creación/ejecución remotas para ese registro local; conserva
-consulta e historial de operaciones existentes y ofrece enlaces nativos si hay permisos.
-En Nicode Web Monitor — Conector, el apartado avanzado lleva al plugin system para preparar
-estas capacidades. Este formulario técnico no forma parte de conectar inventario.
+Desarrollo previo a beta. Recorrido de usuario en operational-guide.md. Esta guía
+fija las precondiciones y la organización interna; no es una instrucción para
+rellenar parámetros del plugin ni copiar credenciales manualmente.
 
-Credenciales y almacenamiento
-Cada función tiene un token aleatorio independiente de 32 bytes, codificado en
-64 hex minúsculos. En el plugin se guarda únicamente SHA-256 de ese texto:
-backup_token_hash, update_token_hash o core_token_hash. No usar la credencial de
-inventario ni repetir secretos entre capacidades. Guardar el original de forma
-privada e introducirlo solo en el campo password correspondiente del panel central.
-El central lo cifra, ligado al sitio y propósito. Vaciar un hash revoca ejecución
-y consultas de estado de esa capacidad. Desconectar inventario no modifica estos
-hashes de mantenimiento. Revocar todos los accesos, en Conector → Accesos, retira los cuatro
-hashes en una transacción. No cancela peticiones iniciadas ni cola CLI: conservar
-diarios/bloqueos y revisar efectos. La desinstalación del componente también retira
-los cuatro. Detalles, límites HTTP y alcance de la revisión en security.md.
+Permisos y almacenamiento
+Conector autoriza updates/core/backups/actions y envía grants verificados a Central.
+Central necesita aceptarlos; cada acción mantiene su ACL por sitio y confirmación.
+Los secretos son independientes del inventario y están cifrados en Central.
+LocalMaintenance crea directorios privados fuera de todos los webroots mediante
+confirmación local. PHP necesita acceso exclusivo y suficiente disco. La recomendación
+del sistema temporal debe revisarse en hostings con limpieza automática.
+La ventana dura quince minutos. El administrador declara escritores detenidos y
+recuperación comprobada. Activar offline no demuestra quiescencia externa.
 
-Directorios absolutos, privados, fuera de TODAS las raíces web y restringidos al
-usuario de servicio: backup_storage para capturas, update_storage para paquetes
-y recibos, maintenance_storage para la exclusión compartida HTTP/CLI. Debe existir
-un maintenance_storage por instalación, usado por todos los proveedores. No cambiar
-ni borrar ese directorio mientras quede una operación sin resolver.
-No es seguro elegir automáticamente un directorio fuera del webroot de Joomla sin
-conocer las demás raíces públicas y restricciones del hosting.
+Extensiones
+ProviderUpdates consulta fuentes registradas para identidad exacta, incluidas
+colecciones acotadas. Se comprueban estabilidad, Joomla/PHP/DB y checksum. Licencias
+quedan en el sitio. Dependencias desconocidas o ausencia de integridad bloquean.
+PreparedPackage valida archivo, identidad/cliente, versión, baseline y padre/hijos.
+La revisión devuelta lleva fingerprint del permiso exacto. UpdateCoordinator
+persiste incertidumbre antes de instalación y compara el plan al reconciliar.
+PreparationQuota limita paquetes preparados a 512 MiB y deja margen de disco.
+Solo caducados sin diario/cola pueden limpiarse; nunca reservas inciertas.
 
-Precondiciones comunes
-Verificar un punto de recuperación de archivos y base de datos. Poner Joomla offline
-y detener TODOS los escritores: administradores, cron, colas, procesos externos y
-SQL. Offline no detiene esos escritores. Mantener la ventana durante la operación.
-Los permisos y confirmaciones del panel no prueban estas precondiciones externas.
-El gate compartido excluye operaciones y retiene un propietario duradero ante
-capturas parciales, cola core o efectos inciertos. No se apropia del bloqueo por
-timeout ni se libera borrando archivos. Investigar efectos y recuperación local.
+Joomla
+CoreProvider prepara su paquete desde proveedores registrados. CorePlan liga el
+plan a la confirmación. CoreDispatch encola bajo el gate común. El ejecutor instalado:
+php JOOMLA_ROOT/administrator/components/com_nicodeconnector/cli/maintenance.php
+procesa una operación por proceso. Otra ejecución verifica runtime/manifiesto/DB y
+esquema. Debe configurarse como cron del hosting con el PHP de esa web.
+Una cancelación confirmada solo retira una cola sin reserva de instalación. El recibo
+cancelled se escribe antes de liberar la reserva y permite reconciliar una caída.
+NativeCoreUpdate conserva un snapshot de DB. No realiza por sí solo una copia completa
+de archivos; exige una recuperación completa verificada previamente por el operador.
+No hay rollback automático. Nunca reinstalar a ciegas después de uncertain.
 
-Copias conjuntas
-Permisos: core.manage + nwm.backup; configurar el secreto requiere core.admin.
-El panel crea un ID de operación sin abrir la red. En backup_storage preparar los
-subdirectorios privados site-operations, sites, site-trees, site-databases y
-site-verify; los proveedores independientes también usan operations/snapshots,
-trees y databases cuando se utilizan sus rutas respectivas.
-Crear localmente backup_storage/armed.json con operation: ID exacto,
-writers_stopped:true y expires_at: timestamp entero no más de 900 segundos futuro.
-Usar sesiones filesystem y desactivar session_metadata; mantener sesiones, logs
-y temporales fuera del árbol capturado. El conector rechaza sesiones que escriben
-en base de datos para capturas de base de datos o conjuntas.
-Tras preparar esas condiciones, avanzar desde el panel. Cada petición da un paso
-y usa la secuencia observada. El lote del navegador requiere confirmación, mantiene
-la pestaña abierta, permite pausa/reanudación y avanza como máximo 100 pasos.
-No crea trabajo en segundo plano ni renueva el permiso local de mantenimiento.
-Fases: files → database → verify → complete. La verificación final compara el
-manifiesto de archivos tras capturar la base de datos. No es una copia transaccional
-de un sitio vivo. El resultado declara restoration_verified:false.
-Una respuesta perdida requiere Consultar estado de la copia. Un resultado incierto bloquea
-el avance; no crear otro ID ni repetir el paso a ciegas. Un permiso vencido solo
-puede renovarlo un operador tras confirmar que la ventana detenida continúa.
+Proveedor de copias
+Akeeba Backup Professional 10.5+ mediante APIv3. BackupAccount crea o renueva una
+cuenta exclusiva: API login, core.manage y akeebabackup.backup; no login admin/site,
+core.admin, download ni configure. Activación de plugins y perfiles requiere root
+local y confirmación. El token API está cifrado localmente y nunca llega a Central.
+BackupProvider reserva cada paso en privado, aplica secuencia esperada, usa el gate
+compartido y devuelve solo estado/progreso/identificador de registro, sin rutas ni
+archivos. Repetir start recupera el mismo diario; una respuesta incierta no se
+reenvía. Un registro final del proveedor puede demostrar cierre de la operación.
+Destino, conservación y cifrado corresponden al perfil local. El protocolo se prueba
+con proveedor simulado; faltan runtime Pro real, copia externa y restauración funcional.
 
-Actualizaciones de extensiones
-Permisos: core.manage + nwm.update; configurar secreto también core.admin.
-Tipos admitidos: plugins, módulos de sitio/administrador, componentes, plantillas
-y librerías independientes. Las librerías pertenecientes a un paquete no se
-actualizan individualmente. No se aceptan descargas o rutas enviadas por HTTP.
-Obtener y revisar un ZIP de confianza en el servidor supervisado. El checksum
-liga bytes; no autentica al autor ni convierte scripts de instalación en seguros.
-Después de verificar recuperación y detener escritores:
-php tools/prepare_extension_update.php JOOMLA_ROOT PRIVATE_UPDATE_DIR TRUSTED_ZIP OPERATION --writers-stopped-and-recovery-verified
-La preparación valida identidad/versiones, copia los bytes y crea un permiso de
-quince minutos. No instala ni detiene escritores. El ID tiene 8-64 caracteres
-minúsculos, dígitos o guiones y no se reutiliza.
-En Central, Extensiones → Ver paquetes preparados → Consultar preparaciones.
-Seleccionar una inicia la revisión completa sin instalar; no se introduce el ID
-en un campo. La ficha muestra versiones, hijos y condiciones antes de confirmar
-con un checkbox nuevo. El POST liga la confirmación a la huella del permiso revisado;
-si se modifica o vence, hace falta otra revisión. El remoto valida
-offline, permiso, hash, identidad instalada y versiones antes de usar el instalador
-nativo. Reserva incertidumbre antes de efectos; verifica ID/versiones después.
-Un timeout requiere consultar estado y revisar efectos, nunca reenviar instalación.
+Captura nativa experimental
+La pantalla avanzada conserva BackupCoordinator y ResumableSite, con archivos, DB
+y verificación combinada. Requiere offline, escritores detenidos, sesión filesystem
+y sin metadata de sesión que escriba en DB durante las peticiones de captura.
+Mantener armed.json, diarios, checkpoints y MaintenanceGate íntegros. Los comandos
+prepare_* del repositorio son herramientas avanzadas de laboratorio/operación local,
+no el recorrido normal de conexión o preparación desde proveedor.
 
-Paquetes compuestos de extensiones
-Inspección sin ejecutar scripts:
-php tools/inspect_package_archive.php TRUSTED_ZIP EXPECTED_SHA256
-Preparación:
-php tools/prepare_package_update.php JOOMLA_ROOT PRIVATE_UPDATE_DIR TRUSTED_ZIP OPERATION --writers-stopped-and-recovery-verified
-El proveedor usa update_extension con el mismo permiso nwm.update. Requiere padre
-actualizable y conjunto completo de hijos coincidente con el instalado; no admite
-añadir/quitar hijos ni paquetes anidados. Los manifiestos hijos deben ser inequívocos.
-El inspector acota número de entradas, hijos y bytes expandidos; no extrae scripts.
-El registro refleja padre/hijos, sustituciones de ID y efectos parciales. Un fallo
-del segundo hijo puede dejar el primero actualizado: Joomla no garantiza rollback.
-Ese resultado sigue uncertain y conserva el gate hasta revisión local.
+Acciones y trabajos
+NativeActions solo limpia grupos de caché fijos o aplica claves operativas permitidas.
+SafeConfiguration exige revisión vigente y escribe mediante reemplazo atómico. No
+editar secretos ni dejar que un cambio de offline interfiera con otro mantenimiento.
+Jobs confirma cada lote, revalida autor/sitio/capacidad al ejecutar y excluye por
+server_group. Una cola no significa ejecutado. Los resultados inciertos requieren
+consulta/revisión. Pausar/cancelar solo cambia trabajos aún pendientes.
 
-Joomla core
-Permisos: core.manage + nwm.coreupdate; configurar secreto también core.admin.
-Obtener Update_Package oficial revisado y su SHA-256. Full_Package no se acepta.
-php tools/prepare_core_update.php JOOMLA_ROOT UPDATE_ZIP SHA256 OPERATION --writers-stopped-and-recovery-verified
-En el panel registrar el ID, confirmar recuperación y después encolar. El endpoint
-HTTP update_core SOLO persiste la cola; no ejecuta instaladores ni crea procesos.
-Antes de vencer el permiso, en el servidor supervisado:
-php tools/core_update_execute.php JOOMLA_ROOT OPERATION --execute-queued
-Y en un proceso NUEVO:
-php tools/core_update_execute.php JOOMLA_ROOT OPERATION --reconcile
-Alternativa de una invocación, con hijos nuevos para ejecutar y verificar:
-php tools/core_runner.php JOOMLA_ROOT --run-queued
-El runner no prepara permisos, no encola, no renueva ventanas y no instala un plan
-no solicitado. Ante incertidumbre solo reconcilia. Necesita proc_open en CLI.
-No se configura automáticamente su cron. El cron del inventario no ejecuta core.
-verified exige observar versiones y esquema nativo desde un proceso nuevo.
-
-Diarios y contratos
-Inventario usa GET con bearer de lectura. Backup utiliza backup_site: POST JSON
-site_id/operation/action=step/confirmed=true/sequence; GET action=status reconcilia.
-Core: POST site_id/operation/action=update/confirmed=true; GET action=status.
-Extensiones añade review_hash al POST y lecturas GET action=preparations/review
-antes de confirmar; action=status reconcilia una operación iniciada.
-Rutas bajo index.php?option=com_nicodewebmonitor&task=RUTA.
-Todos requieren HTTPS fiable, bearer separado y comprobación de identidad.
-Los recibos proyectan estado/plan/secuencia, sin rutas, secretos, archivos o SQL.
-El central reserva estado incierto ANTES de escrituras y añade observaciones
-atómicamente con cambios de estado. La UI muestra hasta 50 observaciones recientes
-por operación, con tiempo UTC, actor, secuencia y digest. No es un log externo
-inmutable ni reconstruye efectos previos a que existiera el registro.
-
-Catálogo de ampliaciones y criterios UX: central-actions.md. Las nuevas acciones
-de configuración, caché, preparación automática desde proveedores y lotes siguen siendo
-propuestas; no se añaden endpoints de escritura por cambiar la interfaz.
+La copia completa no acredita una restauración. Consultar recovery.txt y verification.txt.

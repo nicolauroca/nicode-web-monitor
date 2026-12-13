@@ -45,6 +45,13 @@ final class CheckHistory
     {
         return $this->db->setQuery('SELECT id, checked_at, collected_at, outcome, detail FROM #__nwm_checks WHERE site=' . $site . ' ORDER BY id DESC', 0, max(1, min(100, $limit)))->loadAssocList();
     }
+    public function recentMany(array $sites):array{
+        $ids=array_values(array_unique(array_filter(array_map('intval',$sites),static fn($id)=>$id>0)));if(!$ids)return [];$result=[];
+        foreach(array_chunk($ids,500) as $chunk){
+            $rows=$this->db->setQuery('SELECT id,site,checked_at,collected_at,outcome,detail FROM (SELECT id,site,checked_at,collected_at,outcome,detail,ROW_NUMBER() OVER (PARTITION BY site ORDER BY id DESC) AS position FROM #__nwm_checks WHERE site IN ('.implode(',',$chunk).')) AS ranked WHERE position<=100 ORDER BY site,id DESC')->loadAssocList();
+            foreach($rows as $row){$site=(int)$row['site'];unset($row['site']);$result[$site][]=$row;}
+        }return $result;
+    }
 
     public static function state(?array $last, ?int $now = null): string
     {

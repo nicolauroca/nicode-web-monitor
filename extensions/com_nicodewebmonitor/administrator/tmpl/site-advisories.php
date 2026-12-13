@@ -1,0 +1,8 @@
+<?php
+defined('_JEXEC') or die;
+use Joomla\CMS\HTML\HTMLHelper;
+$advisory=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\Advisories(\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class),$user))->read((int)$site['id']);
+?>
+<section class="nwm-panel nwm-detail-panel"><h2>Avisos de seguridad de Joomla</h2><p>OSV consulta la identidad exacta <code>joomla/joomla-cms</code> y su versión compartida. Necesita permiso específico en Conector. No incluye todas las extensiones ni acredita ausencia de vulnerabilidades.</p>
+<?php if($advisory): ?><p>Consultado: <?= $escape($date($advisory['checked_at'])) ?> UTC · Joomla <?= $escape($advisory['version']) ?> · <?= (int)$advisory['checked_at']<time()-86400?'Consulta antigua':'Consulta del último día' ?>.</p><?php $findings=json_decode($advisory['findings'],true)?:[];if(!$findings): ?><p>No se recibieron coincidencias dentro de esta cobertura limitada.</p><?php else: ?><ul><?php foreach($findings as $finding): ?><li><a href="https://osv.dev/vulnerability/<?= rawurlencode($finding['id']) ?>" target="_blank" rel="noopener noreferrer"><?= $escape($finding['id']) ?></a> · <?= $escape($finding['summary']) ?></li><?php endforeach; ?></ul><?php endif; ?><?php else: ?><p>No hay consulta guardada.</p><?php endif; ?>
+<?php if(\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,(int)$site['id'],'nwm.monitor')): ?><form method="post"><input type="hidden" name="task" value="advisoriesRefresh"><input type="hidden" name="id" value="<?= (int)$site['id'] ?>"><?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Consultar avisos en OSV</button></form><?php endif; ?></section>

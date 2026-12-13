@@ -1,0 +1,37 @@
+<?php
+/** Installed bounded worker, invoked from the hosting's cron. */
+declare(strict_types=1);
+if(PHP_SAPI!=='cli')exit(2);
+$_SERVER['HTTP_HOST']='joomla.invalid';$_SERVER['REQUEST_URI']='/cli';$_SERVER['HTTPS']='on';
+define('_JEXEC',1);define('JPATH_BASE',dirname(__DIR__,4));
+require JPATH_BASE.'/includes/defines.php';require JPATH_BASE.'/includes/framework.php';
+use Joomla\CMS\Factory;use Joomla\Database\DatabaseInterface;
+use Nicode\Plugin\System\NicodeWebMonitor\Maintenance as M;
+try{
+    $c=Factory::getContainer();$c->alias('session','session.cli')->alias(Joomla\Session\SessionInterface::class,'session.cli');$app=$c->get(Joomla\CMS\Application\ConsoleApplication::class);Factory::$application=$app;$app->createExtensionNamespaceMap();
+    $db=$c->get(DatabaseInterface::class);$app->bootComponent('com_nicodeconnector');$app->bootPlugin('nicodewebmonitor','system');
+    $raw=$db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor' AND enabled=1")->loadResult();$p=json_decode((string)$raw,true,32,JSON_THROW_ON_ERROR);
+    $user=new Joomla\CMS\User\User((int)($p['maintenance_runner']??0));
+    if(!$user->id||$user->guest||$user->block||!$user->authorise('core.admin')||empty($p['core_token_hash']))throw new RuntimeException('Worker not authorised');
+    $base=($p['update_storage']??'').'/core';$results=[];
+    if(is_dir($base)){
+        Nicode\Plugin\System\NicodeWebMonitor\Transport\BackupEndpoint::privateDirectory($base,JPATH_ROOT);
+        $dispatch=new M\CoreDispatch($p['update_storage'],new M\MaintenanceGate($p['maintenance_storage']??'',JPATH_ROOT),JPATH_ROOT);$count=0;
+        foreach(new DirectoryIterator($base) as $entry){
+            if($entry->isDot())continue;if(++$count>200)throw new RuntimeException('Preparation limit');
+            $op=$entry->getFilename();if(!$entry->isDir()||$entry->isLink()||!preg_match('/^[a-z0-9-]{8,64}$/D',$op))continue;
+            $dir=$entry->getPathname();if(!is_file($dir.'/queued.json')||is_link($dir.'/queued.json'))continue;
+            try{
+                $state=$dispatch->handle($op,false,false);
+                if(in_array($state['status'],['verified','blocked','failed','cancelled'],true))continue;
+                if($state['status']==='queued'){
+                    if(!(bool)Factory::getConfig()->get('offline'))throw new RuntimeException('Offline required');
+                    $state=$dispatch->execute($op,M\InstalledCore::inspect(...),M\NativeCoreUpdate::apply(...));
+                }else $state=$dispatch->reconcile($op,M\InstalledCore::inspect(...));
+                $results[]=['operation'=>$op,'status'=>$state['status']];
+            }catch(Throwable){$results[]=['operation'=>$op,'status'=>'review_required'];}
+            break;
+        }
+    }
+    echo json_encode(['status'=>'complete','operations'=>$results],JSON_THROW_ON_ERROR),"\n";
+}catch(Throwable){fwrite(STDERR,"Nicode maintenance worker unavailable. Check local authorisation, private storage and prerequisites.\n");exit(2);}

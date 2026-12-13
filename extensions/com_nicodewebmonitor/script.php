@@ -14,10 +14,8 @@ class Com_NicodewebmonitorInstallerScript
         $db=\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
         // Establish the current latest-observation table from the single reference DDL.
         $schema=file_get_contents(__DIR__.'/administrator/sql/install.mysql.utf8.sql');
-        foreach(['inventory','central_limits'] as $tableName){
-            if(!preg_match('/CREATE TABLE IF NOT EXISTS `#__nwm_'.$tableName.'`[^;]+;/s',$schema,$match))return false;
-            $db->setQuery($match[0])->execute();
-        }
+        if(!preg_match_all('/CREATE TABLE IF NOT EXISTS `#__nwm_[a-z_]+`[^;]+;/s',$schema,$matches))return false;
+        foreach($matches[0] as $statement)$db->setQuery($statement)->execute();
         $table=$db->replacePrefix('#__nwm_sites');
         if (in_array($table,$db->getTableList(),true)
             && !isset($db->getTableColumns($table)['connection_type'])) {
@@ -29,7 +27,7 @@ class Com_NicodewebmonitorInstallerScript
     public function uninstall($parent): void
     {
         $db=\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
-        $db->setQuery("UPDATE #__scheduler_tasks SET state=0 WHERE type='nicode.monitor'")->execute();
+        $db->setQuery("UPDATE #__scheduler_tasks SET state=0 WHERE type IN ('nicode.monitor','nicode.operations')")->execute();
         $db->setQuery('DELETE FROM #__nwm_pairing')->execute();
     }
     private function requirements(): bool
@@ -39,6 +37,7 @@ class Com_NicodewebmonitorInstallerScript
         foreach(['sodium'=>'Sodium (ext-sodium)','curl'=>'cURL (ext-curl)'] as $extension=>$label){
             if(!extension_loaded($extension)){$missing[]=$label;$php[]=$label;}
         }
+        if(!in_array(\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class)->getServerType(),['mysql','mariadb'],true))$missing[]='MySQL / MariaDB';
         if(!$missing)return true;
         $app=\Joomla\CMS\Factory::getApplication();
         $spanish=str_starts_with($app->getLanguage()->getTag(),'es');

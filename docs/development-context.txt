@@ -1,189 +1,157 @@
-Nicode Web Monitor — contexto de desarrollo vigente
+Nicode Web Monitor — contexto vigente de desarrollo
+Versión de aplicación: 1.2.0-dev.1. Normativa corporativa portátil: 1.0.0.
+Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
-Objetivo acordado
-Convertir inventario y conexión multisite en instalar → conectar → ver resultados,
-para usuarios algo técnicos que no deberían conocer UUID, hashes, IPs o parámetros
-de ejecución. Dos paquetes y dos pantallas de componente. Los plugins son piezas
-internas. El Joomla central también puede supervisarse a sí mismo, o ser supervisado
-por otro central. No introducir modos de instalación mutuamente excluyentes.
+Encargo y estado
+El propietario ha encargado todos los bloques de cierre, sin pedir otra aprobación
+tras cada incremento. La entrega sigue siendo desarrollo previo a beta. No exigir
+compatibilidad con anteriores dev ni introducir capas de migración por ese motivo.
+Mantener docs en el mismo cambio y eliminar instrucciones obsoletas de las guías.
+Resultados actuales en verification.txt; criterios pendientes en product-roadmap.md.
 
-Política pre-beta
-No se exige compatibilidad con versiones anteriores de desarrollo. Evitar capas
-de migración o conservación de formularios antiguos por ese motivo. El esquema
-de referencia es administrator/sql/install.mysql.utf8.sql. Los SQL históricos de
-updates conservados sirven a fixtures antiguos; no constituyen una promesa de
-migración. Eliminar fixtures históricos cuando se sustituya su cobertura actual.
-La versión actual es 1.1.1-dev.16 y la verificación vigente está en verification.txt.
+Paquetes e identidades
+Dos instalables para usuarios: pkg_nicodemonitor (Central + plugin task) y
+pkg_nicodeconnector (Conector + plugin system + ejecutor CLI dentro del componente).
+Los siete ZIP generados incluyen piezas internas; no recomendar instalarlas sueltas.
+Cada propietario instala copias independientes. Un Joomla puede tener ambos paquetes
+y ser Central, supervisado o ambos. No introducir exclusión entre instalaciones.
+Instalar exige Joomla 6+, MySQL/MariaDB, Sodium, cURL y el PHP requerido por Joomla.
+La preparación de actualizaciones necesita también ZIP. No sustituir Sodium por
+cifrado débil ni introducir un modo TLS inseguro para ampliar compatibilidad.
 
-Invariante del instalador
-Los dos pkg_ tienen su propio script de preflight, incluido expresamente por
-build.py. Comprobar Joomla 6+, ext-sodium y ext-curl ANTES de instalar hijos;
-el fallo informa del requisito y PHP/Joomla detectados, en español o inglés.
-Los componentes mantienen el mismo guard al instalarse por separado. Desinstalar
-no exige estos módulos, para poder retirar o reparar una instalación incompleta.
-No eliminar Sodium ni sustituir el cifrado como solución a un hosting sin el módulo.
-connector_clean_install.py reproduce ausencias reales en procesos PHP nuevos,
-instalación sin Central, reinstalación y conservación de la política.
-Las tablas se conservan al desinstalar. CREATE TABLE IF NOT EXISTS no actualiza
-columnas de una tabla conservada, y Joomla puede marcar el esquema como actual
-durante una reinstalación. El preflight comprueba la tabla real y asegura
-connection_type antes de que Joomla procese SQL incremental. El ancla 1.1.1.sql
-no repite ALTER. No sustituir esta comprobación por confiar solo en #__schemas,
-ni ocultar el error mediante valores por defecto en las consultas del panel.
-schema_repair.php reproduce esquemas marcados como actuales, anteriores y ausentes.
+Conexión
+Código de 256 bits, diez minutos, hash en DB, un código activo por administrador.
+Identidad y secreto se generan localmente. Central verifica inventario antes de alta.
+La repetición de la misma petición recupera el recibo exacto, sin duplicar registros.
+El pendiente y la prueba de vinculación quedan cifrados. No mostrar UUID/hash/IP al
+usuario para conectar. Versiones mixtas se rechazan con diagnóstico específico.
+El inventario del mismo Joomla usa LocalInventory en proceso, sin DNS ni HTTPS a sí
+mismo. El transporte local solo lo selecciona código instalado, nunca un payload.
 
-Decisiones implementadas
-Paquetes Central/Connector sin piezas compartidas entre propietarios. Código de
-256 bits, diez minutos, hash en base de datos, un código activo por administrador.
-Credencial e identidad generadas localmente. Confirmación mediante inventario antes
-del alta. Recuperación del recibo ante respuesta perdida, ligada a petición exacta.
-Estado pendiente cifrado y revocación local desde el componente. Sin configuración
-manual de hashes de inventario. Mantenimiento en una sección independiente por sitio.
-Para el propio Joomla central se usa inventario local en proceso, con identidad,
-credencial y revocación comprobadas. No depender de DNS ni peticiones HTTPS a sí
-mismo. El transporte local solo se selecciona dentro del código instalado, nunca
-desde un payload HTTP. Las piezas con versiones distintas se rechazan expresamente.
-Todos los nombres visibles pertenecen a Nicode Web Monitor: Central y Conector.
-Ambos componentes utilizan la barra común de tools/brand/admin-bar.php y el shell
-admin-shell.css: ancho útil 100 %, franja de 56 px al ras del inicio de la raíz,
-nombre/sección y enlaces; menú nativo en móvil. docs/brand/administrator-shell.md
-fija el patrón para futuras extensiones. Cada paquete instala su propia copia;
-no recuperar los heroes altos ni crear dependencias entre propietarios.
-Separar identidad del producto y estudio: a la izquierda, icono propio de Web
-Monitor, nombre y Central/Conector; a la derecha, firma Nicode Studio con isotipo
-original y nombre. Central y Conector comparten tools/brand/products/web-monitor.svg
-por pertenecer al mismo producto. No usar el logo del estudio como icono de producto.
-En móvil se mantiene el isotipo del estudio al extremo derecho con nombre accesible;
-el texto visible de la firma se reserva a escritorio. No añadir enlaces comerciales.
-Norma obligatoria para todos los componentes administrator Nicode Studio: utilizar
-la barra de herramientas nativa de Joomla para navegación principal y acciones
-generales. tools/brand/admin-toolbar.php registra enlaces GET en el toolbar del
-documento, con iconos, ACL y sección actual. Central: Sitios, Comprobaciones,
-Mantenimiento, Añadir sitio y Opciones; Conector: Conexión, Permisos de consulta
-y Opciones. La franja corporativa queda debajo, con identidad y documentación.
-Conector dispone también de Accesos y Avanzado según ACL. Cada sección sustituye
-el contenido, con migas y Volver a la conexión; no son anclas de la página de estado.
-docs/brand/administrator-ux.md fija la experiencia común: una tarea por pantalla,
-resumen → detalle, rutas nativas, regreso explícito y contexto conservado.
-Central recuerda búsqueda/estado/prioridad en sessionStorage por ruta y pestaña,
-sin inventarios ni credenciales. Un health explícito en la URL tiene prioridad;
-Limpiar restablece los filtros. Fallar el almacenamiento no bloquea la búsqueda.
-El guard común tools/brand/admin-navigation.js protege formularios data-nicode-dirty
-ante salidas con cambios; no almacena borradores ni secretos ni modifica el guardado.
-Las migas, pestañas de sitio y herramientas siguen dentro del componente.
-No reconstruir una toolbar HTML ni un segundo menú principal en el contenido.
-La UI del Conector usa barra de producto, página de estado/formulario y ayuda
-contextual. Permisos, accesos y funciones avanzadas tienen páginas propias.
-Guardar permisos usa POST/303/GET hacia screen=sharing; la revocación conserva
-sus cuatro ámbitos, confirmaciones y ACL. Los detalles de diseño y accesibilidad
-están en connector-ui.txt. El estado Conectado acredita la vinculación; no inventar
-una última comprobación o salud en vivo a partir de connected_at. Los formularios
-siguen funcionando sin JavaScript. No sustituirlos por llamadas AJAX al rediseñar.
-La UI del Central usa un directorio a todo el ancho y fichas independientes por
-sitio. Resumen, Diagnóstico, Inventario, Historial, Conexión y Mantenimiento son páginas.
-Inventario abre primero un índice y después una sola categoría. Migas y enlaces
-Volver permiten subir de nivel. SiteRegistry::find carga solo el sitio seleccionado.
-Una consulta guardada usa POST/303/GET; un fallo no se sustituye por caché. Los
-retornos de mantenimiento siguen el sitio y herramienta de la operación real. Alta guiada y
-programación tienen pantallas propias.
-central-ui.txt documenta estructura, accesibilidad, confirmaciones y pruebas.
-El inventario usa schema_version=2, trece categorías y la política local de
-com_nicodeconnector. InventorySchema es la única fuente de catálogo/allowlists.
-Esencial permite cuatro categorías; las nuevas requieren consentimiento. Denied
-no es un fallo y siempre lleva data=null; el lector no se ejecuta. No introducir
-un override remoto de permisos ni borrar la política al desconectar.
-nwm_inventory conserva una observación por sitio, saneada y limitada, y un resumen
-para el directorio y las fichas. No mezclar datos antiguos de categorías revocadas en recepciones
-nuevas. El detalle guardado siempre se identifica como observación fechada, sin
-petición de red. Consultar inventory-and-sharing.txt para contrato y conservación.
-No convertir los estados de inventario en uptime ni disponibilidad pública.
-SiteHealth interpreta el resumen permitido con siete áreas, sin puntuación global
-de seguridad. Nunca convertir ausencia/denegación/caducidad en verde. El catálogo
-PHP/Joomla usa fuentes oficiales fijas, semilla pública y caché por fuente en params.
-El GET no llama a proveedores; la tarea actualiza diariamente y un POST autorizado
-permite refrescar. Cada fuente caduca a los siete días; los fallos conservan fechas.
-La duración medida corresponde a inventario, no a carga de portada. Los recuentos
-de actualizaciones deduplican extensiones y excluyen versiones ya instaladas.
-site-health.txt contiene criterios y competitive-analysis.md separa capacidades
-actuales de sonda pública, CVE, Lighthouse e informes todavía pendientes.
-Tarea nativa creada idempotentemente desde una acción administrativa, respetando
-pausas y personalizaciones. El estado del scheduler procede de ejecuciones reales.
+Consentimiento y credenciales
+InventorySchema sigue siendo schema_version=2 y la fuente de las trece categorías.
+Solo cuatro son esenciales de entrada. Denegar precede a cualquier lector y produce
+data=null. La recepción nueva reemplaza la observación anterior, sin mezclar datos
+viejos de categorías revocadas. Datos de usuarios/contenido solo agregados.
+La metadata añade public_monitoring y external_advisories, ambos false salvo true
+explícito. Las consultas externas necesitan consentimiento de los últimos 15 minutos
+con tolerancia de reloj de 60 segundos. La revocación se conoce al refrescar o caducar.
 
-Fuentes y límites que hay que preservar
-security.md recoge el modelo de confianza y la revisión interna vigente, no una
-auditoría independiente. Revocar todos los accesos retira cuatro hashes y estado
-pendiente de forma atómica; conserva permisos de consulta y los diarios/gates.
-La desconexión ordinaria sigue siendo solo inventario; desinstalar Conector revoca
-también mantenimiento. Los presupuestos HTTP usan tablas propias por propietario,
-ventanas fijas, buckets HMAC acotados y REMOTE_ADDR; nunca cabeceras proxy sin
-confianza configurada. 429/Retry-After no provoca reintentos automáticos. Un fallo
-del presupuesto impide ejecutar. No presentarlo como protección DDoS ni como
-aislamiento multicliente; las ACL actuales son por componente, no por sitio.
-tools/build.py genera ZIP reproducibles y copias con namespaces propios; no editar
-dist. El cliente conserva validación TLS, restricción de destinos públicos, pinning,
-redirecciones desactivadas, límites y comprobación de identidad. No introducir
-toggles inseguros para facilitar localhost o un proxy. Las excepciones del fixture
-de navegador solo alteran las copias instaladas en un Joomla desechable y se restauran.
-Inventario, copias, extensiones y core tienen credenciales/ACL independientes.
-El maintenance gate y los diarios impiden reejecutar efectos inciertos a ciegas.
-No sacrificar esas propiedades al simplificar futuras pantallas de mantenimiento.
+CapabilityPolicy fija updates/core/backups/actions y sus secretos separados del
+inventario. Conector permite/renueva/revoca con confirmación; permitir requiere
+superusuario local. El intercambio usa la prueba de vinculación y un callback de
+verificación al Conector. Central almacena un grant cifrado pendiente, sin activarlo
+hasta aceptación administrativa. Sujeto a ACL por capacidad y por sitio.
+Las solicitudes pendientes de Central caducan a las 24 horas. Reenviar un pendiente
+conserva su secreto; después de caducar, revocar y volver a permitir.
+El quinto ámbito Nicode es actions. El token de Akeeba es distinto y permanece local.
+Revocar todos retira los cinco hashes y bloquea la cuenta API de copias creada por
+Nicode. Los diarios y gates se conservan; no interrumpir ni repetir efectos en curso.
+Desconectar solo retira inventario y conserva política local, canales y mantenimiento.
+Los escritores de parámetros de Conector comparten el lock nwm-connector para no
+restaurar hashes revocados por una escritura con valores antiguos.
+El formulario nativo del plugin no contiene secretos ni campos de hashes privados.
 
-Documentación
-La fuente corporativa portátil se mantiene en docs/nicode-studio/NICODE-STUDIO-NORMA.md,
-con versión propia 1.0.0, matriz de aplicación, instrucciones para agentes y revisión.
-tools/build_standards.py genera ZIP/Markdown/sumas sin lógica ni entornos del producto;
-tests/standards_package.py comprueba enlaces, integridad, reproducibilidad y bloqueo
-ante insumos cambiados. inputs.lock.json fija los recursos y plantillas de origen.
-Publicar como entrega documental separada de las versiones pkg_ de Web Monitor;
-no incrementar su versión de software por distribuir esta guía. Las guías de
-docs/brand siguen describiendo integración y aplicación, no una normativa paralela.
-El propietario exige respetar Nicode Studio en toda la capa visual sin publicidad
-añadida. docs/brand/README.md y su manual 1.0 son la referencia vigente; tools/brand
-contiene los recursos originales necesarios y los tokens compartidos. Cada pkg_
-instala su propia copia de la fuente, licencia, isotipo y CSS; no crear dependencia
-entre propietarios ni cargar recursos externos. Sora solo dentro del componente,
-acciones violetas y estados semánticos separados. Los endpoints JSON y avisos de
-texto plano no reciben decoración. Toda nueva vista de front/back sigue esta marca.
-docs/README.md es el índice único. Actualizar guías, contexto y verificación en
-la misma revisión que el código. Los informes y manuales superados están en Git,
-no en docs. No añadir validaciones históricas como evidencia de esta versión.
+ACL y carteras
+SiteAccess aplica pertenencia explícita al asset com_nicodewebmonitor.site.ID para
+cuentas ordinarias, además de permisos de componente. Denegaciones Joomla prevalecen;
+superusuarios y administradores del componente conservan su autoridad documentada.
+Aplicar permisos en lecturas, acciones, historial, tareas y exportaciones, no solo UI.
+TransactionalAsset usa los algoritmos nativos de árbol con bloqueo de fila InnoDB
+dentro de una transacción. No usar LOCK TABLES de Asset dentro de vinculación: hace
+commit implícito y rompe savepoints. Asignar asset.rules serializado; setRules no
+sustituye esa columna en un Asset. Usar Access::clearStatics y User::clearAccessRights.
+SiteRegistry devuelve el ID insertado antes de crear el asset; insertid posterior
+podría corresponder al asset. Crear/eliminar sitio y asset en la misma transacción.
+Las agrupaciones cliente/tags/server_group son metadata, no credenciales ni identidad.
+Fleet filtra/ordena todo lo autorizado antes de paginar de 25 en 25; contexto en
+los enlaces list, saneado por allowlist, sin inventarios/secretos. Historial de filas
+se carga en bloques mediante ROW_NUMBER; no dos consultas por sitio del directorio.
 
-Trabajo pendiente antes de beta final
-Validación del propietario en sus hostings, certificados y configuraciones proxy;
-diagnóstico y recuperación guiada de cambios de IP; correo en un buzón externo;
-cron real del hosting; matrices PHP/base de datos/plataforma; localización de mensajes internos y opciones de Joomla; asistentes de mantenimiento que conserven las precondiciones
-reales; pruebas funcionales y de recuperación tras actualizaciones. Definir la
-política de actualizaciones y compatibilidad al fijar la beta final.
-La vinculación sencilla no significa copias, actualizaciones, disponibilidad pública
-o seguridad automática. Mostrar claramente el alcance de cada capacidad.
+Preparación y mantenimiento
+LocalMaintenance establece almacenamiento privado fuera de todos los webroots por
+confirmación local. Offline no prueba ausencia de cron/otros escritores. Ventana de
+15 minutos, recuperación y quiescencia declaradas por operador. Nunca marcarlas desde
+una llamada remota ni deducirlas del checkbox de ejecución de Central.
+SafeHttp es el transporte compartido de proveedores, sondas, avisos y webhooks:
+HTTPS, validación de destinos públicos y pinning por salto, sin proxy implícito,
+límites de tiempo/cuerpo/cabeceras y archivos exclusivos. No redirigir POST ni
+reenviar Authorization/X-Joomla-Token a otro origen. Hooks de CA/IP/DNS son solo
+inyección de fixtures, no parámetros ni opciones del producto.
+ProviderUpdates usa fuentes registradas para la identidad instalada, incluyendo
+colecciones acotadas. Exige versión estable superior, Joomla/PHP/DB compatibles y
+checksum antes de preparar. Las claves de descarga se usan solo en el sitio.
+Dependencias no interpretables bloquean. PreparedPackage liga identidad, versión,
+hash, padre/hijos y baseline. PreparationQuota limita paquetes a 512 MiB y elimina
+solo preparaciones caducadas sin uso; nunca diarios, colas ni reservas inciertas.
+UpdateCoordinator conserva revisión exacta y marcador incierto antes de efectos.
+El permiso/fingerprint vuelve a comprobarse al instalar. No restaurar aprobación
+invalidada por otro permiso, caducidad, baseline distinto, online o gate ocupado.
+CorePlan liga la confirmación de Joomla a su plan. CoreProvider prepara desde sus
+proveedores; CoreDispatch solo encola. administrator/components/com_nicodeconnector/
+cli/maintenance.php ejecuta una operación por proceso y reconcilia en otro. El cron
+lo configura el hosting. Una cancelación solo procede antes de reservar instalación;
+su recibo duradero permite finalizar una cancelación interrumpida sin instalar.
+El propio Central usa cola local de Joomla; sus extensiones van por Joomla nativo.
+NativeCoreUpdate conserva snapshot de DB; la copia recuperable completa sigue siendo
+una precondición local. No atribuirle una captura automática completa de archivos.
 
-Publicación
-Publicar las entregas como prerelease de desarrollo, con prerelease=true y sin
-promoverlas a latest estable. Subir los dos ZIP pkg_ y SHA256SUMS, enlazar desde
-README y actualizar docs en el mismo commit. El usuario ha autorizado publicar
-esta revisión en GitHub; no confundir una release con una versión definitiva.
+Copias
+BackupAccount requiere Akeeba Backup Professional 10.5+ y crea/renueva una cuenta
+API exclusiva, sin login interactivo ni permisos de descarga/configuración. Activa
+los plugins necesarios bajo confirmación root. Su seed nativo y token cifrado nunca
+se envían a Central. Los perfiles se permiten localmente; no exportar su configuración.
+BackupProvider usa APIv3 HTTPS, sin Secret Word ni API antigua. Reserva cada paso
+antes de contactar, verifica secuencia esperada, serializa con MaintenanceGate y no
+repite una llamada incierta. El registro local del proveedor puede demostrar cierre;
+un backup completo no significa restore_verified. Las pruebas actuales usan un
+proveedor simulado. Faltan licencia/runtime reales, destino externo y restauración.
+La captura nativa experimental mantiene precondiciones y recuperación aislada.
 
-No guardar credenciales, inventarios, instalaciones, dumps ni capturas de sitios
-reales en Git. dist y .local son generados e ignorados. No publicar paquetes ni
-enviar cambios a GitHub como efecto implícito de una prueba local.
+Operación continua
+PublicMonitor es distinto de inventario. HEAD/GET acotados de portada, TLS y tiempo
+HTTP; no carga visual, Lighthouse ni Core Web Vitals. Huecos >2 intervalos quedan
+desconocidos, no disponibles. Sondas hasta 10.000 por sitio y 90 días.
+Incidents registra transiciones, no cada ejecución; desconocido no recupera fallos.
+EventDelivery reserva antes de SMTP TLS/webhook HMAC y no repite entregas inciertas.
+Accepted significa aceptación por transporte, no llegada al destinatario.
+Advisories consulta OSV para Packagist joomla/joomla-cms y versión exacta compartida,
+solo con permiso local reciente. Valida identidad/rangos y guarda campos permitidos.
+Cobertura limitada: no anunciar escaneo completo ni ausencia de vulnerabilidades.
+Audit guarda actor/sitio/acción/resultado, sin payloads ni secretos; no es inmutable.
+Jobs admite acciones fijas, confirma cada lote, revalida autor/ACL al ejecutar y
+bloquea concurrencia por grupo de servidor. Una actualización mantiene su plan;
+no programar todas las ofertas por el hecho de aparecer en caché. Inciertos no se
+reintentan. Copias en cola avanzan por pasos con secuencia comprobada.
+ReportSchedules reserva periodo y envío antes de SMTP; revalida al propietario y
+los sitios actuales. CSV sanea fórmulas, indica fechas/cobertura y exporta hasta cien
+sitios por informe. Historial de inventario sigue limitado a cien observaciones.
+La tarea nicode.operations alterna trabajos e informes, uno por ejecución; requiere
+cron externo. CentralHealth solo expone estado del scheduler con token de observador
+separado; observer.py debe desplegarse fuera del servidor vigilado.
 
-Acciones de Central
-central-actions.md es el catálogo vigente de acciones actuales y propuestas, con
-comparación de mySites.guru, Watchful y Panopticon. No confundir preparación local
-experimental con actualización guiada automática. Mantenimiento tiene un selector
-y páginas tool=backups/extensions/joomla; solo se cargan sus operaciones. Ayuda
-(i) accesible por teclado/táctil y riesgo esencial fuera de la ayuda. Copias/core
-conservan credenciales y operaciones plegables; Extensiones tiene páginas propias.
-Las guardas de los proveedores se conservan. La conexión local sigue sirviendo inventario y
-remite a herramientas Joomla propias; no inventar un transporte de escritura.
-Extensiones incorpora catálogo de ofertas de inventario, páginas por oferta/
-autorización/preparaciones/operación, búsqueda completa y 25 filas por página.
-UpdateReview es fuente compartida empaquetada con namespace independiente.
-Descubrimiento lee hasta 50 permisos/200 entradas; revisión completa no instala
-ni reserva mantenimiento. Ejecutar requiere huella exacta del permiso revisado;
-fallar una revisión nueva invalida la anterior. Se conserva el plan junto al estado
-incierto y la reconciliación rechaza otro plan. No pedir IDs al usuario ni restaurar
-el formulario de referencia técnica. update-planning.md define contrato y límites.
-Preparación/descarga automática desde ofertas, permisos guiados, configuración
-remota, caché y lotes siguen pendientes; no hay una API genérica o consola.
-product-roadmap.md fija el orden y las condiciones de cierre del producto.
+Interfaz y distribución
+Respetar docs/brand/administrator-shell.md y administrator-ux.md. Ancho disponible
+completo, franja compacta 56 px, icono propio a izquierda y firma Studio a derecha.
+Navegación principal y acciones globales en toolbar nativo. Una tarea por pantalla,
+detalle progresivo, enlaces de vuelta, confirmación visible y resultado claro.
+No reinstaurar formularios técnicos de plugin como recorrido normal.
+VERSION determina nombres de build.py. build_updates.py usa hashes de ZIP reales y
+solo publica feeds development etiquetados dev; feeds stable vacíos hasta estable.
+Canales propios por pkg, sin rebajar estabilidad global Joomla ni mezclar propietarios.
+Cambiar canal necesita confirmación root. Postflight conserva la elección del paquete.
+No versionar credenciales, inventarios, dumps ni entornos generados; .local y dist
+son artefactos. La normativa portátil sigue separada, sin convertirla en dependencia.
+
+Validación y pendientes
+El ejecutor instalado ha pasado actualización oficial 6.2.0 a 6.2.1, con pérdida
+de respuesta y verificación fresca. Las preparaciones de extensión y core desde
+feeds TLS registrados también pasan sin ejecutar efectos. Detalle en verification.txt.
+No usar resultados históricos como prueba de paquetes actuales. Nuevas capacidades
+necesitan contrato, UI, permisos, fallos y recuperación. Solo instalaciones desechables
+para escritura; no ejecutar suites mutantes simultáneas sobre el mismo Joomla.
+Quedan validaciones externas de hosting/cron/SMTP/observador, Akeeba Pro real,
+restauración completa, cartera grande, accesibilidad ampliada y auditoría independiente.
+Renderizador PDF del servidor, feed completo de vulnerabilidades de terceros y extensiones
+propias por ejecutor independiente no están implementados. Mantener estos límites
+visibles y no llamar final o totalmente seguro a la prerelease.

@@ -54,7 +54,7 @@ final class MaintenanceGate
                 } finally { fclose($f); }
             }
             $result = $action();
-            if (in_array($result['status'] ?? null, ['verified','updated','complete','captured'], true)) {
+            if (in_array($result['status'] ?? null, ['verified','updated','complete','captured','cancelled'], true)) {
                 if (!unlink($file)) { throw new \RuntimeException('Cannot release maintenance'); }
             }
             return $result;

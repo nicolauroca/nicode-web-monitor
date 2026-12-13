@@ -39,10 +39,11 @@ $icons=[
     'chevron'=>'<path d="m9 5 7 7-7 7"/>',
 ];
 $icon=static fn($name)=>'<svg class="nwm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'.$icons[$name].'</svg>';
-$uiVersion='1.1.1-dev.16';
+$uiVersion='1.2.0-dev.1';
 $document=$this->app->getDocument();
 $viewPage=$this->input->get->getCmd('screen','connection');
-$pageLabels=['connection'=>'Conexión','sharing'=>'Permisos de consulta','access'=>'Gestionar accesos','advanced'=>'Copias y actualizaciones'];
+$pageLabels=['connection'=>'Conexión','sharing'=>'Permisos de consulta','access'=>'Gestionar accesos','advanced'=>'Permisos de mantenimiento','window'=>'Ventana de mantenimiento','actions'=>'Acciones permitidas','public'=>'Consultas externas','backup'=>'Proveedor de copias','distribution'=>'Canal de actualizaciones'];
+$pageLabels['public']='Monitorización pública';
 $canAccess=$canAdmin&&($connected||$pending||($state['maintenance_credentials']??0)>0);
 $adminToolbar=['title'=>'Nicode Web Monitor — Conector','links'=>[
     ['name'=>'nwm-connection','label'=>'Conexión','url'=>'index.php?option=com_nicodeconnector','icon'=>'icon-link','active'=>$viewPage==='connection'],
@@ -50,6 +51,7 @@ $adminToolbar=['title'=>'Nicode Web Monitor — Conector','links'=>[
 ]];
 if($canAccess)$adminToolbar['links'][]=['name'=>'nwm-access','label'=>'Accesos','url'=>'index.php?option=com_nicodeconnector&screen=access','icon'=>'icon-key','active'=>$viewPage==='access'];
 if($canAdmin)$adminToolbar['links'][]=['name'=>'nwm-advanced','label'=>'Avanzado','url'=>'index.php?option=com_nicodeconnector&screen=advanced','icon'=>'icon-tools','active'=>$viewPage==='advanced'];
+if($canAdmin)$adminToolbar['links'][]=['name'=>'nwm-public','label'=>'Monitorización pública','url'=>'index.php?option=com_nicodeconnector&screen=public','icon'=>'icon-globe','active'=>$viewPage==='public'];
 if($canAdmin)$adminToolbar['links'][]=['name'=>'nwm-options','label'=>'Opciones','url'=>'index.php?option=com_config&view=component&component=com_nicodeconnector','icon'=>'icon-cog'];
 require __DIR__.'/brand/admin-toolbar.php';
 $assets=$this->app->getDocument()->getWebAssetManager();
@@ -87,8 +89,19 @@ $assets->registerAndUseScript('nicode.admin.navigation',$assetRoot.'brand/admin-
         <section class="nwm-panel nwm-section-intro"><h2>Gestionar accesos</h2><p>Elige qué acceso quieres retirar. Cada acción requiere su propia confirmación.</p></section>
         <div class="nwm-access-sections"><?php require __DIR__.'/access.php'; ?>
         <?php if(!$canAccess): ?><section class="nwm-panel nwm-section-intro"><p>No hay accesos vinculados ni credenciales de mantenimiento guardadas.</p></section><?php endif; ?></div>
+    <?php elseif($viewPage==='public'&&$canAdmin): ?>
+    <section class="nwm-panel nwm-section-intro"><h2>Monitorización de la web pública</h2><p>Permite que Central compruebe la respuesta HTTP y el certificado de la portada. No recoge navegación ni identifica visitantes.</p><form method="post"><input type="hidden" name="task" value="savePublicMonitoring"><label><input type="checkbox" name="allowed" value="1" <?= $publicMonitoringAllowed?'checked':'' ?>> Permitir estas comprobaciones públicas.</label><p><label><input type="checkbox" name="advisories" value="1" <?= $externalAdvisoriesAllowed?'checked':'' ?>> Permitir consultas de avisos de seguridad en OSV, compartiendo únicamente la versión de Joomla y su identidad de paquete.</label></p><?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Guardar permisos</button></form></section>
+    <?php elseif($viewPage==='distribution'&&$canAdmin): require __DIR__.'/release-channel.php'; ?>
+    <?php elseif($viewPage==='backup'&&$canAdmin): require __DIR__.'/backup-provider.php'; ?>
+    <?php elseif($viewPage==='actions'&&$canAdmin): ?>
+    <section class="nwm-panel nwm-section-intro"><h2>Acciones permitidas</h2><p>Además de autorizar la capacidad «Acciones», elige qué puede modificar Central. Los secretos y la configuración de base de datos nunca se comparten.</p><form method="post" data-nicode-dirty><input type="hidden" name="task" value="saveActionPolicy"><?php foreach(['cache_clear'=>'Vaciar cachés de Joomla','config_read'=>'Consultar opciones operativas','config_cache'=>'Cambiar caché, duración y compresión','config_debug'=>'Activar o desactivar depuración','config_offline'=>'Poner la web offline o volver a publicarla'] as $key=>$label): ?><p><label><input type="checkbox" name="allowed[]" value="<?= $key ?>" <?= in_array($key,$localMaintenanceState['control_allowed'],true)?'checked':'' ?>> <?= $label ?></label></p><?php endforeach; ?><?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Guardar permisos</button></form></section>
+    <?php elseif($viewPage==='window'&&$canAdmin): require __DIR__.'/maintenance-window.php'; ?>
     <?php elseif($viewPage==='advanced'&&$canAdmin): ?>
         <section class="nwm-panel nwm-section-intro"><h2>Copias y actualizaciones</h2>
+        <p><a href="index.php?option=com_nicodeconnector&amp;screen=window">Preparar una ventana de mantenimiento →</a></p>
+        <p><a href="index.php?option=com_nicodeconnector&amp;screen=actions">Elegir acciones permitidas →</a></p>
+        <p><a href="index.php?option=com_nicodeconnector&amp;screen=backup">Preparar proveedor de copias →</a></p>
+        <p><a href="index.php?option=com_nicodeconnector&amp;screen=distribution">Canal de actualizaciones del paquete →</a></p>
         <?php require __DIR__.'/advanced.php'; ?></section>
     <?php else: ?>
         <section class="nwm-panel nwm-section-intro"><h2>Sección no disponible</h2><p>Esta dirección no corresponde a una sección disponible para tu cuenta.</p></section>

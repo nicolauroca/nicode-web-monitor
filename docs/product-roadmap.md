@@ -1,50 +1,20 @@
 # Cierre de producto — Nicode Web Monitor
 
-Revisión: 13 de diciembre de 2026. **Desarrollo previo a beta**, versión 1.1.1-dev.16.
-Este documento fija el orden de trabajo y las condiciones de cierre. No presenta
-funciones propuestas como disponibles ni compromete fechas.
+**1.2.0-dev.1 · desarrollo previo a beta · 13 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
 
-## Objetivo
-
-Gestionar Joomla desde Joomla, con instalación guiada, permisos controlados por
-cada sitio y tareas comprensibles. Central puede supervisarse a sí mismo. La
-normativa corporativa conserva su versión independiente; esta hoja no la modifica.
-
-## Orden y condiciones de cierre
-
-| Bloque | Estado real | Para cerrarlo |
+| Bloque | Implementado en esta línea | Condición de cierre pendiente |
 | --- | --- | --- |
-| 1. Actualizaciones guiadas | Catálogo de ofertas fechadas, descubrimiento de preparaciones, revisión completa y ejecución ligada al permiso revisado. Preparación y credenciales aún técnicas/locales. | Autorizar desde Conector mediante asistente; refresco explícito de proveedores con capacidad propia; elegir y descargar desde proveedores del sitio con TLS/destinos validados, licencias locales, integridad, compatibilidad y dependencias. Completar extensiones y después Joomla core. |
-| 2. Copias y recuperación | Capturas experimentales; una captura no acredita restauración. | Integrar proveedor consolidado, programación, copia previa a actualización, antigüedad, conservación y almacenamiento externo; restaurar archivos/base de datos en instalaciones aisladas y documentar el resultado. |
-| 3. Disponibilidad y avisos | Consulta autenticada de inventario y correo de cambios; no uptime público. | Sonda pública separada, HTTP/TLS, respuesta y certificados, incidentes/recuperación y reglas; observador externo para la caída de Central; cron real y entrega a buzón externo. |
-| 4. Carteras y equipos | Fichas y filtros; ACL por componente. Catálogo de ofertas paginado/buscable. | Clientes, etiquetas, grupos, directorio paginado/ordenado, búsqueda de extensiones entre sitios y autorización por cliente/sitio comprobada en servidor. |
-| 5. Seguridad operativa | Credenciales por capacidad, consentimiento, TLS/pinning, revocación y diarios. Revisión interna. | Rotación guiada, registro de seguridad, gestión de incidentes, revisión independiente y pruebas adversarias; fuentes mantenidas de vulnerabilidades con rangos/fechas y cobertura explícita. |
-| 6. Informes e integraciones | Sin informes profesionales generales. | Exportaciones filtradas, informes por periodo y cliente, resúmenes programados, canales adicionales y webhooks firmados con límites/consentimiento. |
-| 7. Mantenimiento ampliado | Configuración y tareas en lectura; no consola remota. | Acciones concretas de caché/offline/ajustes con permisos propios, valores antes/después, detección de cambios concurrentes y verificación. Programación/lotes solo después de estabilizar cada acción individual. |
-| 8. Distribución y validación | ZIP reproducibles y prereleases; matriz de laboratorio limitada. | Actualizador Joomla de ambos paquetes, canales estable/desarrollo, política de soporte/compatibilidad futura, instalación limpia, actualización desde beta, matriz de hosting/PHP/DB, accesibilidad, carga, recuperación y documentación completa. |
+| Actualizaciones | Autorización guiada por capacidad; proveedores registrados, colecciones, descarga, checksums y requisitos; revisión ligada al permiso; paquetes simples/compuestos; preparación y cola de Joomla, cancelación previa y ejecutor independiente. Preparación nativa desde feeds TLS y actualización real 6.2.0 → 6.2.1 verificadas en laboratorio. | Ensayos de proveedores comerciales/licencias y matriz real de hosting. Las dependencias desconocidas y proveedores sin integridad quedan bloqueados. El propio Central mantiene sus extensiones con Joomla nativo. |
+| Copias y recuperación | Integración Akeeba v3 con cuenta API restringida y perfiles aprobados; programación mediante cola; destino/conservación delegados en el perfil; captura nativa experimental y herramientas de recuperación aislada. | Akeeba Professional real, destino externo y restauración funcional completa. La provisión y el protocolo se prueban con proveedor simulado; no se atribuye ese ensayo al producto comercial. |
+| Disponibilidad y avisos | Sonda pública separada y consentida, HTTP/TLS/tiempos, cobertura y huecos desconocidos, umbrales, incidentes, recuperación, silencios, SMTP y webhooks firmados; observador externo. | Cron, observador en otra máquina y recepción real en buzón/canal externo del propietario. |
+| Carteras y equipos | Clientes, etiquetas, grupos de servidor, directorio ordenado/paginado, búsqueda entre sitios y ACL nativa por sitio aplicada en servidor. | Ensayos de carga con una cartera grande y revisión de administración delegada con equipos reales. |
+| Seguridad operativa | Cinco ámbitos de acceso Nicode separados, renovación/revocación guiadas, registro de actividad, incertidumbre duradera y consulta exacta de avisos Joomla en OSV con consentimiento. | Auditoría independiente y cobertura mantenida de vulnerabilidades de terceros. OSV para Joomla tiene cobertura limitada; no sustituye un feed completo de extensiones. |
+| Informes e integraciones | CSV por sitio/cartera, informe HTML autónomo imprimible, fechas y cobertura, protección frente a fórmulas, programación SMTP y webhooks HMAC. | Validación de recepción real e integración del receptor; el PDF puede generarse desde la impresión del navegador; no hay renderizador PDF en el servidor. |
+| Mantenimiento ampliado | Cachés y opciones operativas permitidas localmente; revisión de valores y detección de concurrencia; cola, programación, lotes, exclusión por servidor, pausa/cancelación y revalidación de permisos. | Ensayos prolongados y operativa de recuperación con fallos de hosting. No hay consola remota genérica. |
+| Distribución y calidad | Paquetes independientes, ZIP reproducibles, versión centralizada, feeds Joomla con hashes y canales separados; UI nativa y documentación actualizada. | Matriz real PHP/servidores/DB, accesibilidad y carga ampliadas, congelación de contrato beta y política de soporte definitivo. |
 
-Ningún bloque está cerrado por mejorar solo su aspecto. Cada capacidad necesita
-interfaz, contrato, autorización local, errores recuperables, pruebas y documentación.
-La compatibilidad con antiguas versiones de desarrollo no se exige. El contrato de
-actualización se fija al congelar la beta final.
+## Qué significa final
 
-## Primera entrega de esta hoja
+Todos los recorridos necesitan pasar interfaz, contrato, ACL/consentimiento, errores y recuperación. Antes de beta final hay que resolver los defectos que aparezcan en los ensayos pendientes; no basta con enumerar funciones. Antes de estable se requieren recuperación demostrada, matriz soportada y revisión independiente de seguridad.
 
-La versión dev.16 cierra el recorrido de **revisión de paquetes ya preparados**:
-catálogo → oferta → preparación descubierta → revisión → confirmación → resultado.
-Las ofertas de inventario no autorizan escrituras. Un permiso cambiado o vencido,
-otra versión instalada o un resultado incierto impiden una nueva instalación a
-ciegas. El mantenimiento del propio Central remite a sus herramientas nativas.
-
-Faltan la preparación/descarga automática y la configuración sencilla de permisos
-de mantenimiento. No se presenta esta entrega como actualización de cualquier
-extensión en un clic. Detalles en [Planificación y revisión](update-planning.md)
-y evidencia de esta versión en [Verificación](verification.txt).
-
-## Referencias de mercado
-
-Consulta de páginas oficiales el 13 de diciembre de 2026: [mySites.guru](https://mysites.guru/features/),
-[Watchful](https://watchful.net/watchful-features/) y [Panopticon](https://www.akeeba.com/products/panopticon.html).
-Las funciones anunciadas fundamentan prioridades; no acreditan resultados de
-pruebas propias sobre esos servicios. La comparación detallada se mantiene en
-[competitive-analysis.md](competitive-analysis.md).
+La compatibilidad con versiones anteriores de desarrollo no es requisito. La normativa Nicode Studio conserva su versión documental independiente 1.0.0. [Guía de operación](operational-guide.md), [verificación vigente](verification.txt) y [seguridad](security.md).

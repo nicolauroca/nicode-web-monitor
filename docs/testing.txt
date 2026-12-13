@@ -1,233 +1,114 @@
-Nicode Web Monitor 1.1.1-dev.16 — pruebas
+Nicode Web Monitor 1.2.0-dev.1 — pruebas reproducibles
 
-Reglas
-Usar un Joomla desechable, base vacía/controlada y directorios privados nuevos.
-Los fixtures con --allow-disposable-writes instalan extensiones, modifican usuarios,
-parámetros, tareas o datos. No ejecutarlos en sitios reales. Leer sus argumentos
-antes de utilizarlos; no todos los scripts comparten interfaz. Credenciales por
-stdin y artefactos en .local, fuera de Git. No ejecutar fixtures mutantes a la vez
-contra el mismo Joomla. Mantener PHP/CLI/cURL/Sodium compatibles con el sitio.
+Reglas de ejecución
+Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
+instalan, desinstalan, cambian usuarios, parámetros, tareas y datos. Leer su
+cabecera y argumentos antes de ejecutarlos. No ejecutar dos suites mutantes contra
+el mismo Joomla. Credenciales por stdin; salidas, claves TLS, dumps y entornos
+privados en .local, excluidos de Git. No usar datos de clientes.
+verification.txt distingue resultados actuales de herramientas disponibles.
 
-Seguridad de conexiones y revocación
-php tests/security_native.php JOOMLA_ROOT --allow-disposable-writes
-Requiere contadores Nicode inicialmente vacíos y ambos paquetes actuales. Comprueba
-cupos por origen/global, almacenamiento acotado, cinco procesos PHP concurrentes,
-ventanas, fallo del contador y revocación con ACL/confirmación. Un trigger temporal
-del laboratorio provoca el fallo de la segunda escritura para verificar rollback;
-se retira al finalizar. No es un requisito del producto que el hosting permita
-crear triggers. También prueba que desinstalar Conector revoca cuatro credenciales,
-conservando el gate incierto, y que Central rechaza reutilizar la de extensiones.
-onboarding_http.py prueba 429/Retry-After en las tres capacidades, CSRF, GET,
-confirmación en servidor y revocación en navegador, también sin JavaScript y por
-HTTPS remoto con su fixture de CA/destino. Sus contadores se limpian al finalizar.
-php tests/backup_endpoint.php INSTALLED_SYSTEM_PLUGIN FRESH_PRIVATE_TEST_DIRECTORY
-Prueba las tres credenciales prohibidas, peticiones malformadas y proveedor sintético
-válido. No es una copia de un Joomla real. php -l tools/RequestBudget.php verifica
-la fuente compartida que build.py incluye con namespaces independientes.
-
-Empaquetado y sintaxis
+Construcción y análisis estático
 python tools/build.py
-python tests/build_reproducible.py --output .local/build-check.json
-El segundo comando compara los siete ZIP entre fuentes LF/CRLF, incluidos dos
-paquetes nativos con ZIP hijos y conservación de binarios. Los usuarios solo
-necesitan los dos pkg_. Comprobar todos los PHP con php -l antes de entregar.
+python tools/build_updates.py
+python tests/build_reproducible.py --output PRIVATE_RESULT.json
+python tests/standards_package.py
+Comprobar PHP con php -l, JavaScript con node --check y XML con un parser sin
+entidades externas. build_reproducible verifica siete ZIP LF/CRLF, binarios,
+recursos de marca y copias independientes. Solo los dos pkg_ son instalables
+recomendados al usuario. standards_package verifica el kit corporativo 1.0.0,
+que no cambia con esta versión de aplicación. Los feeds deben contener los hashes
+reales de pkg_ y stable permanecer vacío mientras no exista una versión estable.
 
-Pruebas rápidas sin Joomla
-php tests/update_planning.php
-php tests/update_planning_view.php
-php tests/update_contract.php
-Verifican lectura y cotas de preparaciones, huella obligatoria, metadatos saneados,
-catálogo fechado/ambiguo/denegado, búsqueda completa, 25 filas, páginas aisladas,
-escape y ausencia de ejecución sin condiciones. Las pruebas de vista usan un token
-HTML sintético; las garantías CSRF/ACL reales corresponden a los ensayos HTTP.
-php tests/update_coordinator_review.php JOOMLA_ROOT --allow-disposable-writes
-Requiere Joomla/MariaDB desechables: tablas temporales, ACL y vault reales,
-transporte simulado sin red. Prueba invalidación de revisión, formularios antiguos,
-caducidad, gate pendiente, incertidumbre duradera y plan idéntico al reconciliar.
-
+Contratos rápidos sin Joomla
 php tests/public_address.php
 php tests/transport.php
-php tests/alerts.php
+php tests/update_contract.php
+php tests/update_planning.php
+php tests/update_planning_view.php
 php tests/inventory_view.php
-php tests/inventory.php JOOMLA_ROOT
-php tests/inventory_permissions.php JOOMLA_ROOT --allow-disposable-writes
-Verifican destinos públicos/URLs adversarias, autenticación antes de colección,
-alertas y representación segura de inventario no confiable.
-
-Inventario ampliado
-inventory.php comprueba versiones, pertenencia a paquetes, campos permitidos y
-fallos de colección sin texto de excepciones. inventory_permissions.php requiere
-ambos paquetes y un registro vacío en Joomla desechable. Verifica las trece
-categorías, política restrictiva, ACL, denegación individual, reemplazo de caché,
-fallo de almacenamiento y eliminación de observaciones tardías. Restaura los
-parámetros originales. No usar sus escrituras ni tablas temporales en sitios reales.
-
-Vinculación y programación con Joomla real
-Instalar ambos paquetes en el mismo Joomla desechable. Con registro de sitios y
-tareas Nicode inicialmente vacíos:
-php tests/plug_and_play.php JOOMLA_ROOT --allow-disposable-writes
-Incluye emisión/caducidad, permisos, cancelación, token cifrado/hash, verificación
-fallida, alta propia, recibo repetido y respuesta perdida. La red de esta prueba
-es una dependencia controlada: no acredita transporte en hosting real.
-php tests/self_monitoring.php JOOMLA_ROOT --allow-disposable-writes
-Vincula el propio Joomla con DNS deliberadamente inaccesible, verifica colección
-manual/automática local, revocación, identidad, recibos ligados al modo de transporte
-y diagnóstico de motor/componente de versiones distintas.
-php tests/scheduler.php JOOMLA_ROOT --allow-disposable-writes
-Ejecuta cola CLI y recurrencia natural de un minuto en procesos nuevos; tarda
-aproximadamente setenta segundos y restaura tareas previas. No crea cron del SO.
-php tests/lifecycle_native.php JOOMLA_ROOT PRIVATE_OUTPUT --allow-disposable-writes
-Comprueba reinstalación actual y retirada independiente de los dos paquetes,
-conservación de datos y pausa de tareas. No necesita un ZIP histórico.
-php tests/schema_repair.php JOOMLA_ROOT --allow-disposable-writes
-Requiere registro vacío. Elimina deliberadamente connection_type en el laboratorio
-y reproduce el error del panel con marcador de esquema actual, anterior y ausente.
-Instala el paquete real en procesos nuevos y comprueba reparación, conservación
-de credenciales/historial e idempotencia. Nunca ejecutar en el Joomla del usuario.
-
-Navegador y HTTPS reales, un Joomla con ambas funciones
-Requiere Python Playwright, Chrome/Chromium, php-cgi y certificado local de prueba
-con SAN localhost, confiado por el cliente PHP del fixture. JSON por stdin:
-{"admin_user":"CUENTA_DESECHABLE","admin_password":"SECRETO_DESECHABLE"}
-python tests/onboarding_http.py --site JOOMLA_ROOT --php PHP_EXECUTABLE --certificate LOCAL_CERT --private-key LOCAL_KEY --output PRIVATE_OUTPUT --browser CHROME_EXECUTABLE --allow-disposable-writes
-El fixture usa TLS local y peticiones CGI nuevas; inicia sesión, genera el código,
-conecta el central consigo mismo con DNS bloqueado, verifica inventario, vistas de escritorio/móvil,
-revocación y eliminación independiente. Incluye métodos, JSON y tamaño de body
-inválidos sobre el endpoint público. Cambia temporalmente SOLO las copias instaladas
-en el Joomla desechable para bloquear DNS o preparar el destino/CA de pruebas;
-restaura esos archivos en finally. Añadir --remote-transport para probar el recorrido
-HTTPS remoto con destino loopback y CA de pruebas. Sin esa opción, el DNS del
-fixture lanza una excepción si se intenta usar: prueba el transporte local real.
-Los ZIP conservan la política de red de producción.
-Añadir --design-states para capturas y comprobaciones de pendiente, acceso
-desactivado, direcciones largas, tema oscuro y anchos de 1440/390/320 px.
-Añadir --inventory-sharing para comprobar formularios de permisos con y sin JS,
-política del endpoint HTTPS, ausencia de override por query y el detalle guardado.
-El token del fixture se utiliza solo en memoria, nunca en capturas ni informes.
-Añadir --central-design para directorio a todo el ancho, fichas independientes,
-entrada/salida, búsqueda/filtros, historial por teclado, tema oscuro y anchos de
-1440/390/320 px. --inventory-sharing verifica índice de trece enlaces, una sola
-categoría por página, POST/303/GET tras actualizar y recarga/Atrás/Adelante sin
-repetir la consulta. Usa observaciones
-sintéticas; desactiva temporalmente la ejecución por visitas para no consultar
-los destinos remotos de esas filas y las limpia
-al terminar. El copiado de código/dirección utiliza un portapapeles simulado.
-Añadir --maintenance-tests para ejecutar también los fixtures de roles y
-formularios de copias contra el mismo servidor CGI/TLS; comprueba expresamente
-que CSS nativo y CSS del Central estén cargados antes de evaluar el diseño móvil.
-backup_admin_http.py y backup_roles_http.py admiten HTTPS loopback con --certificate
-para confiar solo en la CA local explícita. Un servidor PHP integrado que infiera
-mal la raíz de Joomla puede devolver HTML en lugar de CSS: no usar esas capturas
-como evidencia visual.
-Añadir --without-js para validar el POST nativo y la desconexión sin JavaScript.
-El fixture de estados UI solo modifica datos sintéticos del laboratorio y los
-restaura; no se distribuye dentro del componente ni abre rutas nuevas de producción.
-No es un ensayo de DNS público ni de certificado de hosting. Revisar visualmente
-las capturas PNG generadas; no publicar capturas con códigos reales.
-python tests/connection_transport.py --php PHP_EXECUTABLE --certificate LOCAL_CERT --private-key LOCAL_KEY
-Comprueba por TLS los diagnósticos 401/403/404/5xx, redirección y respuestas inválidas.
-
-Regresión del central
-php tests/registry.php JOOMLA_ROOT --allow-disposable-writes
-php tests/pairing.php JOOMLA_ROOT --allow-disposable-writes
-php tests/history.php JOOMLA_ROOT --allow-disposable-writes
-php tests/monitor.php JOOMLA_ROOT --allow-disposable-writes
-php tests/notifications.php JOOMLA_ROOT --allow-disposable-writes
-pairing.php prueba el servicio interno de verificación, no el antiguo formulario.
-El alta manual por tareas add/pair ya no es una API administrativa de usuario.
-
-Mantenimiento y recuperación
-Hay fixtures específicos para proveedores, cliente TLS, preparación/instalación
-nativa, permisos, respuestas perdidas, paquetes compuestos y restauración. Consultar
-las cabeceras de tests/backup_*, tests/update_http.py, tests/core_*, tests/package_*,
-tests/resumable_*, tests/site_* y tests/tree_*. Requieren almacenamiento y, a veces,
-otras bases de datos o instalaciones Joomla totalmente desechables. No ejecutar
-todos indiscriminadamente contra un mismo entorno. No atribuirlos como ejecutados
-en esta revisión si no figuran en verification.txt.
-
-Prioridades y referencias oficiales
+php tests/alerts.php
 php tests/site_health.php
-php tests/release_catalog.php JOOMLA_ROOT --allow-disposable-writes
-El primero es determinista: soporte, caducidad, fin de día, versiones personalizadas,
-duplicados, permisos y datos incompletos. El segundo usa una tabla temporal local
-a su conexión para comprobar ACL, caché sin red, fallos parciales, conservación de
-fechas/opciones y limitación de reintentos. No consulta proveedores externos.
---central-design añade versiones actuales, pendientes y EOL, 56 ofertas de dos
-extensiones, espacio crítico, filtros de prioridad y página Diagnóstico. Comprueba
-el filtro GET sin JS, ausencia de mezcla de sitios y tres anchos de pantalla.
-Para renovar los hechos públicos distribuidos: php tools/update_release_catalog.php,
-con CA de PHP válida, seguido de build.py; revisar las fuentes antes de publicar.
+php tests/provider_feed.php
+Construir primero: algunas vistas extraen las plantillas del ZIP actual.
+Verifican límites, identidad, permisos de preparación, huellas, versiones,
+compatibilidad, XML hostil, escape y ausencia de efectos sin condiciones.
+
+Transporte HTTPS acotado
+python tests/safe_http.py --certificate CERT --private-key KEY
+Consultar --help para los argumentos exactos de cada runner. El fixture usa CA
+y destino loopback explícitos solo en constructor de prueba. Verifica TLS real,
+pinning, redirecciones, separación de credenciales, cotas y archivos exclusivos.
+Nunca añadir una opción de CA o destino privado al producto.
+
+Servicios con Joomla real
+php tests/self_monitoring.php JOOMLA_ROOT --allow-disposable-writes
+php tests/inventory_permissions.php JOOMLA_ROOT --allow-disposable-writes
+php tests/maintenance_history.php JOOMLA_ROOT --allow-disposable-writes
+php tests/update_coordinator_review.php JOOMLA_ROOT --allow-disposable-writes
+php tests/security_native.php JOOMLA_ROOT --allow-disposable-writes
+php tests/schema_repair.php JOOMLA_ROOT --allow-disposable-writes
+php tests/scheduler.php JOOMLA_ROOT --allow-disposable-writes
+php tests/lifecycle_native.php JOOMLA_ROOT PRIVATE_OUTPUT --allow-disposable-writes
+Cada suite tiene precondiciones de registro/tareas vacíos. security_native provoca
+un fallo con trigger temporal y retira sus contadores; ese privilegio SQL solo lo
+necesita el fixture. Verifica cinco credenciales separadas, rollback y revocación.
+lifecycle usa los paquetes actuales, no un contrato de compatibilidad dev antigua;
+comprueba propietarios independientes y pausa de las dos tareas al retirar Central.
+
+operations_native.php recibe por stdin el JSON de setup de backup_roles_fixture.php.
+Ejecutar setup -> operations_native -> cleanup, siempre limpiando en finally.
+Comprueba ACL por sitio en servidor, grants, métodos/confirmación, incidentes,
+entrega incierta, cobertura desconocida, fórmulas CSV, filtros antes de paginar,
+configuración permitida y revisión concurrente, OSV exacto, trabajos e informes
+programados y canales independientes. Los efectos externos se simulan.
+provider_native.php JOOMLA_ROOT --allow-disposable-writes requiere Akeeba ausente;
+crea fixtures transaccionales y temporales del proveedor. Prueba la cuenta API
+Joomla real, permisos restringidos, protocolo, secuencias, duplicados, exclusión y
+respuesta perdida. No sustituye una prueba con Akeeba Professional real.
+
+Interfaz y navegación
+python tests/onboarding_http.py --help
+Requiere paquetes actuales y Chrome/Playwright locales, credenciales sintéticas por
+stdin, CA y clave TLS del laboratorio y --allow-disposable-writes.
+--central-design: lista, filtros de servidor, detalle separado y contexto al volver,
+recorridos de mantenimiento y barra nativa. --operations-tests: intercambio local
+de permisos y páginas nuevas, acciones sin secretos, rechazo de escritura sin
+confirmación y descarga HTML autónoma. --without-js mantiene navegación/formularios
+nativos. --inventory-sharing recorre permisos de consulta. --remote-transport usa
+excepciones de red inyectadas temporalmente y restauradas en finally, nunca una
+configuración distribuida. Los fixtures comprueban 1440/390/320 px, tema/contraste,
+teclado, recursos locales y ausencia de desbordamiento de página. Las tablas largas
+usan una región desplazable accesible. Esto no es una auditoría WCAG completa.
 
 Instalación limpia y requisitos reales
-python tests/connector_clean_install.py --site JOOMLA_ROOT --php PHP_EXECUTABLE --ini COMPLETE_PHP_INI --package CONNECTOR_PKG_ZIP --output PRIVATE_OUTPUT --allow-disposable-writes
-Requiere Joomla desechable sin ningún paquete Nicode ni Central, PHP con Sodium y
-cURL cargables desde el ini, y MySQLi para el fixture. Genera perfiles privados sin
-Sodium, sin cURL y sin ambos; comprueba sus ausencias reales, rechazo antes de hijos,
-mensaje español, instalación completa sin Central, propietarios, reinstalación
-con política conservada y retirada sin los módulos. Deja el Conector instalado.
-La metadata española sintética se limita al idioma del objeto Language en el
-fixture CLI y se retira al terminar; no se distribuye ni reemplaza paquetes de idioma.
-connector_install_step.php es la sonda nativa auxiliar, con JSON por stdin y salida
-sin parámetros/credenciales: únicamente hashes de parámetros para compararlos.
+python tests/connector_clean_install.py --site JOOMLA_ROOT --php PHP --ini COMPLETE_INI --package CONNECTOR_PKG --output PRIVATE_OUTPUT --allow-disposable-writes
+Parte de un Joomla sin ninguna extensión Nicode. Crea perfiles privados realmente
+sin Sodium, sin cURL y sin ambos: comprueba rechazo antes de hijos, diagnóstico
+español con versiones reales, instalación sin Central, reinstalación y retirada
+sin esos módulos. No modifica php.ini del sistema; termina con Conector instalado.
 
-Herramientas de mantenimiento y ayuda contextual
---central-design recorre Mantenimiento > Copias/Extensiones/Joomla en
-1440/390/320 px. browser_fixture.php prepara únicamente diarios sintéticos para
-comprobar avisos, confirmación sin marcar, registro incierto, navegación por migas,
-ayuda nativa por teclado y ausencia de mezcla de herramientas. No confirma ni
-ejecuta esas operaciones. Comprueba también el registro local del propio Central:
-se conservan monitorización y enlaces nativos con ACL, sin formularios de ejecución
-remota no preparada. --without-js prueba la misma ayuda y navegación sin JavaScript.
---maintenance-tests conserva roles/CSRF/confirmación y sigue los retornos tool=backups.
-Los fixtures de efectos usan tool=extensions o tool=joomla según capacidad; cambiar
-su ruta de presentación no acredita que se hayan repetido sus instalaciones reales.
+Efectos y recuperación
+update_http.py y package_http.py requieren Joomla remoto offline y Central
+independiente desechables, certificados y almacenamiento privado nuevo. Verifican
+instalador nativo para extensiones simples/compuestas, TLS, huella de revisión,
+respuesta perdida y reconciliación. Leer --help y preparar los ZIP de fixture.
+core_dispatch.py prueba reserva, proceso interrumpido, cancelación previa y
+reconciliación usando efectos simulados. core_http.py --installed-worker prueba
+cola HTTPS -> CLI instalado en Conector -> otro proceso de verificación contra un
+Joomla desechable marcado .nwm-disposable-core, offline, con recuperación externa
+y escritores detenidos, paquete oficial y SHA-256 comprobado. Cambia su núcleo.
+No ejecutar contra Central ni contra un alojamiento real.
 
-Marca y recursos locales
-La integración nativa comprueba #subhead-container #toolbar, los enlaces principales
-sin duplicado dentro del componente y aria-current en Sitios, Alta, Comprobaciones,
-Mantenimiento y Conector. En Atum móvil abre el toolbar con su botón nativo mediante
-Enter y conserva la adaptación de la plantilla. Sin JS el toolbar nativo permanece
-visible. El acceso a permisos del Conector abre su página y no envía formularios.
-El texto de todos sus enlaces, incluida la sección actual, debe alcanzar 4,5:1
-en el tema claro y oscuro; comprobar colores reales además de los tokens propios.
-backup_roles_http.py comprueba también la navegación con lector/operador: ambos
-acceden a Sitios/Comprobaciones, solo el operador ve Mantenimiento y ninguno ve
-Añadir sitio u Opciones sin sus permisos. No sustituir estas ACL por CSS.
-Los grupos sintéticos reciben visibilidad de los módulos nativos mediante sus
-niveles de acceso, sin heredar poderes de Manager. El fixture retira únicamente
-esos grupos de los niveles al limpiar; no cambia la configuración de los paquetes.
-Ejecutar tools/build.py antes de php tests/inventory_view.php: el render de prueba
-extrae únicamente tmpl del componente construido a un temporal privado, eliminado
-al terminar. Así usa la misma barra compartida que se instala, sin duplicar fuentes.
-El recorrido de navegador comprueba carga real de Sora WOFF2, símbolo SVG local
-y su área libre, además del contraste 4,5:1 de texto, texto secundario, acción
-normal/hover y estados. --design-states incluye el Conector oscuro;
---central-design incluye Central oscuro. El resto del administrador conserva su
-fuente nativa. build_reproducible.py comprueba fuentes binarias y SVG dentro de
-ambos componentes anidados en pkg_, también al variar finales LF/CRLF.
-Incluye admin-toolbar.php exacto en las dos copias independientes.
-El icono propio web-monitor.svg debe cargarse junto al nombre de producto a la
-izquierda; la firma Nicode Studio utiliza su SVG original, con área libre, en el
-extremo derecho. Se comprueba su separación en 1440/390/320 px, también al abrir
-el menú. El icono de producto es decorativo junto al título accesible; el símbolo
-del estudio conserva alt y título aunque en móvil se oculte su etiqueta visual.
-build_reproducible.py comprueba ambos SVG por separado en los dos pkg_.
-Comprueba también ancho completo de raíz/barra, borde superior al ras, altura
-entre 44 y 60 px (diseño de 56), menú nativo con Enter y ausencia de desbordamiento
-en 1440/390/320 px. Las capturas de barra se recortan para revisar la composición.
-browser_fixture.php instala solo durante el recorrido un catálogo sintético con
-fechas actuales para sus observaciones de versiones; restaura el valor previo al
-limpiar/resembrar. No consulta proveedores ni renueva las fechas del catálogo
-distribuido. Esto evita que el paso del tiempo invalide una prueba de presentación.
+Otros fixtures de tests/backup_*, core_*, package_*, resumable_*, site_* y tree_*
+requieren almacenamiento o bases aisladas propios; algunos restauran datos.
+Su existencia no significa que se hayan ejecutado en esta versión. Los resultados
+vigentes y las limitaciones de proveedor, hosting y recuperación se publican en
+verification.txt. No reutilizar recuentos de una release anterior.
 
-Navegación por niveles y borradores
---design-states incluye browser_connector_navigation.py: Conexión sin formularios
-ajenos, Permisos/Accesos/Avanzado aislados, migas, Volver, Atrás y sección desconocida
-en 1440/390/320 px. Con JS cancela y acepta un descarte; verifica que no cambia la
-política guardada. --inventory-sharing recorre el editor independiente y comprueba
-un guardado inválido con CSRF válido: error útil y retorno a screen=sharing.
---central-design comprueba regresar desde una ficha con búsqueda/estado/prioridad
-conservados en la pestaña. Limpiar restablece el contexto para el siguiente recorrido.
-El guard admin-navigation.js se valida también con node --check y dentro de ambos
-ZIP reproducibles. Sin JS no se espera aviso de borradores ni retención de filtros
-de cliente; siguen operativos la navegación y los formularios del servidor.
+provider_preparation.py --help documenta el ensayo de proveedores registrados:
+instala una extensión sintética, sirve feeds y paquetes por TLS local con CA
+inyectada solo al fixture, usa tablas temporales que ocultan las fuentes reales
+en esa conexión y prepara la extensión y un paquete oficial Joomla sin instalarlos.
+Requiere Joomla 6.2.0 desechable y el ZIP oficial 6.2.1 ya verificado. Retira la
+extensión sintética y restaura parámetros; los archivos quedan privados en output.

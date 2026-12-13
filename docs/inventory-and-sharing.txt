@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.1.1-dev.16 — inventario y permisos de consulta
+Nicode Web Monitor 1.2.0-dev.1 — inventario y permisos de consulta
 
 Decisión del sitio supervisado
 En el Conector, Información que compartes > Elegir categorías de información.
@@ -98,7 +98,7 @@ de categorías ni mantiene un archivo histórico de payloads. El historial de
 comprobaciones sigue limitado a 100 resúmenes por sitio, diez visibles.
 Eliminar el registro elimina también esta observación. Un resultado tardío no
 puede recrearla después de eliminar el sitio. La consulta del detalle exige los
-mismos permisos de lectura que el resto del componente y no sirve una ruta pública.
+permisos de componente y pertenencia al sitio y no sirve una ruta pública.
 Un error al guardar se muestra explícitamente y la tarea automática lo comunica
 como fallo; no se presenta una persistencia fallida como éxito del programador.
 
@@ -127,3 +127,12 @@ extensiones pendientes sin duplicados. No se leen categorías denegadas. Las fec
 de caché y límites impiden afirmar que cero entradas equivalga a todo actualizado.
 La duración de consulta la mide Central y no es carga de la web. site-health.txt
 documenta la interpretación; no se introduce una nueva categoría ni override.
+
+Metadata de consentimiento externo
+public_monitoring y external_advisories son booleanos, false salvo true explícito.
+Son independientes de las trece categorías. La sonda y OSV necesitan esa metadata en
+una observación de los últimos quince minutos, con tolerancia de reloj de un minuto.
+La revocación se conoce al recibir otro inventario o al caducar ese consentimiento.
+OSV solo recibe identidad de paquete y versión Joomla; su cobertura es limitada.
+Las opciones de mantenimiento, grants y credenciales no forman parte del inventario.
+La búsqueda entre sitios y exportación aplican pertenencia al sitio en servidor.

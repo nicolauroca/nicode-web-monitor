@@ -34,19 +34,27 @@ final class CoreDispatch
         return $p;
     }
 
-    public function handle(string $id, bool $enqueue, bool $offline): array {
+    public function handle(string $id, bool $enqueue, bool $offline, ?string $expectedPlan=null): array {
         $dir = $this->directory($id);
+        if(is_file($dir.'/cancelled.json')){
+            if(is_link($dir.'/cancelled.json')||filesize($dir.'/cancelled.json')>4096)throw new \RuntimeException('Invalid cancellation');$c=json_decode(file_get_contents($dir.'/cancelled.json'),true,16,JSON_THROW_ON_ERROR);
+            if(($c['operation']??'')!==$id||($c['status']??'')!=='cancelled')throw new \RuntimeException('Invalid cancellation');
+            if($this->gate->currentOwner()==='core:'.$id)return $this->gate->run('core:'.$id,function()use($dir,$id,$c){if(is_dir($dir.'/journal/op-'.$id))throw new \RuntimeException('Conflicting cancellation');if(is_file($dir.'/queued.json')&&!unlink($dir.'/queued.json'))throw new \RuntimeException('Cancellation incomplete');return $c;});
+            return $c;
+        }
         if (is_dir($dir.'/journal/op-'.$id)) { return (new CoreOperation($dir.'/journal'))->status($id); }
         $queued = $dir.'/queued.json';
         if (is_link($queued)) { throw new \RuntimeException('Linked queue denied'); }
         if (is_file($queued)) {
             $q = json_decode((string)file_get_contents($queued), true, 16, JSON_THROW_ON_ERROR);
+            if($enqueue&&$expectedPlan!==null&&!hash_equals($expectedPlan,CorePlan::hash($q['plan']??[])))throw new \RuntimeException('Core plan changed');
             if (($q['operation'] ?? null) !== $id || ($q['status'] ?? null) !== 'queued') { throw new \RuntimeException('Invalid queue receipt'); }
             return $q; // A repeated POST only reads the original request.
         }
         if (!$enqueue) { throw new \OutOfBoundsException('Not queued'); }
         if (!$offline) { throw new \RuntimeException('Offline required'); }
         $p = $this->permit($dir, $id);
+        if($expectedPlan!==null&&!hash_equals($expectedPlan,CorePlan::hash($p['plan'])))throw new \RuntimeException('Core plan changed');
         return $this->gate->run('core:'.$id, function () use ($id, $p, $queued) {
             // Recheck after obtaining the shared lock: another process may have queued it.
             if (file_exists($queued)) { return json_decode((string)file_get_contents($queued), true, 16, JSON_THROW_ON_ERROR); }
@@ -60,10 +68,22 @@ final class CoreDispatch
             return $q;
         });
     }
+    public function cancel(string $id,string $expectedPlan):array{
+        $dir=$this->directory($id);$state=$this->handle($id,false,false);
+        if(!hash_equals(CorePlan::hash($state['plan']??[]),$expectedPlan)||!in_array($state['status'],['queued','cancelled'],true))throw new \RuntimeException('Core cancellation blocked');
+        if($state['status']==='cancelled')return $state;
+        return $this->gate->run('core:'.$id,function()use($id,$dir,$state){
+            if(is_dir($dir.'/journal/op-'.$id))throw new \RuntimeException('Core execution already reserved');
+            $receipt=['operation'=>$id,'status'=>'cancelled','plan'=>$state['plan']];$file=$dir.'/cancelled.json';
+            if(!is_file($file)){$f=fopen($file,'xb');if(!$f)throw new \RuntimeException('Cancellation unavailable');try{$bytes=json_encode($receipt,JSON_THROW_ON_ERROR);if(fwrite($f,$bytes)!==strlen($bytes)||!fflush($f)||!fsync($f))throw new \RuntimeException('Cancellation not durable');}finally{fclose($f);}}
+            if(is_file($dir.'/queued.json')&&!unlink($dir.'/queued.json'))throw new \RuntimeException('Cancellation incomplete');return $receipt;
+        });
+    }
 
     public function execute(string $id, \Closure $inspect, \Closure $install): array {
         $dir = $this->directory($id);
-        $this->handle($id, false, false); // Refuse unqueued operations before reserving the gate.
+        $prior=$this->handle($id, false, false); // Refuse unqueued operations before reserving the gate.
+        if($prior['status']==='cancelled')return $prior;
         return $this->gate->run('core:'.$id, function () use ($id,$dir,$inspect,$install) {
             $journal = new CoreOperation($dir.'/journal');
             if (is_dir($dir.'/journal/op-'.$id)) { return $journal->status($id); }

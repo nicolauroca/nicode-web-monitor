@@ -1,105 +1,46 @@
 # Nicode Web Monitor
 
-Monitorización de inventario y mantenimiento experimental de varios Joomla desde
-un Joomla central. Software libre, GPL-2.0-or-later; desarrollo público.
+Monitorización y mantenimiento de varios Joomla desde un Joomla central. Software libre, GPL-2.0-or-later, desarrollo público.
 
-**1.1.1-dev.16: desarrollo previo a beta.** La validación en los hostings del propietario
-está pendiente. No se promete compatibilidad con versiones anteriores de desarrollo.
-
-La [normativa transversal de Nicode Studio](docs/nicode-studio/NICODE-STUDIO-NORMA.md)
-tiene su propia [entrega portátil 1.0.0](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/nicode-studio-normativa-v1.0.0)
-para compartir con otros proyectos y agentes. Es un paquete documental, independiente
-de los instaladores Joomla de este producto.
+**1.2.0-dev.1 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
 
 ## Instalar y conectar
 
-Descarga los dos ZIP `pkg_` de la [prerelease de desarrollo](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.1.1-dev.16).
-Los archivos automáticos «Source code» de GitHub no son instaladores Joomla.
-Para construir desde el repositorio: `python tools/build.py`.
+Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.1). Los archivos «Source code» de GitHub no son instaladores Joomla.
 
-1. Instala `dist/pkg_nicodemonitor-1.1.1-dev.16.zip` en el Joomla central.
-2. Instala `dist/pkg_nicodeconnector-1.1.1-dev.16.zip` en cada Joomla supervisado.
-3. En **Componentes → Nicode Web Monitor — Central**, pulsa **Añadir sitio**, indica su nombre y genera un código.
-4. En **Componentes → Nicode Web Monitor — Conector** del supervisado, introduce la dirección del
-   central, pega el código y pulsa **Conectar**.
+1. Instala `pkg_nicodemonitor-1.2.0-dev.1.zip` en Central.
+2. Instala `pkg_nicodeconnector-1.2.0-dev.1.zip` en cada sitio.
+3. En Central → Añadir sitio, genera un código.
+4. En Conector, introduce URL HTTPS de Central y código; conecta.
 
-Identidad, credenciales y selección de IP se preparan automáticamente. El central
-verifica y guarda el primer inventario antes de confirmar el alta. No hay que
-rellenar parámetros de plugins para empezar.
+Identidad y credenciales se generan y verifican automáticamente. Un Joomla puede tener ambos paquetes y supervisarse a sí mismo: su inventario se consulta en proceso, sin DNS ni HTTP a su propia web.
 
-El Joomla central también puede monitorizarse: instala ambos paquetes en él y
-vincúlalo al mismo panel. En ese caso el inventario se consulta dentro de Joomla,
-sin DNS ni llamadas HTTPS a su propia web. Los nombres visibles son **Nicode Web
-Monitor — Central** y **Nicode Web Monitor — Conector**, partes del mismo producto.
+Joomla 6, PHP 8.3+, MySQL/MariaDB, Sodium, cURL y HTTPS válido. Preparar actualizaciones necesita también ZIP. El instalador comprueba requisitos antes de instalar hijos. [Instalación y diagnóstico](docs/installation-from-zero.txt).
 
-El Central muestra prioridades y semáforos de Joomla/PHP, extensiones pendientes,
-señales compartidas y duración de consulta en un directorio a todo el ancho. **Entrar**
-abre su ficha: Resumen, Diagnóstico, Inventario, Historial, Conexión y Mantenimiento. El inventario
-se explora categoría a categoría, con migas y enlaces para volver. Alta y programación
-tienen pantallas propias. [Navegación del Central](docs/central-ui.txt).
+## Capacidades
 
-Extensiones permite explorar ofertas, descubrir paquetes preparados y revisar
-versiones/condiciones antes de una confirmación ligada al permiso exacto. La
-preparación local sigue siendo experimental: [alcance y límites](docs/update-planning.md).
-La [hoja de cierre de producto](docs/product-roadmap.md) recoge el trabajo restante
-para beta y estable, sin presentar propuestas como funciones disponibles.
+- Trece categorías con permiso local, inventario fechado y prioridades Joomla/PHP/actualizaciones.
+- Directorio de ancho completo, clientes, etiquetas, grupos de servidor, filtros y paginación.
+- Permisos Joomla por sitio, búsqueda de extensiones entre sitios y registro de actividad.
+- Autorización guiada por capacidad; proveedores registrados, integridad, revisión y confirmación de actualizaciones.
+- Preparación y cola de Joomla, cancelación previa y ejecutor independiente con verificación en otro proceso.
+- Integración de Akeeba Backup Professional 10.5+ con cuenta API restringida, perfiles locales y copias en cola.
+- Sonda pública HTTP/TLS/tiempos, cobertura, incidentes, silencios, SMTP y webhooks firmados.
+- Opciones operativas permitidas localmente, cachés, trabajos, lotes y programación.
+- Informes CSV por sitio/cartera, HTML autónomo imprimible y envíos programados.
+- Consulta exacta de avisos Joomla en OSV con consentimiento y cobertura limitada.
+- Feeds Joomla con integridad y canales independientes por paquete; observador de Central para otro servidor.
 
-El Conector presenta un panel de estado, central vinculada, tipo de conexión y
-fecha de vinculación, con instrucciones específicas para cada estado. El diseño
-se adapta a móvil y al tema oscuro de Joomla; las acciones de desconexión quedan
-separadas del formulario principal. [Diseño y comportamiento](docs/connector-ui.txt).
+Inventario no acredita disponibilidad pública. Tiempo HTTP no mide renderizado. Una copia no acredita una restauración. Un resultado vacío de OSV no certifica seguridad. La integración comercial de copias se ha ensayado con proveedor simulado; faltan runtime real, destino externo y restauración funcional.
 
-El instalador comprueba los requisitos antes de instalar las piezas y señala
-Sodium o cURL cuando faltan en el PHP de la web. Tras activarlos, vuelve a subir
-el paquete completo.
+Las escrituras exigen permisos locales y de Central, precondiciones y confirmación. Un resultado incierto conserva sus diarios y no habilita repetir efectos a ciegas. El propio Central mantiene sus extensiones mediante Joomla nativo.
 
-Necesitas Joomla 6 compatible con tu PHP/base de datos, cURL, Sodium y HTTPS válido.
-El panel distingue conexión, tarea preparada y ejecución automática reciente.
-Para intervalos regulares sin visitas, configura un cron en el hosting central;
-el asistente muestra la ruta concreta. Python solo se usa para construir los ZIP.
+[Guía de operación](docs/operational-guide.md) · [Documentación vigente](docs/README.md) · [Seguridad](docs/security.md) · [Criterios de beta y estable](docs/product-roadmap.md).
 
-## Información y permisos por sitio
+## Desarrollar
 
-Central puede consultar **13 categorías**: Joomla, PHP, base de datos, extensiones,
-actualizaciones detectadas, configuración general, señales de seguridad, usuarios
-agregados, contenido agregado, idiomas, plantillas, tareas y almacenamiento.
+Leer [AGENTS.md](AGENTS.md), [contexto vigente](docs/development-context.txt) y [pruebas](docs/testing.txt). Construir con `python tools/build.py`; `VERSION` determina la versión. Los feeds se generan después con `python tools/build_updates.py`, usando los hashes reales de los paquetes. Los ZIP son reproducibles entre LF/CRLF.
 
-En **Conector → Información que compartes**, cada Joomla permite o deniega cada
-categoría. Las cuatro esenciales están permitidas de entrada; las nueve nuevas
-requieren consentimiento. Los perfiles Esencial/Todo/Nada necesitan guardar.
-La denegación se cumple antes de leer los datos, también al monitorizar el propio
-central. Usuarios y contenido solo en cifras: sin nombres, correos, contraseñas,
-textos de artículos, parámetros, rutas ni claves de descarga.
+Solo instalaciones desechables para fixtures de escritura. Nunca versionar credenciales, inventarios, dumps ni entornos generados. No presentar resultados históricos como verificación del código actual.
 
-Central conserva el último inventario recibido, su fecha y cobertura. **Actualizar
-inventario** consulta el sitio; la pestaña **Inventario** de su ficha abre la observación sin red.
-Una nueva recepción sustituye la anterior, incluidas las categorías denegadas.
-Denegar no borra lo que un central haya recibido previamente. Consulta el
-[alcance de los campos y su conservación](docs/inventory-and-sharing.txt).
-
-Los datos parciales, antiguos, no disponibles y no compartidos se distinguen.
-Las actualizaciones proceden de la caché de Joomla; el almacenamiento corresponde
-al sistema de archivos visible para PHP, no a la cuota del hosting. Inventario no
-acredita disponibilidad pública, ausencia de malware o recuperación de una copia.
-
-Mantenimiento abre herramientas separadas de Copias, Extensiones y Joomla, con
-ayuda (i), avisos visibles y confirmación por ejecución. Conserva las credenciales
-y la preparación local experimental. El [catálogo de acciones](docs/central-actions.md)
-distingue lo disponible de la configuración, caché y automatizaciones propuestas.
-
-## Documentación y pruebas
-
-La [revisión de seguridad](docs/security.md) documenta las protecciones, los límites
-HTTP y la revocación de accesos. Desarrollo pre-beta; no es una auditoría independiente.
-
-La interfaz aplica la [marca Nicode Studio](docs/brand/README.md), con Sora y
-recursos locales, conservando las convenciones de Joomla y sin publicidad añadida.
-
-Toda la documentación vigente comienza en [docs/README.md](docs/README.md).
-Consulta [instalación](docs/installation-from-zero.txt),
-[contexto de desarrollo](docs/development-context.txt),
-[pruebas](docs/testing.txt) y [verificación actual](docs/verification.txt).
-Los documentos históricos están en Git, fuera de las guías activas.
-
-Los ZIP tienen orden, timestamps y permisos reproducibles. `dist/` y `.local/`
-están ignorados: no guardar en Git secretos, inventarios, instalaciones ni dumps.
+La [normativa transversal Nicode Studio](docs/nicode-studio/NICODE-STUDIO-NORMA.md) conserva su [entrega portátil 1.0.0](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/nicode-studio-normativa-v1.0.0): es documentación independiente, no una dependencia instalable en Joomla.

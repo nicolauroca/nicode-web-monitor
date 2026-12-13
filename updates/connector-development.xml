@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<updates>
+  <update>
+    <name>Nicode Web Monitor — Connector</name>
+    <element>pkg_nicodeconnector</element>
+    <type>package</type>
+    <version>1.2.0-dev.1</version>
+    <client>site</client>
+    <php_minimum>8.3.0</php_minimum>
+    <downloads>
+      <downloadurl type="full" format="zip">https://github.com/nicolauroca/nicode-web-monitor/releases/download/v1.2.0-dev.1/pkg_nicodeconnector-1.2.0-dev.1.zip</downloadurl>
+    </downloads>
+    <tags>
+      <tag>dev</tag>
+    </tags>
+    <targetplatform name="joomla" version="6\." />
+    <sha256>6999ab93f9a55d69cfccc6b7a365bdc353ef14c5dbd795c6189833dfbb2a2517</sha256>
+    <sha512>7a6cb98c9a69ad3e124a6bbf4308340f7e077f8436ee98aac8a6b571732005b2c0c75305ebac898789e84b3f7e9fceb9fd5cb84a0b4a9d77c591dc58157052dc</sha512>
+  </update>
+</updates>

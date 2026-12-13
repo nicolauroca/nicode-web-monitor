@@ -31,8 +31,7 @@ $sender=function($to,$subject,$body)use(&$sent,&$mode,&$id,$db){
 };
 $notices=new Notifications($db,$admin,$sender);
 try {
-    $registry->add('Notification fixture','https://example.invalid','93.184.216.34','c3c6d3e1-f65b-4000-8000-'.bin2hex(random_bytes(6)),bin2hex(random_bytes(32)));
-    $id=(int)$db->insertid();
+    $id=$registry->add('Notification fixture','https://example.invalid','93.184.216.34','c3c6d3e1-f65b-4000-8000-'.bin2hex(random_bytes(6)),bin2hex(random_bytes(32)));
     check($notices->run(false,'')['status']==='disabled' && !$sent,'disabled sends nothing');
     $db->transactionStart();
     check($notices->run(true,'test@example.invalid')['status']==='autocommit_required' && !$sent,'enclosing transaction prevents external notification');

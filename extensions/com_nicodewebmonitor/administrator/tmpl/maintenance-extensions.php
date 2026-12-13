@@ -43,14 +43,7 @@ $candidateList = static function(array $items) use ($escape, $updateRoot, $selec
 <?php elseif ($viewUpdateStage === 'access'): ?>
 <h3>Autorizar actualizaciones de extensiones</h3>
 <p>El acceso es independiente del inventario y se configura en el Conector del sitio.</p>
-<?php if ($canDispatch && $user->authorise('core.admin', 'com_nicodewebmonitor')): ?>
-<form method="post" action="<?= $escape($updateRoot) ?>" autocomplete="off">
-<input type="hidden" name="task" value="updateEnroll"><input type="hidden" name="id" value="<?= (int)$selectedSite['id'] ?>">
-<label>Credencial de actualizaciones <input type="password" name="update_credential" required autocomplete="new-password"></label>
-<?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Guardar autorización en Central</button>
-</form>
-<?= $maintenanceHelp('Preparación experimental','Un operador local configura la credencial independiente y los directorios privados en el Conector. Guardarla aquí no acredita acceso remoto ni prepara un paquete. Este paso avanzado sigue siendo necesario en esta versión de desarrollo.') ?>
-<?php else: ?><p>Esta autorización requiere un administrador del componente y transporte remoto.</p><?php endif; ?>
+<p>En el Conector del sitio abre Avanzado → Actualizar extensiones y autoriza el acceso. Después acepta la solicitud en <a href="<?= $escape($siteLink('connection')) ?>">Conexión de este sitio</a>. Cada instalación tendrá su revisión y confirmación.</p>
 <p><a href="<?= $escape($updateRoot) ?>">← Volver a actualizaciones del sitio</a></p>
 <?php elseif ($viewUpdateStage === 'history'): ?>
 <h3>Operaciones de actualización de este sitio</h3><p>Últimas 100 operaciones registradas. Entra en una para ver su revisión, resultado e historial.</p>
@@ -87,7 +80,12 @@ $candidateList = static function(array $items) use ($escape, $updateRoot, $selec
 <?php if ($offer['core']): ?><p>Esta oferta corresponde al propio Joomla y utiliza un procedimiento separado.</p><?php if ($canCoreUpdate): ?><a class="btn btn-outline-primary" href="<?= $escape($maintenanceUrl('joomla')) ?>">Abrir mantenimiento de Joomla</a><?php else: ?><p>Tu cuenta necesita permiso de mantenimiento de Joomla para abrir esa herramienta.</p><?php endif; ?>
 <?php elseif (!$canDispatch): ?><p>Este Joomla se mantiene desde sus herramientas nativas.</p>
 <?php else: ?>
-<p>Para continuar, un operador debe preparar un paquete de confianza y la recuperación en el sitio. Central descubrirá la preparación y comprobará que coincide con esta extensión y sus versiones.</p>
+<p>Consulta el proveedor registrado en el sitio. Preparar descarga y verifica el paquete; la instalación se confirma después.</p>
+<form method="post"><input type="hidden" name="task" value="updateOffers"><input type="hidden" name="id" value="<?= (int)$selectedSite['id'] ?>"><input type="hidden" name="extension_id" value="<?= (int)$viewOffer ?>"><?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Consultar proveedor del sitio</button></form>
+<?php if(($guidedOfferState['site_id']??null)===$selectedSite['site_id']&&($guidedOfferState['extension_id']??null)===$viewOffer): foreach($guidedOfferState['items'] as $liveOffer): ?>
+<article class="nwm-update-candidate"><h4><?= $escape($liveOffer['from']) ?> → <?= $escape($liveOffer['to']) ?></h4><p>Integridad del proveedor: <?= $escape($liveOffer['hash_algorithm']?:'No publicada; preparación automática bloqueada') ?>.</p>
+<?php if($liveOffer['hash_algorithm']): ?><form method="post"><input type="hidden" name="task" value="updatePrepare"><input type="hidden" name="id" value="<?= (int)$selectedSite['id'] ?>"><input type="hidden" name="extension_id" value="<?= (int)$viewOffer ?>"><input type="hidden" name="from" value="<?= $escape($liveOffer['from']) ?>"><input type="hidden" name="to" value="<?= $escape($liveOffer['to']) ?>"><label><input type="checkbox" name="confirmed" value="1" required> Preparar esta versión con la ventana local y recuperación verificadas.</label><?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Preparar y revisar paquete</button></form><?php endif; ?></article>
+<?php endforeach; endif; ?>
 <?php if ($maintenanceCredentialStored): $discoverForm($viewOffer); endif; ?>
 <?php $matches = array_values(array_filter($preparedItems, static fn($item) => UpdateCatalog::matches($offer, $item))); $candidateList($matches); ?>
 <?php if ($prepared && !$matches): ?><p>No se ha encontrado una preparación coincidente en la última consulta.</p><?php endif; ?>

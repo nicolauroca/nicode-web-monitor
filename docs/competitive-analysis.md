@@ -1,28 +1,21 @@
-# Comparativa de producto y prioridades
+# Referencias de mercado y alcance
 
-Revisión: 13 de diciembre de 2026. Estado de Nicode Web Monitor **1.1.1-dev.16**, desarrollo previo a beta.
+Nicode Web Monitor **1.2.0-dev.1**, desarrollo previo a beta. La comparación orienta prioridades; no acredita pruebas propias de los servicios ajenos.
 
-Se han consultado las páginas oficiales de [mySites.guru](https://mysites.guru/features/), su [directorio y semáforos](https://mysites.guru/blog/site-information-all-in-one-place-with-mysites-guru/), [Watchful](https://watchful.net/watchful-features/) y [Akeeba Panopticon](https://www.akeeba.com/products/panopticon.html). Describen prestaciones comerciales; esta comparación no es un ensayo de sus servicios ni afirma paridad de Nicode.
+Referencias oficiales consultadas: [mySites.guru](https://mysites.guru/features/), [Watchful](https://watchful.net/watchful-features/) y [Panopticon](https://www.akeeba.com/products/panopticon.html). Cada proveedor cambia prestaciones, condiciones y límites; verificar su oferta antes de una comparación comercial definitiva.
 
-| Capacidad observada | Nicode actual | Siguiente trabajo |
+| Área | Alcance implementado de Nicode | Diferencia que sigue abierta |
 | --- | --- | --- |
-| Directorio, versiones y prioridades | Filas compactas, soporte/versión con semáforos, filtros y diagnóstico explicado; referencias oficiales con fecha | Ordenación y paginación para carteras grandes |
-| Inventario y extensiones | 13 categorías con consentimiento individual, detalle por sitio y búsqueda de extensiones | Buscador de extensiones entre sitios y comparación de cambios |
-| Disponibilidad pública y certificados | La consulta autenticada detecta fallos del Conector; no es uptime ni verifica la portada | P1: sonda HTTPS separada, TTFB, expiración TLS, historial y alertas; consentimiento explícito. Un central caído necesita un observador externo |
-| Rendimiento | Duración de consulta de inventario, identificada como local o remota | P1: auditoría Lighthouse/Pagespeed consentida, origen de medición, fecha, límites y tendencias. No usar tiempo del Conector como velocidad de la web |
-| Seguridad | Fin de soporte, configuración compartida, permisos separados y TLS verificado | P1: fuente mantenida de avisos Joomla/extensiones, rangos afectados y fecha; después auditoría de archivos con alcance definido. No mostrar “limpio” sin escaneo |
-| Disco y tareas | Espacio del sistema de archivos, tareas fallidas/bloqueadas/sin resultado | Alertas configurables e historial de capacidad; cuotas solo si el proveedor las expone |
-| Copias | Captura y diario experimentales, credencial propia y confirmaciones | Integración de proveedores, programación y antigüedad; verificar restauración antes de prometer recuperación |
-| Actualizaciones | Extensiones: ofertas fechadas, descubrimiento de preparaciones, revisión ligada al permiso y ejecución/reconciliación experimental; core mantiene preparación local | Cola por servidor, comprobaciones previas, recuperación probada y después lotes autorizados |
-| Roles y actividad | ACL Joomla, credenciales por propósito y diarios de mantenimiento | Informes de actividad y equipos con alcance por cliente/sitio |
-| Informes para clientes | No hay informes comerciales ni exportación general | P2: CSV y reportes fechados, con datos denegados y conservación explícitos |
-| Organización por cliente/servidor | Búsqueda por nombre/URL y filtros de prioridad/consulta | P2: etiquetas, grupos y vistas guardadas |
-| Acceso administrativo y archivos | Enlace a la web; no se delega sesión de administrador ni edición de archivos | P3: evaluar necesidad, permisos específicos y auditoría. No introducir acceso remoto como efecto de conectar inventario |
+| Inventario y versiones | Trece categorías consentidas, prioridades y referencias oficiales fechadas | Matriz más amplia de hostings y observaciones de larga duración |
+| Actualizaciones | Proveedores registrados, integridad/requisitos, revisión, ejecución ligada al permiso, cola y ejecutor de Joomla | Validación comercial/licencias, dependencias desconocidas bloqueadas y extensiones del propio Central por Joomla nativo |
+| Copias | Akeeba v3 restringido, perfiles locales, cola y captura experimental | Proveedor real con destino externo y restauración probada |
+| Disponibilidad | HTTP/TLS/tiempos, cobertura, umbrales, incidentes, recuperación y observador externo | Despliegue del observador fuera de Central y pruebas externas prolongadas |
+| Seguridad | ACL por sitio, cinco ámbitos, revocación, incertidumbre, registro y OSV exacto para Joomla | Auditoría independiente y feed completo/mantenido de extensiones vulnerables |
+| Carteras y equipos | Clientes, etiquetas, grupos de servidor, paginación, búsqueda entre sitios | Carga y administración delegada con carteras/equipos reales |
+| Informes e integración | CSV fechado e informe imprimible, programación SMTP y webhooks firmados | Informes gráficos/PDF personalizados y validación de receptores externos |
+| Mantenimiento | Cachés, offline y opciones limitadas con revisión; trabajos y lotes confirmados | Operación prolongada y recuperación ante fallos reales de hosting |
+| Experiencia | Componentes Joomla, toolbar nativo, marca consistente y navegación por niveles | Accesibilidad ampliada y pruebas de usuarios antes de beta final |
 
-P1 es el siguiente bloque de monitorización; P2 organiza carteras e informes; P3 necesita una decisión de producto y seguridad. Son trabajo pendiente, no funciones publicadas ni compromisos de fecha.
+No se ofrece shell remota ni edición arbitraria de archivos por conectar inventario. No se presenta tiempo HTTP como Lighthouse/Core Web Vitals, una copia como restauración probada o un resultado vacío de OSV como certificado de seguridad.
 
-La mejora buscada es explicar cada resultado y permitir actuar sobre su causa. Los colores necesitan datos recientes, fuentes mantenidas y un estado “sin evaluar”. Se preservan la navegación por niveles, la denegación desde cada Conector y las confirmaciones de mantenimiento.
-
-El catálogo detallado de acciones, permisos, configuración y diseño de las
-confirmaciones se mantiene en [central-actions.md](central-actions.md). La entrega
-actual añade revisión de paquetes preparados; no habilita todas las propuestas. La [hoja de cierre](product-roadmap.md) fija las condiciones pendientes de beta/estable.
+[Cierre de producto](product-roadmap.md), [catálogo de acciones](central-actions.md) y [evidencia actual](verification.txt).

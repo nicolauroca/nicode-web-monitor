@@ -1,0 +1,71 @@
+# Operación de Nicode Web Monitor
+
+Versión **1.2.0-dev.1**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+
+## Conectar y compartir
+
+Central → Añadir sitio genera un código temporal. En Conector introduces la URL HTTPS de Central y ese código. El inventario se verifica antes de confirmar la conexión. Un Joomla puede tener ambos paquetes y supervisarse a sí mismo.
+
+Conector → Permisos de consulta controla las trece categorías. Denegar una categoría impide leerla y sustituye los datos anteriores en la siguiente recepción. Desconectar conserva esa política. Los usuarios y contenidos se comparten solo como cifras.
+
+## Autorizar mantenimiento
+
+1. En Conector → Avanzado, permite una capacidad: extensiones, Joomla, copias o acciones operativas. Autorizarla requiere un superusuario local y confirmación.
+2. En Central → sitio → Conexión, acepta la solicitud correspondiente. Las credenciales se generan, verifican y cifran automáticamente; no se copian hashes ni secretos.
+3. Cada operación conserva su revisión y confirmación. Autorizar inventario no autoriza escrituras.
+
+Renovar genera una credencial nueva; si hay un envío pendiente, reenviarlo conserva el mismo intento. La solicitud pendiente en Central caduca a las 24 horas. Si ha caducado un envío pendiente, revoca esa capacidad y vuelve a permitirla. Revocar en Conector impide nuevas autenticaciones; no interrumpe peticiones ya autorizadas ni revierte efectos.
+
+## Actualizar extensiones
+
+Central → sitio → Mantenimiento → Extensiones: oferta → Consultar proveedor → Preparar → revisar → confirmar instalación. Solo se usan proveedores registrados contra esa extensión en el Joomla supervisado. Las claves de descarga permanecen allí.
+
+La preparación automática exige HTTPS, checksum del proveedor, identidad exacta, versión superior, requisitos de Joomla/PHP/base de datos y una ventana local vigente. Las dependencias que no se pueden interpretar bloquean la preparación. Un proveedor sin checksum no habilita instalación automática.
+
+Conector → Avanzado → Ventana de mantenimiento prepara el almacenamiento privado y una ventana de quince minutos. El administrador confirma recuperación y otros escritores detenidos; el modo offline por sí solo no detiene cron ni administradores. Central no puede demostrar que se hayan detenido procesos externos.
+
+El paquete se vuelve a revisar al instalar. La confirmación queda ligada al permiso exacto. Puede programarse el mismo plan a corto plazo desde su revisión; tiene que seguir vigente cuando se ejecute. Una respuesta perdida exige consultar la misma operación. No iniciar otra ni borrar bloqueos para forzar la instalación.
+
+## Actualizar Joomla
+
+La herramienta Joomla consulta sus proveedores, descarga y revisa una versión y registra su plan. Encolar requiere otra confirmación ligada a ese plan. El ejecutor instalado en Conector realiza la instalación fuera de la petición de administrador; otra ejecución, con clases Joomla recién cargadas, verifica versiones y esquema.
+
+El hosting debe ejecutar el comando mostrado en Ventana de mantenimiento. Si la instalación aún no se ha reservado, Central permite cancelar la cola. La cancelación no deshace una ejecución iniciada. No hay rollback automático.
+
+En el propio Central, inventario, permisos, acciones y cola de Joomla se comprueban en proceso. Las extensiones del propio Central se actualizan con las herramientas nativas de Joomla; no se sustituyen durante su petición de administrador.
+
+## Copias
+
+Conector → Avanzado → Proveedor de copias prepara una cuenta exclusiva de API para Akeeba Backup Professional 10.5 o superior. Necesita confirmación de un superusuario. Puede iniciar y consultar copias de perfiles aprobados; no descargar archivos ni exportar o modificar configuración. La credencial API permanece cifrada en el sitio.
+
+Configura y prueba allí los perfiles, destino externo, cifrado y conservación. Prepara también el almacenamiento privado desde la ventana local. Central permite consultar perfiles, iniciar por pasos o programar una copia mediante la cola. Un paso incierto no se repite automáticamente. La captura nativa experimental conserva una pantalla independiente y sus diarios.
+
+Una copia completada por el proveedor no acredita una restauración. Recuperar un Joomla caído debe poder hacerse fuera del Conector, con las herramientas del proveedor o los procedimientos de recuperación aislada. Esta revisión prueba el contrato del proveedor con un simulador; todavía necesita ensayo con Akeeba Professional real y almacenamiento externo.
+
+## Disponibilidad, avisos y consultas externas
+
+Conector → Monitorización pública permite por separado la sonda de portada y la consulta de avisos de seguridad en OSV. La sonda observa HTTP, certificado y tiempo de respuesta; no mide renderizado, Core Web Vitals ni navegación de visitantes.
+
+Central → sitio → Disponibilidad define intervalo, timeout, umbral lento, aviso de certificado y silencio temporal. La disponibilidad se calcula sobre intervalos observados; los huecos no se convierten en éxito. El consentimiento debe constar en un inventario de los últimos quince minutos, con tolerancia de reloj de un minuto. Una revocación se conoce al renovar el inventario o al caducar ese consentimiento.
+
+Incidencias registra aperturas y recuperaciones sin duplicar cada comprobación. Puedes configurar correo SMTP con TLS y un webhook HTTPS firmado por sitio. Se envían las nuevas transiciones desde el guardado. Un resultado de transporte incierto no se reenvía automáticamente; «aceptado» no significa entregado al destinatario final.
+
+OSV recibe únicamente la identidad exacta del paquete Joomla y su versión, con permiso local. Su cobertura es limitada: no equivale a un catálogo completo de vulnerabilidades de extensiones. Un resultado vacío nunca se presenta como un sitio seguro.
+
+## Carteras, equipos, trabajos e informes
+
+Organización asigna cliente, etiquetas, grupo de servidor y acceso de grupos Joomla por sitio. Las cuentas ordinarias necesitan acceso al componente y pertenencia explícita al sitio. Las denegaciones heredadas se respetan; los superusuarios mantienen su autoridad global.
+
+El directorio busca y ordena todas las filas autorizadas antes de paginar de 25 en 25. Entrar y volver conserva filtros en los enlaces. Extensiones busca en observaciones compartidas de todos los sitios autorizados.
+
+Mantenimiento → Trabajos permite lotes de hasta veinte sitios, programación, pausa y cancelación de pendientes. La tarea revalida los permisos del autor antes de cada efecto y excluye trabajos simultáneos de un mismo grupo de servidor. Los trabajos inciertos no se repiten solos.
+
+La ficha del sitio permite descargar un informe HTML autónomo con la marca y guardarlo como PDF mediante la impresión del navegador. Informes exporta CSV por sitio o cliente, con fechas y cobertura, hasta cien sitios por exportación. Las cifras de inventario se basan en las cien últimas consultas conservadas; no reconstruyen todo el pasado. Los informes pueden enviarse por SMTP cada día, semana o treinta días, con destinatario y consentimiento explícitos.
+
+## Ejecutar y distribuir
+
+Comprobaciones prepara la tarea de inventario. Trabajos prepara la tarea de trabajos e informes. El cron del hosting central debe disparar el programador aunque no haya visitas. El ejecutor de Joomla necesita su propio cron en cada sitio que vaya a actualizar su núcleo.
+
+Comprobaciones → Observador externo ofrece una credencial de solo lectura y un script para otro servidor. Es ese servidor externo el que debe avisar si Central o su programador dejan de responder. No basta con vigilar Central desde sí mismo.
+
+Cada paquete tiene su servidor nativo de actualizaciones y su canal independiente. No hay una versión estable publicada. Elegir desarrollo no cambia la estabilidad mínima de otras extensiones; Joomla puede ocultar prereleases y, en tal caso, se instalan los `pkg_` desde GitHub.

@@ -57,6 +57,8 @@ $coreValid['status']='updated';
 check($receipt->invoke($coreClient,$coreValid,$site,'contract-update',false,200)===null,'core cannot masquerade as synchronous extension update');
 $coreEndpoint=new UpdateEndpoint($site,hash('sha256',$token),[],'core_update');
 unset($r['review_hash']);
+check($coreEndpoint->handle($server,[],json_encode($r),fn()=>throw new LogicException('Effect without plan'))[0]===400,'core dispatch requires approved plan fingerprint');
+$r['review_hash']=str_repeat('a',64);
 $reply=$coreEndpoint->handle($server,[],json_encode($r),fn()=>['status'=>'queued','plan'=>$valid['plan'],'internal_path'=>'private','writer_pid'=>123]);
 check($reply[0]===202 && $reply[1]['scope']==='core_update' && !isset($reply[1]['internal_path'],$reply[1]['writer_pid']),'core queue receipt strips internal fields');
 $collision=new UpdateEndpoint($site,hash('sha256',$token),[hash('sha256',$token)],'core_update');

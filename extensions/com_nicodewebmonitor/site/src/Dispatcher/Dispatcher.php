@@ -13,7 +13,17 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
     public function dispatch()
     {
         $status=400; $response=['ok'=>false,'error'=>'connection_failed'];$retryAfter=0;
-        if ($this->input->getCmd('task')!=='connection.claim') { $status=404; }
+        $task=$this->input->getCmd('task');
+        if($task==='health'){
+            $db=Factory::getContainer()->get(DatabaseInterface::class);$status=503;$response=['ok'=>false];
+            try{
+                $budget=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\RequestBudget($db,'central',$this->app->get('secret')))->consume('health',(string)($_SERVER['REMOTE_ADDR']??''));
+                if(!$budget['ok']){$status=429;$this->app->setHeader('Retry-After',(string)$budget['retry_after'],true);}
+                else [$status,$response]=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\CentralHealth($db))->read($_SERVER,$_GET);
+            }catch(\Throwable){}
+            http_response_code($status);$this->app->setHeader('Content-Type','application/json; charset=utf-8',true);$this->app->setHeader('Cache-Control','no-store, private',true);$this->app->setHeader('X-Content-Type-Options','nosniff',true);$this->app->sendHeaders();echo json_encode($response,JSON_THROW_ON_ERROR);$this->app->close();return;
+        }
+        if (!in_array($task,['connection.claim','capability.claim'],true)) { $status=404; }
         elseif (!in_array(strtolower((string)($_SERVER['HTTPS']??'')),['on','1'],true)) { $status=403; }
         elseif ($this->input->getMethod()!=='POST') { $status=405; $this->app->setHeader('Allow','POST',true); }
         else {
@@ -29,7 +39,10 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 if ($raw===false || strlen($raw)>4096) throw new \RuntimeException();
                 $payload=json_decode($raw,true,8,JSON_THROW_ON_ERROR);
                 if (!is_array($payload)) throw new \RuntimeException();
-                $response=(new PairingService(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret'))))->claim($payload);
+                if($task==='capability.claim'){
+                    if(count($payload)!==4||!preg_match('/^Bearer ([a-f0-9]{64})$/D',(string)($_SERVER['HTTP_AUTHORIZATION']??''),$m))throw new \RuntimeException('grant_denied');
+                    $response=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\CapabilityGrants(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret'))))->claim($payload,$m[1]);
+                }else $response=(new PairingService(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret'))))->claim($payload);
                 $status=200;
             } catch (\Throwable $e) {
                 $response['error']=in_array($e->getMessage(),['code_unavailable','verification_failed','rate_limited','security_unavailable'],true) ? $e->getMessage() : 'connection_failed';

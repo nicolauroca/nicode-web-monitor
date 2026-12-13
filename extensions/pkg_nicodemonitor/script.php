@@ -7,6 +7,15 @@ class Pkg_NicodemonitorInstallerScript
     {
         return $type==='uninstall' || $this->requirements();
     }
+    public function postflight(string $type,$parent):void
+    {
+        if($type==='uninstall')return;
+        $db=\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+        $raw=$db->setQuery("SELECT params FROM #__extensions WHERE type='component' AND element='com_nicodewebmonitor'")->loadResult();$p=new \Joomla\Registry\Registry($raw??'{}');
+        if($p->get('release_channel','stable')!=='development')return;
+        $url='https://raw.githubusercontent.com/nicolauroca/nicode-web-monitor/main/updates/central-development.xml';
+        $db->setQuery('UPDATE #__update_sites s JOIN #__update_sites_extensions x ON x.update_site_id=s.update_site_id JOIN #__extensions e ON e.extension_id=x.extension_id SET s.location='.$db->quote($url).",s.last_check_timestamp=0 WHERE e.type='package' AND e.element='pkg_nicodemonitor'")->execute();
+    }
     private function requirements(): bool
     {
         $missing=[];$php=[];
@@ -14,6 +23,7 @@ class Pkg_NicodemonitorInstallerScript
         foreach(['sodium'=>'Sodium (ext-sodium)','curl'=>'cURL (ext-curl)'] as $extension=>$label){
             if(!extension_loaded($extension)){$missing[]=$label;$php[]=$label;}
         }
+        if(!in_array(\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class)->getServerType(),['mysql','mariadb'],true))$missing[]='MySQL / MariaDB';
         if(!$missing)return true;
         $app=\Joomla\CMS\Factory::getApplication();
         $spanish=str_starts_with($app->getLanguage()->getTag(),'es');

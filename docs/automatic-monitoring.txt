@@ -1,73 +1,44 @@
-Nicode Web Monitor 1.1.1-dev.16 — comprobaciones automáticas y correo
+Nicode Web Monitor 1.2.0-dev.1 — ejecución continua
 
-Preparación
-El paquete central instala el plugin de tareas. Como administrador del componente,
-Preparar comprobaciones automáticas, o generar un código de vinculación, habilita
-ese plugin y crea una tarea nativa nicode.monitor si no hay ninguna.
-La tarea se crea mediante la tabla nativa de Joomla, incluidos sus permisos/asset.
-Frecuencia inicial: cinco minutos, hasta cinco sitios por ejecución, presupuesto
-de red de veinte segundos. Se seleccionan primero los sitios nunca comprobados
-o con comprobación más antigua. Cada consulta tiene como máximo tres segundos.
-Si hay muchos sitios, ajustar frecuencia/límite para que se recorra todo el registro.
-Base de datos, SMTP y overhead quedan fuera del presupuesto de red; no es un SLA.
-Un fallo se registra y no impide seleccionar otros sitios en futuras ejecuciones.
-Cada consulta respeta los permisos por categoría del Conector. Denegado no implica
-fallo; puede cambiar la cobertura sin corregir el problema que hubiera en esa
-categoría. Los avisos son de observaciones de inventario, no de salud pública.
-La última observación se sustituye en nwm_inventory; un error al guardarla se
-comunica como fallo de la tarea. El detalle guardado no dispara otra consulta.
+Comprobaciones prepara idempotentemente la tarea nativa nicode.monitor. No crea
+tareas al instalar. Respeta pausas y personalizaciones existentes. Comprueba hasta
+cinco sitios cada cinco minutos y vuelve a comprobar cuenta ejecutora y permisos
+por sitio. El estado muestra ejecuciones reales, no solo configuración guardada.
+El presupuesto de red de inventario es acotado y compartido; un fallo no se vuelve
+un resultado correcto a partir de la última observación.
 
-Propietario y usuario
-La cuenta que prepara la tarea debe seguir habilitada y tener core.admin.
-La cuenta ejecutora debe seguir habilitada y tener core.manage y nwm.monitor.
-Se utiliza inicialmente el administrador que activa la programación.
-El asistente no crea cuentas ni concede permisos nuevos. Si ya existe una tarea,
-no sustituye propietario, parámetros, cadencia ni una pausa decidida por el operador.
-Si hay varias tareas Nicode, el panel lo advierte. Un bloqueo de base de datos
-evita solapamiento de lotes Nicode, incluso con diferentes definiciones nativas.
+El cron del hosting central debe ejecutar cada minuto:
+php JOOMLA_ROOT/cli/joomla.php scheduler:run --all
+Usar el PHP de esa web. Si se usa cron, revisar el disparador por visitas en las
+opciones del programador. Preparar una tarea no acredita que el cron esté funcionando.
 
-Estados del panel
-Pendiente: aún no hay tarea. Preparada/esperando: todavía no consta ejecución.
-Pausada: tarea o plugin desactivados. Permisos: falta usuario/propietario válido.
-Verificada recientemente: última ejecución nativa correcta en los últimos quince
-minutos. Fallida: ejecución reciente con error. Retrasada: no consta ejecución
-en quince minutos o el reloj es incoherente. Ese umbral corresponde a la cadencia
-inicial; si se cambia, interpretar también la fecha prevista que muestra el panel.
-Conectar o inspeccionar manualmente un sitio no cambia estos estados a activo.
-Última ejecución y próxima ejecución prevista se presentan en UTC.
+PublicMonitor se ejecuta separado del resultado de inventario, sujeto a consentimiento
+local reciente y configuración del sitio en Central. HEAD con fallback GET acotado,
+HTTPS público validado, certificado y tiempo HTTP. No es tiempo de renderizado.
+Registra up/down/unknown; los huecos sin observación quedan desconocidos. Conserva
+hasta 10.000 sondas por sitio y 90 días. Umbrales de lentitud y TLS, intervalo, timeout
+y silencio temporal son propios de la sonda.
 
-Ejecutar en el hosting
-Joomla puede disparar tareas por visitas. Sin visitas no hay puntualidad garantizada.
-Para ejecución regular, configurar UN cron en el hosting central cada minuto:
-php /ruta/real/al/joomla/cli/joomla.php scheduler:run --all
-El panel muestra la ruta concreta de esa instalación; elegir el ejecutable PHP
-compatible del hosting. Desactivar el disparador por visitas si se elige cron.
-Como alternativa, Joomla ofrece Web Cron en las opciones del programador; su URL
-contiene un secreto y debe mantenerse privada. No se crean cron ni servicios de
-hosting desde una extensión: el asistente prepara la tarea, muestra el paso externo
-y comprueba su ejecución. No hace falta cron en los Joomla supervisados.
-Guía oficial: https://guide.joomla.org/user-guide/scheduled-tasks/how-to-choose-a-scheduler
+Incidents deduplica aperturas/recuperaciones. Desconocido no cierra un fallo.
+EventDelivery reserva antes de SMTP TLS o webhook firmado, hasta cinco entregas por
+pasada. No reenvía automáticamente una entrega incierta. Configurar canales solo
+afecta eventos nuevos; aceptado no significa llegada al destinatario final.
+Notifications conserva también el aviso agregado de observaciones del Conector.
 
-Correo opcional
-Configurar Joomla Mail con SMTP y TLS/SSL explícito y certificado válido. En las
-opciones del componente, habilitar avisos y un destinatario autorizado. Guardar
-no envía correo. El mismo lote Nicode evalúa hasta cinco estados de notificación.
-La primera observación saludable establece una base silenciosa; cambios posteriores,
-fallos, parcialidad, antigüedad y recuperación pueden notificar. No es un servicio
-de disponibilidad pública ni reconstruye cambios entre ejecuciones.
-Cada intento se reserva duraderamente antes de contactar SMTP. accepted significa
-aceptación SMTP, no entrega al buzón. Los estados not_accepted/uncertain requieren
-revisión y autorización explícita de otro intento; no hay reenvío automático del
-mismo estado. El destinatario no se guarda en el ledger, solo su digest.
+Trabajos prepara nicode.operations. Alterna una operación de cola y un informe entre
+ejecuciones sucesivas para no sumar varias operaciones de mantenimiento largas en
+una petición. Revalida propietario/ejecutor y el autor de cada trabajo. Copias en
+cola avanzan un paso por ejecución; un incierto nunca habilita repetir el paso.
+ReportSchedules reserva cada periodo antes de SMTP, con frecuencia y destinatario
+confirmados. Mantiene el resultado accepted/not_accepted/uncertain.
 
-Retirada
-Desactivar la tarea o revocar el permiso ejecutor detiene los lotes. Desinstalar
-el central pausa las tareas nicode.monitor; la extensión Connector es independiente.
+El núcleo de cada Joomla requiere el ejecutor CLI independiente que muestra
+Conector → Ventana de mantenimiento. El cron del Central no ejecuta PHP arbitrario
+en los remotos; la instalación y reconciliación se hacen en procesos del sitio.
 
-Referencias de soporte/versiones
-La tarea comprueba además las referencias oficiales PHP/Joomla una vez al día
-por fuente. Ante fallo, espera al menos una hora antes del siguiente intento
-automático. Añade hasta dos peticiones HTTP de tres segundos, más resolución DNS,
-fuera del presupuesto del lote de sitios. Sus errores conservan la última fecha
-y no invalidan la comprobación de los sitios. A los siete días el catálogo deja
-de acreditar que una versión está al día. El GET del panel no consulta proveedores.
+CentralHealth tiene un token separado de solo lectura y muestra exclusivamente
+salud del programador. tools/observer.py debe ejecutarse en OTRO servidor con
+NWM_OBSERVER_TOKEN en el entorno. Verifica TLS, destino público, respuesta reciente
+y estado running; cualquier fallo termina distinto de cero. El servidor externo
+necesita su propio sistema de alertas. No se ha desplegado ese observador ni enviado
+correo real en infraestructura del propietario desde este repositorio.

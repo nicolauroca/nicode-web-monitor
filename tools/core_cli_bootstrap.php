@@ -17,7 +17,7 @@ Factory::$application->createExtensionNamespaceMap();
 $db=$container->get(DatabaseInterface::class);
 $params=$db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor' AND enabled=1")->loadResult();
 $params=json_decode((string)$params,true,16,JSON_THROW_ON_ERROR);
-foreach (['CoreDispatch','CoreOperation','MaintenanceGate','InstalledCore','NativeCoreUpdate','CoreUpdatePreflight','DatabaseSnapshot'] as $class) {
+foreach (['CorePlan','CoreDispatch','CoreOperation','MaintenanceGate','InstalledCore','NativeCoreUpdate','CoreUpdatePreflight','DatabaseSnapshot'] as $class) {
     require_once __DIR__.'/'.$class.'.php';
 }
 $storage=$params['update_storage'] ?? '';

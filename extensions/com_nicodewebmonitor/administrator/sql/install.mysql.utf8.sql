@@ -56,6 +56,16 @@ CREATE TABLE IF NOT EXISTS `#__nwm_update_operations` (
 CREATE TABLE IF NOT EXISTS `#__nwm_core_update_credentials` (
  `site` int unsigned NOT NULL, `credential` text NOT NULL, PRIMARY KEY (`site`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `#__nwm_action_credentials` (
+ `site` int unsigned NOT NULL, `credential` text NOT NULL, PRIMARY KEY (`site`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_capability_grants` (
+ `site` int unsigned NOT NULL, `capability` varchar(24) NOT NULL,
+ `grant_id` char(64) NOT NULL, `credential` text NOT NULL,
+ `created_at` bigint NOT NULL, `accepted_at` bigint NOT NULL DEFAULT 0,
+ PRIMARY KEY (`site`,`capability`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS `#__nwm_core_update_operations` (
  `operation` varchar(64) NOT NULL, `site` int unsigned NOT NULL, `site_id` char(36) NOT NULL,
  `status` varchar(16) NOT NULL, `receipt` text NOT NULL, `updated_at` bigint NOT NULL,
@@ -99,4 +109,71 @@ CREATE TABLE IF NOT EXISTS `#__nwm_central_limits` (
  `window_start` bigint unsigned NOT NULL,
  `hits` smallint unsigned NOT NULL,
  PRIMARY KEY (`scope`,`slot`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `#__nwm_probe_settings` (
+ `site` int unsigned NOT NULL, `enabled` tinyint NOT NULL DEFAULT 0,
+ `interval_seconds` int NOT NULL DEFAULT 300, `timeout_ms` int NOT NULL DEFAULT 5000,
+ `slow_ms` int NOT NULL DEFAULT 1500, `tls_days` int NOT NULL DEFAULT 30,
+ `muted_until` bigint NOT NULL DEFAULT 0, PRIMARY KEY (`site`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_site_metadata` (
+ `site` int unsigned NOT NULL, `client` varchar(120) NOT NULL DEFAULT '',
+ `tags` text NOT NULL, `server_group` varchar(120) NOT NULL DEFAULT '', PRIMARY KEY (`site`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_report_schedules` (
+ `id` int unsigned NOT NULL AUTO_INCREMENT, `actor` int unsigned NOT NULL,
+ `client` varchar(120) NOT NULL, `recipient` varchar(254) NOT NULL,
+ `days` int NOT NULL, `frequency` int NOT NULL, `next_run` bigint NOT NULL,
+ `enabled` tinyint NOT NULL DEFAULT 1, `last_state` varchar(24) NOT NULL DEFAULT 'waiting',
+ `last_run` bigint NOT NULL DEFAULT 0, PRIMARY KEY (`id`), KEY `pending` (`enabled`,`next_run`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_jobs` (
+ `id` bigint unsigned NOT NULL AUTO_INCREMENT, `site` int unsigned NOT NULL,
+ `actor` int unsigned NOT NULL, `kind` varchar(24) NOT NULL, `payload` text NOT NULL,
+ `state` varchar(24) NOT NULL, `scheduled_at` bigint NOT NULL, `updated_at` bigint NOT NULL,
+ PRIMARY KEY (`id`), KEY `pending` (`state`,`scheduled_at`), KEY `site_history` (`site`,`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_advisories` (
+ `site` int unsigned NOT NULL, `checked_at` bigint NOT NULL, `version` varchar(32) NOT NULL,
+ `findings` text NOT NULL, `status` varchar(24) NOT NULL, PRIMARY KEY (`site`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_provider_backups` (
+ `operation` varchar(64) NOT NULL, `site` int unsigned NOT NULL,
+ `profile` int unsigned NOT NULL, `status` varchar(24) NOT NULL,
+ `step` int NOT NULL DEFAULT -1, `progress` int NOT NULL DEFAULT 0,
+ `record_id` int unsigned NOT NULL DEFAULT 0, `updated_at` bigint NOT NULL,
+ PRIMARY KEY (`operation`), KEY `site_history` (`site`,`updated_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_audit` (
+ `id` bigint unsigned NOT NULL AUTO_INCREMENT, `site` int unsigned NOT NULL,
+ `actor` int unsigned NOT NULL, `action` varchar(64) NOT NULL, `outcome` varchar(24) NOT NULL,
+ `created_at` bigint NOT NULL, PRIMARY KEY (`id`), KEY `site_history` (`site`,`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_incidents` (
+ `site` int unsigned NOT NULL, `code` varchar(32) NOT NULL, `state` varchar(16) NOT NULL,
+ `severity` varchar(16) NOT NULL, `opened_at` bigint NOT NULL, `changed_at` bigint NOT NULL,
+ PRIMARY KEY (`site`,`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_incident_events` (
+ `id` bigint unsigned NOT NULL AUTO_INCREMENT, `site` int unsigned NOT NULL,
+ `code` varchar(32) NOT NULL, `state` varchar(16) NOT NULL, `severity` varchar(16) NOT NULL,
+ `created_at` bigint NOT NULL, PRIMARY KEY (`id`), KEY `site_history` (`site`,`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_event_delivery` (
+ `event` bigint unsigned NOT NULL, `channel` varchar(16) NOT NULL,
+ `destination_hash` char(64) NOT NULL, `state` varchar(24) NOT NULL,
+ `attempted_at` bigint NOT NULL, PRIMARY KEY (`event`,`channel`,`destination_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_integrations` (
+ `site` int unsigned NOT NULL, `enabled` tinyint NOT NULL DEFAULT 0,
+ `recipient` varchar(254) NOT NULL DEFAULT '', `webhook` text NOT NULL,
+ `secret` text NOT NULL, `since_event` bigint unsigned NOT NULL DEFAULT 0,
+ PRIMARY KEY (`site`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_probes` (
+ `id` bigint unsigned NOT NULL AUTO_INCREMENT, `site` int unsigned NOT NULL,
+ `observed_at` bigint NOT NULL, `state` varchar(24) NOT NULL, `detail` varchar(40) NOT NULL,
+ `http_status` int NULL, `duration_ms` int NULL, `ttfb_ms` int NULL, `tls_expires_at` bigint NULL,
+ PRIMARY KEY (`id`), KEY `site_history` (`site`,`id`), KEY `probe_time` (`observed_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

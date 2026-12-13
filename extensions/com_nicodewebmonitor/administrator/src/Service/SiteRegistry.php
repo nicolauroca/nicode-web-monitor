@@ -21,19 +21,23 @@ final class SiteRegistry
     public function find(int $id): ?array
     {
         $this->permit('core.manage');
+        SiteAccess::permit($this->user,$id);
         return $this->rows($id)[0]??null;
     }
     private function rows(?int $id=null): array
     {
-        $sites = $this->db->setQuery('SELECT s.id,s.site_id,s.label,s.base_url,s.address,s.connection_type,i.received_at AS inventory_received_at,i.summary AS inventory_summary FROM #__nwm_sites AS s LEFT JOIN #__nwm_inventory AS i ON i.site=s.id'.($id!==null?' WHERE s.id='.(int)$id:'').' ORDER BY s.id')->loadAssocList();
+        $sites = $this->db->setQuery('SELECT s.id,s.site_id,s.label,s.base_url,s.address,s.connection_type,m.client,m.tags,m.server_group,i.received_at AS inventory_received_at,i.summary AS inventory_summary FROM #__nwm_sites AS s LEFT JOIN #__nwm_inventory AS i ON i.site=s.id LEFT JOIN #__nwm_site_metadata AS m ON m.site=s.id'.($id!==null?' WHERE s.id='.(int)$id:'').' ORDER BY s.id')->loadAssocList();
+        $sites=array_values(array_filter($sites,fn($site)=>SiteAccess::allows($this->user,(int)$site['id'])));
         $history = new CheckHistory($this->db);
+        $histories=$history->recentMany(array_column($sites,'id'));$notifications=[];
+        foreach(array_chunk(array_map('intval',array_column($sites,'id')),500) as $ids)foreach($this->db->setQuery('SELECT site,delivery,evaluated_at,attempted_at FROM #__nwm_notifications WHERE site IN ('.implode(',',$ids).')')->loadAssocList() as $notification)$notifications[(int)$notification['site']]=$notification;
         foreach ($sites as &$site) {
             $site['inventory_summary']=json_decode($site['inventory_summary']??'null',true);
-            $retained = $history->recent((int)$site['id'], 100);
+            $retained = $histories[(int)$site['id']]??[];
             $site['checks'] = array_slice($retained, 0, 10);
             $site['alerts'] = CheckAlerts::summarize($retained);
             $site['check_state'] = CheckHistory::state($site['checks'][0] ?? null);
-            $site['notification'] = $this->db->setQuery('SELECT delivery,evaluated_at,attempted_at FROM #__nwm_notifications WHERE site='.(int)$site['id'])->loadAssoc();
+            $site['notification'] = $notifications[(int)$site['id']]??null;
         }
         return $sites;
     }
@@ -51,13 +55,20 @@ final class SiteRegistry
         $summary = ['status'=>'complete', 'checked'=>0, 'failed'=>0, 'partial'=>0];
         $deadline = hrtime(true) + $budgetSeconds * 1000000000;
         try {
-            $ids = $this->db->setQuery('SELECT s.id FROM #__nwm_sites s LEFT JOIN #__nwm_checks c ON c.site=s.id GROUP BY s.id ORDER BY COALESCE(MAX(c.checked_at),0), COALESCE(MAX(c.id),0), s.id', 0, $limit)->loadColumn();
+            $ids = $this->db->setQuery('SELECT s.id FROM #__nwm_sites s LEFT JOIN #__nwm_checks c ON c.site=s.id GROUP BY s.id ORDER BY COALESCE(MAX(c.checked_at),0), COALESCE(MAX(c.id),0), s.id')->loadColumn();
+            $ids=array_slice(array_values(array_filter($ids,fn($id)=>SiteAccess::allows($this->user,(int)$id,'nwm.monitor'))),0,$limit);
             foreach ($ids as $id) {
                 $remainingMs = (int) (($deadline - hrtime(true)) / 1000000);
                 if ($remainingMs < 100) { $summary['status'] = 'budget_exhausted'; break; }
                 $timeoutMs = min(3000, $remainingMs);
                 $client = $this->clientFactory ? ($this->clientFactory)($timeoutMs) : new InventoryClient(timeoutMs: $timeoutMs);
                 $result = $this->inspect((int)$id, $client);
+                try{$current=$this->find((int)$id);if($current)(new Incidents($this->db,$this->user))->evaluate((int)$id,$current);}catch(\Throwable){$summary['incident_error']=true;}
+                $probeBudget=(int)(($deadline-hrtime(true))/1000000);
+                if($probeBudget>=100){
+                    try{(new PublicMonitor($this->db,$this->user))->run((int)$id,false,min(5000,$probeBudget));}
+                    catch(\Throwable){/* Public monitor and inventory have independent outcomes. */}
+                }
                 $summary['checked']++;
                 if (!($result['ok'] ?? false) || !($result['history_saved'] ?? false) || ($result['snapshot_saved']??true)===false) { $summary['failed']++; }
                 elseif (($result['inventory']['status'] ?? '') !== 'complete') { $summary['partial']++; }
@@ -69,12 +80,14 @@ final class SiteRegistry
             $this->db->setQuery('SELECT RELEASE_LOCK(' . $lock . ')')->loadResult();
         }
     }
-    public function add(string $label, string $url, string $address, string $siteId, #[\SensitiveParameter] string $token): void
+    public function add(string $label, string $url, string $address, string $siteId, #[\SensitiveParameter] string $token): int
     {
         $this->permit('core.create');
         self::validateEnrollment($label, $url, $address, $siteId, $token);
         $row = (object) ['site_id'=>$siteId, 'label'=>trim($label), 'base_url'=>rtrim($url, '/'), 'address'=>$address, 'credential'=>$this->vault->seal($siteId, $token)];
-        $this->db->insertObject('#__nwm_sites', $row);
+        $this->db->insertObject('#__nwm_sites', $row,'id');
+        (new SiteAccess($this->db))->create((int)$row->id,$row->label,$this->user);
+        return (int)$row->id;
     }
     private static function validateEnrollment(string $label, string $url, string $address, string $siteId, #[\SensitiveParameter] string $token): void
     {
@@ -98,8 +111,7 @@ final class SiteRegistry
         }
         $this->db->transactionStart(true);
         try {
-            $this->add($label, $url, $address, $siteId, $token);
-            $id = (int)$this->db->insertid();
+            $id=$this->add($label, $url, $address, $siteId, $token);
             (new CheckHistory($this->db))->record($id, $result);
             (new InventoryStore($this->db))->save($id,$result['inventory']);
             $this->db->transactionCommit(true);
@@ -123,6 +135,7 @@ final class SiteRegistry
         $this->db->transactionStart(true);
         try {
             $this->db->insertObject('#__nwm_sites',$row,'id');
+            (new SiteAccess($this->db))->create((int)$row->id,$row->label,$this->user);
             (new CheckHistory($this->db))->record((int)$row->id,$result);
             (new InventoryStore($this->db))->save((int)$row->id,$result['inventory']);
             $this->db->transactionCommit(true);
@@ -132,6 +145,7 @@ final class SiteRegistry
     public function remove(int $id): void
     {
         $this->permit('core.delete');
+        SiteAccess::permit($this->user,$id,'core.delete');
         $this->db->transactionStart(true);
         try {
             $this->db->setQuery('SELECT id FROM #__nwm_sites WHERE id=' . $id . ' FOR UPDATE')->loadResult();
@@ -144,6 +158,10 @@ final class SiteRegistry
             $this->db->setQuery('DELETE FROM #__nwm_core_update_operations WHERE site=' . $id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_update_credentials WHERE site=' . $id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_update_operations WHERE site=' . $id)->execute();
+            foreach(['action_credentials','capability_grants','probe_settings','probes','site_metadata','audit','incidents','integrations','advisories','provider_backups','jobs'] as $table)$this->db->setQuery('DELETE FROM #__nwm_'.$table.' WHERE site='.$id)->execute();
+            $this->db->setQuery('DELETE d FROM #__nwm_event_delivery d INNER JOIN #__nwm_incident_events e ON e.id=d.event WHERE e.site='.$id)->execute();
+            $this->db->setQuery('DELETE FROM #__nwm_incident_events WHERE site='.$id)->execute();
+            (new SiteAccess($this->db))->remove($id);
             $this->db->setQuery('DELETE FROM #__nwm_sites WHERE id=' . $id)->execute();
             $this->db->transactionCommit(true);
         } catch (\Throwable $e) {
@@ -155,6 +173,7 @@ final class SiteRegistry
     public function latest(int $id): array
     {
         $this->permit('core.manage');
+        SiteAccess::permit($this->user,$id);
         if(!$this->db->setQuery('SELECT id FROM #__nwm_sites WHERE id='.$id)->loadResult())return ['ok'=>false,'error'=>'site_not_found'];
         return (new InventoryStore($this->db))->latest($id);
     }
@@ -164,6 +183,7 @@ final class SiteRegistry
     {
         $started=hrtime(true);
         $this->permit('core.manage');
+        SiteAccess::permit($this->user,$id);
         $row = $this->db->setQuery('SELECT * FROM #__nwm_sites WHERE id=' . (int) $id)->loadAssoc();
         if (!$row) {
             return ['ok'=>false, 'error'=>'site_not_found'];

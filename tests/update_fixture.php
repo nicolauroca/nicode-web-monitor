@@ -43,6 +43,7 @@ case 'setup':
     $db->setQuery('UPDATE #__extensions SET enabled=1,params='.$db->quote(json_encode($d['params'])).' WHERE '.$where)->execute();
     echo json_encode(['id'=>$id,'old'=>$old]);break;
 case 'configure':
+    if(!empty($d['authorise_worker']))$d['params']['maintenance_runner']=(int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult();
     $db->setQuery('UPDATE #__extensions SET enabled=1,params='.$db->quote(json_encode($d['params'])).' WHERE '.$where)->execute();
     echo json_encode(['configured'=>true]);break;
 case 'inspect':

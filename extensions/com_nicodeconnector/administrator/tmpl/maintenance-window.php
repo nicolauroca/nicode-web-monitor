@@ -1,0 +1,19 @@
+<?php
+defined('_JEXEC') or die;
+use Joomla\CMS\HTML\HTMLHelper;
+$local=$localMaintenanceState;
+?>
+<section class="nwm-panel nwm-section-intro"><h2>Ventana de mantenimiento</h2>
+<p>Permite preparar paquetes durante quince minutos. Cada instalación necesitará su propia confirmación en Central.</p>
+<p><strong>Estado:</strong> <?= $local['window_until']>=time()?'Abierta hasta '.$escape(gmdate('Y-m-d H:i:s',$local['window_until'])).' UTC.':'Cerrada.' ?> · Joomla <?= $local['offline']?'offline':'online' ?>.</p>
+<form method="post"><input type="hidden" name="task" value="prepareWindow">
+<label>Carpeta privada recomendada <input name="private_path" value="<?= $escape($local['storage']?:$local['recommended']) ?>" required></label>
+<label><input type="checkbox" name="private_confirmed" value="1" required> Confirmo que esta ubicación está fuera de todas las webs de esta cuenta y solo es accesible para el servicio PHP.</label>
+<label><input type="checkbox" name="writers_stopped" value="1" required> He detenido las tareas, administradores y procesos externos que pueden escribir durante el mantenimiento.</label>
+<label><input type="checkbox" name="recovery_verified" value="1" required> Dispongo de una copia recuperable y he comprobado el procedimiento de recuperación.</label>
+<label><input type="checkbox" name="set_offline" value="1"> Activar también el modo offline de Joomla.</label>
+<p class="nwm-action-warning">Offline no detiene otros procesos. Mantén las condiciones durante la operación y revisa cualquier resultado sin confirmar antes de volver a activar el sitio.</p>
+<?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Abrir ventana de quince minutos</button></form>
+<?php if($local['window_until']>=time()): ?><form method="post"><input type="hidden" name="task" value="closeWindow"><?= HTMLHelper::_('form.token') ?><button class="btn btn-outline-primary">Cerrar ventana para nuevas preparaciones</button></form><?php endif; ?>
+<p><a href="index.php?option=com_nicodeconnector&amp;screen=advanced">← Volver a permisos de mantenimiento</a></p></section>
+<section class="nwm-panel nwm-section-intro"><h2>Ejecutor independiente de Joomla</h2><p>El hosting debe ejecutar este comando cada minuto para procesar las actualizaciones de Joomla confirmadas. La siguiente ejecución comprueba el resultado en un proceso nuevo. No se ejecutan comandos recibidos de Central.</p><code><?= $escape('php "'.JPATH_ADMINISTRATOR.'/components/com_nicodeconnector/cli/maintenance.php"') ?></code><p>Usa el PHP CLI de esta web. El comando requiere permisos locales vigentes, un administrador habilitado y una operación preparada y confirmada.</p></section>

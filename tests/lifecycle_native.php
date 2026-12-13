@@ -18,7 +18,7 @@ function step(array $request):void{
     fwrite($pipes[0],json_encode($request,JSON_THROW_ON_ERROR));fclose($pipes[0]);$out=stream_get_contents($pipes[1]);$err=stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);
     if(proc_close($p)!==0 || !str_contains($out,'"ok":true'))throw new RuntimeException('Native lifecycle step failed: '.substr($out.$err,0,300));
 }
-function installPackage(string $name):void { step(['action'=>'install','zip'=>realpath(__DIR__.'/../dist/pkg_'.$name.'-1.1.1-dev.16.zip')]); }
+function installPackage(string $name):void { step(['action'=>'install','zip'=>realpath(__DIR__.'/../dist/pkg_'.$name.'-1.2.0-dev.1.zip')]); }
 function removePackage(string $name):void{
     global $db;$id=(int)$db->setQuery("SELECT extension_id FROM #__extensions WHERE type='package' AND element=".$db->quote('pkg_'.$name))->loadResult();
     if(!$id)throw new RuntimeException('Missing package');step(['action'=>'uninstall','type'=>'package','id'=>$id]);
@@ -34,8 +34,10 @@ installPackage('nicodeconnector');
 check(str_contains($db->setQuery('SELECT params FROM #__extensions WHERE extension_id='.$pluginId)->loadResult(),$hash),'current-package reinstall preserves connector configuration');
 $site=(object)['site_id'=>'c3c6d3e1-f65b-4000-8000-123456789abc','label'=>'Lifecycle retained','base_url'=>'https://example.org','address'=>'93.184.216.34','credential'=>'fixture-unusable'];$db->insertObject('#__nwm_sites',$site,'id');
 $task=(object)['title'=>'Disposable lifecycle','type'=>'nicode.monitor','state'=>1,'created'=>gmdate('Y-m-d H:i:s'),'created_by'=>0,'params'=>'{}','execution_rules'=>'{}','cron_rules'=>'{}'];$db->insertObject('#__scheduler_tasks',$task,'id');
+$operations=clone $task;unset($operations->id);$operations->type='nicode.operations';$db->insertObject('#__scheduler_tasks',$operations,'id');
 removePackage('nicodemonitor');
 check((int)$db->setQuery('SELECT state FROM #__scheduler_tasks WHERE id='.(int)$task->id)->loadResult()===0,'central uninstall pauses monitoring tasks');
+check((int)$db->setQuery('SELECT state FROM #__scheduler_tasks WHERE id='.(int)$operations->id)->loadResult()===0,'central uninstall pauses operations and reports tasks');
 check((int)$db->setQuery('SELECT COUNT(*) FROM #__nwm_sites WHERE id='.(int)$site->id)->loadResult()===1,'central uninstall retains registry data');
 check((int)$db->setQuery("SELECT COUNT(*) FROM #__extensions WHERE type='component' AND element='com_nicodeconnector'")->loadResult()===1,'central uninstall leaves connector installed');
 check(str_contains($db->setQuery('SELECT params FROM #__extensions WHERE extension_id='.$pluginId)->loadResult(),$hash),'central uninstall preserves connector access for another central');
@@ -47,5 +49,6 @@ check((int)$db->setQuery("SELECT COUNT(*) FROM #__extensions WHERE type='plugin'
 installPackage('nicodeconnector');
 $db->setQuery('DELETE FROM #__nwm_sites WHERE id='.(int)$site->id)->execute();
 $db->setQuery('DELETE FROM #__scheduler_tasks WHERE id='.(int)$task->id)->execute();
+$db->setQuery('DELETE FROM #__scheduler_tasks WHERE id='.(int)$operations->id)->execute();
 file_put_contents($output.'/lifecycle.json',json_encode(['passed'=>count($checks),'checks'=>$checks],JSON_PRETTY_PRINT));
 echo json_encode(['passed'=>count($checks),'checks'=>$checks],JSON_PRETTY_PRINT),"\n";

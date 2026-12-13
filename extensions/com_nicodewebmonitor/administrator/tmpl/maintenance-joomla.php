@@ -7,27 +7,21 @@ use Joomla\CMS\HTML\HTMLHelper;
 <section aria-label="Actualizaciones de Joomla"><h2>Actualizaciones preparadas de Joomla</h2>
 <p class="nwm-tool-summary">Central envía una operación preparada a la cola. La instalación y verificación necesitan el ejecutor del sitio.</p>
 <?= $maintenanceHelp('Cómo funciona la cola de Joomla','Prepara y verifica el paquete y la recuperación en el sitio remoto. Registra aquí su operación y confirma por separado el envío a la cola. En cola significa que espera al ejecutor CLI remoto. Verificada significa que otro proceso ha comprobado las versiones instaladas y el esquema de base de datos. Una operación incierta solo admite consulta de estado, sin reintentos automáticos.') ?>
-<?php foreach ($sites as $site): if($canDispatch): ?>
-<details><summary><?= $escape($site['label']) ?></summary>
-<?php if ($canDispatch && $user->authorise('core.admin', 'com_nicodewebmonitor')): ?><details class="nwm-maint-access" <?= !$maintenanceCredentialStored?'open':'' ?>><summary>Configurar acceso avanzado</summary><p>Usa la credencial de esta capacidad preparada en el Conector. Conectar inventario no concede este acceso.</p>
-<form method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>" autocomplete="off">
-<input type="hidden" name="task" value="coreUpdateEnroll"><input type="hidden" name="id" value="<?= (int)$site['id'] ?>">
-<label>Credencial independiente de Joomla para <?= $escape($site['label']) ?> <input type="password" name="core_update_credential" required autocomplete="new-password"></label>
-<?= HTMLHelper::_('form.token') ?><button class="btn btn-outline-primary">Guardar credencial de actualizaciones</button></form>
-</details><?php endif; ?>
-<?php if($canDispatch): ?><form method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>">
-<input type="hidden" name="task" value="coreUpdateBegin"><input type="hidden" name="id" value="<?= (int)$site['id'] ?>">
-<label>Referencia de la preparación local para <?= $escape($site['label']) ?> <input name="operation" pattern="[a-z0-9-]{8,64}" required></label>
-<label><input type="checkbox" name="confirmed" value="1" required> He verificado este paquete local y su procedimiento de recuperación.</label>
-<?= HTMLHelper::_('form.token') ?><button class="btn btn-outline-primary">Registrar actualización preparada</button></form><?php endif; ?>
-</details><?php endif; endforeach; ?>
+<?php
+$coreOffers=$this->app->getUserState('com_nicodewebmonitor.core_offers',[]);
+if(!is_array($coreOffers)||($coreOffers['site']??0)!==(int)$selectedSite['id']||($coreOffers['at']??0)<time()-300)$coreOffers=[];
+?>
+<form method="post"><input type="hidden" name="task" value="coreOffers"><input type="hidden" name="id" value="<?= (int)$selectedSite['id'] ?>"><?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Consultar proveedor de Joomla</button></form>
+<?php foreach($coreOffers['items']??[] as $offer): ?><article class="nwm-panel"><h3>Joomla <?= $escape($offer['from']) ?> → <?= $escape($offer['to']) ?></h3><p>Se descargará el paquete del proveedor registrado y se verificará su integridad. Requiere ventana local offline y recuperación comprobada.</p><form method="post"><input type="hidden" name="task" value="corePrepare"><input type="hidden" name="id" value="<?= (int)$selectedSite['id'] ?>"><input type="hidden" name="from" value="<?= $escape($offer['from']) ?>"><input type="hidden" name="to" value="<?= $escape($offer['to']) ?>"><label><input type="checkbox" name="confirmed" value="1" required> Confirmo preparar esta versión. Todavía no se instalará.</label><?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Preparar paquete y revisión</button></form></article><?php endforeach; ?>
+<p><a href="<?= $escape($siteLink('connection')) ?>">Revisar autorización enviada por Conector →</a></p>
 <?php foreach ($coreUpdateOperations as $operationIndex=>$op): ?>
-<article class="nwm-update">
+<article class="nwm-update" data-nwm-core-status="<?= $escape($op['status']) ?>">
 <details class="nwm-maint-operation" <?= $operationIndex===0?'open':'' ?>><summary><span>Actualización de Joomla · <?= $escape($operationLabels[$op['status']]??$op['status']) ?></span><time><?= $escape(gmdate('Y-m-d H:i:s', (int)$op['updated_at'])) ?> UTC</time></summary><div class="nwm-maint-operation-body">
-<h3><?= $escape($op['operation']) ?></h3><p>Sitio #<?= (int)$op['site'] ?>; estado: <?= $escape($op['status']) ?> (<?= $escape($operationLabels[$op['status']]??'Consultar estado') ?>)</p>
+<h3>Joomla <?= $escape(($op['plan']['from']??'—').' → '.($op['plan']['to']??'—')) ?></h3><p>Sitio #<?= (int)$op['site'] ?>; estado: <?= $escape($op['status']) ?> (<?= $escape($operationLabels[$op['status']]??'Consultar estado') ?>)</p>
 <form method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>"><input type="hidden" name="task" value="coreUpdateStatus"><input type="hidden" name="operation" value="<?= $escape($op['operation']) ?>">
 <?= HTMLHelper::_('form.token') ?><button class="btn btn-outline-primary">Consultar estado de la actualización</button></form>
 <?php if ($op['status']==='uncertain'): ?><p class="nwm-action-warning" role="status">Resultado sin confirmar. Consulta el estado; revisa los efectos antes de solicitar otra ejecución.</p><?php endif; ?>
+<?php if(in_array($op['status'],['queued','uncertain'],true)&&isset($op['plan'])): ?><form method="post"><input type="hidden" name="task" value="coreCancel"><input type="hidden" name="operation" value="<?= $escape($op['operation']) ?>"><label><input type="checkbox" name="confirmed" value="1" required> Cancelar únicamente si el ejecutor todavía no ha reservado la instalación. No deshace cambios ya iniciados.</label><?= HTMLHelper::_('form.token') ?><button class="btn btn-outline-danger">Cancelar instalación pendiente</button></form><?php endif; ?>
 <?php if ($canDispatch && $op['status']==='ready'): ?>
 <p class="nwm-action-warning">Enviar a cola no instala Joomla. El ejecutor local debe realizar la actualización y verificarla en otro proceso. Verifica recuperación y procesos detenidos.</p>
 <form method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>"><input type="hidden" name="task" value="coreUpdateExecute"><input type="hidden" name="operation" value="<?= $escape($op['operation']) ?>">

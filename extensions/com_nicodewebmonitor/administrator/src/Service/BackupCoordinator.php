@@ -27,6 +27,7 @@ final class BackupCoordinator
 
     private function site(int $id): array
     {
+        SiteAccess::permit($this->user,$id,'nwm.backup');
         $row = $this->db->setQuery('SELECT * FROM #__nwm_sites WHERE id=' . $id)->loadAssoc();
         if (!$row) { throw new \RuntimeException('Site not found'); }
         return $row;
@@ -49,6 +50,8 @@ final class BackupCoordinator
         if($extension&&hash_equals($this->vault->open($row['site_id'].':update',$extension),$token)){
             throw new \InvalidArgumentException('Separate maintenance credential required');
         }
+        $actions=$this->db->setQuery('SELECT credential FROM #__nwm_action_credentials WHERE site='.$site)->loadResult();
+        if($actions && hash_equals($this->vault->open($row['site_id'].':actions',$actions),$token))throw new \InvalidArgumentException('Separate maintenance credential required');
         $sealed = $this->vault->seal($row['site_id'] . ':backup', $token);
         $this->db->setQuery('INSERT INTO #__nwm_backup_credentials (site,credential) VALUES (' . $site . ',' . $this->db->quote($sealed)
             . ') ON DUPLICATE KEY UPDATE credential=VALUES(credential)')->execute();
@@ -76,7 +79,9 @@ final class BackupCoordinator
     public function recent(?int $site=null): array
     {
         $this->permit();
+        if($site!==null)SiteAccess::permit($this->user,$site,'nwm.backup');
         $rows = $this->db->setQuery('SELECT operation,site,status,next_sequence,updated_at FROM #__nwm_backup_operations'.($site!==null?' WHERE site='.(int)$site:'').' ORDER BY updated_at DESC,operation DESC', 0, 100)->loadAssocList();
+        $rows=array_values(array_filter($rows,fn($row)=>SiteAccess::allows($this->user,(int)$row['site'],'nwm.backup')));
         foreach ($rows as &$row) { $row['history'] = (new MaintenanceHistory($this->db))->recent('backup', $row['operation']); }
         return $rows;
     }

@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory(prefix='nwm-build-') as tmp:
         for directory in ['extensions','tools']:
             shutil.copytree(repo/directory,root/directory)
         shutil.copy2(repo/'LICENSE',root/'LICENSE')
+        shutil.copy2(repo/'VERSION',root/'VERSION')
         for file in root.rglob('*'):
             if file.is_file() and (file.suffix in {'.php','.xml','.sql','.ini','.txt','.css','.js','.json','.md','.svg'} or file.name=='LICENSE'):
                 data=file.read_bytes().replace(b'\r\n',b'\n')

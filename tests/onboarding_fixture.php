@@ -55,6 +55,9 @@ if ($input['action']==='begin') {
     $registry->add($input['label'],'https://example.org','93.184.216.34',$input['site_id'],$input['credential']);
     echo '{"ok":true}';
 } elseif ($input['action']==='cleanup') {
+    $cleanupUser=new Joomla\CMS\User\User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());
+    $cleanupRegistry=new Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteRegistry($db,new Nicode\Component\NicodeWebMonitor\Administrator\Service\CredentialVault($app->get('secret')),$cleanupUser);
+    foreach($db->setQuery('SELECT id FROM #__nwm_sites')->loadColumn() as $id)$cleanupRegistry->remove((int)$id);
     foreach(['central','connector'] as $owner)$db->setQuery('DELETE FROM #__nwm_'.$owner.'_limits')->execute();
     $db->setQuery('DELETE FROM #__nwm_inventory')->execute();$db->setQuery('DELETE FROM #__nwm_checks')->execute(); $db->setQuery('DELETE FROM #__nwm_sites')->execute(); $db->setQuery('DELETE FROM #__nwm_pairing')->execute();
     $scheduler=$app->bootComponent('com_scheduler');

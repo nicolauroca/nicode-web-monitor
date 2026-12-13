@@ -27,6 +27,7 @@ final class UpdateCoordinator
 
     private function site(int $id): array
     {
+        SiteAccess::permit($this->user,$id,'nwm.update');
         $row = $this->db->setQuery('SELECT * FROM #__nwm_sites WHERE id=' . $id)->loadAssoc();
         if (!$row) { throw new \RuntimeException('Site not found'); }
         return $row;
@@ -49,6 +50,8 @@ final class UpdateCoordinator
         if ($core && hash_equals($this->vault->open($row['site_id'].':core-update', $core), $token)) {
             throw new \InvalidArgumentException('Separate maintenance credential required');
         }
+        $actions=$this->db->setQuery('SELECT credential FROM #__nwm_action_credentials WHERE site='.$site)->loadResult();
+        if($actions && hash_equals($this->vault->open($row['site_id'].':actions',$actions),$token))throw new \InvalidArgumentException('Separate maintenance credential required');
         $sealed = $this->vault->seal($row['site_id'] . ':update', $token);
         $this->db->setQuery('INSERT INTO #__nwm_update_credentials (site,credential) VALUES (' . $site . ',' . $this->db->quote($sealed)
             . ') ON DUPLICATE KEY UPDATE credential=VALUES(credential)')->execute();
@@ -90,10 +93,12 @@ final class UpdateCoordinator
     {
         $this->permit();
         if ($operation !== null && !preg_match('/^[a-z0-9-]{8,64}$/D', $operation)) { return []; }
+        if($site!==null)SiteAccess::permit($this->user,$site,'nwm.update');
         $where = $site !== null ? ['site='.(int)$site] : [];
         if ($operation !== null) { $where[] = 'operation='.$this->db->quote($operation); }
         $rows = $this->db->setQuery('SELECT operation,site,status,updated_at,receipt FROM #__nwm_update_operations'
             .($where ? ' WHERE '.implode(' AND ', $where) : '').' ORDER BY updated_at DESC,operation DESC', 0, 100)->loadAssocList();
+        $rows=array_values(array_filter($rows,fn($row)=>SiteAccess::allows($this->user,(int)$row['site'],'nwm.update')));
         foreach ($rows as &$row) {
             $row['history'] = (new MaintenanceHistory($this->db))->recent('update', $row['operation']);
             $receipt = json_decode($row['receipt'],true);

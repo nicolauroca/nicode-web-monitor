@@ -64,6 +64,16 @@ try {
         if ($url !== 'https://example.invalid' && !preg_match('#^https://localhost:[0-9]+$#D', $url)) { throw new RuntimeException('Loopback fixture only'); }
         $row=(object)['site_id'=>$uuid,'label'=>'Disposable role QA','base_url'=>$url,'address'=>'127.0.0.1','credential'=>$vault->seal($uuid,bin2hex(random_bytes(32)))];
         $db->insertObject('#__nwm_sites',$row,'id'); $result['site']=(int)$row->id;
+        $siteAccess=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess($db);
+        $admin=new User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());
+        $siteAccess->create($result['site'],'Disposable role QA',$admin);
+        foreach(array_keys($result['users']) as $index=>$role){
+            $permissions=['nwm.siteview'=>true];
+            if($role==='operator')$permissions[isset($d['update_token'])?'nwm.update':'nwm.backup']=true;
+            if($role==='backup_operator')$permissions['nwm.backup']=true;
+            if($role==='core_operator')$permissions['nwm.coreupdate']=true;
+            $siteAccess->assign($result['site'],$result['groups'][$index],$permissions,$admin);
+        }
         $row=(object)['site'=>$row->id,'credential'=>$vault->seal($uuid.':backup',$d['backup_token'] ?? bin2hex(random_bytes(32)))];
         $db->insertObject('#__nwm_backup_credentials',$row);
         if (isset($d['update_token'])) {
@@ -82,6 +92,7 @@ try {
             $db->insertObject('#__nwm_backup_operations',$op);
         }
     } elseif ($d['action']==='cleanup') {
+        (new \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess($db))->remove((int)$d['site']);
         $db->setQuery('DELETE FROM #__nwm_maintenance_events WHERE site='.(int)$d['site'])->execute();
         foreach (['backup_operations','backup_credentials'] as $table) { $db->setQuery('DELETE FROM #__nwm_'.$table.' WHERE site='.(int)$d['site'])->execute(); }
         if (isset($d['users']['backup_operator'])) {

@@ -15,6 +15,7 @@ function render(array $overrides=[]): string {
     $user=new class {public function authorise(...$a){return true;}};
     $selectedSite=['id'=>1,'site_id'=>'site-fixture','label'=>'Site <img src=x onerror=alert(1)>'];
     $maintenanceUrl=static fn($tool)=>'index.php?option=com_nicodewebmonitor&site=1&section=maintenance&tool='.$tool;
+    $siteLink=static fn($section)=>'index.php?option=com_nicodewebmonitor&site=1&section='.$section;
     $maintenanceHelp=static fn($title,$body)=>'<details class="nwm-inline-help"><summary>'.htmlspecialchars($title).'</summary>'.htmlspecialchars($body).'</details>';
     $viewOperation='';$viewOffer=0;$viewUpdateStage='';$updateOperations=[];$availablePreparations=[];$updateSearch='';$updatePage=1;
     $date=gmdate('Y-m-d\TH:i:s\Z');$items=[];
@@ -55,7 +56,7 @@ foreach(['offline','maintenance_available','expired','uncertain','local','creden
     $html=render(['viewOperation'=>$bad['operation'],'updateOperations'=>[$bad]]+$extra);
     check(!str_contains($html,'value="updateExecute"'),$case.' has no execution form');
 }
-$html=render(['viewUpdateStage'=>'access']);check(str_contains($html,'value="updateEnroll"') && !str_contains($html,'Revisar oferta</a>'),'authorization has its own page');
+$html=render(['viewUpdateStage'=>'access']);check(!str_contains($html,'name="update_credential"') && str_contains($html,'section=connection') && !str_contains($html,'Revisar oferta</a>'),'authorization has its own page');
 $html=render(['viewUpdateStage'=>'not-a-page']);check(str_contains($html,'Sección no disponible'),'invalid subpage has a clear outcome');
 $session=['site_id'=>'site-fixture','read_at'=>time(),'items'=>[['operation'=>'prepared-example']+$review],'truncated'=>false];
 $html=render(['viewUpdateStage'=>'prepared','availablePreparations'=>$session]);

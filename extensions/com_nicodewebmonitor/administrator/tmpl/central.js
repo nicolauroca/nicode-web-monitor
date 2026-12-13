@@ -4,9 +4,10 @@
     const root = document.querySelector('.nwm-central');
     if (!root) return;
     const normalise = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
-    const search = root.querySelector('#nwm-site-search');
-    const state = root.querySelector('#nwm-site-state');
-    const health = root.querySelector('#nwm-site-health');
+    const serverDirectory = root.querySelector('[data-nwm-server-directory]');
+    const search = serverDirectory ? null : root.querySelector('#nwm-site-search');
+    const state = serverDirectory ? null : root.querySelector('#nwm-site-state');
+    const health = serverDirectory ? null : root.querySelector('#nwm-site-health');
     const filterKey = 'nicode.webmonitor.directory.' + location.pathname;
     if (search && state && health && !new URL(location.href).searchParams.has('health')) {
         try {

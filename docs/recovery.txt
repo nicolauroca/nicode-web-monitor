@@ -1,8 +1,18 @@
-Nicode Web Monitor 1.1.1-dev.16 — capturas y recuperación local
+Nicode Web Monitor 1.2.0-dev.1 — capturas y recuperación local
 
 Una captura completa no demuestra que una instalación Joomla pueda restaurarse.
 Las primitivas locales de tools permiten ensayar recuperación en destinos aislados;
 no hay API remota de restauración ni rollback automático del mantenimiento.
+
+Proveedor de copias
+La integración Akeeba delega archivo/destino/conservación en perfiles aprobados
+localmente. Central no descarga archivos de copia ni conserva la credencial API
+del proveedor. Recuperar un servidor caído requiere acceso externo y herramientas
+del proveedor; no depender del Conector que está dentro del sitio averiado.
+Una respuesta incierta retiene su diario y la exclusión de mantenimiento. Si el
+registro local del proveedor no demuestra el cierre, revisar allí antes de otra
+copia. No borrar el gate para forzar una repetición. Una copia fallida también
+requiere revisión local. Ningún recibo del proveedor acredita restore_verified.
 
 Archivos
 FileSnapshot trata capturas simples; ResumableTree y TreeManifest recorren árboles

@@ -38,7 +38,7 @@ try {
   $calls=0;$lost=true;
   $transport=function(...$args)use(&$calls,&$lost,$kind,$db){
    $calls++;
-   $plan=['extension_id'=>7,'from'=>'1.0','to'=>'1.1','package_sha256'=>str_repeat('a',64)];
+   $plan=['extension_id'=>7,'from'=>$kind==='core'?'6.1.3':'1.0','to'=>$kind==='core'?'6.1.4':'1.1','package_sha256'=>str_repeat('a',64)];
    if($kind==='update' && ($args[7]??false))return ['ok'=>true,'receipt'=>['status'=>'prepared','plan'=>$plan,
     'review'=>['hash'=>str_repeat('b',64),'expires_at'=>time()+600,'offline'=>true,'maintenance_available'=>true,
     'identity'=>['type'=>'plugin','element'=>'example','folder'=>'system','client_id'=>0],'targets'=>[]]]];
@@ -51,7 +51,7 @@ try {
   };
   $service=new $class($db,$vault,$admin,$transport);
   $service->enroll($site,bin2hex(random_bytes(32)));
-  $id='history-'.$kind.'-314';$service->begin($site,$id,true);
+  $id='history-'.$kind.'-314';$service->begin($site,$id,true,...($kind==='core'?[['extension_id'=>7,'from'=>'6.1.3','to'=>'6.1.4','package_sha256'=>str_repeat('a',64)]]:[]));
   check($service->recent()[0]['history'][0]['status']==='ready',$kind.' begin recorded');
   $table=$kind==='core'?'#__nwm_core_update_operations':'#__nwm_update_operations';
   $foreign=$db->setQuery('SELECT * FROM '.$table.' WHERE operation='.$db->quote($id))->loadObject();

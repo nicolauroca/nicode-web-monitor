@@ -19,6 +19,7 @@ p=argparse.ArgumentParser(description=__doc__)
 for name in ['site','php','certificate','private-key','storage','package']:
     p.add_argument('--'+name,type=Path,required=True)
 p.add_argument('--sha256',required=True);p.add_argument('--allow-disposable-writes',action='store_true',required=True)
+p.add_argument('--installed-worker',action='store_true',help='Use the CLI shipped in Conector, with one fresh invocation for execution and another for verification')
 a=p.parse_args();repo=Path(__file__).resolve().parents[1];site=a.site.resolve();store=a.storage.resolve()
 assert (site/'.nwm-disposable-core').is_file() and not store.exists()
 store.mkdir();(store/'updates').mkdir();(store/'gate').mkdir();checks=[]
@@ -34,11 +35,11 @@ def cli(script,*args,data=None,allowed=(0,)):
     return json.loads(r.stdout)
 def fixture(action,**data):
     return cli('tests/update_fixture.php',site,'--allow-disposable-writes',data=dict(action=action,**data))
-fixture('install',packages=[str(repo/'dist/plg_system_nicodewebmonitor-1.1.1-dev.16.zip')])
+fixture('install',packages=[str(repo/'dist/plg_system_nicodewebmonitor-1.2.0-dev.1.zip')])
 site_id=str(uuid.uuid4());token=secrets.token_hex(32);other=secrets.token_hex(32)
 params={'site_id':site_id,'core_token_hash':hashlib.sha256(token.encode()).hexdigest(),
     'update_token_hash':hashlib.sha256(other.encode()).hexdigest(), 'update_storage':str(store/'updates'),'maintenance_storage':str(store/'gate')}
-fixture('configure',params=params)
+fixture('configure',params=params,authorise_worker=a.installed_worker)
 operation='native-core-http-259'
 prepared=cli('tools/prepare_core_update.php',site,a.package,a.sha256,operation,'--writers-stopped-and-recovery-verified')
 check(not prepared['installed'] and not prepared['queued'],'local preparation has no dispatch or installation effects')
@@ -72,7 +73,7 @@ ctx.load_cert_chain(a.certificate,a.private_key);server.socket=ctx.wrap_socket(s
 thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
 url='https://localhost:'+str(server.server_port)
 def request(execute=False,bearer=token):
-    return cli('tests/core_client.php',data={'ca':str(a.certificate.resolve()),'url':url,'site_id':site_id,'token':bearer,'operation':operation,'execute':execute})
+    return cli('tests/core_client.php',data={'ca':str(a.certificate.resolve()),'url':url,'site_id':site_id,'token':bearer,'operation':operation,'execute':execute,'review_hash':hashlib.sha256(json.dumps(prepared['plan'],separators=(',',':')).encode()).hexdigest()})
 try:
     initial=request()
     (store/'initial.json').write_text(json.dumps(initial))
@@ -84,18 +85,25 @@ try:
     check(request(True)['receipt']['status']=='queued','duplicate HTTP dispatch is idempotent')
     journal=store/'updates/core'/operation/'journal'/('op-'+operation)
     check(not journal.exists(),'web request never loads native updater')
-    first=cli('tools/core_update_execute.php',site,operation,'--execute-queued',allowed=(3,))
+    def worker(phase):
+        if not a.installed_worker:return cli('tools/core_update_execute.php',site,operation,phase,allowed=(0,3))
+        result=cli(str(site/'administrator/components/com_nicodeconnector/cli/maintenance.php'))
+        return next(x for x in result['operations'] if x['operation']==operation)
+    first=worker('--execute-queued')
     check(first['status']=='uncertain' and (store/'gate/owner.json').exists(),'native CLI completes effects but leaves verification to a fresh process')
     check(request()['receipt']['status']=='uncertain','HTTP reflects native uncertainty without reconciling stale classes')
     receipt=(journal/'returned.json').read_bytes()
     replay=cli('tools/core_update_execute.php',site,operation,'--execute-queued',allowed=(3,))
     check(replay['status']=='uncertain' and receipt==(journal/'returned.json').read_bytes(),'explicit CLI replay does not rerun native installation')
-    verified=cli('tools/core_update_execute.php',site,operation,'--reconcile')
+    verified=worker('--reconcile')
+    if a.installed_worker:
+        check(verified['status']=='verified','installed worker reports verification in a fresh process')
+        verified=json.loads((journal/'verified.json').read_text(encoding='utf-8'))
     check(verified['status']=='verified' and verified['observed']['schema_errors']==0,'new CLI verifies native runtime manifest database and schema')
     check(not (store/'gate/owner.json').exists(),'verified native operation releases shared maintenance')
     final=request();check(final['ok'] and final['receipt']['status']=='verified' and not final['reconcile_required'],'TLS client observes verified core receipt')
     (store/'result.json').write_text(json.dumps({'passed':len(checks),'checks':checks,'plan':prepared['plan'],'observed':verified['observed'],
-        'central_panel_tested':False,'cli_dispatch_is_manual':True},indent=2))
+        'central_panel_tested':False,'installed_worker_tested':a.installed_worker},indent=2))
     print(json.dumps({'passed':len(checks),'from':prepared['plan']['from'],'to':prepared['plan']['to']}))
 finally:
     server.shutdown();server.server_close();thread.join(timeout=5)

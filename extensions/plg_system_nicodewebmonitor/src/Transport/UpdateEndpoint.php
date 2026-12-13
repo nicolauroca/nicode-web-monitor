@@ -56,7 +56,7 @@ final class UpdateEndpoint
             } catch (\Throwable) { return [409, ['error'=>'preparations_unavailable']]; }
         }
         $review = $method === 'GET' && $this->scope === 'extension_update' && is_array($r) && ($r['action'] ?? null) === 'review';
-        $bound = $method === 'POST' && $this->scope === 'extension_update';
+        $bound = $method === 'POST';
         if (!is_array($r) || array_is_list($r)
             || count($r) !== ($method === 'POST' ? ($bound ? 5 : 4) : 3)
             || ($r['site_id'] ?? null) !== $this->siteId
@@ -72,10 +72,10 @@ final class UpdateEndpoint
             if (($receipt['status'] ?? null) === 'prepared' && $review) {
                 $receipt = \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\UpdateReview::validate($receipt);
             } elseif (!in_array($receipt['status'] ?? null, $this->scope === 'core_update'
-                ? ['queued','uncertain','verified'] : ['uncertain','updated'], true)) {
+                ? ['queued','uncertain','verified','cancelled'] : ['uncertain','updated'], true)) {
                 throw new \RuntimeException('Invalid provider state');
             }
-            return [in_array($receipt['status'], ['prepared','updated','verified'], true) ? 200 : 202,
+            return [in_array($receipt['status'], ['prepared','updated','verified','cancelled'], true) ? 200 : 202,
                 ['site_id'=>$this->siteId, 'operation'=>$r['operation'], 'scope'=>$this->scope]
                 + array_intersect_key($receipt, array_flip(['status','plan','review','installed_extension_id','compound']))];
         } catch (\OutOfBoundsException) { return [404, ['error'=>'operation_unknown']]; }

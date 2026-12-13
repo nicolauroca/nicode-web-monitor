@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /** @package Nicode.joomla.webmonitor. Disposable subprocess contract fixture. */
-foreach (['MaintenanceGate','CoreOperation','CoreDispatch'] as $name) { require __DIR__.'/../tools/'.$name.'.php'; }
+foreach (['MaintenanceGate','CorePlan','CoreOperation','CoreDispatch'] as $name) { require __DIR__.'/../tools/'.$name.'.php'; }
 use Nicode\Maintenance\MaintenanceGate;
 use Nicode\Maintenance\CoreDispatch;
 $base=$argv[1]; $mode=$argv[2]; $id='dispatch-test-259';
@@ -13,6 +13,8 @@ try {
         'discovery'=>$gate->currentOwner()===null ? ['status'=>'idle'] :
             ($gate->currentOwner()==='core:'.$id ? $d->handle($id,false,false) : ['status'=>'blocked']),
         'queue'=>$d->handle($id,true,true),
+        'queue-wrong-plan'=>$d->handle($id,true,true,str_repeat('0',64)),
+        'cancel'=>$d->cancel($id,\Nicode\Maintenance\CorePlan::hash(json_decode(file_get_contents($base.'/updates/core/'.$id.'/permit.json'),true)['plan'])),
         'online'=>$d->handle($id,true,false),
         'status'=>$d->handle($id,false,false),
         'execute','crash'=>$d->execute($id,$inspect,function($archive,$hash,$snapshot)use($base,$inspect,$mode) {

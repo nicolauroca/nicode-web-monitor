@@ -1,0 +1,39 @@
+<?php
+declare(strict_types=1);
+namespace Nicode\Plugin\System\NicodeWebMonitor\Transport;
+use Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CapabilityPolicy;
+
+/** Narrow actions only. Authentication and local policy precede every provider call. */
+final class ControlEndpoint
+{
+    public function __construct(private array $settings){}
+    public function handle(array $server,array $query,string $body,\Closure $provider):array{
+        if(!in_array(strtolower((string)($server['HTTPS']??'')),['on','1'],true))return [403,['ok'=>false,'error'=>'https_required']];
+        if(strlen($body)>8192)return [413,['ok'=>false,'error'=>'request_too_large']];
+        unset($query['option'],$query['task']);$method=$server['REQUEST_METHOD']??'';
+        try{
+            if($method==='POST'){
+                if($query||strtolower(trim(explode(';',$server['CONTENT_TYPE']??'')[0]))!=='application/json')throw new \InvalidArgumentException();
+                $r=json_decode($body,true,16,JSON_THROW_ON_ERROR);
+            }else{if($body!=='')throw new \InvalidArgumentException();$r=$query;}
+            if(!is_array($r)||array_is_list($r)||($r['site_id']??'')!==($this->settings['site_id']??null)||!is_string($r['action']??null))throw new \InvalidArgumentException();
+            [$cap,$verb]=CapabilityPolicy::ACTIONS[$r['action']]??throw new \InvalidArgumentException();
+            if($method!==$verb)return [405,['ok'=>false,'error'=>'method_not_allowed']];
+            if(!preg_match('/^Bearer ([a-f0-9]{64})$/D',(string)($server['HTTP_AUTHORIZATION']??''),$m)||!CapabilityPolicy::authenticate($cap,$m[1],$this->settings))return [401,['ok'=>false,'error'=>'unauthorized']];
+            if($method==='POST'&&($r['confirmed']??null)!==true)throw new \InvalidArgumentException();
+            $allowed=match($r['action']){
+                'offers'=>['extension_id'], 'prepare_update'=>['extension_id','from','to'], 'core_offers'=>[],'core_prepare'=>['from','to'],'core_cancel'=>['operation','expected_plan'],'cache_clear'=>['groups'],
+                'config_preview'=>[], 'config_apply'=>['before_hash','changes'], 'backup_profiles'=>[],
+                'backup_start'=>['operation','profile'], 'backup_step'=>['operation','expected_step'], 'backup_status'=>['operation'],
+            };
+            $keys=['site_id','action',...$allowed,...($method==='POST'?['confirmed']:[])];
+            if(array_diff(array_keys($r),$keys)||array_diff($keys,array_keys($r)))throw new \InvalidArgumentException();
+            $result=$provider($r['action'],$r);
+            return [200,['ok'=>true,'site_id'=>$this->settings['site_id'],'action'=>$r['action'],'result'=>$result]];
+        }catch(\InvalidArgumentException|\JsonException){return [400,['ok'=>false,'error'=>'invalid_request']];}
+        catch(\Throwable $e){
+            $known=['local_maintenance_window_required','provider_checksum_required','provider_checksum_mismatch','offer_changed_or_ambiguous','compatible_offer_unavailable','unsupported_extension','configuration_changed','action_not_permitted','provider_not_available'];
+            return [409,['ok'=>false,'error'=>in_array($e->getMessage(),$known,true)?$e->getMessage():'action_not_confirmed']];
+        }
+    }
+}

@@ -19,7 +19,7 @@ final class Notifications
     }
     public function retry(int $site): void
     {
-        $this->permit('core.admin');
+        $this->permit('core.admin');SiteAccess::permit($this->user,$site);
         // Only an explicit acknowledgement may re-arm an uncertain delivery.
         $this->db->setQuery("UPDATE #__nwm_notifications SET observed_state='retry_requested' WHERE site=".$site." AND delivery IN ('uncertain','not_accepted')")->execute();
     }
@@ -40,7 +40,7 @@ final class Notifications
             $sites=$this->db->setQuery('SELECT s.id,s.label,n.observed_state,n.recipient_hash,n.delivery FROM #__nwm_sites s LEFT JOIN #__nwm_notifications n ON n.site=s.id ORDER BY COALESCE(n.evaluated_at,0),s.id',0,$limit)->loadAssocList();
             $hash=hash('sha256',$recipient);
             foreach($sites as $site) {
-                $id=(int)$site['id'];
+                $id=(int)$site['id'];if(!SiteAccess::allows($this->user,$id,'nwm.monitor'))continue;
                 $last=(new CheckHistory($this->db))->recent($id,1)[0]??null;
                 $state=CheckHistory::state($last);
                 $previous=$site['recipient_hash']===$hash ? $site['observed_state'] : null;

@@ -3,7 +3,7 @@
 defined('_JEXEC') or die;
 $viewTool=$viewTool??'';
 $maintenanceCredentialStored=$maintenanceCredentialStored??false;
-$canDispatch=($selectedSite['connection_type']??'https')!=='local'||in_array($viewTool,['joomla','backups'],true);
+$canDispatch=true;
 $tools=[];
 if($canBackup)$tools['backups']=['Copias de seguridad','Captura de archivos y base de datos por pasos. No acredita una restauración probada.','Crear una operación → avanzar → verificar estado','server'];
 if($canUpdate)$tools['extensions']=['Extensiones','Ofertas detectadas, revisión de paquetes preparados y actualización confirmada.','Elegir → comprobar preparación → confirmar → verificar','settings'];
@@ -12,7 +12,7 @@ $maintenanceHelp=static function(string $title,string $body)use($escape): string
     return '<details class="nwm-inline-help"><summary><span class="nwm-info-icon" aria-hidden="true">i</span><span>'.$escape($title).'</span></summary><div>'.$escape($body).'</div></details>';
 };
 ?>
-<?php if(($selectedSite['connection_type']??'https')==='local'): ?><div class="nwm-local-maintenance"><strong>Este Joomla utiliza inventario local</strong><p>La conexión local permite monitorizarlo. Las capacidades se autorizan también en Conector. Las actualizaciones de Joomla utilizan el ejecutor independiente; las extensiones del propio Central se gestionan con las herramientas nativas.</p><?php if($user->authorise('core.manage','com_installer')): ?><a href="index.php?option=com_installer&amp;view=update">Abrir actualizaciones de extensiones de este Joomla <?= $icon('arrow') ?></a><?php endif; ?><?php if($user->authorise('core.manage','com_joomlaupdate')): ?><a href="index.php?option=com_joomlaupdate">Abrir el actualizador de este Joomla <?= $icon('arrow') ?></a><?php endif; ?></div><?php endif; ?>
+<?php if(($selectedSite['connection_type']??'https')==='local'): ?><div class="nwm-local-maintenance"><strong>Este Joomla utiliza conexión local</strong><p>Las capacidades se autorizan también en Conector. Joomla y las extensiones de este mismo Central se instalan mediante el ejecutor CLI independiente; confirmar desde el navegador solo crea su cola.</p></div><?php endif; ?>
 <?php if($viewTool===''): ?>
 <div class="nwm-maint-intro"><h3>¿Qué quieres hacer?</h3><p>Elige una herramienta. Cada una tiene su acceso y confirmaciones independientes.</p><span class="nwm-badge nwm-badge--warning">Mantenimiento experimental</span></div>
 <div class="nwm-maint-tools" aria-label="Herramientas de mantenimiento"><?php foreach($tools as $key=>[$title,$description,$steps,$symbol]): ?><a class="nwm-maint-tool" href="<?= $escape($maintenanceUrl($key)) ?>" data-nwm-maint-tool="<?= $key ?>"><span class="nwm-maint-tool-icon"><?= $icon($symbol) ?></span><h3><?= $escape($title) ?></h3><p><?= $escape($description) ?></p><small><?= $escape($steps) ?></small><strong>Abrir herramienta <?= $icon('arrow') ?></strong></a><?php endforeach; ?></div>

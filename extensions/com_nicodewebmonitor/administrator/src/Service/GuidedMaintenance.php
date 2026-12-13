@@ -5,7 +5,7 @@ use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 final class GuidedMaintenance
 {
-    public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?ControlClient $client=null){}
+    public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?ControlClient $client=null,private int $providerBudgetMs=30000){}
     /** Read-only local preflight. It does not claim that a remote grant remains valid. */
     public function ready(int $site,string $capability):void{
         $spec=CapabilityPolicy::get($capability);SiteAccess::permit($this->user,$site,$spec['acl']);
@@ -30,6 +30,12 @@ final class GuidedMaintenance
             $settings=json_decode($plugin['params']??'{}',true);
             if(!$plugin||!(int)$plugin['enabled']||($settings['site_id']??'')!==$row['site_id']||!CapabilityPolicy::authenticate($capability,$token,$settings))throw new \RuntimeException('action_not_permitted');
             if($capability==='deployments')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\DeploymentProvider($this->db,$settings))->handle($action,$fields,$localArchive);
+            if($capability==='updates'){
+                $provider=new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\ProviderUpdates($this->db,new \Nicode\Plugin\System\NicodeWebMonitor\Connection\SafeHttp(),JVERSION,$this->providerBudgetMs);
+                if($action==='offers')return ['items'=>array_map(static fn($offer)=>array_intersect_key($offer,array_flip(['extension_id','from','to','hash_algorithm'])),$provider->offers((int)$fields['extension_id']))];
+                if($action==='prepare_update')return $provider->prepare((int)$fields['extension_id'],$fields['from'],$fields['to'],$settings,(bool)\Joomla\CMS\Factory::getConfig()->get('offline'));
+                throw new \RuntimeException('action_not_permitted');
+            }
             if($capability==='core'){
                 if($action==='core_cancel')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreDispatch($settings['update_storage']??'',new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\MaintenanceGate($settings['maintenance_storage']??'',JPATH_ROOT),JPATH_ROOT))->cancel($fields['operation'],$fields['expected_plan']);
                 $provider=new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreProvider($this->db,$settings,new \Nicode\Plugin\System\NicodeWebMonitor\Connection\SafeHttp());

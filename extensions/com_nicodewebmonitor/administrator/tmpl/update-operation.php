@@ -4,6 +4,8 @@ defined('_JEXEC') or die;
 use Joomla\CMS\HTML\HTMLHelper;
 $review = $op['review'] ?? null;
 $updateLabel=$operationLabels[$op['status']]??($op['status']==='prepared'?'Revisión recibida; pendiente de confirmar':$op['status']);
+if($op['status']==='queued')$updateLabel='En cola local; pendiente del ejecutor CLI';
+if($op['status']==='cancelled')$updateLabel='Cancelada antes de reservar instalación';
 if($op['status']==='updated'&&($op['protection']['post_state']??'')!=='passed')$updateLabel='Instalación aplicada; comprobación posterior pendiente';
 $canExecuteReview = $canDispatch && ($maintenanceCredentialStored ?? false) && $op['status'] === 'prepared' && $review
     && $review['offline'] && $review['maintenance_available'] && $review['expires_at'] >= time()
@@ -36,6 +38,7 @@ $canExecuteReview = $canDispatch && ($maintenanceCredentialStored ?? false) && $
 </form></div>
 <?php endif; ?>
 <?php if (!in_array($op['status'], ['ready','prepared'], true)): ?>
+<?php if($op['status']==='queued'): ?><p class="nwm-action-warning">Pendiente del cron del Conector. El ejecutor independiente vuelve a comprobar permiso, ventana, modo offline y paquete. Esta petición no ha instalado la extensión.</p><form method="post"><input type="hidden" name="task" value="updateCancelLocal"><input type="hidden" name="operation" value="<?= $escape($op['operation']) ?>"><p><label><input type="checkbox" name="confirmed" value="1" required> Cancelar esta cola si todavía no se ha reservado la instalación.</label></p><?= HTMLHelper::_('form.token') ?><button class="btn btn-warning">Cancelar cola de extensión</button></form><?php endif; ?>
 <?php if ($op['status'] === 'uncertain'): ?><p class="nwm-action-warning" role="status">Resultado sin confirmar. Consulta el estado y revisa los efectos. Esta operación no ofrece repetir la instalación.</p><?php endif; ?>
 <form method="post" action="<?= $escape($updateRoot) ?>"><input type="hidden" name="task" value="updateStatus"><input type="hidden" name="operation" value="<?= $escape($op['operation']) ?>"><?= HTMLHelper::_('form.token') ?><button class="btn btn-outline-primary">Consultar estado de la actualización</button></form>
 <?php endif; ?>

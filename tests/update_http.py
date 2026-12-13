@@ -76,8 +76,8 @@ params={'site_id':site_id,'token_hash':hashlib.sha256(inventory.encode()).hexdig
     'backup_token_hash':hashlib.sha256(backup.encode()).hexdigest(),
     'update_token_hash':hashlib.sha256(token.encode()).hexdigest(),'update_storage':str(store),
     'maintenance_storage':str(store/'maintenance')}
-fixture('install',packages=[str(repo/'dist/plg_system_nicodewebmonitor-1.2.0-dev.6.zip')])
-fixture('install',target=central,packages=[str(repo/'dist/com_nicodewebmonitor-1.2.0-dev.6.zip')])
+fixture('install',packages=[str(repo/'dist/plg_system_nicodewebmonitor-1.2.0-dev.7.zip')])
+fixture('install',target=central,packages=[str(repo/'dist/com_nicodewebmonitor-1.2.0-dev.7.zip')])
 remote=None;roledata=None
 path=central/'administrator/components/com_nicodewebmonitor/src/Service/UpdateCoordinator.php'
 original=path.read_bytes()
@@ -143,7 +143,7 @@ def request(op='native-update-01',execute=False,credential=token,tls=True,change
 def prepare(op,package,from_version,to_version,**changes):
     d=store/'prepared'/op;d.mkdir()
     (d/'package.zip').write_bytes(package.read_bytes())
-    permit={'operation':op,'writers_stopped':True,'recovery_verified':True,'expires_at':int(time.time())+600,
+    permit={'environment':fixture('environment'),'operation':op,'writers_stopped':True,'recovery_verified':True,'expires_at':int(time.time())+600,
         'identity':identity,
         'plan':{'extension_id':remote['id'],'from':from_version,'to':to_version,'package_sha256':hashlib.sha256(package.read_bytes()).hexdigest()}}
     permit.update(changes);(d/'permit.json').write_text(json.dumps(permit),encoding='utf-8');return d
@@ -180,6 +180,10 @@ try:
     shared=dict(params,update_token_hash=params['backup_token_hash']);fixture('configure',params=shared)
     check(request(credential=backup)[0]==503,'shared backup/update credential disabled')
     fixture('configure',params=params)
+    prepare('update-cancelled',v2,'1.0.0','1.1.0');fixture('queue_prepared',operation='update-cancelled')
+    check(request('update-cancelled',True)[0]==409 and fixture('inspect')['version']=='1.0.0','queued local installation requires independent CLI even through the TLS endpoint')
+    fixture('cancel_prepared',operation='update-cancelled')
+    cancelled=request('update-cancelled',True);check(cancelled[0]==200 and cancelled[1]['status']=='cancelled' and fixture('inspect')['version']=='1.0.0','native TLS endpoint cannot install a cancelled prepared operation')
     prepare('update-expired',v2,'1.0.0','1.1.0',expires_at=int(time.time())-1)
     check(request('update-expired',True)[0]==409,'expired local permit denied')
     prepare('update-no-recovery',v2,'1.0.0','1.1.0',recovery_verified=False)

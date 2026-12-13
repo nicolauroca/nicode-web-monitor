@@ -26,13 +26,14 @@ final class NativeExtensionUpdate
             $id = $entry->getFilename();
             if ($entry->isLink() || !$entry->isDir() || !preg_match('/^[a-z0-9-]{8,64}$/D', $id)) { continue; }
             if (file_exists($this->storage.'/journal/'.$id)) { continue; }
+            if(file_exists($entry->getPathname().'/queued.json')||file_exists($entry->getPathname().'/cancelled.json')||is_link($entry->getPathname().'/cancelled.json'))continue;
             $path = $entry->getPathname().'/permit.json';
             if (!is_file($path) || is_link($path) || filesize($path) > 65536) { continue; }
             try {
                 $bytes = (string)file_get_contents($path);
                 $permit = json_decode($bytes, true, 32, JSON_THROW_ON_ERROR);
                 if (($permit['operation'] ?? null) !== $id || ($permit['expires_at'] ?? 0) < time()
-                    || ($permit['expires_at'] ?? 0) > time()+900 || ($permit['writers_stopped'] ?? null) !== true
+                    || ($permit['expires_at'] ?? 0) > time()+14400 || ($permit['writers_stopped'] ?? null) !== true
                     || ($permit['recovery_verified'] ?? null) !== true) { continue; }
                 $items[] = ['operation'=>$id] + UpdateReview::project($permit, hash('sha256', $bytes), $this->offline);
             } catch (\Throwable) { /* Invalid metadata is not an executable candidate. */ }
@@ -53,8 +54,10 @@ final class NativeExtensionUpdate
             return isset($receipt['plan']['before'])
                 ? PackageReceipt::project((new PackageOperation($this->storage.'/journal'))->status($operation)) : $receipt;
         }
-        if (!$execute && !$review) { throw new \OutOfBoundsException('Unknown operation'); }
         $dir = $this->storage.'/prepared/'.$operation;
+        if(is_file($dir.'/cancelled.json')||is_link($dir.'/cancelled.json')){BackupEndpoint::privateDirectory($dir,$this->webRoot);return UpdateCancellation::read($dir,$operation);}
+        if($execute&&PHP_SAPI!=='cli'&&(file_exists($dir.'/queued.json')||is_link($dir.'/queued.json')))throw new \RuntimeException('Independent CLI required');
+        if (!$execute && !$review) { throw new \OutOfBoundsException('Unknown operation'); }
         BackupEndpoint::privateDirectory($dir, $this->webRoot);
         $file = $dir.'/permit.json';
         if ((!$this->offline && !$review) || !is_file($file) || is_link($file) || filesize($file)>65536) {
@@ -66,15 +69,16 @@ final class NativeExtensionUpdate
             throw new \RuntimeException('Reviewed preparation changed');
         }
         $permit = json_decode($permitBytes, true, 32, JSON_THROW_ON_ERROR);
+        if(($permit['environment']??null)!==ExtensionEnvironment::read($this->db))throw new \RuntimeException('Compatibility environment changed');
         if (($permit['kind'] ?? null)==='compound-package-v1') {
             $receipt = (new NativePackageUpdate($this->db,$this->storage,$this->webRoot,
                 $this->offline,$this->maintenanceStorage))->handle($operation,$execute,$review,$expectedReview);
-            return ($receipt['status'] ?? '') === 'prepared' ? $receipt : PackageReceipt::project($receipt);
+            return in_array($receipt['status']??'',['prepared','cancelled'],true)?$receipt:PackageReceipt::project($receipt);
         }
         if (($permit['operation'] ?? null) !== $operation || ($permit['writers_stopped'] ?? null) !== true
             || ($permit['recovery_verified'] ?? null) !== true
             || !is_int($permit['expires_at'] ?? null) || $permit['expires_at'] < time()
-            || $permit['expires_at'] > time()+900) { throw new \RuntimeException('Invalid permit'); }
+            || $permit['expires_at'] > time()+14400) { throw new \RuntimeException('Invalid permit'); }
         $plan = $permit['plan']; $identity = $permit['identity'];
         if (array_keys($identity) !== ['type','element','folder','client_id']
             || !in_array($identity['type'], ['plugin','module','component','template','library'], true)
@@ -144,9 +148,11 @@ final class NativeExtensionUpdate
             (new MaintenanceGate($this->maintenanceStorage, $this->webRoot))->currentOwner() === null); }
         return (new MaintenanceGate($this->maintenanceStorage, $this->webRoot))->run('extension:'.$operation,
             function () use ($core, $operation, $plan, $identity, $inspect, $package, $manifest, $file, $permitHash, $permit): array {
+            if($cancelled=UpdateCancellation::read(dirname($file),$operation))return $cancelled;
+            if(PHP_SAPI!=='cli'&&(file_exists(dirname($file).'/queued.json')||is_link(dirname($file).'/queued.json')))throw new \RuntimeException('Independent CLI required');
             clearstatcache(true, $file);
             if (is_link($file) || !is_file($file) || !hash_equals($permitHash, hash_file('sha256', $file))
-                || $permit['expires_at'] < time()) { throw new \RuntimeException('Reviewed preparation expired or changed'); }
+                || $permit['expires_at'] < time() || $permit['environment']!==ExtensionEnvironment::read($this->db)) { throw new \RuntimeException('Reviewed preparation expired or changed'); }
             return $core->run($operation, $plan, true, true, $inspect, function ($digest) use ($package, $manifest): bool {
             if (!hash_equals($digest, hash_file('sha256', $package))) { throw new \RuntimeException('Package changed'); }
             $p = InstallerHelper::unpack($package, true);

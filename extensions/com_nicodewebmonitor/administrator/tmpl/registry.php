@@ -8,7 +8,7 @@ foreach($sites as &$row)$row['health']=\Nicode\Component\NicodeWebMonitor\Admini
 $priorityFilters=['all'=>'Todas las prioridades','critical'=>'Prioritarias','review'=>'Para revisar','updates'=>'Extensiones pendientes','php'=>'PHP requiere revisión','joomla'=>'Joomla requiere revisión','security'=>'Señales de configuración','storage'=>'Espacio escaso','unknown'=>'Datos insuficientes'];
 $priorityFilter=isset($priorityFilters[$priorityFilter??'all'])?($priorityFilter??'all'):'all';
 $canReferences=$user->authorise('nwm.monitor','com_nicodewebmonitor');
-$uiVersion='1.2.0-dev.6';
+$uiVersion='1.2.0-dev.7';
 $canCreate=$user->authorise('core.create','com_nicodewebmonitor');
 $canAdmin=$user->authorise('core.admin','com_nicodewebmonitor');
 $canDelete=$user->authorise('core.delete','com_nicodewebmonitor');
@@ -51,6 +51,7 @@ if(isset($this)&&isset($this->app)){
         $adminToolbar['links'][]=['name'=>'nwm-'.$key,'label'=>$label,'url'=>$pageUrl($key),'icon'=>$toolbarIcon,'active'=>$activePage===$key];
     }
     foreach(['extensions'=>['Extensiones','icon-search'],'reports'=>['Informes','icon-file']] as $key=>[$label,$toolbarIcon])$adminToolbar['links'][]=['name'=>'nwm-'.$key,'label'=>$label,'url'=>$pageUrl($key),'icon'=>$toolbarIcon,'active'=>$activePage===$key];
+    if($user->authorise('nwm.update','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-updates','label'=>'Actualizaciones','url'=>$pageUrl('updates'),'icon'=>'icon-refresh','active'=>$viewPage==='updates'];
     if($user->authorise('nwm.deploy','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-packages','label'=>'Paquetes','url'=>$pageUrl('packages'),'icon'=>'icon-box','active'=>$viewPage==='packages'];
     if($viewPage==='packages'&&$user->authorise('core.admin'))$adminToolbar['links'][]=['name'=>'nwm-package-add','label'=>'Añadir paquete','url'=>$pageUrl('packages').'&stage=upload','icon'=>'icon-plus','active'=>false];
     if($canCreate)$adminToolbar['links'][]=['name'=>'nwm-add','label'=>'Añadir sitio','url'=>$pageUrl('add'),'icon'=>'icon-plus','active'=>$activePage==='add'];
@@ -81,6 +82,7 @@ require __DIR__.'/brand/admin-bar.php'; ?>
 <?php elseif($viewPage==='sites'): require __DIR__.'/sites.php'; ?>
 <?php elseif($viewPage==='jobs'): require __DIR__.'/jobs.php'; ?>
 <?php elseif($viewPage==='extensions'): require __DIR__.'/fleet-extensions.php'; ?>
+<?php elseif($viewPage==='updates'&&$user->authorise('nwm.update','com_nicodewebmonitor')): require __DIR__.'/update-campaigns.php'; ?>
 <?php elseif($viewPage==='packages'&&$user->authorise('nwm.deploy','com_nicodewebmonitor')): require __DIR__.'/packages.php'; ?>
 <?php elseif($viewPage==='reports'): require __DIR__.'/fleet-reports.php'; ?>
 <?php elseif($viewPage==='distribution'&&$canAdmin): require __DIR__.'/release-channel.php'; ?>

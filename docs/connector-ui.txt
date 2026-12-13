@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.6 — interfaz de Conector
+Nicode Web Monitor 1.2.0-dev.7 — interfaz de Conector
 
 Toolbar nativo de Joomla: Conexión, Permisos de consulta, Accesos, Avanzado,
 Monitorización pública y Opciones según estado/ACL. Barra corporativa compacta,
@@ -23,7 +23,7 @@ pantallas independientes y enlaces de vuelta. No acumular todos los flujos en
 accordion de una misma página ni recuperar los campos técnicos del plugin.
 
 La ventana local identifica almacenamiento privado, duración y offline. Distribución
-permite 15 minutos, una hora o cuatro horas; core/ofertas conservan quince minutos.
+y extensiones permiten 15 minutos, una hora o cuatro horas; core conserva quince minutos.
 El permiso de distribución advierte que permite instalar código PHP aprobado. El operador
 confirma privacidad de carpeta, recuperación y otros escritores detenidos. Offline
 no detiene cron/administradores. Muestra el comando del ejecutor instalado; el

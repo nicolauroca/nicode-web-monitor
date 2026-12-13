@@ -65,7 +65,6 @@ final class UpdateCoordinator
         $this->permit();
         if (!$confirmed || !preg_match('/^[a-z0-9-]{8,64}$/D', $id)) { throw new \InvalidArgumentException('Confirmation required'); }
         $row = $this->site($site);
-        if (($row['connection_type'] ?? 'https') === 'local') { throw new \RuntimeException('Local maintenance requires native tools'); }
         if (!$this->db->setQuery('SELECT site FROM #__nwm_update_credentials WHERE site=' . $site)->loadResult()) {
             throw new \RuntimeException('Update credential unavailable');
         }
@@ -82,12 +81,11 @@ final class UpdateCoordinator
     public function discover(int $site): array
     {
         $this->permit(); $row = $this->site($site);
-        if (($row['connection_type'] ?? 'https') === 'local') { return ['ok'=>false, 'error'=>'local_maintenance_not_supported']; }
         $sealed = $this->db->setQuery('SELECT credential FROM #__nwm_update_credentials WHERE site='.$site)->loadResult();
         try { $token = $this->vault->open($row['site_id'].':update', (string)$sealed); }
         catch (\Throwable) { return ['ok'=>false, 'error'=>'credential_unavailable']; }
         $args = [$row['base_url'], $row['address'], $row['site_id'], $token, 'preparations', false, false, false, null, true];
-        try { return $this->transport ? ($this->transport)(...$args) : (new UpdateClient())->request(...$args); }
+        try { return ($row['connection_type']??'https')==='local'?$this->local($row,$token,'preparations'):($this->transport ? ($this->transport)(...$args) : (new UpdateClient())->request(...$args)); }
         catch (\Throwable) { return ['ok'=>false, 'error'=>'transport_failed']; }
     }
 
@@ -137,7 +135,6 @@ final class UpdateCoordinator
                 return ['ok'=>false, 'error'=>'reconciliation_required_or_complete'];
             }
             $row = $this->site((int)$op['site']);
-            if (($row['connection_type'] ?? 'https') === 'local') { return ['ok'=>false, 'error'=>'local_maintenance_not_supported']; }
             if ($row['site_id'] !== $op['site_id']) { return ['ok'=>false, 'error'=>'identity_mismatch']; }
             $approved = json_decode($op['receipt'], true);
             if ($advance) {
@@ -154,13 +151,18 @@ final class UpdateCoordinator
             }
             // A failed new review invalidates the previous approval, including an already-open form.
             if ($review && $op['status'] === 'prepared') { $this->save($operation, 'ready', ''); }
-            $sealed = $this->db->setQuery('SELECT credential FROM #__nwm_update_credentials WHERE site=' . (int)$op['site'])->loadResult();
-            try { $token = $this->vault->open($row['site_id'] . ':update', (string)$sealed); }
-            catch (\Throwable) { return ['ok'=>false, 'error'=>'credential_unavailable']; }
+            if(!$advance&&!$review&&$op['status']==='cancelled')return ['ok'=>true,'receipt'=>['site_id'=>$row['site_id'],'scope'=>'extension_update']+UpdateCancellation::validate(['operation'=>$operation]+$approved,$operation)];
+            $localRootRead=($row['connection_type']??'https')==='local'&&!$advance&&!$review&&$this->user->authorise('core.admin');
+            $token='';
+            if(!$localRootRead){
+                $sealed = $this->db->setQuery('SELECT credential FROM #__nwm_update_credentials WHERE site=' . (int)$op['site'])->loadResult();
+                try { $token = $this->vault->open($row['site_id'] . ':update', (string)$sealed); }
+                catch (\Throwable) { return ['ok'=>false, 'error'=>'credential_unavailable']; }
+            }
             if ($advance) { $this->save($operation, 'uncertain', $op['receipt']); }
             try {
                 $args = [$row['base_url'], $row['address'], $row['site_id'], $token, $operation, $advance, $confirmed, $review, $advance?$approved['review']['hash']:null];
-                $result = $this->transport ? ($this->transport)(...$args) : (new UpdateClient())->request(...$args);
+                $result = $localRootRead?$this->localRootStatus($row,$operation):(($row['connection_type']??'https')==='local'?$this->local($row,$token,$operation,$advance,$review,$advance?$approved['review']['hash']:null):($this->transport ? ($this->transport)(...$args) : (new UpdateClient())->request(...$args)));
             } catch (\Throwable) { $result = ['ok'=>false, 'error'=>'transport_failed', 'reconcile_required'=>$advance]; }
             if ($result['ok'] ?? false) {
                 $receipt = $result['receipt']; // Validated and whitelisted by UpdateClient.
@@ -188,5 +190,50 @@ final class UpdateCoordinator
             . ' WHERE operation=' . $this->db->quote($operation))->execute();
         if($status==='updated')$this->protection()->verified($operation);
         });
+    }
+
+    private function localSettings(array $row,string $token):array{
+        $plugin=$this->db->setQuery("SELECT enabled,params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadAssoc();$settings=json_decode($plugin['params']??'{}',true);
+        if(!$plugin||!(int)$plugin['enabled']||($settings['site_id']??'')!==$row['site_id']||!CapabilityPolicy::authenticate('updates',$token,$settings))throw new \RuntimeException('Local update access unavailable');
+        return $settings;
+    }
+    private function localRootStatus(array $row,string $operation):array{
+        $raw=$this->db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadResult();$settings=json_decode((string)$raw,true,32,JSON_THROW_ON_ERROR);
+        if(($settings['site_id']??'')!==$row['site_id'])throw new \RuntimeException('Local identity changed');
+        $receipt=(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\ExtensionDispatch($this->db,$settings))->status($operation);
+        return ['ok'=>true,'receipt'=>['site_id'=>$row['site_id'],'operation'=>$operation,'scope'=>'extension_update']+$receipt];
+    }
+    private function local(array $row,string $token,string $operation,bool $advance=false,bool $review=false,?string $hash=null):array{
+        $settings=$this->localSettings($row,$token);
+        $native=new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeExtensionUpdate($this->db,$settings['update_storage']??'',JPATH_ROOT,(bool)\Joomla\CMS\Factory::getConfig()->get('offline'),$settings['maintenance_storage']??'');
+        if($operation==='preparations')return ['ok'=>true]+$native->preparations();
+        $dispatch=new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\ExtensionDispatch($this->db,$settings);
+        $receipt=$advance?$dispatch->enqueue($operation,(string)$hash):($review?$native->handle($operation,false,true):$dispatch->status($operation));
+        return ['ok'=>true,'receipt'=>['site_id'=>$row['site_id'],'operation'=>$operation,'scope'=>'extension_update']+$receipt];
+    }
+    public function cancelLocal(string $operation,bool $confirmed):void{
+        $this->permit();if(!$confirmed||!preg_match('/^[a-z0-9-]{8,64}$/D',$operation))throw new \RuntimeException('Confirmation required');
+        $lock=$this->db->quote('nwm-update:'.substr(hash('sha256',$this->db->getPrefix().JPATH_ROOT.$operation),0,48));
+        if(!(int)$this->db->setQuery('SELECT GET_LOCK('.$lock.',0)')->loadResult())throw new \RuntimeException('Operation busy');
+        try{
+        $op=$this->db->setQuery('SELECT * FROM #__nwm_update_operations WHERE operation='.$this->db->quote($operation))->loadAssoc();if(!$op)throw new \RuntimeException('Operation missing');
+        $row=$this->site((int)$op['site']);if(($row['connection_type']??'')!=='local'||$row['site_id']!==$op['site_id'])throw new \RuntimeException('Local operation required');
+        $sealed=$this->db->setQuery('SELECT credential FROM #__nwm_update_credentials WHERE site='.(int)$op['site'])->loadResult();$token=$this->vault->open($row['site_id'].':update',(string)$sealed);
+        $settings=$this->localSettings($row,$token);$receipt=json_decode($op['receipt'],true,16,JSON_THROW_ON_ERROR);
+        $result=(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\ExtensionDispatch($this->db,$settings))->cancel($operation,DeploymentPlan::hash($receipt['plan']));
+        $this->save($operation,'cancelled',json_encode($result,JSON_THROW_ON_ERROR));
+        }finally{$this->db->setQuery('SELECT RELEASE_LOCK('.$lock.')')->loadResult();}
+    }
+    /** Authenticated provider preparation already performed a complete native package review. */
+    public function preparedResponse(string $operation,array $receipt):array{
+        $this->permit();if(!preg_match('/^[a-z0-9-]{8,64}$/D',$operation))throw new \RuntimeException('Invalid operation');$clean=UpdateReview::validate($receipt);
+        $lock=$this->db->quote('nwm-update:'.substr(hash('sha256',$this->db->getPrefix().JPATH_ROOT.$operation),0,48));
+        if(!(int)$this->db->setQuery('SELECT GET_LOCK('.$lock.',0)')->loadResult())throw new \RuntimeException('Operation busy');
+        try{
+        $row=$this->db->setQuery('SELECT * FROM #__nwm_update_operations WHERE operation='.$this->db->quote($operation))->loadAssoc();
+        if(!$row||$row['status']!=='ready')throw new \RuntimeException('Fresh operation required');
+        $site=$this->site((int)$row['site']);if($site['site_id']!==$row['site_id'])throw new \RuntimeException('Site enrollment changed');
+        $this->save($operation,'prepared',json_encode($clean,JSON_THROW_ON_ERROR));return ['ok'=>true,'receipt'=>$clean];
+        }finally{$this->db->setQuery('SELECT RELEASE_LOCK('.$lock.')')->loadResult();}
     }
 }

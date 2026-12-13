@@ -1,6 +1,6 @@
 # Acciones desde Central
 
-**1.2.0-dev.6, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
+**1.2.0-dev.7, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
 
 | Acción | Autorización en Central | Consentimiento en Conector | Confirmación y resultado |
 | --- | --- | --- | --- |
@@ -11,6 +11,7 @@
 | Sonda pública | nwm.monitor y sitio | public_monitoring reciente | Configuración local del sitio; resultado HTTP/TLS y huecos desconocidos |
 | Avisos OSV | nwm.monitor y sitio | external_advisories reciente | POST explícito; identidad exacta y cobertura limitada |
 | Actualizar extensión | nwm.update y sitio | Capacidad updates aceptada | Proveedor/integridad/revisión; confirmación ligada al permiso; resultado o incertidumbre |
+| Actualizar varias ofertas | nwm.update y acceso a todos los sitios seleccionados | Capacidad updates por sitio | Selección fija, preparación por turnos, revisión individual, aprobación global, piloto y parada ante incertidumbre |
 | Actualizar Joomla | nwm.coreupdate y sitio | Capacidad core aceptada | Preparar → confirmar cola ligada al plan → CLI → verificación en proceso nuevo |
 | Cancelar cola Joomla | nwm.coreupdate y sitio | Capacidad core | Solo antes de reservar instalación; recibo duradero, sin rollback |
 | Distribuir/actualizar ZIP aprobado | nwm.deploy y sitio; aprobar código exige root de Central | Capacidad deployments y ventana local | Todos o selección fija → revisión individual → piloto → confirmación funcional → resto; CLI y verificación fresca |
@@ -33,5 +34,4 @@ Las copias de Akeeba utilizan el destino, cifrado y conservación del perfil loc
 
 Los avisos críticos se muestran junto a la confirmación. La explicación ampliada queda en la ayuda de su concepto. El catálogo, la revisión, el acceso, la cola y la recuperación conservan páginas separadas. Un fallo no se sustituye por éxito en caché.
 
-En el propio Central se admiten inventario, permisos, opciones y cola Joomla en proceso. La ruta de ofertas de sus extensiones utiliza el actualizador nativo; la nueva
-distribución local de paquetes aprobados se ejecuta fuera de la petición, por CLI. No introducir llamadas HTTP a sí mismo para el inventario ni sustituir clases del componente durante la petición que las está ejecutando.
+En el propio Central se admiten inventario, permisos, opciones y preparación de ofertas en proceso. Joomla, extensiones locales y distribución de paquetes se instalan fuera de la petición, por CLI. No introducir llamadas HTTP a sí mismo para el inventario ni sustituir clases del componente durante la petición que las está ejecutando.

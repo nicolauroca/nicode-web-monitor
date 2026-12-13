@@ -1,10 +1,10 @@
 # Cierre de producto — Nicode Web Monitor
 
-**1.2.0-dev.6 · desarrollo previo a beta · 13 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
+**1.2.0-dev.7 · desarrollo previo a beta · 14 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
 
 | Bloque | Implementado en esta línea | Condición de cierre pendiente |
 | --- | --- | --- |
-| Actualizaciones | Autorización guiada por capacidad; proveedores registrados, colecciones, descarga, checksums y requisitos; revisión ligada al permiso; paquetes simples/compuestos; preparación y cola de Joomla, cancelación previa y ejecutor independiente. | Ensayos de proveedores comerciales/licencias y matriz real de hosting. Las dependencias desconocidas y proveedores sin integridad quedan bloqueados. La ruta de ofertas del propio Central utiliza Joomla nativo; la distribución aprobada también admite ese Joomla por CLI. |
+| Actualizaciones | Autorización guiada por capacidad; proveedores registrados, colecciones, descarga, checksums y requisitos; revisión ligada al permiso; paquetes simples/compuestos; selección de varias ofertas/sitios, preparación por turnos, aprobación exacta y piloto; cola local de extensiones y Joomla con ejecutor independiente. | Ensayos de proveedores comerciales/licencias y matriz real de hosting. Las dependencias desconocidas y proveedores sin integridad quedan bloqueados. Las ofertas del propio Central también utilizan cola/CLI, con cancelación local incluso tras revocar el permiso del Central. |
 | Distribución a la cartera | ZIP aprobado por root, permiso separado, todos o determinados sitios, requisitos por destino, dependencias/conflictos, piloto y CLI; verificación fresca y cancelación previa; copia reciente/específica y páginas HTTP/texto posteriores por sitio. | Ensayos comerciales de paquetes/scripts, matriz de hosting y carga real. La recuperación y revisión funcional siguen siendo precondiciones del operador. Falta validar la copia previa con Akeeba Pro real y ampliar pruebas de negocio; las comprobaciones HTTP/texto no las sustituyen. |
 | Copias y recuperación | Integración Akeeba v3 con cuenta API restringida y perfiles aprobados; copias recurrentes por perfil, aviso de atraso y cola sin solapar inciertos; destino/conservación delegados en el perfil; captura nativa experimental y recuperación aislada de Joomla demostrada localmente. | Akeeba Professional real, destino externo y restauración de su archivo; más casos funcionales de recuperación. La cuenta usa ACL Joomla reales y el protocolo se prueba con proveedor simulado; no se atribuye la recuperación nativa al producto comercial. |
 | Disponibilidad y avisos | Sonda pública separada y consentida, HTTP/TLS/tiempos, cobertura y huecos desconocidos, umbrales, incidentes, recuperación, silencios, SMTP y webhooks firmados; observador externo. | Cron, observador en otra máquina y recepción real en buzón/canal externo del propietario. |
@@ -34,16 +34,13 @@ auditoría independiente son condiciones de calidad separadas.
 
 1. Demostrar copia externa/restauración real con Akeeba Pro, entrega de avisos y
    observador externo; completar matriz de hosting/carga y auditoría independiente.
-2. Ampliar la selección de ofertas por destino sin perder revisiones exactas.
-   Los flujos Paquetes/ofertas/core gestionados por Nicode ya comparten copia previa
-   y páginas posteriores; las herramientas nativas externas conservan sus controles.
-3. Implementar políticas recurrentes de actualización con ventanas, exclusiones,
+2. Implementar políticas recurrentes de actualización con ventanas, exclusiones,
    pausa y detención por fallo/incertidumbre. Una cola de un plan no equivale a esto.
+3. Activación/desactivación y desinstalación por selección, con dependencias y
+   propietarios; después SSO/API y Lighthouse.
 4. Integridad de archivos de core y cobertura mantenida de vulnerabilidades de
    extensiones; distinguir alteraciones legítimas, desconocido y fallo de escaneo.
-5. Activación/desactivación y desinstalación por selección, con dependencias y
-   propietarios; después SSO/API y Lighthouse.
-6. Decidir alcance Joomla 5 frente al actual Joomla 6 y fijar matriz soportada.
+5. Decidir alcance Joomla 5 frente al actual Joomla 6 y fijar matriz soportada.
 
 La [comparativa revisada](competitive-analysis.md) separa Free/Premium y prestaciones
 no confirmadas. Panopticon queda como referencia funcional archivada: el fabricante
@@ -55,3 +52,7 @@ mantenida. Esto no altera el estado de Akeeba Backup Professional, que es otro p
 Todos los recorridos necesitan pasar interfaz, contrato, ACL/consentimiento, errores y recuperación. Antes de beta final hay que resolver los defectos que aparezcan en los ensayos pendientes; no basta con enumerar funciones. Antes de estable se requieren recuperación demostrada, matriz soportada y revisión independiente de seguridad.
 
 La compatibilidad con versiones anteriores de desarrollo no es requisito. La normativa Nicode Studio conserva su versión documental independiente 1.0.0. [Guía de operación](operational-guide.md), [verificación vigente](verification.txt) y [seguridad](security.md).
+
+Los lotes de ofertas, preparación por turnos y cola local de extensiones están
+implementados en dev.7. No equivalen a políticas recurrentes para versiones futuras.
+[Contrato](update-campaigns.md).

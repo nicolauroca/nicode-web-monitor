@@ -14,13 +14,14 @@ define('_JEXEC',1);define('JPATH_BASE',$web);
 require JPATH_BASE.'/includes/defines.php';require JPATH_BASE.'/includes/framework.php';
 require __DIR__.'/../extensions/plg_system_nicodewebmonitor/src/Maintenance/ExtensionIdentity.php';
 require __DIR__.'/PackagePreflight.php';require __DIR__.'/PackageState.php';
+require_once __DIR__.'/ExtensionEnvironment.php';
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Nicode\Maintenance\PackagePreflight;
 use Nicode\Maintenance\PackageState;
 if(!Factory::getConfig()->get('offline'))throw new RuntimeException('Offline site required; stop other writers separately');
 $report=PackagePreflight::inspect($package,hash_file('sha256',$package));
-$state=new PackageState(Factory::getContainer()->get(DatabaseInterface::class));
+$db=Factory::getContainer()->get(DatabaseInterface::class);$state=new PackageState($db);
 $identities=array_column($report['targets'],'identity');
 $before=$state->inspect($report['element'],$identities);$plan=PackagePreflight::plan($report,$before);
 foreach(['journal','prepared'] as $child){
@@ -36,7 +37,7 @@ if(!copy($package,$dir.'/package.zip'))throw new RuntimeException('Cannot copy p
 $copied=PackagePreflight::inspect($dir.'/package.zip',$report['package_sha256']);
 if($copied!==$report || $state->inspect($report['element'],$identities)!==$before)throw new RuntimeException('Preparation baseline changed');
 $permit=['kind'=>'compound-package-v1','operation'=>$id,'writers_stopped'=>true,'recovery_verified'=>true,
-    'expires_at'=>time()+900,'element'=>$report['element'],'children'=>$report['children'],'plan'=>$plan];
+    'expires_at'=>time()+900,'element'=>$report['element'],'children'=>$report['children'],'plan'=>$plan,'environment'=>\Nicode\Maintenance\ExtensionEnvironment::read($db)];
 $bytes=json_encode($permit,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT);$f=fopen($dir.'/permit.json','x');
 if(!$f)throw new RuntimeException('Cannot reserve permit');
 try{if(fwrite($f,$bytes)!==strlen($bytes)||!fflush($f)||!fsync($f))throw new RuntimeException('Cannot persist permit');}finally{fclose($f);}

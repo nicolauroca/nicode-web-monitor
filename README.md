@@ -2,14 +2,14 @@
 
 Monitorización y mantenimiento de varios Joomla desde un Joomla central. Software libre, GPL-2.0-or-later, desarrollo público.
 
-**1.2.0-dev.6 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
+**1.2.0-dev.7 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
 
 ## Instalar y conectar
 
-Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.6). Los archivos «Source code» de GitHub no son instaladores Joomla.
+Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.7). Los archivos «Source code» de GitHub no son instaladores Joomla.
 
-1. Instala `pkg_nicodemonitor-1.2.0-dev.6.zip` en Central.
-2. Instala `pkg_nicodeconnector-1.2.0-dev.6.zip` en cada sitio.
+1. Instala `pkg_nicodemonitor-1.2.0-dev.7.zip` en Central.
+2. Instala `pkg_nicodeconnector-1.2.0-dev.7.zip` en cada sitio.
 3. En Central → Añadir sitio, genera un código.
 4. En Conector, introduce URL HTTPS de Central y código; conecta.
 
@@ -24,6 +24,7 @@ Joomla 6, PHP 8.3+, MySQL/MariaDB, Sodium, cURL y HTTPS válido. Preparar actual
 - Directorio de ancho completo, clientes, etiquetas, grupos de servidor, filtros y paginación.
 - Permisos Joomla por sitio, búsqueda de extensiones entre sitios y registro de actividad.
 - Autorización guiada por capacidad; proveedores registrados, integridad, revisión y confirmación de actualizaciones.
+- Selección de varias ofertas/sitios, preparación por turnos y aprobación de planes exactos con piloto. Las extensiones del propio Central usan cola privada y CLI independiente.
 - Preparación y cola de Joomla, cancelación previa y ejecutor independiente con verificación en otro proceso.
 - Instalación/actualización de ZIP aprobados en todos los sitios o una selección: requisitos por destino, piloto y ejecutor CLI.
 - Copia previa o requisito de copia reciente y páginas posteriores en Paquetes, ofertas y Joomla core gestionados por Nicode; aprobación ligada al plan y a la política.

@@ -21,6 +21,9 @@ final class NativePackageUpdate
         if (is_link($journal)) { throw new \RuntimeException('Linked journal denied'); }
         // A recorded attempt must never run the installer again, even after permit expiry.
         if (is_dir($journal)) { return $core->status($operation); }
+        $cancelDir=$this->storage.'/prepared/'.$operation;
+        if(is_file($cancelDir.'/cancelled.json')||is_link($cancelDir.'/cancelled.json')){$this->privateDirectory($cancelDir);return UpdateCancellation::read($cancelDir,$operation);}
+        if($execute&&PHP_SAPI!=='cli'&&(file_exists($cancelDir.'/queued.json')||is_link($cancelDir.'/queued.json')))throw new \RuntimeException('Independent CLI required');
         if (!$execute && !$review) { throw new \OutOfBoundsException('Unknown operation'); }
         $dir = $this->storage.'/prepared/'.$operation;
         $this->privateDirectory($dir);
@@ -38,7 +41,8 @@ final class NativePackageUpdate
             $permit = json_decode($bytes, true, 32, JSON_THROW_ON_ERROR);
             if (($permit['kind']??null)!=='compound-package-v1' || ($permit['operation']??null)!==$operation
                 || ($permit['writers_stopped']??null)!==true || ($permit['recovery_verified']??null)!==true
-                || !is_int($permit['expires_at']??null) || $permit['expires_at']<time() || $permit['expires_at']>time()+900) {
+                || !is_int($permit['expires_at']??null) || $permit['expires_at']<time() || $permit['expires_at']>time()+14400
+                || ($permit['environment']??null)!==ExtensionEnvironment::read($this->db)) {
                 throw new \RuntimeException('Invalid permit');
             }
             $report = PackagePreflight::inspect($dir.'/package.zip', $permit['plan']['package_sha256']);
@@ -52,6 +56,8 @@ final class NativePackageUpdate
             (new MaintenanceGate($this->maintenanceStorage, $this->webRoot))->currentOwner() === null); }
         return (new MaintenanceGate($this->maintenanceStorage, $this->webRoot))->run('extension:'.$operation,
             function () use ($validate, $permit, $operation, $core, $dir): array {
+                if($cancelled=UpdateCancellation::read($dir,$operation))return $cancelled;
+                if(PHP_SAPI!=='cli'&&(file_exists($dir.'/queued.json')||is_link($dir.'/queued.json')))throw new \RuntimeException('Independent CLI required');
                 if ($validate()!==$permit) { throw new \RuntimeException('Permit changed'); }
                 $inspect = fn () => (new PackageState($this->db))->inspect($permit['element'], array_column($permit['plan']['targets'],'identity'));
                 return $core->run($operation, $permit['plan'], true, true, $inspect,

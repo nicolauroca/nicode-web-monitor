@@ -1,6 +1,6 @@
 # Actualizaciones guiadas
 
-**1.2.0-dev.6, desarrollo previo a beta.** [Operación](operational-guide.md) y [mantenimiento](maintenance.txt).
+**1.2.0-dev.7, desarrollo previo a beta.** [Operación](operational-guide.md) y [mantenimiento](maintenance.txt).
 
 ## Recorrido
 
@@ -16,7 +16,7 @@ SafeHttp exige HTTPS/destinos públicos, pinning por salto, límites y verificac
 
 La descarga exige digest SHA-256/384/512 del proveedor y su verificación. ZIPs, manifiestos, expansión, rutas, enlaces, identidades y baseline se validan antes del permiso. Una librería propiedad de paquete exige actualizar su propietario. Los paquetes compuestos revisan padre y conjunto de hijos.
 
-La ventana local dura quince minutos. Su apertura exige almacenamiento privado, recuperación declarada y escritores detenidos, con offline como condición adicional de instalación. No se deduce quiescencia de un checkbox remoto. PreparationQuota limita paquetes a 512 MiB y elimina solo caducados sin uso; nunca diarios, colas ni reservas inciertas.
+La ventana local de extensiones permite quince minutos, una hora o cuatro horas elegidos por el superusuario; Joomla core conserva quince minutos. Su apertura exige almacenamiento privado, recuperación declarada y escritores detenidos, con offline como condición adicional de instalación. No se deduce quiescencia de un checkbox remoto. PreparationQuota limita paquetes a 512 MiB y elimina solo caducados sin uso; nunca diarios, colas ni reservas inciertas.
 
 ## Confirmación y resultado
 
@@ -30,8 +30,7 @@ La cola puede programar el mismo plan durante la ventana restante; no instala of
 
 CoreProvider prepara Joomla con fuentes e integridad comprobadas. CorePlan liga el envío a cola al plan revisado. CoreDispatch no instala durante HTTP: lo hace el ejecutor CLI del Conector, y otro proceso verifica runtime/manifiesto/DB/esquema. Central permite cancelar una cola que aún no haya reservado efectos; no es rollback.
 
-El propio Central utiliza inventario, opciones y cola de Joomla en proceso. La ruta de ofertas de sus extensiones usa el actualizador nativo. Para instalar
-o distribuir un ZIP aprobado en el propio Central o en varios sitios, usar
+El propio Central utiliza inventario, opciones y preparación de extensiones en proceso. Confirmar una extensión crea una cola privada para el CLI del Conector; no sustituye código durante la petición administrator. La cola puede cancelarse antes de reservar instalación, y la revisión queda ligada al permiso local exacto. Para distribuir un ZIP aprobado, usar
 [Paquetes](package-distribution.md), con permiso propio y ejecutor CLI. Las dependencias no interpretables, licencias inaccesibles, fuentes sin integridad y precondiciones incumplidas permanecen bloqueadas. Ensayos de proveedores reales y recuperación en hosting siguen pendientes para beta final.
 
 Las ofertas y Joomla core Nicode capturan la misma política de copia/páginas que
@@ -39,3 +38,7 @@ Paquetes. La aprobación incluye el plan del proveedor y snapshot local. La ejec
 solo acepta evidencia previa terminada; los pasos de copia se confirman aparte.
 Una instalación técnicamente aplicada no completa un trabajo con páginas obligatorias
 pendientes. [Recorrido y límites](deployment-protection.md).
+
+La selección de varias ofertas y sitios, preparación por turnos y piloto se describe
+en [Actualizaciones por selección](update-campaigns.md). El contexto Joomla/PHP/DB
+se fija en cada permiso preparado y se contrasta de nuevo antes de instalar.

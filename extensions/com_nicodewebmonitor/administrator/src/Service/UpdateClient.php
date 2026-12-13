@@ -177,7 +177,7 @@ final class UpdateClient
         }
         if (!is_array($data) || ($data['site_id'] ?? null) !== $siteId
             || ($data['operation'] ?? null) !== $operation || ($data['scope'] ?? null) !== $this->scope
-            || !in_array($data['status'] ?? null, $this->scope === 'core_update' ? ['queued','verified','uncertain','cancelled'] : ['updated','uncertain'], true)
+            || !in_array($data['status'] ?? null, $this->scope === 'core_update' ? ['queued','verified','uncertain','cancelled'] : ['updated','uncertain','cancelled'], true)
             || $http !== (in_array($data['status'], ['updated','verified','cancelled'], true) ? 200 : 202)) { return null; }
         $plan = $data['plan'] ?? null;
         if (!is_array($plan) || !is_int($plan['extension_id'] ?? null) || $plan['extension_id'] < 1

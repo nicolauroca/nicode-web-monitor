@@ -89,8 +89,7 @@ try {
     check($service->recent($site+1,'review-coordinator')===[],'detail is scoped to the selected site before loading history');
     $db->setQuery("UPDATE #__nwm_sites SET connection_type='local' WHERE id=".$site)->execute(); $before=count($calls);
     check(!$service->discover($site)['ok'] && count($calls)===$before,'self-monitoring never starts HTTP maintenance');
-    try {$service->begin($site,'local-review-01',true);throw new LogicException('Local maintenance created');}
-    catch(RuntimeException){check(count($calls)===$before,'local update registration directs users to native tools');}
+    $service->begin($site,'local-review-01',true);check(count($calls)===$before&&$service->recent($site,'local-review-01')[0]['status']==='ready','local update registration is metadata only and never starts HTTP maintenance');
     $reader=new class($admin->id) extends User {public function authorise($a,$asset=null){return $a==='core.manage';}};
     try {(new UpdateCoordinator($db,$vault,$reader,$transport))->discover($site);throw new LogicException('ACL bypass');}
     catch(RuntimeException $e){check($e->getCode()===403,'inventory readers cannot discover maintenance preparations');}

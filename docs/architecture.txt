@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.6 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.7 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor,
@@ -85,3 +85,15 @@ se comparte entre Paquetes, ofertas y core gestionados por Nicode. ProtectedUpda
 liga aprobación del proveedor y snapshot local. GET no avanza copias ni páginas.
 verified_at y verified_page_cursor impiden reutilizar observaciones anteriores.
 Las herramientas nativas externas conservan sus propios controles.
+
+UpdateCampaigns fija versiones e identidades en update_campaigns/update_targets.
+Solo prepara un destino por turno y Jobs mantiene un instalador en curso. El
+piloto no libera el resto sin confirmación funcional. La exclusión de incertidumbres
+subsiste tras cancelar. PreparedPackage liga entorno Joomla/PHP/DB; NativeExtensionUpdate
+lo revalida antes de efectos. ExtensionDispatch conserva cola, permiso y revisión
+locales y serializa cancelación/ejecución. LocalExtensionQueue permite al superusuario
+local cancelar antes de efectos sin reactivar una credencial revocada.
+UpdateCancellation es la validación canónica del recibo cancelado: el build instala
+copias con namespace propio en Central y Conector. Los handlers simples/compuestos
+comprueban el sello antes y dentro del gate; un diario existente tiene precedencia.
+La consulta local root conserva comprobación de identidad y ACL sin restaurar grants.

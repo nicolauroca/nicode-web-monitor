@@ -1,6 +1,6 @@
 # Comparativa de gestión Joomla y pendientes de Nicode
 
-**Nicode Web Monitor 1.2.0-dev.6 · desarrollo previo a beta · revisión: 13/12/2026.**
+**Nicode Web Monitor 1.2.0-dev.7 · desarrollo previo a beta · estado propio: 14/12/2026; fuentes externas contrastadas: 13/12/2026.**
 
 Comparación con las funciones publicadas por sus fabricantes. No hemos contratado
 ni ensayado estos servicios. En Nicode se distingue código implementado de validación
@@ -16,7 +16,7 @@ validación distingue pruebas locales, proveedor simulado y ensayos externos
 pendientes. No convertir una validación pendiente en «No implementado», ni
 presentar «Sí» como garantía de madurez o compatibilidad universal.
 
-| Capacidad de Nicode dev.6 | Implementación | Alcance y validación |
+| Capacidad de Nicode dev.7 | Implementación | Alcance y validación |
 | --- | --- | --- |
 | Central autoalojado y conexión guiada | Sí | Dos paquetes independientes; URL/código temporal, sin copiar secretos. Alta y revocación ensayadas en Joomla real. |
 | Supervisar el mismo Joomla que aloja Central | Sí | Ambos paquetes coexisten; inventario en proceso y mantenimiento local autorizado. Ensayos de self-monitoring y ciclo de paquetes. |
@@ -25,7 +25,7 @@ presentar «Sí» como garantía de madurez o compatibilidad universal.
 | Organización y búsqueda de la cartera | Sí | Clientes, etiquetas, grupos de servidor, filtros/ordenación/paginación y búsqueda de extensiones entre sitios autorizados. Falta carga real grande. |
 | Permisos de equipo y acceso por sitio | Sí | ACL Joomla en servidor y seis ámbitos de credenciales separados, autorización/renovación/revocación guiadas. No es SSO a los sitios. |
 | Historial de cambios entre inventarios | Sí | Diferencias Antes/Después, revisión exacta y categorías revocadas purgadas. No genera avisos de archivos ni identifica autores remotos. |
-| Actualizar extensiones desde Central | Sí | Ofertas de proveedores registrados, preparación/revisión y confirmación de un plan. Instalador real simple/compuesto ensayado; faltan proveedores comerciales y selección amplia de ofertas. |
+| Actualizar extensiones desde Central | Sí | Ofertas de proveedores registrados, selección de varias extensiones/sitios, preparación por turnos, aprobación de planes exactos y piloto. El propio Central usa cola/CLI. Pendientes ensayos comerciales y de hosting. |
 | Actualizar Joomla desde Central | Sí | Preparar/encolar, ejecutor CLI instalado, cancelación previa y verificación en otro proceso. Actualizaciones reales a 6.2.1 y 6.2.2 ensayadas. Requiere cron del sitio. |
 | Instalar/actualizar ZIP en todos o determinados sitios | Sí | Selección fija, requisitos por destino, piloto y continuación confirmada; instalador/CLI reales ensayados. No es un catálogo universal de proveedores. |
 | Protecciones de las actualizaciones | Sí | Requisitos Joomla/PHP/DB, integridad, dependencias/conflictos declarados, política de copia previa y páginas posteriores en los tres flujos Nicode. Akeeba Pro real pendiente; HTTP/texto no prueba negocio. |
@@ -63,7 +63,7 @@ arriba. **Parcial** indica límites de alcance, no la mera falta de un ensayo ex
 Las columnas de terceros enlazan sus fuentes; no se presupone que una prestación
 publicitada para WordPress también esté disponible para Joomla.
 
-| Función | Nicode dev.6 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
+| Función | Nicode dev.7 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
 | --- | --- | --- | --- | --- | --- |
 | Consultar versiones y gestionar actualizaciones | Sí, guiadas | Sí | Sí | Sí | Sí |
 | Instalar/actualizar ZIP en sitios seleccionados | Sí, con piloto | Sí | Sí | Sí | Sí |
@@ -95,8 +95,9 @@ Precisiones que cambian la lectura:
 
 - **Actualizaciones:** en Nicode hay revisión y confirmación de planes concretos;
   programar un plan no habilita automáticamente versiones futuras. Los ZIP aprobados
-  sí admiten distribución por lotes. No equivale a actualizar de una vez todas las
-  ofertas comerciales de todos los proveedores. [Contrato actual](update-planning.md).
+  admiten distribución por lotes; dev.7 añade selección de hasta cien ofertas y
+  planes exactos por destino. Proveedores sin integridad, licencias inaccesibles
+  o dependencias desconocidas siguen bloqueados. [Contrato actual](update-planning.md).
 - **Protecciones:** las políticas de copia previa y páginas posteriores de Nicode
   se aplican a **Paquetes, ofertas y core gestionados por Nicode**. Las herramientas
   nativas abiertas fuera del componente no quedan interceptadas. El HTTP/texto
@@ -146,30 +147,28 @@ no equivale a alertas de cambios de archivos, auditoría de autores o malware.
    restauración del archivo comercial, recepción SMTP/webhook y observador externo;
    hosting/cron, carga y revisión independiente de seguridad. Son condiciones de
    cierre, aunque la integración ya tenga código y fixtures.
-2. **Ampliar la gestión de ofertas por selección:** los tres flujos Nicode ya
-   comparten protecciones. Falta una selección amplia de ofertas con planes exactos
-   por destino, sin aprobar genéricamente cualquier versión ni interceptar Joomla nativo.
-3. **Automatización recurrente:** permitir software/versiones elegidas, ventanas y
+2. **Automatización recurrente:** permitir software/versiones elegidas, ventanas y
    exclusiones, pausa, requisitos/copia y detención ante fallo o incertidumbre.
    Mantener la autorización local; el trabajo programado actual no cubre esto.
+3. **Ciclo de extensiones:** activar/desactivar y desinstalar por selección con
+   dependencias, propietarios, confirmación y recuperación; no están implementados.
 4. **Seguridad de archivos y avisos:** integridad de core frente a referencias
    fiables, tratamiento de modificaciones legítimas, escaneo de archivos y fuente
    mantenida de vulnerabilidades de terceros. OSV para Joomla no cierra ese bloque.
-5. **Ciclo de extensiones:** activar/desactivar y desinstalar por selección con
-   dependencias, propietarios, confirmación y recuperación; no están implementados.
-6. **Producto para agencias:** SSO, API pública y Lighthouse. El diseñador de
-   informes PDF/HTML/CSV con marca del cliente ya está implementado en dev.6.
-7. **Cobertura soportada:** decidir si ampliamos a Joomla 5 y fijar una matriz real
+5. **Producto para agencias:** SSO, API pública y Lighthouse. El diseñador de
+   informes PDF/HTML/CSV con marca del cliente está implementado.
+6. **Cobertura soportada:** decidir si ampliamos a Joomla 5 y fijar una matriz real
    Joomla/PHP/DB/hosting. No prometer compatibilidad universal ni con ramas abandonadas.
 
 ## Separar implementación de validación
 
 Hay trabajo de código pendiente que se puede continuar sin una licencia comercial:
-selección de ofertas por destino, políticas recurrentes, ciclo de extensiones,
+políticas recurrentes, ciclo de extensiones,
 integridad de archivos, SSO/API y Lighthouse. No presentar todo
 el retraso como dependencia de Akeeba, hosting o auditoría externa.
 
-La recuperación nativa de Joomla ya se ha demostrado localmente en dev.5. Continúa
+La recuperación nativa de Joomla se ha demostrado localmente; su evidencia
+histórica permanece en Git y no se atribuye como prueba nueva de esta revisión. Continúa
 pendiente validar Akeeba Pro real, su archivo en destino externo y restauración;
 la entrega externa de avisos, hosting, carga y revisión independiente son pruebas
 distintas de implementar funciones. No son un porcentaje de avance.
@@ -184,3 +183,7 @@ compatibilidad a otro CMS o motor de DB exige una decisión explícita de alcanc
 No están cerradas la paridad comercial ni las condiciones de beta/estable.
 [Hoja de cierre](product-roadmap.md), [protecciones](deployment-protection.md),
 [cambios de inventario](inventory-changes.md) y [evidencia actual](verification.txt).
+
+La selección de ofertas y la preparación por turnos de dev.7 son funciones actuales,
+con [recorrido propio](update-campaigns.md). La preparación automática no autoriza
+instalaciones ni políticas para futuras versiones.

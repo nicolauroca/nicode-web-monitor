@@ -63,4 +63,10 @@ $reply=$coreEndpoint->handle($server,[],json_encode($r),fn()=>['status'=>'queued
 check($reply[0]===202 && $reply[1]['scope']==='core_update' && !isset($reply[1]['internal_path'],$reply[1]['writer_pid']),'core queue receipt strips internal fields');
 $collision=new UpdateEndpoint($site,hash('sha256',$token),[hash('sha256',$token)],'core_update');
 check($collision->handle($server,[],json_encode($r),$provider)[0]===503,'core credential cannot be shared with another scope');
+$cancelled=array_replace($valid,['status'=>'cancelled']);
+check($receipt->invoke($client,$cancelled,$site,'contract-update',true,200)===$cancelled,'extension cancellation is an authoritative terminal receipt');
+check($receipt->invoke($client,$cancelled,$site,'contract-update',true,202)===null,'cancellation cannot masquerade as a queued response');
+check($receipt->invoke($coreClient,$cancelled,$site,'contract-update',false,200)===null,'extension cancellation cannot cross the core scope');
+$reply=$endpoint->handle($server,[],json_encode($r),fn()=>$cancelled);
+check($reply[0]===200&&$reply[1]['status']==='cancelled','endpoint preserves a cancelled native operation');
 echo json_encode(['passed'=>count($checks),'checks'=>$checks])."\n";

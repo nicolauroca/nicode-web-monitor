@@ -1,6 +1,6 @@
 # Operación de Nicode Web Monitor
 
-Versión **1.2.0-dev.6**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+Versión **1.2.0-dev.7**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
 
 ## Conectar y compartir
 
@@ -26,7 +26,7 @@ Central → sitio → Mantenimiento → Extensiones: oferta → Consultar provee
 
 La preparación automática exige HTTPS, checksum del proveedor, identidad exacta, versión superior, requisitos de Joomla/PHP/base de datos y una ventana local vigente. Las dependencias que no se pueden interpretar bloquean la preparación. Un proveedor sin checksum no habilita instalación automática.
 
-Conector → Avanzado → Ventana de mantenimiento prepara el almacenamiento privado y una ventana de quince minutos. El administrador confirma recuperación y otros escritores detenidos; el modo offline por sí solo no detiene cron ni administradores. Central no puede demostrar que se hayan detenido procesos externos.
+Conector → Avanzado → Ventana de mantenimiento prepara el almacenamiento privado y permite quince minutos, una hora o cuatro horas para extensiones/distribución; Joomla core conserva quince minutos. El administrador confirma recuperación y otros escritores detenidos; el modo offline por sí solo no detiene cron ni administradores. Central no puede demostrar que se hayan detenido procesos externos.
 
 El paquete se vuelve a revisar al instalar. La confirmación queda ligada al permiso exacto. Puede programarse el mismo plan a corto plazo desde su revisión; tiene que seguir vigente cuando se ejecute. Una respuesta perdida exige consultar la misma operación. No iniciar otra ni borrar bloqueos para forzar la instalación.
 
@@ -42,7 +42,7 @@ La herramienta Joomla consulta sus proveedores, descarga y revisa una versión y
 
 El hosting debe ejecutar el comando mostrado en Ventana de mantenimiento. Si la instalación aún no se ha reservado, Central permite cancelar la cola. La cancelación no deshace una ejecución iniciada. No hay rollback automático.
 
-En el propio Central, inventario, permisos, acciones y cola de Joomla se comprueban en proceso. La ruta de ofertas del propio Central usa el actualizador nativo. La distribución de ZIP aprobados también admite el transporte local y ejecuta el instalador desde CLI; no sustituye código durante la petición de administrador.
+En el propio Central, inventario, permisos, acciones y cola de Joomla se comprueban en proceso. Las ofertas de extensiones del propio Central se preparan en proceso y se instalan mediante la cola del CLI del Conector. La distribución de ZIP aprobados también admite el transporte local y ejecuta el instalador desde CLI; no sustituye código durante la petición de administrador.
 
 ## Copias
 
@@ -79,3 +79,11 @@ Comprobaciones prepara la tarea de inventario. Trabajos prepara la tarea de oper
 Comprobaciones → Observador externo ofrece una credencial de solo lectura y un script para otro servidor. Es ese servidor externo el que debe avisar si Central o su programador dejan de responder. No basta con vigilar Central desde sí mismo.
 
 Cada paquete tiene su servidor nativo de actualizaciones y su canal independiente. No hay una versión estable publicada. Elegir desarrollo no cambia la estabilidad mínima de otras extensiones; Joomla puede ocultar prereleases y, en tal caso, se instalan los `pkg_` desde GitHub.
+
+## Varias ofertas y sitios
+
+Toolbar → Actualizaciones permite fijar ofertas de varios sitios, autorizar su
+preparación por turnos y revisar los planes antes de aprobar. Primero ejecuta un
+piloto; el resto espera comprobación funcional explícita. Pausa/cancelación no
+repite ni deshace instalaciones. Una incertidumbre mantiene la exclusión del sitio
+incluso tras cancelar el lote. [Contrato y recorrido](update-campaigns.md).

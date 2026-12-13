@@ -71,8 +71,10 @@ final class Jobs
                         $readOnly=$job['state']==='postchecking';$r=$updater->run($payload['operation'],!$readOnly,!$readOnly,false,$readOnly?null:$payload['review_hash']);
                         $ok=($r['ok']??false)&&($r['receipt']['status']??'')==='updated'&&($r['post_checks']??'')==='passed';
                         if(!$ok&&$readOnly)$state='postchecking';
-                        elseif(!$ok&&($r['ok']??false)&&($r['receipt']['status']??'')==='updated')$state='postchecking';
+                        elseif(!$ok&&($r['ok']??false)&&in_array($r['receipt']['status']??'',['updated','queued'],true))$state='postchecking';
                         elseif(!$ok&&in_array($r['error']??'',['protection_required','review_expired_or_changed','review_required','credential_unavailable','identity_mismatch'],true))$state='paused';
+                        if(($r['ok']??false)&&($r['receipt']['status']??'')==='cancelled')$state='cancelled';
+                        if(($r['ok']??false)&&($r['receipt']['status']??'')==='uncertain')$state='uncertain';
                     }
                     if($ok)$state='complete';elseif($kind==='inventory')$state='failed';
                 }catch(\Throwable $e){if($kind==='backup'&&($payload['provider_operation']??null)===null&&$e->getMessage()==='backup_busy')$state='pending';}

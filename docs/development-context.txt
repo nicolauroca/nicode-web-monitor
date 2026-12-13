@@ -1,13 +1,19 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.6. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.7. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
 El objetivo vigente es cerrar recorridos limitados y añadir capacidades coherentes,
-sin maquillar estados de validación. Dev.6 incorpora el diseñador de informes con
-PDF de servidor incluido, marca del cliente, plantillas privadas y programación
-con diseño aprobado independiente de la plantilla original. Incluye edición,
-pausa, retirada y revisión exacta de entregas inciertas sin repetirlas. Ver reports.md.
+sin maquillar estados de validación. Dev.7 incorpora lotes de ofertas con selección
+fija, preparación por turnos, aprobación de planes exactos, piloto y exclusión ante
+incertidumbre incluso tras cancelar. Las extensiones del propio Central se instalan
+por cola privada/CLI, con cancelación anterior a efectos y permiso exacto. El contexto
+Joomla/PHP/DB queda ligado al permiso preparado. Ver update-campaigns.md.
+Entrega de desarrollo v1.2.0-dev.7: paquetes, feeds y prerelease en GitHub.
+La evidencia actual está delimitada en verification.txt; no declarar beta ni estable.
+Después continuar con políticas recurrentes y ciclo remoto de extensiones; siguen
+sin implementar y no se cuentan como parte del lote. Los informes de dev.6 siguen
+incluidos, con su contrato en reports.md.
 El encargo exige recorridos completos dentro del soporte declarado: no cambiar un
 estado de la comparativa a Sí sin implementar y comprobar el alcance descrito.
 Añadir capacidades coherentes sin reutilizar permisos que no las autorizan.
@@ -79,7 +85,7 @@ se carga en bloques mediante ROW_NUMBER; no dos consultas por sitio del director
 Preparación y mantenimiento
 LocalMaintenance establece almacenamiento privado fuera de todos los webroots por
 confirmación local. Offline no prueba ausencia de cron/otros escritores. Ventana de
-15 minutos para updates/core; distribución permite 15/60/240 minutos elegidos por
+15 minutos para core; extensiones/distribución permiten 15/60/240 minutos elegidos por
 root local. Recuperación y quiescencia declaradas por operador. Nunca marcarlas desde
 una llamada remota ni deducirlas del checkbox de ejecución de Central.
 SafeHttp es el transporte compartido de proveedores, sondas, avisos y webhooks:
@@ -102,7 +108,9 @@ cli/maintenance.php ejecuta una operación por proceso y reconcilia en otro. El 
 lo configura el hosting. Una cancelación solo procede antes de reservar instalación;
 su recibo duradero permite finalizar una cancelación interrumpida sin instalar.
 El propio Central usa cola local de Joomla y distribución local de paquetes desde
-CLI. La ruta de ofertas de extensiones de Central conserva el actualizador nativo.
+CLI. Las ofertas locales preparan en proceso y encolan instalación de extensiones
+para el CLI: ExtensionDispatch fija permiso/revisión, comparte exclusión y serializa
+cancelación frente al ejecutor. No usar HTTP a sí mismo para estas operaciones.
 NativeCoreUpdate conserva snapshot de DB; la copia recuperable completa sigue siendo
 una precondición local. No atribuirle una captura automática completa de archivos.
 
@@ -246,7 +254,7 @@ Free/Premium, mySites.guru pago/auditoría gratuita y prueba temporal, y YourSit
 NC no significa No.
 Panopticon está archivado y su fabricante anunció EOL el 08/12/2026; solo benchmark
 funcional, no alternativa mantenida. Akeeba Backup Pro es un producto distinto.
-Prioridades: recuperación/operación real, ampliar selección de ofertas por destino,
+Prioridades: recuperación/operación real,
 políticas recurrentes, integridad/avisos de extensiones, ciclo remoto de extensiones,
 SSO/API/Lighthouse y matriz soportada. Programar un plan actual no autoriza
 versiones futuras. No declarar paridad, exclusividad ni superioridad de seguridad
@@ -274,8 +282,8 @@ reusar páginas antiguas entre operaciones, ni del mismo segundo de verificació
 Jobs usa aprobación combinada; un 202 uncertain no significa complete. Faltas previas
 conocidas pausan antes de efecto; postchecking solo lee la operación y espera páginas
 actuales de monitor/manual. No repite instalación ni inicia copias nuevas por sí solo.
-Las ofertas del propio Central continúan en herramientas nativas, fuera de este control;
-core local y distribución local sí comparten la protección. No declarar SSO/API,
+Las ofertas locales, core y distribución gestionados por Nicode comparten la protección;
+la instalación local de extensiones utiliza el CLI independiente. No declarar SSO/API,
 recurrencia desatendida ni malware por completar este bloque. La recuperación
 nativa local está documentada en recovery.txt; no acredita el proveedor comercial.
 
@@ -288,3 +296,16 @@ Las versiones instaladas ahora son 6.2.1 en los dos laboratorios iniciales y 6.2
 en el clon. No deducir la versión actual del nombre antiguo de la carpeta.
 Entornos, credenciales, CA, capturas y resultados brutos permanecen fuera de Git.
 No comprar ni atribuir validación a Akeeba Professional sin paquete/licencia real.
+
+Lotes de ofertas
+UpdateCampaigns fija la selección de hasta 100 ofertas y sus identidades por sitio;
+preparar no instala. UpdateCoordinator.preparedResponse solo ingiere la revisión
+completa de una respuesta autenticada de proveedor; es un método interno sin ruta
+HTTP propia y obtiene el mismo bloqueo de operación que run/cancelLocal. No aceptar
+ese objeto desde campos de formulario. La preparación automática avanza una oferta
+por turno y se detiene ante resultado incierto; no repite POST. Jobs serializa los
+instaladores y el piloto espera confirmación funcional. Pause también pausa el job
+no enviado; cancel mantiene exclusión por colas/uncertumbres/páginas pendientes.
+La reconciliación solo lee y no reactiva lotes pausados o cancelados. Cada tick
+revalida autor, ACL, identidad y plan. ProviderUpdates acota el presupuesto conjunto
+de consultas/descarga, no un tiempo independiente ilimitado por fuente.

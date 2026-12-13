@@ -46,6 +46,13 @@ case 'configure':
     if(!empty($d['authorise_worker']))$d['params']['maintenance_runner']=(int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult();
     $db->setQuery('UPDATE #__extensions SET enabled=1,params='.$db->quote(json_encode($d['params'])).' WHERE '.$where)->execute();
     echo json_encode(['configured'=>true]);break;
+case 'environment':
+    echo json_encode(Nicode\Plugin\System\NicodeWebMonitor\Maintenance\ExtensionEnvironment::read($db));break;
+case 'queue_prepared':
+case 'cancel_prepared':
+    $params=json_decode($db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult(),true);
+    $review=(new Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeExtensionUpdate($db,$params['update_storage'],JPATH_ROOT,true,$params['maintenance_storage']))->handle($d['operation'],false,true);
+    $dispatch=new Nicode\Plugin\System\NicodeWebMonitor\Maintenance\ExtensionDispatch($db,$params);$dispatch->enqueue($d['operation'],$review['review']['hash']);if($d['action']==='cancel_prepared')$dispatch->cancel($d['operation'],Nicode\Plugin\System\NicodeWebMonitor\Maintenance\DeploymentPlan::hash($review['plan']));echo json_encode(['status'=>$d['action']==='cancel_prepared'?'cancelled':'queued']);break;
 case 'inspect':
     $row=$db->setQuery('SELECT extension_id,manifest_cache,enabled FROM #__extensions WHERE '.$fixture)->loadAssoc();
     echo json_encode($row?['id'=>(int)$row['extension_id'],'version'=>json_decode($row['manifest_cache'],true)['version'],

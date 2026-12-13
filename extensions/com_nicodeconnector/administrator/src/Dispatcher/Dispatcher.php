@@ -24,6 +24,10 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task!=='display') {
             if ($this->input->getMethod()!=='POST' || !Session::checkToken('post') || !$user->authorise('core.admin','com_nicodeconnector') || $user->guest || $user->block) throw new \RuntimeException('Access denied',403);
             try {
+                if($task==='cancelLocalExtension'){
+                    (new \Nicode\Component\NicodeConnector\Administrator\Service\LocalExtensionQueue(Factory::getContainer()->get(DatabaseInterface::class),$user))->cancel($this->input->post->getString('operation'),$this->input->post->getString('revision'),$this->input->post->getString('confirmed')==='1');
+                    $this->app->enqueueMessage('Cola local cancelada antes de iniciar la instalación.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=extensionqueue',303);return;
+                }
                 if($task==='changeReleaseChannel'){$distribution->save($user,$this->input->post->getCmd('channel'),$this->input->post->getString('confirmed')==='1');$this->app->enqueueMessage('Canal del paquete Conector guardado.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=distribution',303);return;}
                 if($task==='setupBackupProvider'){
                     $backupAccount->setup($user,$this->input->post->get('profiles',[],'array'),$this->input->post->getString('confirmed')==='1');
@@ -66,6 +70,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     $connection->disconnect(); $this->app->enqueueMessage('Acceso de inventario revocado. Puedes eliminar el registro del panel central.');
                 } else { throw new \RuntimeException('Invalid request'); }
             } catch (\Throwable $e) {
+                if($task==='cancelLocalExtension'){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage('No se ha cancelado la cola. Comprueba el resultado: una instalación reservada no se puede cancelar ni repetir.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen=extensionqueue',303);return;}
                 if(in_array($task,['prepareWindow','closeWindow'],true)){
                     $this->app->enqueueMessage('No se ha confirmado la preparación. Comprueba los permisos, la carpeta privada y el modo offline. Revisa el estado antes de continuar.','error');
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=window',303);return;

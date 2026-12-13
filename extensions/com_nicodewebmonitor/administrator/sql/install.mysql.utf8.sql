@@ -250,6 +250,18 @@ CREATE TABLE IF NOT EXISTS `#__nwm_deployments` (
  `state` varchar(24) NOT NULL, `created_at` bigint NOT NULL, `pilot` int unsigned NOT NULL,
  PRIMARY KEY (`id`), KEY `pending` (`state`,`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_update_campaigns` (
+ `id` char(32) NOT NULL, `actor` int unsigned NOT NULL, `state` varchar(24) NOT NULL,
+ `epoch` int unsigned NOT NULL DEFAULT 0, `created_at` bigint NOT NULL, `updated_at` bigint NOT NULL,
+ PRIMARY KEY (`id`), KEY `pending` (`state`,`updated_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_update_targets` (
+ `id` bigint unsigned NOT NULL AUTO_INCREMENT, `campaign` char(32) NOT NULL,
+ `site` int unsigned NOT NULL, `site_identity` char(36) NOT NULL, `selection` text NOT NULL,
+ `state` varchar(24) NOT NULL, `operation` varchar(64) NOT NULL DEFAULT '',
+ `approval_hash` char(64) NOT NULL DEFAULT '', `job` bigint unsigned NOT NULL DEFAULT 0,
+ `detail` varchar(64) NOT NULL DEFAULT '', PRIMARY KEY (`id`), KEY `campaign` (`campaign`,`id`), KEY `site` (`site`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS `#__nwm_deployment_targets` (
  `operation` varchar(64) NOT NULL, `deployment` char(32) NOT NULL,
  `site` int unsigned NOT NULL, `site_identity` char(36) NOT NULL,

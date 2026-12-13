@@ -27,6 +27,7 @@ p.add_argument('--protection-tests',action='store_true')
 p.add_argument('--changes-tests',action='store_true')
 p.add_argument('--protected-updates-tests',action='store_true')
 p.add_argument('--reports-tests',action='store_true')
+p.add_argument('--campaign-tests',action='store_true')
 for name in ['site','php','certificate','private-key','output']:
     p.add_argument('--'+name,type=Path,required=True)
 p.add_argument('--browser',help='Chrome/Chromium executable path')
@@ -334,6 +335,9 @@ try:
         if a.operations_tests:
             from browser_operations import exercise_operations
             exercise_operations(page,context,base,central,connector,a.output,check)
+        if a.operations_tests or a.campaign_tests:
+            from browser_update_campaigns import exercise_update_campaigns
+            exercise_update_campaigns(page,context,central,a.output,check,fixture)
         if a.operations_tests or a.reports_tests:
             from browser_reports import exercise_reports
             exercise_reports(page,context,central,a.output,check,fixture)

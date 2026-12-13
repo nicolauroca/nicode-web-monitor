@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.6 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.7 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -203,3 +203,25 @@ las dependencias habituales del navegador como tests/requirements-reports.txt en
 un entorno privado. Renderizar las páginas PDF a PNG y revisarlas visualmente,
 además de contrastar texto Unicode, fuentes y logotipo. La reconstrucción del
 runtime y su comparación independiente se documentan en tools/report-pdf/README.md.
+
+Lotes de ofertas y mantenimiento del mismo Central
+update_campaigns.php recibe el JSON de setup de backup_roles_fixture.php; setup →
+suite → cleanup en finally. DB/ACL/colas son nativas y proveedores simulados. Comprueba
+selección, aprobación exacta, preparación por turnos, solapamientos, piloto, pausa,
+identidad y exclusión/reconciliación de incertidumbre incluso tras cancelar.
+
+php tests/extension_dispatch_native.php JOOMLA_ROOT PRIVATE_NEW_DIR --allow-disposable-writes
+El fixture requiere marcador .nwm-disposable-core y MariaDB desechable en puerto 3308.
+Instala una extensión sintética; Central prepara/encola y el CLI instalado la actualiza.
+Comprueba cancelación por endpoint directo, permiso revocado, reconciliación del
+lote por root local sin restaurar credenciales, caducidad,
+contexto PHP cambiado y ventana ampliada. Restaura configuración/parametrización y
+retira su propia extensión/registro. Conserva evidencias privadas; no usa HTTP a sí mismo.
+
+onboarding_http.py --campaign-tests incluye las páginas de selección/lote/oferta,
+consentimientos separados, CSRF, piloto, navegación y 1440/390/320 px. Se incluye
+en --operations-tests y funciona también con --without-js. Los proveedores de esta
+suite UI se simulan solo mediante el fixture CLI; no acreditan instalación comercial.
+provider_preparation.py admite --core-version para contrastar el paquete oficial de
+la versión elegida en un Joomla anterior. Añade ventana de extensiones de una hora
+y presupuesto agregado frente a un proveedor TLS realmente lento, sin instalar core.

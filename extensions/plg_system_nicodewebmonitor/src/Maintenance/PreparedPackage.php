@@ -10,7 +10,7 @@ final class PreparedPackage
     public function __construct(private DatabaseInterface $db,private string $storage,private string $webRoot){}
     public function prepare(string $package,string $operation,int $expectedId,int $expires,?string $expectedTo=null):array{
         foreach([$this->storage,$this->storage.'/prepared',$this->storage.'/journal'] as $dir)BackupEndpoint::privateDirectory($dir,$this->webRoot);
-        if(!preg_match('/^[a-z0-9-]{8,64}$/D',$operation)||$expires<time()||$expires>time()+900||!is_file($package)||is_link($package)||filesize($package)>67108864)throw new \RuntimeException('Invalid package preparation');
+        if(!preg_match('/^[a-z0-9-]{8,64}$/D',$operation)||$expires<time()||$expires>time()+14400||!is_file($package)||is_link($package)||filesize($package)>67108864)throw new \RuntimeException('Invalid package preparation');
         $zip=new \ZipArchive();if($zip->open($package)!==true)throw new \RuntimeException('Invalid ZIP');
         try{
             if($zip->numFiles>10000)throw new \RuntimeException('Archive entry limit');
@@ -57,7 +57,7 @@ final class PreparedPackage
         $dir=$this->storage.'/prepared/'.$operation;
         if(!mkdir($dir,0700))throw new \RuntimeException('Preparation already exists');
         if(!copy($package,$dir.'/package.zip'))throw new \RuntimeException('Cannot store package');
-        $permit=['operation'=>$operation,'writers_stopped'=>true,'recovery_verified'=>true,'expires_at'=>$expires,'plan'=>$plan];
+        $permit=['operation'=>$operation,'writers_stopped'=>true,'recovery_verified'=>true,'expires_at'=>$expires,'plan'=>$plan,'environment'=>ExtensionEnvironment::read($this->db)];
         if($compound)$permit+=['kind'=>'compound-package-v1','element'=>$report['element'],'children'=>$report['children']];else $permit['identity']=$identity;
         $bytes=json_encode($permit,JSON_THROW_ON_ERROR);$f=fopen($dir.'/permit.json','x');
         if(!$f)throw new \RuntimeException('Cannot reserve preparation');

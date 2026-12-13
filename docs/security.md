@@ -1,6 +1,6 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.6, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.7, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
@@ -88,3 +88,33 @@ y fuera de la selección del ejecutor aunque se interrumpa la persistencia de es
 pausa. Revisar exige el intento exacto y no marca entrega ni reenvía ese periodo.
 Los ensayos del transporte nativo usan un receptor TLS local, incluida CA no fiable
 y pérdida de confirmación después de DATA; no acreditan un buzón externo.
+
+## Lotes de ofertas y cola local
+
+La selección se reconstruye desde observaciones autorizadas; no acepta versiones,
+URL o credenciales libres. Cada destino conserva identidad, plan, revisión y
+protección propios. La preparación por turnos necesita consentimiento independiente
+de la instalación. Una respuesta de preparación perdida pasa a consulta; coincidencias
+ambiguas/truncadas no permiten adopción ni repetición automática del POST.
+
+La aprobación rechaza paquetes solapados y revalida planes, permisos, política y
+copias. Un piloto verificado necesita comprobación funcional antes de continuar.
+Jobs vuelve a comprobar al autor y serializa por servidor. Cancelar el resto conserva
+exclusión por cola/incertidumbre/páginas pendientes. La reconciliación solo lee y no
+reactiva lotes cancelados. El contexto Joomla/PHP/DB preparado debe coincidir al instalar.
+
+Las extensiones del mismo Central se instalan por CLI, nunca durante su petición
+administrator. Cola privada con revisión/permiso exactos y bloqueo compartido con
+cancelación. El superusuario local del Conector puede cancelar antes de reservar
+instalación incluso después de revocar el permiso del Central. Esto no resuelve ni
+borra una instalación ya iniciada. No se reactivan credenciales para cancelar.
+
+La cancelación duradera se comprueba antes de efectos en todos los puntos de entrada
+de extensiones, incluidos los endpoints directos simples/compuestos y dentro del
+gate. Los diarios de una instalación ya reservada prevalecen. El superusuario del
+mismo Joomla puede leer/reconciliar su resultado local aunque el permiso de Central
+esté revocado; se exige la identidad local y ACL del sitio. Esa excepción es solo
+lectura: preparar y ejecutar siguen exigiendo el permiso/credencial vigentes.
+Una cola local aún activa también bloquea ejecución por HTTP, incluso con permiso
+válido y revisión exacta. La condición de CLI se comprueba de nuevo dentro del gate;
+la consulta de diarios y cancelaciones no dispara el instalador.

@@ -1,84 +1,69 @@
-Nicode Web Monitor 1.2.0-dev.6 — verificación vigente
-13 de diciembre de 2026. Desarrollo previo a beta.
+Nicode Web Monitor 1.2.0-dev.7 — verificación vigente
+13–14 de diciembre de 2026. Desarrollo previo a beta.
 
 Entorno y alcance
 Windows, PHP 8.5.8, MariaDB 10.4.28 y dos Joomla 6.2.1 desechables independientes,
 con Central y Conector instalados. Datos sintéticos, CA y destinos de fixture
 privados; no se han modificado alojamientos reales ni enviado mensajes externos.
-Solo se enumeran ensayos ejecutados sobre esta revisión. Los resultados históricos
-de actualizaciones oficiales y restauraciones permanecen en Git.
+Solo se enumeran ensayos ejecutados sobre esta revisión. La evidencia histórica
+permanece en Git y no se atribuye como validación nueva.
 
-Diseñador y documentos
-- report_design: 30 controles funcionales; otros 321 contrastes verifican hashes
-  de archivos del runtime. Límites, escape, formato/orden, CSV frente a fórmulas,
-  PDF real y aislamiento frente a una clase Dompdf ajena preexistente. Los hashes
-  no se cuentan como escenarios funcionales independientes.
-- report_templates: 43. DB/ACL Joomla reales, documentos PDF reales y sender
-  inyectado. Propiedad/cuota, concurrencia, lector autorizado, permisos de datos,
-  snapshot aprobado independiente de la plantilla original, formatos, edición,
-  borrado pausado y revisión exacta de incertidumbre sin reenviar.
-- report_smtp_tls: 8. Joomla/PHPMailer nativos y receptor SMTP TLS local real.
-  MIME/PDF recibido con destinatario, contenido y marca Unicode esperados; reserva
-  de periodo, pérdida de ACK después de DATA y CA no fiable. No se sustituye el
-  servicio protegido del correo ni se relaja su verificación TLS.
-- Cien sitios sintéticos con cuatro bloques: PDF completo generado con límite
-  memory_limit=128M, máximo observado 88 MiB. También generado con GD realmente
-  deshabilitado y diseño sin logotipo. No es prueba de carga concurrente ni de
-  tiempos de todos los alojamientos. Logotipos requieren GD y límites propios.
-- PDF de muestra y documento recibido renderizados a PNG y revisados visualmente;
-  una página por sitio en estos ejemplos, Sora, acentos españoles y logotipo.
-- Runtime reconstruido en destino independiente: 322 archivos iguales byte a byte,
-  incluido provenance.json. Cinco dependencias fijadas; composer audit --locked
-  no informa avisos ni paquetes abandonados en la consulta del 13/12/2026.
+Lotes de ofertas
+update_campaigns: 48 controles con DB, ACL y Jobs Joomla reales. Proveedores e
+instalaciones simulados. Selección fija de varias extensiones/sitios, cuotas,
+pertenencia, copia/páginas, solapamiento de paquetes, piloto, pausa, cancelación,
+incertidumbre, reconciliación sin reinstalar, preparación por turnos y recuperación
+de una respuesta perdida. Inventario reciente con caché de proveedor antigua y
+reemplazo explícito por oferta vigente: incluso una consulta fallida invalida la
+aprobación anterior. No acredita políticas recurrentes para versiones futuras.
 
-Protecciones y cambios
-protected_updates 43 y protected_update_jobs 8: DB/ACL nativas, proveedor simulado,
-sin instalar ni contactar destinos públicos. Aprobación conjunta, copia previa,
-política cambiada, respuesta perdida, caducidad core, reserva/cursor de páginas y
-estado postchecking. Un recibo incierto no se considera completado ni se reenvía.
-inventory_changes 33: DB/ACL, rollback, pertenencia, revisión exacta/idempotente,
-revocación/purga, conservación/paginación y eliminación. Usa inventarios sintéticos,
-no cambia las versiones reales de PHP/Joomla para aparentar una actualización.
-
-Copias, distribución y páginas
-- deployment_campaigns 53: DB/ACL y transporte simulado; selección, piloto, leases,
-  cancelación, pérdida de respuesta, políticas y permisos cambiados.
-- deployment_protection 31 y backup_workflow 10: DB/cola reales, proveedor simulado;
-  perfil exacto, reserva/enlace antes de efectos, pasos y consulta sin repetir.
-- backup_schedules 16: periodos transaccionales, no solapamiento, pausa, atraso y
-  validación de perfiles/fechas. No acredita Akeeba Professional real.
-- deployment_native 35: instalador Joomla y CLI reales para extensiones sintéticas,
-  paquete compuesto, propiedad, script fallido una vez y verificación en otro proceso.
-- page_checks_tls 30: DB/ACL y TLS locales reales, consentimiento, revocación,
-  HTTP/texto, límites, caché y resultados ligados al criterio. El caso local comprueba
-  frontend público sin convertir el inventario en una petición HTTP a sí mismo.
-  No ejecuta JavaScript ni acredita formularios, pagos o funciones de negocio.
+Instalación real y cancelación
+- extension_dispatch_native: 25. Instalador Joomla y CLI instalado reales sobre
+  una extensión sintética del propio Central; ningún HTTP a sí mismo. Confirmar
+  solo encola; otro proceso instala y verifica. Repetición, caducidad, rotación del
+  permiso, bloqueo concurrente, cambio de entorno PHP aunque coincida el digest,
+  ventana de una hora y máximo de cuatro horas. El root local cancela antes de
+  efectos con permiso revocado y el lote reconcilia sin restaurarlo. Se intenta
+  ejecutar directamente una operación cancelada por UpdateEndpoint: no instala.
+- update_http: 50, TLS y cliente/panel nativos. Extensión sintética, separación de
+  credenciales, CSRF/ACL, revisión, respuesta perdida, consulta y cancelación.
+- package_http: 34, TLS e instalador de paquete compuesto reales. Padre/hijos,
+  sustitución de IDs, observaciones completas, fallo parcial que conserva gate y
+  no se repite. Una preparación compuesta cancelada tampoco puede ejecutarse
+  directamente por el endpoint. La cola local tampoco puede ejecutar por HTTP
+  antes de cancelarse: exige CLI independiente. No son paquetes comerciales de terceros.
+- provider_preparation: 11. Feed registrado y descarga HTTPS locales reales;
+  preparación nativa de extensión sintética y paquete oficial Joomla 6.2.2 desde
+  Joomla 6.2.1, sin instalar el núcleo. Ventana de una hora y presupuesto agregado
+  de 150 ms frente a un proveedor que tarda 1,2 s. El timeout no habilita ejecución.
 
 Regresiones nativas
-operations_native 61; provider_native 19; security_native 65;
-inventory_permissions 72; self_monitoring 13; maintenance_history 20;
-update_coordinator_review 25; schema_repair 14; lifecycle_native 11;
-scheduler 10; operations_scheduler 5.
-DB/ACL/instalador/tareas Joomla son reales; los transportes de proveedor indicados
-en cada fixture son simulados. Ciclo de paquetes y monitorización del mismo Joomla
-comprobados con propietarios independientes. Los scheduler no acreditan un hosting
-externo ni carga de mil destinos. No se ha repetido una actualización oficial del
-núcleo ni una restauración completa en esta revisión del diseñador.
+update_coordinator_review 25; self_monitoring 13; schema_repair 14;
+operations_scheduler 5; protected_updates 43; protected_update_jobs 8;
+operations_native 61; report_templates 43.
+DB/ACL/cola/instalador/tareas Joomla son reales; los transportes de proveedor
+inyectados en cada fixture son simulados. Se comprueba monitorización del mismo
+Joomla y propiedad independiente de los dos paquetes. La reparación de esquema usa
+el instalador actual y no establece compatibilidad general con anteriores dev.
+Las pruebas de plantillas generan PDF reales, con transporte de envío inyectado.
 
 Contratos rápidos
-public_address 25; transport 16; update_contract 32; update_planning 29;
+public_address 25; transport 16; update_contract 36; update_planning 29;
 update_planning_view 24; inventory_view 8; alerts 16; site_health 29;
 provider_feed 13; extension_identity 18; package_preflight 33; package_receipt 14;
 deployment_plan 29; page_check_contract 37; inventory_diff 34;
 core_dispatch 24 con efectos simulados.
+report_design: 30 controles funcionales y 321 verificaciones de hashes del runtime
+PDF; los hashes no se cuentan como escenarios funcionales independientes.
 
 Interfaz y distribución
-Atum: 271 controles integrados con JavaScript y 291 sin JavaScript. Incluyen
-mantenimiento, distribución, CLI, políticas, cambios y diseñador/programaciones.
-Las pruebas recorren CSRF, XSS, revisiones concurrentes, navegación y 1440/390/320 px.
-El ajuste final de columnas/espacios/botones de informes se comprueba por separado
-con 102 controles del recorrido de informes con JS y 88 sin JS. No es una auditoría WCAG completa.
-Sintaxis de archivos publicables: 514 PHP, cuatro JS, 48 Python y trece XML.
+Atum: recorrido integrado de 291 controles con JavaScript y 313 sin JavaScript.
+Tras incorporar la consulta de oferta vigente se recorren además 105 controles
+con JS de conexión/capas comunes/lotes. La prueba integrada sin JS ya incluye
+ese cambio. Formularios, consentimiento, CSRF/XSS, retorno al padre, selección de
+todas las coincidencias en servidor, piloto, estado y tablas a 1440/390/320 px.
+Capturas de escritorio y móvil revisadas visualmente. No es una auditoría WCAG.
+Sintaxis de archivos publicables: 524 PHP, cuatro JS, 49 Python y trece XML.
 Siete ZIP reproducibles LF/CRLF, incluidos .htaccess y licencias; fuentes e imágenes
 binarias conservadas. Kit Studio 1.0.0: 87 controles, sin modificar sus originales.
 SHA256SUMS incluye exactamente los dos instaladores actuales; feeds development con
@@ -86,6 +71,8 @@ sus hashes y stable vacío. Enlaces locales, UTF-8 y contenido publicable revisa
 no se incluyen entornos, inventarios, volcados ni credenciales de laboratorio.
 
 Límites de la evidencia
+No se ha repetido una instalación oficial de núcleo ni una restauración completa
+en esta revisión. No se repite ni se atribuye como nueva la prueba SMTP de dev.6.
 Pendientes Akeeba Professional real/licencia comercial, destino externo y restauración
 de su archivo, recepción de correo/webhook en el proveedor externo del usuario,
 observador en otra máquina, auditoría independiente, matriz real de hosting y carga.

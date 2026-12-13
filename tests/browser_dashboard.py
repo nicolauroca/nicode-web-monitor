@@ -122,7 +122,7 @@ def exercise_dashboard(page, central, output, check, javascript=True):
     check(page.locator('.nwm-local-maintenance').is_visible(),'self monitoring clearly identifies local maintenance scope')
     page.locator('[data-nwm-maint-tool=backups]').click();page.wait_for_load_state('networkidle')
     check(page.locator('input[value=backupBegin],input[value=backupAdvance],input[value=backupEnroll]').count()==0,'local inventory does not offer unprepared remote write forms')
-    check(page.get_by_role('link',name='Abrir el actualizador de este Joomla',exact=False).count()==1,'authorized self-monitoring site links to its native updater')
+    check('las extensiones de este mismo Central' in page.locator('.nwm-local-maintenance').inner_text() and 'CLI independiente' in page.locator('.nwm-local-maintenance').inner_text(),'self maintenance explains that its extensions and Joomla use the independent CLI')
     page.goto(central);page.wait_for_load_state('networkidle')
     page.get_by_role('link',name='Añadir sitio',exact=True).click();page.wait_for_load_state('networkidle')
     check(page.locator('#new-site-name').is_visible() and page.locator('[data-nwm-site],#nwm-monitoring').count()==0,'add-site has its own page')

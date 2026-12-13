@@ -12,6 +12,7 @@ use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 use Nicode\Plugin\System\NicodeWebMonitor\Maintenance\ExtensionIdentity;
 require __DIR__.'/../extensions/plg_system_nicodewebmonitor/src/Maintenance/ExtensionIdentity.php';
+require_once __DIR__.'/ExtensionEnvironment.php';
 $storage=realpath($argv[2]);$package=realpath($argv[3]);$operation=$argv[4];
 function normalized(string $p):string{return strtolower(str_replace('\\','/',rtrim($p,'/\\')));}
 if (!$storage || !$package || !is_dir($storage) || is_link($argv[2]) || !is_file($package) || is_link($argv[3])
@@ -52,7 +53,7 @@ $dir=$storage.'/prepared/'.$operation;
 if(!mkdir($dir,0700))throw new RuntimeException('Operation already prepared or unavailable');
 if(!copy($package,$dir.'/package.zip')||!hash_equals($plan['package_sha256'],hash_file('sha256',$dir.'/package.zip')))throw new RuntimeException('Copy verification failed');
 $permit=['operation'=>$operation,'writers_stopped'=>true,'recovery_verified'=>true,'expires_at'=>time()+900,
-    'identity'=>$identity,'plan'=>$plan];
+    'identity'=>$identity,'plan'=>$plan,'environment'=>\Nicode\Maintenance\ExtensionEnvironment::read($db)];
 $bytes=json_encode($permit,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT);
 if(file_put_contents($dir.'/permit.json',$bytes,LOCK_EX)!==strlen($bytes))throw new RuntimeException('Permit write failed');
 echo json_encode(['operation'=>$operation,'plan'=>$plan,'expires_at'=>$permit['expires_at'],

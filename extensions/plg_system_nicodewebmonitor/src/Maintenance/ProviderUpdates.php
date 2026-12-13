@@ -7,7 +7,13 @@ use Nicode\Plugin\System\NicodeWebMonitor\Connection\SafeHttp;
 /** Only providers already registered against the installed identity can supply update bytes. */
 final class ProviderUpdates
 {
-    public function __construct(private DatabaseInterface $db,private SafeHttp $http,private string $joomlaVersion){}
+    private int $deadline;
+    public function __construct(private DatabaseInterface $db,private SafeHttp $http,private string $joomlaVersion,int $budgetMs=30000){
+        if($budgetMs<100||$budgetMs>30000)throw new \InvalidArgumentException('Invalid provider budget');$this->deadline=hrtime(true)+$budgetMs*1000000;
+    }
+    private function request(...$args):array{
+        $remaining=(int)(($this->deadline-hrtime(true))/1000000);if($remaining<100)throw new \RuntimeException('provider_budget_exhausted');$args[5]=min($args[5],$remaining);return $this->http->request(...$args);
+    }
     public function offers(int $extensionId,bool $core=false):array{
         $row=$this->db->setQuery('SELECT extension_id,name,type,element,folder,client_id,package_id,protected,manifest_cache FROM #__extensions WHERE extension_id='.$extensionId)->loadAssoc();
         if(!$row||(!$core&&(int)$row['protected']!==0)||!in_array($row['type'],$core?['file']:['plugin','module','component','template','library','package'],true)||($core&&$row['element']!=='joomla'))throw new \RuntimeException('unsupported_extension');
@@ -17,11 +23,11 @@ final class ProviderUpdates
         $offers=[];
         foreach($sources as $source){
             if(!in_array($source['type'],['extension','collection'],true))continue;
-            $reply=$this->http->request(html_entity_decode($source['location'],ENT_QUOTES|ENT_XML1,'UTF-8'),'GET',[],null,1048576,5000,3);
+            $reply=$this->request(html_entity_decode($source['location'],ENT_QUOTES|ENT_XML1,'UTF-8'),'GET',[],null,1048576,5000,3);
             if($reply['status']!==200)continue;
             $feeds=[$reply['body']];
             if($source['type']==='collection'){
-                $feeds=[];foreach(self::collection($reply['body'],$row) as $url){$detail=$this->http->request($url,'GET',[],null,1048576,5000,3);if($detail['status']===200)$feeds[]=$detail['body'];}
+                $feeds=[];foreach(self::collection($reply['body'],$row) as $url){$detail=$this->request($url,'GET',[],null,1048576,5000,3);if($detail['status']===200)$feeds[]=$detail['body'];}
             }
             foreach($feeds as $feed)foreach(self::parse($feed,$row,$version,$this->joomlaVersion,PHP_VERSION,$this->db->getServerType(),$this->db->getVersion()) as $offer){
                 $offer['source_id']=(int)$source['update_site_id'];$offer['extra_query']=$source['extra_query'];$offers[]=$offer;
@@ -82,8 +88,8 @@ final class ProviderUpdates
         return PreparationQuota::run($settings['update_storage']??'',fn()=>$this->prepareUnlocked($extensionId,$expectedFrom,$expectedTo,$settings,$offline),67108864);
     }
     private function prepareUnlocked(int $extensionId,string $expectedFrom,string $expectedTo,array $settings,bool $offline):array{
-        $until=(int)($settings['maintenance_window_until']??0);
-        if(!$offline||$until<time()||$until>time()+900||empty($settings['writers_stopped'])||empty($settings['recovery_verified']))throw new \RuntimeException('local_maintenance_window_required');
+        $until=(int)($settings['extension_window_until']??$settings['maintenance_window_until']??0);
+        if(!$offline||$until<time()||$until>time()+14400||empty($settings['writers_stopped'])||empty($settings['recovery_verified']))throw new \RuntimeException('local_maintenance_window_required');
         $offers=$this->offers($extensionId);
         $matches=array_values(array_filter($offers,static fn($o)=>$o['from']===$expectedFrom&&$o['to']===$expectedTo));
         if(count($matches)!==1)throw new \RuntimeException('offer_changed_or_ambiguous');
@@ -94,7 +100,7 @@ final class ProviderUpdates
         $url=html_entity_decode($offer['download_url'],ENT_QUOTES|ENT_XML1,'UTF-8');
         if($offer['extra_query']!=='')$url.=(str_contains($url,'?')?'&':'?').html_entity_decode($offer['extra_query'],ENT_QUOTES|ENT_XML1,'UTF-8');
         try{
-            $this->http->request($url,'GET',[],null,67108864,30000,3,$path);
+            $this->request($url,'GET',[],null,67108864,30000,3,$path);
             if(!hash_equals($offer['expected_hash'],hash_file($offer['hash_algorithm'],$path)))throw new \RuntimeException('provider_checksum_mismatch');
             $prepared=(new PreparedPackage($this->db,$storage,JPATH_ROOT))->prepare($path,$operation,$extensionId,$until,$offer['to']);
             return (new NativeExtensionUpdate($this->db,$storage,JPATH_ROOT,$offline,(string)($settings['maintenance_storage']??'')))->handle($operation,false,true)+['operation'=>$operation];

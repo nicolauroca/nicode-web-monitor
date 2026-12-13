@@ -35,6 +35,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         $backups = new BackupCoordinator(Factory::getContainer()->get(DatabaseInterface::class), new CredentialVault($this->app->get('secret')), $user);
         $canBackup = !$user->guest && !$user->block && $user->authorise('nwm.backup', 'com_nicodewebmonitor') && (!$selectedSiteId || \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.backup'));
         $updates = new \Nicode\Component\NicodeWebMonitor\Administrator\Service\UpdateCoordinator(Factory::getContainer()->get(DatabaseInterface::class), new CredentialVault($this->app->get('secret')), $user);
+        $updateCampaigns=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\UpdateCampaigns(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
         $canUpdate = !$user->guest && !$user->block && $user->authorise('nwm.update', 'com_nicodewebmonitor') && (!$selectedSiteId || \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.update'));
         $updateOperations = $selectedSiteId>0 && $viewSection==='maintenance' && $viewTool==='extensions' && $canUpdate ? $updates->recent($selectedSiteId, $viewOperation !== '' ? $viewOperation : null) : [];
         $updateObservation = $selectedSiteId>0 && $viewSection==='maintenance' && $viewTool==='extensions' && $canUpdate ? $registry->latest($selectedSiteId) : ['ok'=>false];
@@ -106,6 +107,44 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task !== 'display') {
             if ($this->input->getMethod() !== 'POST' || !Session::checkToken('post')) {
                 throw new \RuntimeException('Invalid request', 403);
+            }
+            if($task==='updateCancelLocal'){
+                try{$updates->cancelLocal($this->input->post->getString('operation'),$this->input->post->getString('confirmed')==='1');$this->app->enqueueMessage('Cola cancelada antes de instalar.');}
+                catch(\Throwable $error){if((int)$error->getCode()===403)throw $error;$this->app->enqueueMessage('No se ha cancelado la cola. Comprueba el resultado: una instalación reservada no se puede cancelar ni repetir.','warning');}
+                $this->app->redirect($maintenanceReturn('update'),303);return;
+            }
+            if(in_array($task,['updateCampaignCreate','updateCampaignPrepare','updateCampaignApprove','updateCampaignChange','updateCampaignExclude','updateCampaignReset','updateCampaignReconcile','updateCampaignRefresh'],true)){
+                $post=$this->input->post;$id=$post->getString('campaign');$target=$post->getInt('target');$confirmed=$post->getString('confirmed')==='1';
+                try{
+                    if($task==='updateCampaignCreate')$id=$post->getString('all')==='1'?$updateCampaigns->createAll($post->getString('q',''),$confirmed):$updateCampaigns->create($post->get('offers',[],'array'),$confirmed);
+                    elseif($task==='updateCampaignPrepare')$updateCampaigns->prepare($id,$target,$confirmed);
+                    elseif($task==='updateCampaignApprove')$updateCampaigns->approve($id,$post->getString('revision'),$confirmed);
+                    elseif($task==='updateCampaignChange')$updateCampaigns->change($id,$post->getString('revision'),$post->getCmd('action'),$confirmed);
+                    elseif($task==='updateCampaignExclude')$updateCampaigns->exclude($id,$target,$post->getString('revision'),$confirmed);
+                    elseif($task==='updateCampaignReset')$updateCampaigns->reset($id,$target,$post->getString('revision'),$confirmed);
+                    elseif($task==='updateCampaignRefresh')$updateCampaigns->refresh($id,$target,$post->getString('revision'),$confirmed);
+                    else $updateCampaigns->reconcile($id,$target,$confirmed);
+                    $this->app->enqueueMessage('Lote guardado. Revisa el estado y el siguiente paso de esta página.');
+                }catch(\Throwable $error){
+                    if((int)$error->getCode()===403)throw $error;
+                    $messages=[
+                        'Compatible provider offer required'=>'El proveedor no confirma una oferta compatible con integridad. Revisa su licencia, requisitos y fuente en el sitio.',
+                        'Provider offer ambiguous'=>'El proveedor devuelve varias ofertas para la misma versión. Revisa las fuentes del sitio; no se ha elegido una a ciegas.',
+                        'offer_changed_or_ambiguous'=>'La versión seleccionada ha cambiado o es ambigua. Entra en esa oferta y consulta la versión vigente antes de preparar de nuevo.',
+                        'Site already in an active campaign'=>'Uno de los sitios tiene otro lote activo o una instalación pendiente de verificar, incluso si se canceló el resto. Resuelve ese resultado antes de crear otro lote.',
+                        'All selected offers require review'=>'Prepara y revisa todas las ofertas incluidas, o excluye las que no quieras ejecutar.',
+                        'Overlapping packages require separate campaigns'=>'Un paquete incluye otra extensión seleccionada. Excluye la oferta duplicada y vuelve a revisar el lote.',
+                        'Approved plan changed'=>'Ha cambiado un plan o su protección. Vuelve a revisar esa oferta antes de aprobar.',
+                        'Review expired or changed'=>'La preparación ha caducado o cambiaron sus condiciones. Revisa la ventana local y solicita una preparación nueva.',
+                        'Backup protection required'=>'Completa la copia previa exigida desde el plan de cada oferta antes de aprobar el lote.',
+                        'Preparation requires local review'=>'No hay una preparación única que podamos recuperar. Revisa las preparaciones del Conector antes de otro intento.',
+                        'Result not yet verified'=>'El resultado todavía no está verificado. Consulta su plan y completa las páginas posteriores si se exigen.',
+                        'Resolve the current result first'=>'Resuelve la operación enviada antes de reanudar el resto del lote.',
+                        'Choose one to one hundred offers'=>'Elige entre una y cien ofertas. Para seleccionar todas las coincidencias, reduce la búsqueda hasta ese límite.',
+                    ];
+                    $this->app->enqueueMessage($messages[$error->getMessage()]??'No se ha confirmado el paso. Revisa los permisos, la selección, las protecciones y la ventana del Conector. Una preparación o instalación incierta se consulta antes de otro intento.','warning');
+                }
+                $this->app->redirect('index.php?option=com_nicodewebmonitor&screen=updates'.(preg_match('/^[a-f0-9]{32}$/D',$id)?'&campaign='.$id:'&stage=select'),303);return;
             }
             if(in_array($task,['protectionBefore','protectionAfter'],true)){
                 $post=$this->input->post;$kind=$post->getCmd('kind');if(!in_array($kind,['update','core'],true))throw new \RuntimeException('Invalid request',403);

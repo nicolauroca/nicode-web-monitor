@@ -9,6 +9,7 @@ $app=$c->get(Joomla\CMS\Application\ConsoleApplication::class); Joomla\CMS\Facto
 $app->createExtensionNamespaceMap(); $app->bootComponent('com_nicodeconnector'); $app->bootComponent('com_nicodewebmonitor');
 $db=$c->get(Joomla\Database\DatabaseInterface::class);
 $input=json_decode(stream_get_contents(STDIN),true,32,JSON_THROW_ON_ERROR);
+if(str_starts_with($input['action']??'','campaign_ui_')){require __DIR__.'/update_campaign_ui_fixture.php';exit;}
 if ($input['action']==='begin') {
     if ((int)$db->setQuery('SELECT COUNT(*) FROM #__nwm_sites')->loadResult()
         || (int)$db->setQuery('SELECT COUNT(*) FROM #__nwm_pairing')->loadResult()

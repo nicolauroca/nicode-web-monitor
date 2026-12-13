@@ -48,6 +48,11 @@ try:
         match=re.search(r'name="review_hash" value="([a-f0-9]{64})"',current)
         digest=match.group(1) if match else '0'*64
         return call({'task':'updateSelect' if task=='updateBegin' else task,'id':roledata['site'],'operation':op,'confirmed':confirm,'review_hash':digest,csrf:1})
+    prepare_compound('compound-cancelled','1.1.0');fixture('queue_prepared',operation='compound-cancelled')
+    check(request('compound-cancelled',True)[0]==409 and compound('inspect')==baseline,'queued compound cannot bypass the independent CLI through TLS')
+    fixture('cancel_prepared',operation='compound-cancelled')
+    cancelled=request('compound-cancelled',True)
+    check(cancelled[0]==200 and cancelled[1]['status']=='cancelled' and compound('inspect')==baseline,'cancelled compound cannot install through the TLS endpoint')
     prepare_compound('compound-http-01','1.1.0')
     check(call({'task':'updateBegin','id':roledata['site'],'operation':'compound-http-01','confirmed':'1'})[0]==403,'CSRF required')
     check('data-nwm-update-status="prepared"' in panel('updateBegin')[1],'prepared compound reviewed before execution')

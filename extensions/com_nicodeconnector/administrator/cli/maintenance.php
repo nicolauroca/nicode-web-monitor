@@ -12,7 +12,19 @@ try{
     $db=$c->get(DatabaseInterface::class);$app->bootComponent('com_nicodeconnector');$app->bootPlugin('nicodewebmonitor','system');
     $raw=$db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor' AND enabled=1")->loadResult();$p=json_decode((string)$raw,true,32,JSON_THROW_ON_ERROR);
     $user=new Joomla\CMS\User\User((int)($p['maintenance_runner']??0));
-    if(!$user->id||$user->guest||$user->block||!$user->authorise('core.admin')||(empty($p['core_token_hash'])&&empty($p['deployment_token_hash'])))throw new RuntimeException('Worker not authorised');
+    if(!$user->id||$user->guest||$user->block||!$user->authorise('core.admin')||(empty($p['core_token_hash'])&&empty($p['deployment_token_hash'])&&empty($p['update_token_hash'])))throw new RuntimeException('Worker not authorised');
+    $extensionsBase=($p['update_storage']??'').'/prepared';
+    if(!empty($p['update_token_hash'])&&is_dir($extensionsBase)){
+        Nicode\Plugin\System\NicodeWebMonitor\Transport\BackupEndpoint::privateDirectory($extensionsBase,JPATH_ROOT);
+        $dispatch=new M\ExtensionDispatch($db,$p);$count=0;
+        foreach(new DirectoryIterator($extensionsBase) as $entry){
+            if($entry->isDot())continue;if(++$count>200)throw new RuntimeException('Preparation limit');
+            $op=$entry->getFilename();if(!$entry->isDir()||$entry->isLink()||!preg_match('/^[a-z0-9-]{8,64}$/D',$op)||!is_file($entry->getPathname().'/queued.json'))continue;
+            $state=$dispatch->status($op);if($state['status']!=='queued')continue;
+            try{$state=$dispatch->execute($op);}catch(Throwable){$state=['status'=>'review_required'];}
+            echo json_encode(['status'=>'complete','operations'=>[['operation'=>$op,'status'=>$state['status']]]],JSON_THROW_ON_ERROR),"\n";exit;
+        }
+    }
     $deploymentBase=($p['update_storage']??'').'/deployments';
     if(!empty($p['deployment_token_hash'])&&is_dir($deploymentBase)){
         Nicode\Plugin\System\NicodeWebMonitor\Transport\BackupEndpoint::privateDirectory($deploymentBase,JPATH_ROOT);

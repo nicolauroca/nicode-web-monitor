@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.3 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.4 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor,
@@ -7,8 +7,10 @@ Ninguna instalación depende de piezas propiedad del otro paquete. Pueden coexis
 
 El inventario usa Collector + InventorySchema (fuente única en el plugin console),
 copiados por build.py con namespaces independientes. Central guarda solo el último
-inventario permitido y cien resultados de consulta. La conexión al propio Joomla
-usa LocalInventory y comprobación de identidad/credencial, sin DNS ni HTTP a sí mismo.
+inventario permitido y cien resultados de consulta. InventoryDiff compara hechos
+estables conocidos; InventoryChanges conserva hasta 1.000 diferencias por sitio y
+90 días, con revisión exacta y purga al recibir una categoría denegada.
+La conexión al propio Joomla usa LocalInventory y comprobación de identidad/credencial, sin DNS ni HTTP a sí mismo.
 
 La vinculación y los grants de capacidades son intercambios distintos. PairingService
 verifica el inventario antes del alta; CapabilityGrants verifica consentimiento local

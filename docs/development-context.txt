@@ -1,5 +1,5 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.3. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.4. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
@@ -187,7 +187,7 @@ Renderizador PDF del servidor, feed completo de vulnerabilidades de terceros,
 escáner profundo de malware, SSO y Lighthouse no están implementados. Mantener estos límites
 visibles y no llamar final o totalmente seguro a la prerelease.
 
-Protecciones de distribución (dev.3)
+Protecciones de distribución
 PageChecks usa permiso local page_checks separado de portada/OSV. Rutas canónicas
 del sitio, GET sin cookies/credenciales, TLS/pinning, cero redirecciones, 512 KiB,
 HTML estático y resultados sin cuerpo. PageCheckContract es verificable sin Joomla.
@@ -206,3 +206,14 @@ Campañas usan turno propio; también rotan candidatos sin autoridad. Jobs orden
 último turno e ignora sitios inexistentes para no acaparar el cron con huérfanos.
 Guía de operación: deployment-protection.md. Sin compatibilidad de planes dev previos;
 finalizar/cancelar y revisar incertidumbres antes de cambiar de prerelease.
+
+Cambios entre inventarios
+InventoryDiff compara solo campos estables conocidos de seis categorías. Versión PHP
+y display_errors exigen igual execution_context/SAPI. Extensiones exige lista completa, identidad única y
+estado conocido; no inventar retiradas ante truncamiento, error o revocación.
+InventoryChanges::record se ejecuta bajo el lock de fila/transacción de InventoryStore;
+retiene 1.000 registros por sitio/90 días y purga cada categoría denied, aun revisada.
+Lectura y revisión requieren nwm.monitor y ACL del sitio. Revisión liga IDs exactos
+de una página/detalle y huella inmutable: los registros posteriores siguen pendientes.
+No conserva secretos, inventarios previos completos ni cambios volátiles, no envía
+avisos y no constituye auditoría/malware. Guía vigente: inventory-changes.md.

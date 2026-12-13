@@ -1,6 +1,6 @@
 # Documentación vigente — Nicode Web Monitor
 
-Versión de desarrollo: **1.2.0-dev.3**. No es una beta final ni una versión de
+Versión de desarrollo: **1.2.0-dev.4**. No es una beta final ni una versión de
 producción. La compatibilidad con anteriores versiones de desarrollo no forma
 parte del contrato actual.
 
@@ -17,6 +17,7 @@ parte del contrato actual.
 - [Interfaz del Conector](connector-ui.txt): diseño, estados, accesibilidad y límites.
 - [Prioridades y diagnóstico](site-health.txt): semáforos, referencias, criterios y tiempo de consulta.
 - [Comparativa y siguientes capacidades](competitive-analysis.md): mySites.guru, Watchful, Panopticon, YourSites y alcance actual.
+- [Cambios detectados](inventory-changes.md): diferencias entre consultas, cobertura, privacidad y revisión exacta.
 - [Inventario y permisos por sitio](inventory-and-sharing.txt): categorías, consentimiento y detalle guardado.
 - [Protocolo de conexión](connector-contract.txt): vinculación, inventario y TLS.
 - [Seguridad y revisión vigente](security.md): modelo de confianza, revocación, límites HTTP y pendientes antes de producción.

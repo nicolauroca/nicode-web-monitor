@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.3 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.4 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -146,3 +146,14 @@ onboarding_http.py --protection-tests recorre consentimiento independiente,
 listado → detalle → formulario, resultado, políticas y tablas 1440/390/320 px.
 También se incluye en --operations-tests; --without-js mantiene los formularios
 nativos. El test no transforma un destino privado en un destino público permitido.
+
+Cambios entre inventarios
+php tests/inventory_diff.php
+El contrato usa inventarios normalizados y comprueba fechas, contextos PHP, listas
+truncadas/ambiguas y campos permitidos, sin I/O. inventory_changes.php recibe el
+JSON de setup de backup_roles_fixture.php; setup → suite → cleanup en finally.
+Ensaya DB/ACL Joomla nativas, rollback conjunto, revisión exacta e idempotente,
+revocación/purga, paginación y conservación. No contacta sitios externos.
+onboarding_http.py --changes-tests añade listado → detalle → revisión, CSRF, XSS,
+un cambio posterior a abrir la página, revocación y vistas 1440/390/320 px. También
+se ejecuta en --operations-tests; --without-js mantiene los formularios nativos.

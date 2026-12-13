@@ -1,6 +1,6 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.3, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.4, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
@@ -46,7 +46,7 @@ Los cambios de parámetros del Conector comparten un bloqueo. El formulario del 
 
 ## Privacidad, alertas y límites
 
-Trece categorías con denegación previa al lector. Usuarios/contenidos solo agregados. Las nuevas recepciones sustituyen categorías revocadas; denegar no recupera lo ya recibido por otra instalación.
+Trece categorías con denegación previa al lector. Usuarios/contenidos solo agregados. Las nuevas recepciones sustituyen categorías revocadas y eliminan los detalles de sus cambios en Central dentro de la misma transacción; la denegación debe recibirse para aplicarse. No retira exportaciones ya descargadas.
 
 Sondas públicas y OSV necesitan permiso local específico reciente. Puede haber un intervalo de hasta quince minutos, más un minuto de tolerancia de reloj, antes de conocer una revocación si no se recibe otro inventario. OSV recibe únicamente versión e identidad exacta del paquete Joomla. Su cobertura limitada no demuestra ausencia de vulnerabilidades de terceros.
 

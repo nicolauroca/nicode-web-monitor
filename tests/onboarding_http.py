@@ -24,6 +24,7 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--operations-tests',action='store_true')
 p.add_argument('--deployment-tests',action='store_true')
 p.add_argument('--protection-tests',action='store_true')
+p.add_argument('--changes-tests',action='store_true')
 for name in ['site','php','certificate','private-key','output']:
     p.add_argument('--'+name,type=Path,required=True)
 p.add_argument('--browser',help='Chrome/Chromium executable path')
@@ -334,6 +335,11 @@ try:
         if a.operations_tests or a.protection_tests:
             from browser_protection import exercise_protection_ui
             exercise_protection_ui(page,context,base,central,connector,a.output,check)
+        if a.operations_tests or a.changes_tests:
+            from browser_changes import exercise_changes
+            changes_snapshot=fixture({'action':'changes_snapshot'})
+            try:exercise_changes(page,context,central,a.output,check,fixture)
+            finally:fixture({'action':'changes_restore',**changes_snapshot})
         if a.operations_tests or a.deployment_tests:
             from browser_operations import exercise_deployment_ui
             exercise_deployment_ui(page,context,base,central,connector,a.output,check,site,a.php)

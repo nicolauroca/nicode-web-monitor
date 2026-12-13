@@ -120,6 +120,18 @@ CREATE TABLE IF NOT EXISTS `#__nwm_notifications` (
  PRIMARY KEY (`site`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `#__nwm_inventory_changes` (
+ `id` bigint unsigned NOT NULL AUTO_INCREMENT, `site` int unsigned NOT NULL,
+ `category` varchar(24) NOT NULL, `kind` varchar(12) NOT NULL,
+ `subject` text NOT NULL, `field_name` varchar(40) NOT NULL,
+ `before_value` text NOT NULL, `after_value` text NOT NULL,
+ `observed_at` bigint NOT NULL, `previous_collected_at` char(20) NOT NULL,
+ `collected_at` char(20) NOT NULL, `reviewed_at` bigint NOT NULL DEFAULT 0,
+ `reviewed_by` int unsigned NOT NULL DEFAULT 0,
+ PRIMARY KEY (`id`), KEY `site_review` (`site`,`reviewed_at`,`id`),
+ KEY `site_time` (`site`,`observed_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS `#__nwm_pairing` (
  `code_hash` char(64) NOT NULL, `label` varchar(120) NOT NULL,
  `created_by` int unsigned NOT NULL, `expires_at` bigint NOT NULL,

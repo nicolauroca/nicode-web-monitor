@@ -1,21 +1,20 @@
-# Nicode Web Monitor 1.2.0-dev.3
+# Nicode Web Monitor 1.2.0-dev.4
 
 **Desarrollo previo a beta · 13 de diciembre de 2026. No es una versión final.**
 
-[Descarga de los paquetes](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.3): `pkg_nicodemonitor-1.2.0-dev.3.zip` y `pkg_nicodeconnector-1.2.0-dev.3.zip`, con `SHA256SUMS.txt`. Los archivos Source code no se instalan en Joomla.
+[Descarga de los paquetes](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.4): `pkg_nicodemonitor-1.2.0-dev.4.zip` y `pkg_nicodeconnector-1.2.0-dev.4.zip`, con `SHA256SUMS.txt`. Los archivos Source code no se instalan en Joomla.
 
-- **Protecciones por sitio para Paquetes**: recuperación manual declarada, exigir copia reciente del perfil exacto o crear una copia específica antes de cada despliegue. Los perfiles se eligen por su nombre.
-- Reserva y vínculo duraderos antes de contactar con el proveedor. Pérdidas de respuesta se consultan con la misma operación; no repiten inicio ni pasos inciertos. Un perfil diferente, una fecha futura o una copia caducada no habilitan instalar.
-- **Páginas clave**: listado → detalle → formulario, criterios HTTP 200, tiempo y texto HTML estático; resultados y motivos por página, sin guardar cuerpos ni enviar cookies/credenciales. HTTPS verificado, origen del sitio, sin redirecciones ni rutas de administración/API.
-- **Consentimiento independiente en Conector**, denegado de entrada. La autorización de portada o de OSV no permite leer otras páginas.
-- Páginas posteriores a la verificación técnica pueden detener el lote. Los resultados previos a instalar no sirven y el piloto sigue exigiendo confirmación funcional. Cambiar política o criterios invalida el plan anterior.
-- Corrección de identificadores de trabajos tras confirmar transacciones, reserva de copias ligada a los trabajos antes de efectos y rotación de campañas/colas para que las inciertas no acaparen todas las pasadas.
-- Navegación móvil legible y enlaces al resultado de la copia concreta; cancelación de reservas sin efecto y conservación de las copias ya iniciadas.
+- **Cambios detectados**: versiones de Joomla, PHP y base de datos, extensiones añadidas/retiradas, activación y ajustes compartidos de configuración/seguridad.
+- Navegación **listado → detalle Antes/Después → revisión**, con filtro de pendientes/todos, 25 registros por página y retorno al contexto. No modifica el sitio supervisado.
+- Las lecturas incompletas, versiones desconocidas o fechas no ordenadas no inventan retiradas ni actualizaciones. Alternar PHP web/CLI establece otra referencia de PHP.
+- Permisos por categoría del Conector y ACL por sitio de Central. Al recibir una denegación, la transacción sustituye el inventario y purga los detalles de sus cambios, revisados o pendientes.
+- Revisión ligada a los registros exactos mostrados: una observación posterior queda pendiente. Repetirla no cambia el autor ni la fecha originales. CSRF y confirmación obligatorios.
+- Hasta 1.000 cambios por sitio y 90 días. No conserva inventarios históricos completos ni parámetros/secretos; no es una auditoría inmutable, prueba de autorización o escáner de malware y no genera avisos automáticos de cambios.
 
-Actualizar Central en el gestor y Conector en los sitios supervisados; ambos pueden coexistir en un mismo Joomla. Antes de cambiar de prerelease, finalizar/cancelar pendientes y revisar los inciertos con la versión que los creó. Después crear lotes nuevos y configurar los nuevos consentimientos: no se promete reanudar planes de anteriores versiones de desarrollo.
+Actualizar Central en el gestor y Conector en los sitios supervisados; ambos pueden coexistir en un mismo Joomla. Antes de cambiar de prerelease, finalizar/cancelar pendientes y revisar los inciertos con la versión que los creó. Después crear lotes nuevos: no se promete reanudar planes de anteriores versiones de desarrollo.
 
-Las políticas nuevas se aplican al flujo **Paquetes**; los flujos separados de ofertas y Joomla core conservan sus propios controles. Las copias necesitan Akeeba Backup Professional preparado, permiso aceptado y perfil aprobado localmente. Su protocolo está probado con proveedor simulado: **faltan Akeeba Pro real, destino externo y restauración funcional completa**. No se ofrece rollback automático ni publicación automática del sitio al terminar. Las páginas no renderizan JavaScript ni prueban pagos/formularios.
+Se conservan las protecciones de distribución de Paquetes, la autorización local separada, el piloto y las reservas duraderas. Las políticas de copia previa/páginas no se aplican por ello a las rutas independientes de core/ofertas. Las copias comerciales siguen pendientes de Akeeba Pro real, destino externo y restauración funcional completa. No se ofrece rollback automático ni publicación automática del sitio al terminar.
 
-[Guía de protección](deployment-protection.md), [verificación actual](verification.txt) y [pendientes reales de producto](product-roadmap.md). Continúan pendientes auditoría independiente, matriz real de hosting y otros bloques de paridad con las plataformas comerciales.
+[Guía de cambios](inventory-changes.md), [verificación actual](verification.txt) y [pendientes reales de producto](product-roadmap.md). Continúan pendientes auditoría independiente, matriz real de hosting y otros bloques de paridad con las plataformas comerciales.
 
 La normativa portátil Nicode Studio permanece en 1.0.0, independiente de esta aplicación.

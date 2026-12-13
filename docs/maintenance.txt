@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.3 — mantenimiento
+Nicode Web Monitor 1.2.0-dev.4 — mantenimiento
 
 Desarrollo previo a beta. Recorrido de usuario en operational-guide.md. Esta guía
 fija las precondiciones y la organización interna; no es una instrucción para

@@ -73,6 +73,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         $guidedOfferState=$this->app->getUserState('com_nicodewebmonitor.guided_offer',[]);
         $publicMonitor=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\PublicMonitor(Factory::getContainer()->get(DatabaseInterface::class),$user);
         $pageChecks=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\PageChecks(Factory::getContainer()->get(DatabaseInterface::class),$user);
+        $inventoryChanges=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\InventoryChanges(Factory::getContainer()->get(DatabaseInterface::class),$user);
         $deploymentProtection=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\DeploymentProtection(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
         $probeSettings=$selectedSiteId>0&&$viewSection==='availability'?$publicMonitor->settings($selectedSiteId):[];
         $publicProbes=$selectedSiteId>0&&$viewSection==='availability'?$publicMonitor->recent($selectedSiteId):[];
@@ -103,6 +104,23 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task !== 'display') {
             if ($this->input->getMethod() !== 'POST' || !Session::checkToken('post')) {
                 throw new \RuntimeException('Invalid request', 403);
+            }
+            if($task==='inventoryChangesReview'){
+                $post=$this->input->post;$id=$post->getInt('id');
+                \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::permit($user,$id,'nwm.monitor');
+                try{
+                    $raw=$post->get('changes',[],'array');$ids=[];
+                    foreach($raw as $value){if(!is_string($value)||!preg_match('/^[1-9][0-9]{0,17}$/D',$value))throw new \InvalidArgumentException('Invalid selection');$ids[]=(int)$value;}
+                    $count=$inventoryChanges->review($id,$ids,$post->getString('revision'),$post->getString('confirmed')==='1');
+                    $this->app->enqueueMessage($count.' cambios marcados como revisados. No se ha modificado el sitio supervisado.');
+                }catch(\Throwable){$this->app->enqueueMessage('No se ha guardado la revisión. Confirma la selección y vuelve a abrir los cambios; pueden haberse retirado al revocar un permiso o por conservación.','warning');}
+                $filter=$post->getCmd('filter','pending')==='all'?'all':'pending';
+                $return='index.php?option=com_nicodewebmonitor&site='.$id.'&section=changes&filter='.$filter.'&page='.max(1,$post->getInt('page',1));
+                if($post->getInt('change')>0)$return.='&change='.$post->getInt('change');
+                $context=json_decode(base64_decode(substr($post->getString('list',''),0,4096),true)?:'{}',true);
+                $context=\Nicode\Component\NicodeWebMonitor\Administrator\Service\Fleet::context(is_array($context)?$context:[]);
+                if($context)$return.='&list='.rawurlencode(base64_encode(json_encode($context)));
+                $this->app->redirect($return,303);return;
             }
             if(in_array($task,['pageCheckSave','pageCheckRemove','pageCheckRun','deploymentPolicySave'],true)){
                 $post=$this->input->post;$id=$post->getInt('id');$section=$task==='deploymentPolicySave'?'protection':'pagechecks';

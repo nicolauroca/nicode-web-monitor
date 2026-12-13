@@ -49,6 +49,37 @@ if ($input['action']==='begin') {
     $db->setQuery('UPDATE #__extensions SET params='.$db->quote($params->toString())." WHERE type='component' AND element='com_nicodeconnector'")->execute();
     $db->setQuery('UPDATE #__extensions SET enabled='.(int)$input['enabled']." WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->execute();
     echo '{"ok":true}';
+} elseif (in_array($input['action'],['changes_snapshot','changes_restore','changes_seed','changes_later','changes_revoke'],true)) {
+    $rows=$db->setQuery("SELECT id FROM #__nwm_sites WHERE label='Self monitored central' AND connection_type='local'")->loadColumn();
+    if(count($rows)!==1||(int)$db->setQuery('SELECT COUNT(*) FROM #__nwm_sites')->loadResult()!==1)throw new RuntimeException('Single disposable self-enrollment required');
+    $site=(int)$rows[0];$store=new Nicode\Component\NicodeWebMonitor\Administrator\Service\InventoryStore($db);
+    if($input['action']==='changes_snapshot'){
+        echo json_encode(['inventory'=>$db->setQuery('SELECT * FROM #__nwm_inventory WHERE site='.$site)->loadAssoc(),'changes'=>$db->setQuery('SELECT * FROM #__nwm_inventory_changes WHERE site='.$site)->loadAssocList()],JSON_THROW_ON_ERROR);exit;
+    }
+    if($input['action']==='changes_restore'){
+        $db->transactionStart(true);try{
+            $db->setQuery('SELECT id FROM #__nwm_sites WHERE id='.$site.' FOR UPDATE')->loadResult();
+            foreach(['inventory','changes'] as $name){
+                $table=$name==='inventory'?'#__nwm_inventory':'#__nwm_inventory_changes';$db->setQuery('DELETE FROM '.$table.' WHERE site='.$site)->execute();
+                foreach($name==='inventory'?[$input[$name]]:$input[$name] as $row){if((int)$row['site']!==$site)throw new RuntimeException('Foreign fixture row');$object=(object)$row;$db->insertObject($table,$object);}
+            }
+            $db->transactionCommit(true);
+        }catch(Throwable $e){$db->transactionRollback(true);throw $e;}
+        echo '{"ok":true}';exit;
+    }
+    if($input['action']==='changes_seed'){
+        $inventory=$store->latest($site)['inventory'];$inventory['collected_at']=gmdate('Y-m-d\TH:i:s\Z',time()-120);
+        $inventory['sections']['joomla']['data']['version']='6.2.0';
+        $inventory['sections']['extensions']=['status'=>'available','data'=>['total'=>1,'truncated'=>false,'items'=>[['id'=>1,'name'=>'<img src=x onerror=alert(1)> Extensión de prueba','type'=>'component','element'=>'com_change_fixture','folder'=>'','client_id'=>1,'package_id'=>0,'enabled'=>true,'version'=>['status'=>'available','value'=>'1.0.0']]]]];
+        $db->setQuery('DELETE FROM #__nwm_inventory_changes WHERE site='.$site)->execute();$store->save($site,$inventory);
+        $inventory['collected_at']=gmdate('Y-m-d\TH:i:s\Z',time()-100);$inventory['sections']['joomla']['data']['version']='6.2.1';$inventory['sections']['extensions']['data']['items'][0]['version']['value']='1.1.0';$store->save($site,$inventory);
+    }else{
+        $inventory=$store->latest($site)['inventory'];$inventory['collected_at']=gmdate('Y-m-d\TH:i:s\Z',time()-($input['action']==='changes_later'?80:60));
+        if($input['action']==='changes_later')$inventory['sections']['joomla']['data']['version']='6.2.2';
+        else $inventory['sections']['extensions']=['status'=>'denied','data'=>null];
+        $store->save($site,$inventory);
+    }
+    echo '{"ok":true}';
 } elseif ($input['action']==='seed_inventory') {
     $admin=new Joomla\CMS\User\User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());
     $registry=new Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteRegistry($db,new Nicode\Component\NicodeWebMonitor\Administrator\Service\CredentialVault($app->get('secret')),$admin);

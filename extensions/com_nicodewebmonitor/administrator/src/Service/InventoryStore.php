@@ -3,7 +3,7 @@
 namespace Nicode\Component\NicodeWebMonitor\Administrator\Service;
 use Joomla\Database\DatabaseInterface;
 
-/** One bounded, allowlisted observation per site; history never retains payloads. */
+/** One bounded observation; change history retains only explicitly tracked facts. */
 final class InventoryStore
 {
     public function __construct(private DatabaseInterface $db) {}
@@ -18,6 +18,8 @@ final class InventoryStore
         $this->db->transactionStart(true);
         try{
             if($this->db->setQuery('SELECT id FROM #__nwm_sites WHERE id='.$site.' FOR UPDATE')->loadResult()){
+                $previous=$this->latest($site);
+                InventoryChanges::record($this->db,$site,($previous['ok']??false)?$previous['inventory']:null,$clean);
                 $this->db->setQuery('DELETE FROM #__nwm_inventory WHERE site='.$site)->execute();
                 $row=(object)['site'=>$site,'received_at'=>time(),'summary'=>json_encode($summary,JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE),'inventory'=>$json];
                 $this->db->insertObject('#__nwm_inventory',$row);

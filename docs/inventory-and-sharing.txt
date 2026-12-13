@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.3 — inventario y permisos de consulta
+Nicode Web Monitor 1.2.0-dev.4 — inventario y permisos de consulta
 
 Decisión del sitio supervisado
 En el Conector, Información que compartes > Elegir categorías de información.
@@ -136,3 +136,11 @@ La revocación se conoce al recibir otro inventario o al caducar ese consentimie
 OSV solo recibe identidad de paquete y versión Joomla; su cobertura es limitada.
 Las opciones de mantenimiento, grants y credenciales no forman parte del inventario.
 La búsqueda entre sitios y exportación aplican pertenencia al sitio en servidor.
+
+Cambios entre consultas
+Central compara hechos estables de Joomla/PHP/DB, extensiones y ajustes compartidos.
+Hasta 1.000 diferencias por sitio y 90 días; no conserva inventarios completos
+anteriores. Al recibir denied elimina los detalles de esa categoría, revisados o
+pendientes, junto con la sustitución del inventario. Leer/revisar requiere permiso
+monitor por sitio. No afirma autor, hora exacta ni ausencia de cambios. Las listas
+incompletas no acreditan retiradas. Guía y límites: inventory-changes.md.

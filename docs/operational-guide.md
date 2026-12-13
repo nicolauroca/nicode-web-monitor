@@ -1,12 +1,16 @@
 # Operación de Nicode Web Monitor
 
-Versión **1.2.0-dev.3**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+Versión **1.2.0-dev.4**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
 
 ## Conectar y compartir
 
 Central → Añadir sitio genera un código temporal. En Conector introduces la URL HTTPS de Central y ese código. El inventario se verifica antes de confirmar la conexión. Un Joomla puede tener ambos paquetes y supervisarse a sí mismo.
 
 Conector → Permisos de consulta controla las trece categorías. Denegar una categoría impide leerla y sustituye los datos anteriores en la siguiente recepción. Desconectar conserva esa política. Los usuarios y contenidos se comparten solo como cifras.
+
+## Revisar cambios
+
+El seguimiento de versiones, extensiones y ajustes se encuentra en [Cambios detectados](inventory-changes.md). La revisión no modifica el sitio ni acredita autorización; las categorías revocadas se purgan al recibir la denegación.
 
 ## Autorizar mantenimiento
 

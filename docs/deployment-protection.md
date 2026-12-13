@@ -1,6 +1,6 @@
 # Copias previas y páginas clave
 
-**Nicode Web Monitor 1.2.0-dev.3 · desarrollo previo a beta.** Las protecciones de esta guía se aplican al flujo **Central → Paquetes**. Los flujos independientes de ofertas de extensiones y Joomla core conservan sus propios controles; no se les atribuye esta nueva política de copias automáticas.
+**Nicode Web Monitor 1.2.0-dev.4 · desarrollo previo a beta.** Las protecciones de esta guía se aplican al flujo **Central → Paquetes**. Los flujos independientes de ofertas de extensiones y Joomla core conservan sus propios controles; no se les atribuye esta nueva política de copias automáticas.
 
 ## Preparar páginas clave
 

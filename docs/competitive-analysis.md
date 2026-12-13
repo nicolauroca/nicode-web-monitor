@@ -7,6 +7,43 @@ ni ensayado estos servicios. En Nicode se distingue código implementado de vali
 externa pendiente: [evidencia vigente](verification.txt). No se asigna un porcentaje
 de paridad ni se deduce seguridad o fiabilidad a partir del número de funciones.
 
+## Capacidades que ya tiene Nicode
+
+La comparación debe incluir la base implementada y las diferencias pendientes.
+Una selección de carencias no representa por sí sola el estado del producto.
+**Sí** significa que existe la capacidad con el alcance indicado; la columna de
+validación distingue pruebas locales, proveedor simulado y ensayos externos
+pendientes. No convertir una validación pendiente en «No implementado», ni
+presentar «Sí» como garantía de madurez o compatibilidad universal.
+
+| Capacidad de Nicode dev.5 | Implementación | Alcance y validación |
+| --- | --- | --- |
+| Central autoalojado y conexión guiada | Sí | Dos paquetes independientes; URL/código temporal, sin copiar secretos. Alta y revocación ensayadas en Joomla real. |
+| Supervisar el mismo Joomla que aloja Central | Sí | Ambos paquetes coexisten; inventario en proceso y mantenimiento local autorizado. Ensayos de self-monitoring y ciclo de paquetes. |
+| Inventario con consentimiento por categoría | Sí | Trece categorías, incluidas Joomla, PHP, DB, extensiones y configuración; denegación local y purga al recibirla. Usuarios/contenidos solo agregados. |
+| Resumen de salud y versiones | Sí | Semáforos de Joomla/PHP, soporte, actualizaciones, señales de configuración y almacenamiento; fechas, cobertura y desconocidos explícitos. No es un escaneo de malware. |
+| Organización y búsqueda de la cartera | Sí | Clientes, etiquetas, grupos de servidor, filtros/ordenación/paginación y búsqueda de extensiones entre sitios autorizados. Falta carga real grande. |
+| Permisos de equipo y acceso por sitio | Sí | ACL Joomla en servidor y seis ámbitos de credenciales separados, autorización/renovación/revocación guiadas. No es SSO a los sitios. |
+| Historial de cambios entre inventarios | Sí | Diferencias Antes/Después, revisión exacta y categorías revocadas purgadas. No genera avisos de archivos ni identifica autores remotos. |
+| Actualizar extensiones desde Central | Sí | Ofertas de proveedores registrados, preparación/revisión y confirmación de un plan. Instalador real simple/compuesto ensayado; faltan proveedores comerciales y selección amplia de ofertas. |
+| Actualizar Joomla desde Central | Sí | Preparar/encolar, ejecutor CLI instalado, cancelación previa y verificación en otro proceso. Actualizaciones reales a 6.2.1 y 6.2.2 ensayadas. Requiere cron del sitio. |
+| Instalar/actualizar ZIP en todos o determinados sitios | Sí | Selección fija, requisitos por destino, piloto y continuación confirmada; instalador/CLI reales ensayados. No es un catálogo universal de proveedores. |
+| Protecciones de las actualizaciones | Sí | Requisitos Joomla/PHP/DB, integridad, dependencias/conflictos declarados, política de copia previa y páginas posteriores en los tres flujos Nicode. Akeeba Pro real pendiente; HTTP/texto no prueba negocio. |
+| Cola y programación de operaciones aprobadas | Sí | Lotes, pausa/cancelación previa, revalidación de autoridad, exclusión por servidor e incertidumbre sin repetición automática. No autoriza futuras versiones por política. |
+| Cachés y configuración operativa remotas | Sí | Limpiar cachés y cambiar opciones permitidas localmente, con revisión concurrente y confirmación. Sin edición libre de configuración. |
+| Disponibilidad, TLS y tiempo de respuesta | Sí | Sonda pública separada de inventario, consentimiento, umbrales, cobertura y caducidad de certificado. TLS real local ensayado; no mide Lighthouse/Core Web Vitals. |
+| Incidentes y canales de aviso | Sí | Apertura/recuperación, silencios, SMTP TLS y webhooks firmados. Entrega reservada sin repetir resultados inciertos; recepción externa pendiente. |
+| Copias de proveedor y planes recurrentes | Sí, integración implementada | Perfiles locales aprobados, pasos, múltiples perfiles, programación, pausa y atraso. Cuenta/ACL Joomla reales y proveedor simulado; Akeeba Pro real y copia externa pendientes. |
+| Informes y exportaciones | Sí | CSV por sitio/cartera e informe HTML autónomo imprimible, fechas/cobertura y envío programado. Recepción SMTP externa pendiente; no hay diseñador PDF con marca del cliente. |
+| Consulta de avisos de seguridad de Joomla | Sí, alcance limitado | OSV por versión exacta con consentimiento. No cubre un feed completo de vulnerabilidades de extensiones. |
+| Supervisión del programador de Central | Sí, herramienta implementada | Credencial de lectura y script de observador externo; falta despliegue/recepción real desde otra máquina. |
+| Interfaz administrator y distribución del producto | Sí | Ancho disponible, toolbar Joomla, navegación por niveles, barra Studio, móvil, dos paquetes y feeds propios. Pruebas Atum con/sin JS y ZIP reproducibles; accesibilidad completa y matriz de hosting pendientes. |
+
+El detalle operativo está en [la guía de uso](operational-guide.md); los resultados
+ejecutados y sus límites, en [verificación](verification.txt). La recuperación
+nativa en un clon aislado está demostrada localmente, pero no se cuenta como
+clonado/staging ni restauración remota disponibles al usuario.
+
 ## Productos, gratuidad y estado
 
 | Producto | Gratuito | Pago / modelo | Estado que importa al comparar |
@@ -20,7 +57,8 @@ de paridad ni se deduce seguridad o fiabilidad a partir del número de funciones
 ## Comparativa funcional
 
 **Sí** significa implementado en Nicode o declarado por el fabricante; no prueba
-igual alcance o madurez. **Parcial** indica límites que se explican debajo.
+igual alcance o madurez. Las capacidades de Nicode y su validación se desglosan
+arriba. **Parcial** indica límites de alcance, no la mera falta de un ensayo externo.
 **NC** significa no confirmado en las fuentes consultadas, no que la función no exista.
 Las columnas de terceros enlazan sus fuentes; no se presupone que una prestación
 publicitada para WordPress también esté disponible para Joomla.
@@ -30,8 +68,8 @@ publicitada para WordPress también esté disponible para Joomla.
 | Consultar versiones y gestionar actualizaciones | Sí, guiadas | Sí | Sí | Sí | Sí |
 | Instalar/actualizar ZIP en sitios seleccionados | Sí, con piloto | Sí | Sí | Sí | Sí |
 | Futuras actualizaciones desatendidas por política | No | No | Sí | Sí | NC: sí programa consultas |
-| Copias programadas y detección de atraso | Implementado; falta Akeeba Pro real | Sí | Sí | Sí | Sí, Akeeba Pro |
-| Múltiples perfiles de copia programados | Implementado; falta proveedor real | No | Sí | NC | NC |
+| Copias programadas y detección de atraso | Sí; Akeeba Pro real pendiente | Sí | Sí | Sí | Sí, Akeeba Pro |
+| Múltiples perfiles de copia programados | Sí; proveedor real pendiente | No | Sí | NC | NC |
 | Disponibilidad pública y caducidad TLS | Sí | No | Sí | Sí | Sí |
 | Páginas después de actualizar | Parcial: tres flujos, HTTP/texto | NC | No en Auto Updater | NC para equivalente exacto | Sí |
 | Escaneo de archivos / intrusión | No | Básico y bajo demanda | Automatizado | Sí | NC |

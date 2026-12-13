@@ -16,7 +16,7 @@ parte del contrato actual.
 - [Interfaz del Central](central-ui.txt): organización, estados, inventario y mantenimiento.
 - [Interfaz del Conector](connector-ui.txt): diseño, estados, accesibilidad y límites.
 - [Prioridades y diagnóstico](site-health.txt): semáforos, referencias, criterios y tiempo de consulta.
-- [Comparativa y siguientes capacidades](competitive-analysis.md): tabla Free/Premium, mySites.guru, YourSites, Panopticon archivado y prioridades de cierre.
+- [Capacidades actuales y comparativa](competitive-analysis.md): funciones implementadas con alcance/validación, tabla Free/Premium, mySites.guru, YourSites, Panopticon archivado y pendientes.
 - [Cambios detectados](inventory-changes.md): diferencias entre consultas, cobertura, privacidad y revisión exacta.
 - [Inventario y permisos por sitio](inventory-and-sharing.txt): categorías, consentimiento y detalle guardado.
 - [Protocolo de conexión](connector-contract.txt): vinculación, inventario y TLS.

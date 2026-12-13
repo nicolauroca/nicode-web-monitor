@@ -12,7 +12,7 @@ de paridad ni se deduce seguridad o fiabilidad a partir del número de funciones
 | Producto | Gratuito | Pago / modelo | Estado que importa al comparar |
 | --- | --- | --- | --- |
 | Nicode Web Monitor | Código GPL; Central autoalojado en Joomla | Hosting y proveedores comerciales pueden tener coste | Prebeta; Central y Conector requieren Joomla 6. |
-| mySites.guru | Una auditoría inicial; no es un plan permanente de gestión gratis | Servicio alojado, suscripción con todas sus herramientas | [Funciones](https://mysites.guru/features/) y [planes](https://mysites.guru/pricing/). |
+| mySites.guru | Auditoría inicial y prueba temporal anunciada; no consta plan permanente de gestión gratis | Servicio alojado, suscripción con todas sus herramientas | [Funciones y prueba](https://mysites.guru/features/) y [planes](https://mysites.guru/pricing/). |
 | Watchful | Plan Free permanente | Premium añade automatización, monitorización y otras herramientas | [Comparación oficial Free/Premium](https://watchful.net/pricing/). |
 | YourSites | No consta plan gratuito permanente equivalente | Componente de Joomla bajo suscripción | [Planes](https://www.yoursites.net/pricing), [funciones](https://www.yoursites.net/features) y [compatibilidad declarada](https://www.yoursites.net/downloads/download-yoursites). |
 | Panopticon | Aplicación PHP libre autoalojada; integraciones comerciales separadas | No es un componente de Joomla | **Fin de vida anunciado el 08/12/2026 y repositorio archivado.** Referencia funcional, no alternativa mantenida acreditada. [Aviso del fabricante](https://www.akeeba.com/news/1792-software-discontinuation-notices-december-2026.html), [repositorio](https://github.com/getpanopticon/panopticon). |
@@ -70,7 +70,8 @@ Precisiones que cambian la lectura:
 - **mySites.guru:** las [políticas automáticas por extensión](https://mysites.guru/blog/automatic-updates-for-any-joomla-extension/)
   y los [informes con marca](https://mysites.guru/blog/create-custom-client-white-label-reports-for-your-joomla-and-wordpress-sites/)
   están documentados. Su auditoría gratuita no desbloquea gratis todas las columnas
-  de pago. No se ha verificado una equivalencia exacta de cada control de Nicode.
+  de pago de forma permanente; la página de funciones anuncia además una prueba
+  temporal. No se ha verificado una equivalencia exacta de cada control de Nicode.
   También documenta [gestión de usuarios](https://mysites.guru/blog/manage-users-across-every-joomla-and-wordpress-site/),
   [alertas de archivos/accesos](https://mysites.guru/blog/get-real-time-alerting-of-modified-files-admin-logins-and-much-more-with-mysites-guru/),
   [editor de archivos](https://mysites.guru/blog/web-file-manager-for-joomla-and-wordpress/)

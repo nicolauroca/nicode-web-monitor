@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.4 — interfaz de Central
+Nicode Web Monitor 1.2.0-dev.5 — interfaz de Central
 
 El toolbar nativo Joomla contiene Sitios, Comprobaciones, Mantenimiento, Extensiones,
 Paquetes, Informes, Añadir sitio y Opciones según ACL. No duplicar ese menú en el cuerpo.
@@ -68,7 +68,7 @@ Más herramientas → Páginas clave abre un listado compacto; Entrar muestra un
 criterio y su resultado; Añadir/Editar abre un formulario separado. Estado actual
 y fecha no reutilizan una regla cambiada o un resultado caducado. Las tablas móviles
 conservan columnas legibles y desplazamiento por teclado.
-Protecciones de distribución es otra página: modo de copia, perfil seleccionado
+Protecciones de mantenimiento es otra página compartida por los tres flujos Nicode: modo de copia, perfil seleccionado
 por etiqueta y exigencia de páginas posteriores. El lote muestra condiciones y
 resultado por destino, con enlace a la copia exacta cuando existe. Cancelar explica
 que las copias iniciadas conservan su operación y se completan desde Copias.
@@ -78,3 +78,10 @@ Resumen o Más herramientas > Cambios detectados. Pendientes/Todos, 25 por pági
 detalle Antes/Después y retorno con filtro/página. Revisar exige confirmación y
 solo marca los IDs mostrados: una observación posterior queda pendiente. Sin datos
 no se anuncia ausencia de cambios ni estado saludable. Guía: inventory-changes.md.
+
+Protecciones compartidas
+La ficha ofrece Protecciones de mantenimiento para Paquetes, ofertas y core Nicode.
+Cada preparación muestra condición previa y una acción separada de copia; instalar
+y encolar siguen necesitando otra confirmación. Resultado técnico y páginas posteriores
+son estados distintos. Trabajos enlaza la actualización exacta; postchecking solo
+consulta estado, y una falta previa conocida pausa sin efecto. Guía: deployment-protection.md.

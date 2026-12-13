@@ -1,6 +1,6 @@
 # Comparativa de gestión Joomla y pendientes de Nicode
 
-**Nicode Web Monitor 1.2.0-dev.4 · desarrollo previo a beta · revisión: 13/12/2026.**
+**Nicode Web Monitor 1.2.0-dev.5 · desarrollo previo a beta · revisión: 13/12/2026.**
 
 Comparación con las funciones publicadas por sus fabricantes. No hemos contratado
 ni ensayado estos servicios. En Nicode se distingue código implementado de validación
@@ -25,7 +25,7 @@ igual alcance o madurez. **Parcial** indica límites que se explican debajo.
 Las columnas de terceros enlazan sus fuentes; no se presupone que una prestación
 publicitada para WordPress también esté disponible para Joomla.
 
-| Función | Nicode dev.4 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
+| Función | Nicode dev.5 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
 | --- | --- | --- | --- | --- | --- |
 | Consultar versiones y gestionar actualizaciones | Sí, guiadas | Sí | Sí | Sí | Sí |
 | Instalar/actualizar ZIP en sitios seleccionados | Sí, con piloto | Sí | Sí | Sí | Sí |
@@ -33,7 +33,7 @@ publicitada para WordPress también esté disponible para Joomla.
 | Copias programadas y detección de atraso | Parcial: proveedor simulado | Sí | Sí | Sí | Sí, Akeeba Pro |
 | Múltiples perfiles de copia programados | Implementado; falta proveedor real | No | Sí | NC | NC |
 | Disponibilidad pública y caducidad TLS | Sí | No | Sí | Sí | Sí |
-| Páginas después de actualizar | Parcial: Paquetes, HTTP/texto | NC | No en Auto Updater | NC para equivalente exacto | Sí |
+| Páginas después de actualizar | Parcial: tres flujos, HTTP/texto | NC | No en Auto Updater | NC para equivalente exacto | Sí |
 | Escaneo de archivos / intrusión | No | Básico y bajo demanda | Automatizado | Sí | NC |
 | Feed de vulnerabilidades de extensiones | No; solo OSV para Joomla core | No | Sí | Sí | NC |
 | Lighthouse | No | No | Sí | Sí | NC |
@@ -53,8 +53,9 @@ Precisiones que cambian la lectura:
   sí admiten distribución por lotes. No equivale a actualizar de una vez todas las
   ofertas comerciales de todos los proveedores. [Contrato actual](update-planning.md).
 - **Protecciones:** las políticas de copia previa y páginas posteriores de Nicode
-  se aplican a **Paquetes**. Falta unificarlas con las rutas separadas de ofertas y
-  Joomla core. El HTTP/texto estático no prueba renderizado ni negocio.
+  se aplican a **Paquetes, ofertas y core gestionados por Nicode**. Las herramientas
+  nativas abiertas fuera del componente no quedan interceptadas. El HTTP/texto
+  estático no prueba renderizado ni negocio.
 - **Watchful:** su [Auto Updater](https://watchful.net/docs/configure-automatic-updates/)
   declara que no comprueba apariencia/funcionalidad después de actualizar. Esto no
   acredita superioridad global de Nicode. El [gestor de licencias Premium](https://watchful.net/watchful-features/premium-plugin-updates/)
@@ -86,12 +87,12 @@ no equivale a alertas de cambios de archivos, auditoría de autores o malware.
 ## Qué queda, por prioridad
 
 1. **Cerrar recuperación real y calidad operativa:** Akeeba Pro real, copia externa,
-   restauración funcional completa, recepción SMTP/webhook y observador externo;
+   restauración del archivo comercial, recepción SMTP/webhook y observador externo;
    hosting/cron, carga y revisión independiente de seguridad. Son condiciones de
    cierre, aunque la integración ya tenga código y fixtures.
-2. **Unificar el ciclo de actualización:** mismos controles de copia previa y
-   páginas posteriores en Paquetes, ofertas y core; gestión de ofertas por selección
-   con planes exactos por destino, sin una aprobación genérica de cualquier versión.
+2. **Ampliar la gestión de ofertas por selección:** los tres flujos Nicode ya
+   comparten protecciones. Falta una selección amplia de ofertas con planes exactos
+   por destino, sin aprobar genéricamente cualquier versión ni interceptar Joomla nativo.
 3. **Automatización recurrente:** permitir software/versiones elegidas, ventanas y
    exclusiones, pausa, requisitos/copia y detención ante fallo o incertidumbre.
    Mantener la autorización local; el trabajo programado actual no cubre esto.

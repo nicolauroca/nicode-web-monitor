@@ -77,7 +77,7 @@ def exercise_dashboard(page, central, output, check, javascript=True):
         page.screenshot(path=str(output/f'maintenance-hub-{width}.png'),full_page=True)
         for tool,region,task in [('backups','Copias de seguridad','backupAdvance'),('extensions','Actualizaciones de extensiones','updateExecute'),('joomla','Actualizaciones de Joomla','coreUpdateExecute')]:
             page.locator('[data-nwm-maint-tool='+tool+']').click();page.wait_for_load_state('networkidle')
-            check(page.locator('#nwm-maintenance section[aria-label]').count()==1 and page.get_by_role('region',name=region,exact=True).count()==1,f'{width}: {tool} is an isolated tool page')
+            check(page.locator('#nwm-maintenance .nwm-maintenance-body > section[aria-label]').count()==1 and page.get_by_role('region',name=region,exact=True).count()==1,f'{width}: {tool} is an isolated tool page')
             check(page.locator('.nwm-inline-help[open]').count()==0,f'{width}: {tool} extended help starts closed')
             help=page.locator('.nwm-inline-help > summary').first;help.focus();help.press('Enter')
             check(page.locator('.nwm-inline-help[open]').count()==1,f'{width}: {tool} information help works by keyboard')

@@ -44,8 +44,9 @@ try:
         check(call({'task':'updateExecute','operation':'compound-http-01','confirmed':'1',csrf:1})[0]==403,'update ACL denies '+role)
     call,csrf,html=session('operator')
     def panel(task,op='compound-http-01',confirm='1'):
-        permit=store/'prepared'/op/'permit.json'
-        digest=hashlib.sha256(permit.read_bytes()).hexdigest() if permit.exists() else '0'*64
+        _,current=call(url='http://127.0.0.1:8767/administrator/index.php?option=com_nicodewebmonitor&site='+str(roledata['site'])+'&section=maintenance&tool=extensions&operation='+op)
+        match=re.search(r'name="review_hash" value="([a-f0-9]{64})"',current)
+        digest=match.group(1) if match else '0'*64
         return call({'task':'updateSelect' if task=='updateBegin' else task,'id':roledata['site'],'operation':op,'confirmed':confirm,'review_hash':digest,csrf:1})
     prepare_compound('compound-http-01','1.1.0')
     check(call({'task':'updateBegin','id':roledata['site'],'operation':'compound-http-01','confirmed':'1'})[0]==403,'CSRF required')

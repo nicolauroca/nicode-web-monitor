@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.4 — interfaz de Conector
+Nicode Web Monitor 1.2.0-dev.5 — interfaz de Conector
 
 Toolbar nativo de Joomla: Conexión, Permisos de consulta, Accesos, Avanzado,
 Monitorización pública y Opciones según estado/ACL. Barra corporativa compacta,

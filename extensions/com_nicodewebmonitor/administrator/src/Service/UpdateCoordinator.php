@@ -14,7 +14,9 @@ require_once __DIR__ . '/DurableDispatch.php';
 final class UpdateCoordinator
 {
     public function __construct(private DatabaseInterface $db, private CredentialVault $vault,
-        private User $user, private ?\Closure $transport = null) {}
+        private User $user, private ?\Closure $transport = null,private ?MaintenanceProtection $protection=null) {}
+    private function protection():ProtectedUpdate{return new ProtectedUpdate($this->db,$this->vault,$this->user,'update',$this->protection);}
+    public function approvalHash(string $operation):string{return $this->protection()->approvalHash($operation);}
 
     private function permit(string $action = 'nwm.update'): void
     {
@@ -71,6 +73,7 @@ final class UpdateCoordinator
             'receipt'=>'', 'updated_at'=>time()];
         (new MaintenanceHistory($this->db))->write('update', $id, (int)$this->user->id, function () use ($record) {
             $this->db->insertObject('#__nwm_update_operations', $record);
+            $this->protection()->capture($record->operation,(int)$record->site);
         });
         return $id;
     }
@@ -112,6 +115,7 @@ final class UpdateCoordinator
                 try { $row['compound']=PackageReceipt::validate($receipt); }
                 catch (\Throwable) { /* Invalid stored observations are not rendered. */ }
             }
+            try{$row['protection']=$this->protection()->view($row['operation']);}catch(\Throwable){$row['protection']=['pre_ready'=>false,'post_state'=>'blocked','approval_hash'=>''];}
         }
         return $rows;
     }
@@ -139,10 +143,10 @@ final class UpdateCoordinator
             if ($advance) {
                 try { $approved = UpdateReview::validate($approved); }
                 catch (\Throwable) { return ['ok'=>false, 'error'=>'review_required']; }
-                if (!is_string($reviewHash) || !hash_equals($approved['review']['hash'], $reviewHash)
-                    || $approved['review']['expires_at'] < time() || !$approved['review']['offline'] || !$approved['review']['maintenance_available']) {
+                if ($approved['review']['expires_at'] < time() || !$approved['review']['offline'] || !$approved['review']['maintenance_available']) {
                     return ['ok'=>false, 'error'=>'review_expired_or_changed'];
                 }
+                try{$this->protection()->preflight($operation,$reviewHash);}catch(\Throwable){return ['ok'=>false,'error'=>'protection_required'];}
             }
             // Autocommit is required: a crash after dispatch must leave the durable uncertain marker.
             if (!DurableDispatch::ready($this->db)) {
@@ -155,7 +159,7 @@ final class UpdateCoordinator
             catch (\Throwable) { return ['ok'=>false, 'error'=>'credential_unavailable']; }
             if ($advance) { $this->save($operation, 'uncertain', $op['receipt']); }
             try {
-                $args = [$row['base_url'], $row['address'], $row['site_id'], $token, $operation, $advance, $confirmed, $review, $reviewHash];
+                $args = [$row['base_url'], $row['address'], $row['site_id'], $token, $operation, $advance, $confirmed, $review, $advance?$approved['review']['hash']:null];
                 $result = $this->transport ? ($this->transport)(...$args) : (new UpdateClient())->request(...$args);
             } catch (\Throwable) { $result = ['ok'=>false, 'error'=>'transport_failed', 'reconcile_required'=>$advance]; }
             if ($result['ok'] ?? false) {
@@ -168,6 +172,7 @@ final class UpdateCoordinator
                     return ['ok'=>false,'error'=>'journal_conflict','reconcile_required'=>true];
                 }
                 $this->save($operation, $receipt['status'], json_encode($receipt, JSON_THROW_ON_ERROR));
+                if($receipt['status']==='updated')$result['post_checks']=$this->protection()->postStatus($operation);
             }
             return $result;
         } finally {
@@ -181,6 +186,7 @@ final class UpdateCoordinator
         $this->db->setQuery('UPDATE #__nwm_update_operations SET status=' . $this->db->quote($status)
             . ',receipt=' . $this->db->quote($receipt) . ',updated_at=' . time()
             . ' WHERE operation=' . $this->db->quote($operation))->execute();
+        if($status==='updated')$this->protection()->verified($operation);
         });
     }
 }

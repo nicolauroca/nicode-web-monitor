@@ -1,11 +1,21 @@
-Nicode Web Monitor 1.2.0-dev.4 — verificación vigente
+Nicode Web Monitor 1.2.0-dev.5 — verificación vigente
 13 de diciembre de 2026. Desarrollo previo a beta, sin garantía de seguridad absoluta.
 
 Entorno y alcance
-Windows, PHP 8.5.8, MariaDB 10.4.28 y Joomla 6.2.0 / 6.2.1 desechables.
+Windows, PHP 8.5.8, MariaDB 10.4.28 y Joomla 6.2.0 / 6.2.1 / 6.2.2 desechables.
 Datos sintéticos, CA y destino de red de fixture solo en constructores de prueba.
 No se han modificado alojamientos reales ni enviado correos o webhooks externos.
 Los recuentos anteriores no se presentan como validación de esta revisión.
+
+Protecciones compartidas de actualizaciones
+- protected_updates: 43. DB/ACL Joomla nativas y transporte simulado para core y
+  extensiones: aprobación conjunta, política cambiada, copia duradera, respuesta
+  perdida sin repetir, caducidad de core, resultado técnico separado y páginas
+  posteriores. Fecha/último registro evitan reutilizar lecturas entre operaciones,
+  incluso del mismo segundo. No instala ni contacta destinos públicos.
+- protected_update_jobs: 8. Cola nativa y transporte simulado: 202 uncertain no
+  completa, no hay reenvío automático, postchecking solo lee, páginas posteriores
+  liberan, origen sin payload bruto y política cambiada pausa antes de efectos.
 
 Cambios entre inventarios
 - inventory_diff: 34, sin I/O. Inventarios normalizados, listas completas/truncadas,
@@ -51,30 +61,47 @@ Instalación, ejecución y transporte
 - Actualización HTTP nativa simple: 48; paquete compuesto: 31. TLS, revisión,
   instalador, respuesta perdida y reconciliación con extensiones sintéticas.
 - Conector limpio: 24. Instalación independiente de Central, diagnóstico con perfiles
-  PHP sin Sodium/cURL, reinstalación y retirada; paquetes actuales de dev.4.
+  PHP sin Sodium/cURL, reinstalación y retirada; paquete actual de dev.5 sobre
+  el Joomla 6.2.0 restaurado, tras retirar ambos paquetes de ese clon.
+- Joomla core desde Central: 42, actualización oficial real 6.2.0 → 6.2.1.
+  ACL por capacidad, CSRF, confirmación, hash conjunto, respuesta perdida,
+  consulta de la cola, CLI una sola vez, reconciliación en otro proceso, versiones
+  runtime/manifiesto/DB iguales y cero errores de esquema. Central y sitio son
+  dos instalaciones locales independientes; incluye recuperación comprobada antes.
+- Joomla core con ejecutor instalado en Conector: 14, actualización oficial real
+  6.2.0 → 6.2.2 sobre el clon restaurado. Cola por TLS, respuesta perdida, rechazo
+  de otro ámbito, CLI instalado, segundo proceso, no reinstalación y esquema nativo.
+  ZIP oficial contrastado con Joomla y digest SHA-256 de GitHub:
+  30628a1dd7dce7a0c2319b94947f0f271eebbf49d754b71d8c7bb2c6f4b32344.
+- Recuperación nativa: SiteSnapshot/FileSnapshot/DatabaseSnapshot, directorio y
+  base distintos. 13.560 entradas, 117 tablas y 1.490 filas contrastadas. CLI nuevo
+  verifica Joomla 6.2.0 y cero errores de esquema; cuatro controles HTTP reales:
+  frontend offline, autenticación nativa y render de Central y Conector. Datos
+  sintéticos; no es una restauración de un archivo Akeeba ni prueba de negocio.
 
 Regresiones
-operations_native 61; provider_native 17 (cuenta Joomla real y proveedor simulado);
+operations_native 61; provider_native 19 (cuenta/ACL Joomla reales y proveedor
+simulado; core.api solo en Akeeba y reposición en renovación explícita);
 security_native 65; inventory_permissions 72; inventory de solo lectura 22;
 self_monitoring 13; maintenance_history 20; update_coordinator_review 25;
 schema_repair 14; lifecycle_native 11; scheduler 10; operations_scheduler 5.
 Los scheduler usan CLI Joomla y cron por vencimiento; no acreditan un hosting
-externo ni carga de mil destinos. No se ha repetido una actualización oficial de
-Joomla core en esta revisión.
+externo ni carga de mil destinos. La actualización oficial real de core se
+describe arriba; core_dispatch prueba fallos con efectos simulados.
 
 Contratos rápidos
 public_address 25; transport 16; update_contract 32; update_planning 29;
-update_planning_view 22; inventory_view 8; alerts 16; site_health 29;
+update_planning_view 24; inventory_view 8; alerts 16; site_health 29;
 provider_feed 13; extension_identity 18; package_preflight 33; package_receipt 14;
 deployment_plan 29; core_dispatch 24 con efectos simulados.
 
 Interfaz y distribución
-Atum real: 237 comprobaciones integradas con mantenimiento, distribución, CLI y
-protecciones; 257 sin JavaScript, con vistas de Central y el nuevo historial.
+Atum real: 252 controles integrados con JavaScript y 272 sin JavaScript.
+Incluyen mantenimiento, distribución, CLI, políticas y protecciones compartidas.
 Incluyen listado/detalle, CSRF, XSS, revisión de una página mientras llega otro
 cambio, contexto de directorio saneado, revocación y vistas 1440/390/320 px.
 No constituyen una auditoría WCAG completa.
-Sintaxis: 277 PHP, cuatro JS, 44 Python y doce XML correctos. Siete ZIP reproducibles
+Sintaxis: 281 PHP, cuatro JS, 45 Python y doce XML correctos. Siete ZIP reproducibles
 LF/CRLF, binarios conservados. Kit Studio 1.0.0: 87 comprobaciones, sin modificar sus
 originales congelados ni su versión documental. SHA256SUMS incluye exactamente los
 dos instaladores actuales; feeds development con sus hashes reales y stable vacío.
@@ -83,10 +110,11 @@ volcado o credencial de laboratorio se incluye en Git.
 
 Límites de la evidencia
 No hay Akeeba Professional real ni licencia comercial ensayada, copia externa,
-restauración funcional completa, recepción SMTP/webhook externa, observador en otra
+restauración de su archivo, recepción SMTP/webhook externa, observador en otra
 máquina, auditoría independiente, matriz real de hosting ni prueba de carga grande.
 Las páginas HTTP/texto no prueban JavaScript, formularios, pagos ni negocio. La copia
 reportada por el proveedor no acredita restauración. Se mantienen confirmación
 funcional y recuperación del operador; no hay rollback automático.
-La política de copia previa/páginas aplica a Paquetes, no a core/ofertas. Los demás
+La política de copia/páginas aplica a los tres flujos Nicode; las herramientas
+nativas externas no quedan interceptadas. Los demás
 huecos funcionales constan en product-roadmap.md y competitive-analysis.md.

@@ -80,6 +80,20 @@ if ($input['action']==='begin') {
         $store->save($site,$inventory);
     }
     echo '{"ok":true}';
+} elseif($input['action']==='protected_setup'){
+    $admin=new Joomla\CMS\User\User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());$vault=new Nicode\Component\NicodeWebMonitor\Administrator\Service\CredentialVault($app->get('secret'));
+    $registry=new Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteRegistry($db,$vault,$admin);$id=$registry->add('Protected UI fixture','https://example.invalid','93.184.216.34','12345678-1234-4123-8123-'.bin2hex(random_bytes(6)),bin2hex(random_bytes(32)));
+    $guard=new Nicode\Component\NicodeWebMonitor\Administrator\Service\MaintenanceProtection($db,$vault,$admin,kind:'update');$guard->save($id,['backup_mode'=>'recent','profile'=>1,'maximum_age'=>3600,'page_checks'=>false],true);
+    $plan=['extension_id'=>10,'from'=>'1.0','to'=>'1.1','package_sha256'=>str_repeat('a',64)];$review=['status'=>'prepared','plan'=>$plan,'review'=>['hash'=>str_repeat('b',64),'expires_at'=>time()+600,'offline'=>true,'maintenance_available'=>true,'identity'=>['type'=>'plugin','element'=>'protected_ui','folder'=>'system','client_id'=>0],'targets'=>[]]];
+    $updates=new Nicode\Component\NicodeWebMonitor\Administrator\Service\UpdateCoordinator($db,$vault,$admin,static fn()=>['ok'=>true,'receipt'=>$review]);$updates->enroll($id,bin2hex(random_bytes(32)));$operation='protected-ui-'.bin2hex(random_bytes(6));$updates->begin($id,$operation,true);$updates->run($operation,false,false,true);
+    $core=new Nicode\Component\NicodeWebMonitor\Administrator\Service\CoreUpdateCoordinator($db,$vault,$admin);$core->enroll($id,bin2hex(random_bytes(32)));$coreOp='core-ui-'.bin2hex(random_bytes(6));$core->begin($id,$coreOp,true,[...$plan,'from'=>'6.2.0','to'=>'6.2.1'],time()+600);
+    echo json_encode(['site'=>$id,'operation'=>$operation,'core'=>$coreOp],JSON_THROW_ON_ERROR);
+} elseif(in_array($input['action'],['protected_copy','protected_expire','protected_cleanup'],true)){
+    $id=(int)$input['site'];if($db->setQuery('SELECT label FROM #__nwm_sites WHERE id='.$id)->loadResult()!=='Protected UI fixture')throw new RuntimeException('Owned fixture required');
+    if($input['action']==='protected_copy'){$row=(object)['operation'=>'provider-'.bin2hex(random_bytes(16)),'site'=>$id,'profile'=>1,'completed_at'=>time()];$db->insertObject('#__nwm_backup_completions',$row);}
+    elseif($input['action']==='protected_expire')$db->setQuery("UPDATE #__nwm_operation_protection SET expires_at=".(time()-1)." WHERE site=".$id." AND kind='core'")->execute();
+    else{$admin=new Joomla\CMS\User\User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());(new Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteRegistry($db,new Nicode\Component\NicodeWebMonitor\Administrator\Service\CredentialVault($app->get('secret')),$admin))->remove($id);}
+    echo '{"ok":true}';
 } elseif ($input['action']==='seed_inventory') {
     $admin=new Joomla\CMS\User\User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());
     $registry=new Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteRegistry($db,new Nicode\Component\NicodeWebMonitor\Administrator\Service\CredentialVault($app->get('secret')),$admin);

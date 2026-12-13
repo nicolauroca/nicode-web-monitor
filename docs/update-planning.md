@@ -1,6 +1,6 @@
 # Actualizaciones guiadas
 
-**1.2.0-dev.4, desarrollo previo a beta.** [Operación](operational-guide.md) y [mantenimiento](maintenance.txt).
+**1.2.0-dev.5, desarrollo previo a beta.** [Operación](operational-guide.md) y [mantenimiento](maintenance.txt).
 
 ## Recorrido
 
@@ -33,3 +33,9 @@ CoreProvider prepara Joomla con fuentes e integridad comprobadas. CorePlan liga 
 El propio Central utiliza inventario, opciones y cola de Joomla en proceso. La ruta de ofertas de sus extensiones usa el actualizador nativo. Para instalar
 o distribuir un ZIP aprobado en el propio Central o en varios sitios, usar
 [Paquetes](package-distribution.md), con permiso propio y ejecutor CLI. Las dependencias no interpretables, licencias inaccesibles, fuentes sin integridad y precondiciones incumplidas permanecen bloqueadas. Ensayos de proveedores reales y recuperación en hosting siguen pendientes para beta final.
+
+Las ofertas y Joomla core Nicode capturan la misma política de copia/páginas que
+Paquetes. La aprobación incluye el plan del proveedor y snapshot local. La ejecución
+solo acepta evidencia previa terminada; los pasos de copia se confirman aparte.
+Una instalación técnicamente aplicada no completa un trabajo con páginas obligatorias
+pendientes. [Recorrido y límites](deployment-protection.md).

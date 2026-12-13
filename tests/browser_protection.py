@@ -33,7 +33,7 @@ def exercise_protection_ui(page,context,base,central,connector,output,check):
     check(page.locator('input[value=pageCheckRun]').count()==1,'entering a page opens only that criterion and its explicit action')
     form=page.locator('form').filter(has=page.locator('input[value=pageCheckRun]'));form.locator('input[name=confirmed]').check();form.get_by_role('button',name='Comprobar página',exact=True).click();page.wait_for_load_state('networkidle')
     check('No se ha confirmado.' not in page.inner_text('body'),'public page POST is accepted without weakening private-address protections')
-    enter_site(page,central,'protection');form=page.locator('form').filter(has=page.locator('input[value=deploymentPolicySave]'))
+    enter_site(page,central,'protection');form=page.locator('form').filter(has=page.locator('input[value=maintenancePolicySave]'))
     check(form.locator('select[name=profile]').count()==1 and form.locator('input[name=profile]').count()==0,'backup profiles are selected by label instead of asking for technical identifiers')
     form.locator('input[name=page_checks]').check();form.locator('select[name=maximum_age]').select_option('3600');form.locator('input[name=confirmed]').check();form.get_by_role('button',name='Guardar protecciones').click();page.wait_for_load_state('networkidle')
     check(form.locator('input[name=page_checks]').is_checked(),'saved deployment policy requires configured post-install pages')

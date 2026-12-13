@@ -28,7 +28,7 @@ final class BackupAccount
                 $group=new Usergroup($this->db);$group->parent_id=1;$group->title='Nicode Web Monitor · copias · '.substr(bin2hex(random_bytes(6)),0,12);
                 if(!$group->check()||!$group->store())throw new \RuntimeException('Account unavailable');$gid=(int)$group->id;
                 foreach(['root.1'=>['core.login.api'=>true,'core.login.admin'=>false,'core.login.site'=>false],
-                    'com_akeebabackup'=>['core.manage'=>true,'akeebabackup.backup'=>true,'akeebabackup.configure'=>false,'akeebabackup.download'=>false,'core.admin'=>false]] as $assetName=>$grants){
+                    'com_akeebabackup'=>['core.manage'=>true,'core.api'=>true,'akeebabackup.backup'=>true,'akeebabackup.configure'=>false,'akeebabackup.download'=>false,'core.admin'=>false]] as $assetName=>$grants){
                     $asset=new TransactionalAsset($this->db);if(!$asset->loadByName($assetName))throw new \RuntimeException('Provider asset missing');$rules=json_decode((string)$asset->rules,true)?:[];
                     foreach($grants as $action=>$value)$rules[$action][(string)$gid]=$value;$asset->rules=(string)new Rules($rules);if(!$asset->store())throw new \RuntimeException('Account rules unavailable');
                 }
@@ -39,6 +39,12 @@ final class BackupAccount
             }
             $account=new User($uid);
             if(!str_starts_with($account->username,'nwm-backup-')||array_values(array_map('intval',$account->groups))!==[$gid]||$account->authorise('core.admin')||$account->authorise('core.login.admin')||$account->authorise('akeebabackup.configure','com_akeebabackup')||$account->authorise('akeebabackup.download','com_akeebabackup')||!$account->authorise('akeebabackup.backup','com_akeebabackup'))throw new \RuntimeException('Account permissions changed');
+            // Explicit provisioning/renewal grants API entry only to this provider component.
+            // Joomla's API dispatcher checks core.api independently of core.manage.
+            if($account->authorise('core.api')||$account->authorise('core.login.site'))throw new \RuntimeException('Account permissions changed');
+            $asset=new TransactionalAsset($this->db);if(!$asset->loadByName('com_akeebabackup'))throw new \RuntimeException('Provider asset missing');$rules=json_decode((string)$asset->rules,true)?:[];
+            $rules['core.api'][(string)$gid]=true;$asset->rules=(string)new Rules($rules);if(!$asset->store())throw new \RuntimeException('Account rules unavailable');
+            \Joomla\CMS\Access\Access::clearStatics();$account->clearAccessRights();if(!$account->authorise('core.api','com_akeebabackup'))throw new \RuntimeException('Provider API access unavailable');
             foreach([['user','token'],['api-authentication','token'],['webservices','akeebabackup']] as [$folder,$element]){
                 $row=$this->db->setQuery('SELECT extension_id,params FROM #__extensions WHERE type=\'plugin\' AND folder='.$this->db->quote($folder).' AND element='.$this->db->quote($element))->loadAssoc();if(!$row)throw new \RuntimeException('Provider API plugin missing');
                 $params=new Registry($row['params']);if($folder==='user'){$groups=(array)$params->get('allowedUserGroups',[8]);if($groups)$params->set('allowedUserGroups',array_values(array_unique([...array_map('intval',$groups),$gid])));}

@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.4 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.5 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -66,7 +66,8 @@ configuración permitida y revisión concurrente, OSV exacto, trabajos e informe
 programados y canales independientes. Los efectos externos se simulan.
 provider_native.php JOOMLA_ROOT --allow-disposable-writes requiere Akeeba ausente;
 crea fixtures transaccionales y temporales del proveedor. Prueba la cuenta API
-Joomla real, permisos restringidos, protocolo, secuencias, duplicados, exclusión y
+Joomla real, core.api acotado al proveedor y renovación explícita, permisos
+restringidos, protocolo, secuencias, duplicados, exclusión y
 respuesta perdida. No sustituye una prueba con Akeeba Professional real.
 
 Interfaz y navegación
@@ -102,7 +103,14 @@ reconciliación usando efectos simulados. core_http.py --installed-worker prueba
 cola HTTPS -> CLI instalado en Conector -> otro proceso de verificación contra un
 Joomla desechable marcado .nwm-disposable-core, offline, con recuperación externa
 y escritores detenidos, paquete oficial y SHA-256 comprobado. Cambia su núcleo.
-No ejecutar contra Central ni contra un alojamiento real.
+No usar una Central operativa ni un alojamiento real para estos ensayos.
+core_panel.py añade la navegación autenticada de Central, separación de roles,
+aprobación conjunta, respuesta de cola perdida y consulta sin reenviar. Requiere
+dos Joomla desechables independientes y servir el administrador de la Central
+de fixture en http://127.0.0.1:8767. El destino necesita el mismo marcador,
+offline, recuperación comprobada, escritores detenidos, ZIP oficial y SHA-256;
+leer --help. Ambos pueden tener instalados los dos paquetes, con propietarios
+independientes. Restaurar configuración y credenciales de fixture al terminar.
 
 Otros fixtures de tests/backup_*, core_*, package_*, resumable_*, site_* y tree_*
 requieren almacenamiento o bases aisladas propios; algunos restauran datos.
@@ -157,3 +165,12 @@ revocación/purga, paginación y conservación. No contacta sitios externos.
 onboarding_http.py --changes-tests añade listado → detalle → revisión, CSRF, XSS,
 un cambio posterior a abrir la página, revocación y vistas 1440/390/320 px. También
 se ejecuta en --operations-tests; --without-js mantiene los formularios nativos.
+
+Protecciones de ofertas/core
+protected_updates.php y protected_update_jobs.php reciben setup de backup_roles_fixture.php.
+Setup → suite → cleanup en finally. DB/ACL Joomla reales; proveedores simulados,
+sin instalación ni tráfico público. Comprueban aprobación combinada, copia previa,
+respuesta perdida sin repetición, caducidad core, reloj/cursor de páginas y estados
+de la cola. onboarding_http.py --protected-updates-tests añade interfaz/CSRF/tabla
+1440/390/320 px, sin ejecutar el instalador del destino sintético. Se incluye en
+--operations-tests; --without-js mantiene los formularios.

@@ -6,7 +6,7 @@ use Joomla\CMS\User\User;use Joomla\Database\DatabaseInterface;
 final class Jobs
 {
     private const MAP=['inventory'=>'nwm.monitor','cache'=>'nwm.actions','backup'=>'nwm.backup','update'=>'nwm.update'];
-    public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?\Closure $execute=null,private ?ControlClient $control=null,private ?\Closure $backupRequest=null){}
+    public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?\Closure $execute=null,private ?ControlClient $control=null,private ?\Closure $backupRequest=null,private ?\Closure $updateFactory=null){}
     public function enqueue(array $sites,string $kind,array $payload,int $when,bool $confirmed):array{
         $acl=self::MAP[$kind]??throw new \InvalidArgumentException();if(!$confirmed||!$sites||count($sites)>20||$when<time()-60||$when>time()+604800)throw new \InvalidArgumentException('Invalid job confirmation');
         $sites=array_values(array_unique(array_map('intval',$sites)));foreach($sites as $site)SiteAccess::permit($this->user,$site,$acl);
@@ -16,7 +16,8 @@ final class Jobs
         if($kind==='update'){
             if(count($sites)!==1)throw new \InvalidArgumentException('Each update needs its own plan');
             $op=$this->db->setQuery('SELECT site,status,receipt FROM #__nwm_update_operations WHERE operation='.$this->db->quote($payload['operation']))->loadAssoc();$review=json_decode($op['receipt']??'{}',true);
-            if(!$op||(int)$op['site']!==$sites[0]||$op['status']!=='prepared'||($review['review']['hash']??'')!==$payload['review_hash'])throw new \InvalidArgumentException('Update plan differs');
+            if(!$op||(int)$op['site']!==$sites[0]||$op['status']!=='prepared'||!hash_equals((new UpdateCoordinator($this->db,$this->vault,$this->user))->approvalHash($payload['operation']),$payload['review_hash']))throw new \InvalidArgumentException('Update plan differs');
+            (new ProtectedUpdate($this->db,$this->vault,$this->user,'update'))->preflight($payload['operation'],$payload['review_hash']);
         }
         $ids=[];$this->db->transactionStart(true);try{
             foreach($sites as $site){$row=(object)['site'=>$site,'actor'=>(int)$this->user->id,'kind'=>$kind,'payload'=>json_encode($payload,JSON_THROW_ON_ERROR),'state'=>'pending','scheduled_at'=>$when,'updated_at'=>time()];$this->db->insertObject('#__nwm_jobs',$row,'id');$ids[]=(int)$row->id;}
@@ -30,12 +31,13 @@ final class Jobs
     }
     public function recent():array{
         if($this->user->guest||!$this->user->authorise('core.manage','com_nicodewebmonitor'))throw new \RuntimeException('Access denied',403);
-        $rows=$this->db->setQuery('SELECT j.id,j.site,j.actor,j.kind,j.state,j.scheduled_at,j.updated_at,s.label FROM #__nwm_jobs j JOIN #__nwm_sites s ON s.id=j.site ORDER BY j.id DESC')->loadAssocList();
-        return array_slice(array_values(array_filter($rows,fn($r)=>SiteAccess::allows($this->user,(int)$r['site']))),0,100);
+        $rows=$this->db->setQuery('SELECT j.id,j.site,j.actor,j.kind,j.state,j.scheduled_at,j.updated_at,j.payload,s.label FROM #__nwm_jobs j JOIN #__nwm_sites s ON s.id=j.site ORDER BY j.id DESC')->loadAssocList();
+        $rows=array_slice(array_values(array_filter($rows,fn($r)=>SiteAccess::allows($this->user,(int)$r['site']))),0,100);
+        foreach($rows as &$row){$payload=json_decode($row['payload'],true);unset($row['payload']);if($row['kind']==='update'&&preg_match('/^[a-z0-9-]{8,64}$/D',$payload['operation']??''))$row['operation']=$payload['operation'];}unset($row);return $rows;
     }
     public function run():array{
         if($this->user->guest||$this->user->block||!$this->user->authorise('core.admin','com_nicodewebmonitor')||!DurableDispatch::ready($this->db))throw new \RuntimeException('Task owner unavailable');
-        $rows=$this->db->setQuery("SELECT j.*,m.server_group FROM #__nwm_jobs j JOIN #__nwm_sites s ON s.id=j.site LEFT JOIN #__nwm_site_metadata m ON m.site=j.site WHERE (j.state IN ('pending','provider_started') OR (j.state='uncertain' AND j.kind='backup' AND j.updated_at<".(time()-60).')) AND j.scheduled_at<='.time().' ORDER BY j.updated_at,j.scheduled_at,j.id',0,100)->loadAssocList();
+        $rows=$this->db->setQuery("SELECT j.*,m.server_group FROM #__nwm_jobs j JOIN #__nwm_sites s ON s.id=j.site LEFT JOIN #__nwm_site_metadata m ON m.site=j.site WHERE (j.state IN ('pending','provider_started') OR (j.state='postchecking' AND j.kind='update') OR (j.state='uncertain' AND j.kind='backup' AND j.updated_at<".(time()-60).')) AND j.scheduled_at<='.time().' ORDER BY j.updated_at,j.scheduled_at,j.id',0,100)->loadAssocList();
         foreach($rows as $job){
             $site=(int)$job['site'];$actor=new User((int)$job['actor']);$kind=$job['kind'];
             if(!isset(self::MAP[$kind])||!SiteAccess::allows($actor,$site,self::MAP[$kind])||!SiteAccess::allows($this->user,$site)){ $this->save((int)$job['id'],'revoked');continue; }
@@ -64,7 +66,14 @@ final class Jobs
                             $provider->step($op,$prior['status']==='running',true,(int)$prior['step']);
                         }
                         $status=$this->db->setQuery('SELECT status FROM #__nwm_provider_backups WHERE operation='.$this->db->quote($op).' AND site='.$site)->loadResult();$ok=$status==='complete';$state=$status==='running'?'provider_started':($status==='failed'?'failed':'uncertain');
-                    }else $ok=(new UpdateCoordinator($this->db,$this->vault,$actor))->run($payload['operation'],true,true,false,$payload['review_hash'])['ok']??false;
+                    }else{
+                        $updater=$this->updateFactory?($this->updateFactory)($actor):new UpdateCoordinator($this->db,$this->vault,$actor);
+                        $readOnly=$job['state']==='postchecking';$r=$updater->run($payload['operation'],!$readOnly,!$readOnly,false,$readOnly?null:$payload['review_hash']);
+                        $ok=($r['ok']??false)&&($r['receipt']['status']??'')==='updated'&&($r['post_checks']??'')==='passed';
+                        if(!$ok&&$readOnly)$state='postchecking';
+                        elseif(!$ok&&($r['ok']??false)&&($r['receipt']['status']??'')==='updated')$state='postchecking';
+                        elseif(!$ok&&in_array($r['error']??'',['protection_required','review_expired_or_changed','review_required','credential_unavailable','identity_mismatch'],true))$state='paused';
+                    }
                     if($ok)$state='complete';elseif($kind==='inventory')$state='failed';
                 }catch(\Throwable $e){if($kind==='backup'&&($payload['provider_operation']??null)===null&&$e->getMessage()==='backup_busy')$state='pending';}
                 $this->save((int)$job['id'],$state);(new Audit($this->db))->record($site,$actor,'job_'.$kind,$state==='complete'?'complete':'uncertain');return ['status'=>$state,'processed'=>1];

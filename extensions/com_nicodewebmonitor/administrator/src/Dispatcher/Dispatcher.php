@@ -74,7 +74,9 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         $publicMonitor=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\PublicMonitor(Factory::getContainer()->get(DatabaseInterface::class),$user);
         $pageChecks=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\PageChecks(Factory::getContainer()->get(DatabaseInterface::class),$user);
         $inventoryChanges=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\InventoryChanges(Factory::getContainer()->get(DatabaseInterface::class),$user);
-        $deploymentProtection=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\DeploymentProtection(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
+        $policyKind=$canUpdate?'update':($canCoreUpdate?'core':'deployment');
+        $maintenanceProtection=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\MaintenanceProtection(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user,kind:$policyKind);
+        $campaignProtection=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\MaintenanceProtection(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
         $probeSettings=$selectedSiteId>0&&$viewSection==='availability'?$publicMonitor->settings($selectedSiteId):[];
         $publicProbes=$selectedSiteId>0&&$viewSection==='availability'?$publicMonitor->recent($selectedSiteId):[];
         if(!is_array($guidedOfferState)||($guidedOfferState['received_at']??0)<time()-300)$guidedOfferState=[];
@@ -105,6 +107,17 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
             if ($this->input->getMethod() !== 'POST' || !Session::checkToken('post')) {
                 throw new \RuntimeException('Invalid request', 403);
             }
+            if(in_array($task,['protectionBefore','protectionAfter'],true)){
+                $post=$this->input->post;$kind=$post->getCmd('kind');if(!in_array($kind,['update','core'],true))throw new \RuntimeException('Invalid request',403);
+                $protected=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ProtectedUpdate(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user,$kind);
+                $operation=$post->getString('operation');$id=$protected->site($operation);
+                try{
+                    $state=$protected->progress($operation,$post->getString('review_hash'),$post->getString('confirmed')==='1',$task==='protectionAfter');
+                    $messages=['ready'=>'Copia previa comprobada. Revisa y confirma la actualización por separado.','passed'=>'Comprobaciones posteriores superadas.','backup_reserved'=>'Copia reservada; continúa para iniciarla una sola vez.','backup_waiting'=>'Copia en curso. Continúa por pasos; no se ha iniciado la actualización.','backup_uncertain'=>'Respuesta de copia sin confirmar. Se consultará la misma operación; no se repite el paso incierto.','backup_required'=>'Falta una copia reciente del perfil elegido. Revisa Copias antes de actualizar.','backup_failed'=>'La copia requiere revisión. La actualización permanece bloqueada.','page_checks_required'=>'Faltan páginas posteriores superadas. Revisa el resultado y el modo offline.'];
+                    $this->app->enqueueMessage($messages[$state]??'Protección pendiente. Consulta su estado antes de continuar.',in_array($state,['ready','passed'],true)?'message':'warning');
+                }catch(\Throwable){$this->app->enqueueMessage('No se ha completado la protección. Comprueba permisos, política, consentimiento y vigencia de la preparación. Si cambió el plan o la política, prepara una operación nueva. No se ha solicitado instalar desde esta acción.','warning');}
+                $this->app->redirect('index.php?option=com_nicodewebmonitor&site='.$id.'&section=maintenance&tool='.($kind==='core'?'joomla':'extensions').($kind==='update'?'&operation='.rawurlencode($operation):''),303);return;
+            }
             if($task==='inventoryChangesReview'){
                 $post=$this->input->post;$id=$post->getInt('id');
                 \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::permit($user,$id,'nwm.monitor');
@@ -122,14 +135,14 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 if($context)$return.='&list='.rawurlencode(base64_encode(json_encode($context)));
                 $this->app->redirect($return,303);return;
             }
-            if(in_array($task,['pageCheckSave','pageCheckRemove','pageCheckRun','deploymentPolicySave'],true)){
-                $post=$this->input->post;$id=$post->getInt('id');$section=$task==='deploymentPolicySave'?'protection':'pagechecks';
+            if(in_array($task,['pageCheckSave','pageCheckRemove','pageCheckRun','maintenancePolicySave'],true)){
+                $post=$this->input->post;$id=$post->getInt('id');$section=$task==='maintenancePolicySave'?'protection':'pagechecks';
                 try{
                     $confirmed=$post->getString('confirmed')==='1';
                     if($task==='pageCheckSave')$pageChecks->save($id,$post->getInt('check'),['label'=>$post->getString('label'),'path'=>$post->getString('path'),'marker'=>$post->getString('marker'),'maximum_ms'=>$post->getInt('maximum_ms'),'interval_seconds'=>$post->getInt('interval_seconds'),'enabled'=>$post->getString('enabled')==='1'],$confirmed);
                     elseif($task==='pageCheckRemove')$pageChecks->remove($id,$post->getInt('check'),$confirmed);
                     elseif($task==='pageCheckRun'){if(!$confirmed)throw new \RuntimeException('Confirmation required');$pageChecks->run($id,$post->getInt('check')?:null,true);}
-                    else $deploymentProtection->save($id,['backup_mode'=>$post->getCmd('backup_mode'),'profile'=>$post->getInt('profile'),'maximum_age'=>$post->getInt('maximum_age'),'page_checks'=>$post->getString('page_checks')==='1'],$confirmed);
+                    else $maintenanceProtection->save($id,['backup_mode'=>$post->getCmd('backup_mode'),'profile'=>$post->getInt('profile'),'maximum_age'=>$post->getInt('maximum_age'),'page_checks'=>$post->getString('page_checks')==='1'],$confirmed);
                     $this->app->enqueueMessage('Solicitud procesada. Consulta el estado y la fecha; un dato desconocido no acredita una comprobación superada.');
                 }catch(\Throwable){$this->app->enqueueMessage('No se ha confirmado. Revisa permisos, consentimiento de monitorización pública, ruta local y criterios. Para exigir páginas, configura primero al menos una comprobación activa.','error');}
                 $this->app->redirect('index.php?option=com_nicodewebmonitor&site='.$id.'&section='.$section.($task==='pageCheckRun'&&$post->getInt('check')>0?'&stage=detail&check='.$post->getInt('check'):''),303);return;
@@ -242,7 +255,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                         if($this->input->post->getString('confirmed')!=='1')throw new \RuntimeException('Confirmation required');
                         $r=$guidedMaintenance->call($id,'core','core_prepare',['from'=>$this->input->post->getString('from'),'to'=>$this->input->post->getString('to')],true,true);
                         if(($r['status']??'')!=='prepared'||!preg_match('/^core-[a-f0-9]{32}$/D',$r['operation']??''))throw new \RuntimeException('Invalid preparation');
-                        $coreUpdates->begin($id,$r['operation'],true,\Nicode\Component\NicodeWebMonitor\Administrator\Service\CorePlan::clean($r['plan']??[]));
+                        $coreUpdates->begin($id,$r['operation'],true,\Nicode\Component\NicodeWebMonitor\Administrator\Service\CorePlan::clean($r['plan']??[]),(int)($r['expires_at']??0));
                     }
                     $this->app->enqueueMessage('Consulta procesada. Preparar no instala ni pone Joomla en cola. Revisa la versión y confirma la siguiente acción.');
                 }catch(\Throwable){$this->app->enqueueMessage('No se ha confirmado la preparación. Comprueba el proveedor, la ventana offline y la recuperación local. Revisa cualquier preparación existente antes de repetir.','error');}
@@ -417,14 +430,14 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                         $coreUpdates->enroll($post->getInt('id'), $post->getString('core_update_credential'));
                     } elseif ($task === 'coreUpdateBegin') {
                         $plan=['extension_id'=>$post->getInt('core_extension'),'from'=>$post->getString('core_from'),'to'=>$post->getString('core_to'),'package_sha256'=>$post->getString('core_hash')];
-                        $coreUpdates->begin($post->getInt('id'), $post->getString('operation'), $post->getString('confirmed') === '1',$plan);
+                        $coreUpdates->begin($post->getInt('id'), $post->getString('operation'), $post->getString('confirmed') === '1',$plan,$post->getInt('expires_at'));
                     } else {
-                        $result = $coreUpdates->run($post->getString('operation'), $task === 'coreUpdateExecute', $post->getString('confirmed') === '1');
+                        $result = $coreUpdates->run($post->getString('operation'), $task === 'coreUpdateExecute', $post->getString('confirmed') === '1',$post->getString('review_hash'));
                         if (!($result['ok'] ?? false)) { throw new \RuntimeException('Update request failed'); }
                     }
-                    $this->app->enqueueMessage('Update journal updated. Review the operation state.');
+                    $this->app->enqueueMessage(isset($result)&&($result['receipt']['status']??'')==='verified'&&($result['post_checks']??'')!=='passed'?'Instalación técnica verificada; comprueba las páginas posteriores antes de darla por terminada.':'Registro actualizado. Revisa el estado de la operación; en cola todavía no significa instalado.');
                 } catch (\Throwable) {
-                    $this->app->enqueueMessage('Update not confirmed. Query status before any further action. No automatic retry was made.', 'error');
+                    $this->app->enqueueMessage('No se ha confirmado la solicitud. Revisa la preparación y sus protecciones; consulta el estado antes de otra acción. No se repite la instalación automáticamente.', 'error');
                 }
                 $this->app->redirect($maintenanceReturn('core'));
                 return;

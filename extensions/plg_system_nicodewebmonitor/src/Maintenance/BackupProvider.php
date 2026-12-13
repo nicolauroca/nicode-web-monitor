@@ -64,7 +64,7 @@ final class BackupProvider
     private function query(string $method,array $payload):array{
         if($this->api)return ($this->api)($method,$payload);
         $user=new \Joomla\CMS\User\User((int)($this->settings['backup_service_user']??0));
-        if(!$user->id||$user->block||$user->authorise('core.admin')||!$user->authorise('core.login.api')||!$user->authorise('akeebabackup.backup','com_akeebabackup')||$user->authorise('akeebabackup.configure','com_akeebabackup')||$user->authorise('akeebabackup.download','com_akeebabackup'))throw new \RuntimeException('provider_not_available');
+        if(!$user->id||$user->block||$user->authorise('core.admin')||!$user->authorise('core.login.api')||$user->authorise('core.api')||!$user->authorise('core.api','com_akeebabackup')||!$user->authorise('akeebabackup.backup','com_akeebabackup')||$user->authorise('akeebabackup.configure','com_akeebabackup')||$user->authorise('akeebabackup.download','com_akeebabackup'))throw new \RuntimeException('provider_not_available');
         $token=(new CredentialVault(Factory::getApplication()->get('secret')))->open('akeeba-api',$this->settings['backup_api_token']);
         $url=$this->settings['backup_api_base'].'/api/index.php/v3/akeebabackup/'.$method;
         $r=(new SafeHttp())->request($url,'POST',['Accept'=>'application/json','Content-Type'=>'application/x-www-form-urlencoded','X-Joomla-Token'=>$token],http_build_query($payload),1048576,30000,0);

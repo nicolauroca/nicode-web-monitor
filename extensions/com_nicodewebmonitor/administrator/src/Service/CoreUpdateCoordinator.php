@@ -14,7 +14,9 @@ require_once __DIR__ . '/DurableDispatch.php';
 final class CoreUpdateCoordinator
 {
     public function __construct(private DatabaseInterface $db, private CredentialVault $vault,
-        private User $user, private ?\Closure $transport = null) {}
+        private User $user, private ?\Closure $transport = null,private ?MaintenanceProtection $protection=null) {}
+    private function protection():ProtectedUpdate{return new ProtectedUpdate($this->db,$this->vault,$this->user,'core',$this->protection);}
+    public function approvalHash(string $operation):string{return $this->protection()->approvalHash($operation);}
 
     private function permit(string $action = 'nwm.coreupdate'): void
     {
@@ -58,7 +60,7 @@ final class CoreUpdateCoordinator
     }
 
     /** Creating the journal is local only; the first remote step requires another explicit action. */
-    public function begin(int $site, string $id, bool $confirmed,?array $plan=null): string
+    public function begin(int $site, string $id, bool $confirmed,?array $plan=null,int $expiresAt=0): string
     {
         $this->permit();
         if (!$confirmed || !preg_match('/^[a-z0-9-]{8,64}$/D', $id)) { throw new \InvalidArgumentException('Confirmation required'); }
@@ -68,8 +70,9 @@ final class CoreUpdateCoordinator
         }
         $record = (object)['operation'=>$id, 'site'=>$site, 'site_id'=>$row['site_id'], 'status'=>'ready',
             'receipt'=>$plan===null?'':json_encode(['plan'=>CorePlan::clean($plan)],JSON_THROW_ON_ERROR), 'updated_at'=>time()];
-        (new MaintenanceHistory($this->db))->write('core', $id, (int)$this->user->id, function () use ($record) {
+        (new MaintenanceHistory($this->db))->write('core', $id, (int)$this->user->id, function () use ($record,$expiresAt) {
             $this->db->insertObject('#__nwm_core_update_operations', $record);
+            $this->protection()->capture($record->operation,(int)$record->site,$expiresAt);
         });
         return $id;
     }
@@ -81,11 +84,16 @@ final class CoreUpdateCoordinator
         if($site!==null)SiteAccess::permit($this->user,$site,'nwm.coreupdate');
         $rows = $this->db->setQuery('SELECT operation,site,status,updated_at,receipt FROM #__nwm_core_update_operations'.($site!==null?' WHERE site='.(int)$site:'').' ORDER BY updated_at DESC,operation DESC', 0, 100)->loadAssocList();
         $rows=array_values(array_filter($rows,fn($row)=>SiteAccess::allows($this->user,(int)$row['site'],'nwm.coreupdate')));
-        foreach ($rows as &$row) { $row['history'] = (new MaintenanceHistory($this->db))->recent('core', $row['operation']);try{$row['plan']=CorePlan::clean(json_decode($row['receipt'],true)['plan']??[]);}catch(\Throwable){}unset($row['receipt']); }
+        foreach ($rows as &$row) {
+            $row['history'] = (new MaintenanceHistory($this->db))->recent('core', $row['operation']);
+            try{$row['plan']=CorePlan::clean(json_decode($row['receipt'],true)['plan']??[]);}catch(\Throwable){}
+            try{$row['protection']=$this->protection()->view($row['operation']);}catch(\Throwable){$row['protection']=['pre_ready'=>false,'post_state'=>'blocked','approval_hash'=>''];}
+            unset($row['receipt']);
+        }
         return $rows;
     }
 
-    public function run(string $operation, bool $advance = false, bool $confirmed = false): array
+    public function run(string $operation, bool $advance = false, bool $confirmed = false,?string $approvalHash=null): array
     {
         $this->permit();
         if (!preg_match('/^[a-z0-9-]{8,64}$/D', $operation) || ($advance && !$confirmed)) {
@@ -112,6 +120,7 @@ final class CoreUpdateCoordinator
             }
             $approved=json_decode($op['receipt'],true)['plan']??null;
             if($advance&&!is_array($approved))return ['ok'=>false,'error'=>'core_plan_review_required'];
+            if($advance){try{$this->protection()->preflight($operation,$approvalHash);}catch(\Throwable){return ['ok'=>false,'error'=>'protection_required'];}}
             if ($advance) { $this->save($operation, 'uncertain', $op['receipt']); }
             try {
                 $args = [$row['base_url'], $row['address'], $row['site_id'], $token, $operation, $advance, $confirmed,false,$advance?CorePlan::hash($approved):null];
@@ -129,6 +138,7 @@ final class CoreUpdateCoordinator
                     return ['ok'=>false,'error'=>'journal_conflict','reconcile_required'=>true];
                 }
                 $this->save($operation, $receipt['status'], json_encode($receipt, JSON_THROW_ON_ERROR));
+                if($receipt['status']==='verified')$result['post_checks']=$this->protection()->postStatus($operation);
             }
             return $result;
         } finally {
@@ -142,6 +152,7 @@ final class CoreUpdateCoordinator
         $this->db->setQuery('UPDATE #__nwm_core_update_operations SET status=' . $this->db->quote($status)
             . ',receipt=' . $this->db->quote($receipt) . ',updated_at=' . time()
             . ' WHERE operation=' . $this->db->quote($operation))->execute();
+        if($status==='verified')$this->protection()->verified($operation);
         });
     }
     public function cancel(string $operation,bool $confirmed):array{

@@ -55,15 +55,15 @@ try {
     check($service->recent($site)[0]['status']==='prepared','full review enables a separately confirmed action');
     $before=count($calls);
     check(!$service->run('review-coordinator',true,true,false,str_repeat('c',64))['ok'] && count($calls)===$before,'old or forged browser confirmation has no remote effect');
-    try { $service->run('review-coordinator',true,false,false,$review['review']['hash']); throw new LogicException('Confirmation bypass'); }
+    try { $service->run('review-coordinator',true,false,false,$service->approvalHash('review-coordinator')); throw new LogicException('Confirmation bypass'); }
     catch(InvalidArgumentException){check(count($calls)===$before,'missing confirmation rejected on server');}
     foreach (['offline','maintenance_available'] as $field) {
         $review['review'][$field]=false; $service->run('review-coordinator',false,false,true); $before=count($calls);
-        check(!$service->run('review-coordinator',true,true,false,$review['review']['hash'])['ok'] && count($calls)===$before,$field.' blocks execution');
+        check(!$service->run('review-coordinator',true,true,false,$service->approvalHash('review-coordinator'))['ok'] && count($calls)===$before,$field.' blocks execution');
         $review['review'][$field]=true;
     }
     $review['review']['expires_at']=time()-1; $service->run('review-coordinator',false,false,true); $before=count($calls);
-    check(!$service->run('review-coordinator',true,true,false,$review['review']['hash'])['ok'] && count($calls)===$before,'expired approval cannot send effects');
+    check(!$service->run('review-coordinator',true,true,false,$service->approvalHash('review-coordinator'))['ok'] && count($calls)===$before,'expired approval cannot send effects');
     $review['review']['expires_at']=time()+600; $service->run('review-coordinator',false,false,true);
     $credential=$db->setQuery('SELECT * FROM #__nwm_update_credentials WHERE site='.$site)->loadObject();
     $db->setQuery('DELETE FROM #__nwm_update_credentials WHERE site='.$site)->execute();
@@ -74,15 +74,15 @@ try {
     check($service->recent($site)[0]['status']==='ready' && !isset($service->recent($site)[0]['review']),'failed re-review removes an earlier approval');
     $mode='review'; $review['review']['hash']=str_repeat('d',64); $service->run('review-coordinator',false,false,true); $before=count($calls);
     check(!$service->run('review-coordinator',true,true,false,str_repeat('b',64))['ok'] && count($calls)===$before,'a second review invalidates an already open older form');
-    $mode='fail'; $service->run('review-coordinator',true,true,false,$review['review']['hash']);
+    $approval=$service->approvalHash('review-coordinator');$mode='fail'; $service->run('review-coordinator',true,true,false,$approval);
     check($service->recent($site)[0]['status']==='uncertain','lost response retains durable uncertain status');
-    $before=count($calls); $service->run('review-coordinator',true,true,false,$review['review']['hash']);
+    $before=count($calls); $service->run('review-coordinator',true,true,false,$approval);
     check(count($calls)===$before,'uncertain operation cannot resend installation');
     $service->run('review-coordinator',false,false,true); check(count($calls)===$before,'uncertain operation cannot return to review');
     $mode='mismatch'; $result=$service->run('review-coordinator');
     check(!$result['ok'] && $result['reconcile_required'] && $service->recent($site)[0]['status']==='uncertain','reconciliation refuses a different plan');
     $mode='success'; check($service->run('review-coordinator')['ok'] && $service->recent($site)[0]['status']==='updated','matching status reconciles without effects');
-    $before=count($calls); $service->run('review-coordinator',true,true,false,$review['review']['hash']);
+    $before=count($calls); $service->run('review-coordinator',true,true,false,$approval);
     check(count($calls)===$before,'completed operation cannot reinstall');
     $mode='mismatch'; $result=$service->run('review-coordinator');
     check(!$result['ok'] && $result['reconcile_required'] && $service->recent($site)[0]['status']==='updated','later status cannot rewrite an already verified plan');

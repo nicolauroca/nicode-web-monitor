@@ -8,7 +8,7 @@ use Joomla\Database\DatabaseInterface;
 final class DeploymentCampaigns
 {
     public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ArtifactStore $artifacts,private ?\Closure $transport=null,private ?ControlClient $client=null,private ?\Closure $protectionFactory=null) {}
-    private function protection():DeploymentProtection{return $this->protectionFactory?($this->protectionFactory)($this->user):new DeploymentProtection($this->db,$this->vault,$this->user,client:$this->client);}
+    private function protection():MaintenanceProtection{return $this->protectionFactory?($this->protectionFactory)($this->user):new MaintenanceProtection($this->db,$this->vault,$this->user,client:$this->client);}
     private function locked(\Closure $action): void
     {
         $lock=$this->db->quote('nwm-deploy:'.substr(hash('sha256',JPATH_ROOT.$this->db->getPrefix()),0,40));
@@ -79,7 +79,7 @@ final class DeploymentCampaigns
     {
         $campaign=$this->get($id);if(!$confirmed||$campaign['state']!=='reviewing')throw new \RuntimeException('Review must remain unapproved');
         foreach($campaign['targets'] as $target)if(in_array($target['state'],['ready','blocked','uncertain'],true)&&$target['approved_hash']===''){
-            $op='deploy-'.bin2hex(random_bytes(16));$this->db->transactionStart(true);try{$this->protection()->capture($op,(int)$target['site']);$this->db->setQuery("UPDATE #__nwm_deployment_targets SET state='selected',operation=".$this->db->quote($op).",receipt='{}',review_hash='',lease='',lease_hash='',lease_until=0,updated_at=".time().' WHERE operation='.$this->db->quote($target['operation'])." AND approved_hash=''")->execute();$this->db->setQuery('DELETE FROM #__nwm_deployment_protection WHERE operation='.$this->db->quote($target['operation']))->execute();$this->db->transactionCommit(true);}catch(\Throwable $e){$this->db->transactionRollback(true);throw $e;}
+            $op='deploy-'.bin2hex(random_bytes(16));$this->db->transactionStart(true);try{$this->protection()->capture($op,(int)$target['site']);$this->db->setQuery("UPDATE #__nwm_deployment_targets SET state='selected',operation=".$this->db->quote($op).",receipt='{}',review_hash='',lease='',lease_hash='',lease_until=0,updated_at=".time().' WHERE operation='.$this->db->quote($target['operation'])." AND approved_hash=''")->execute();$this->db->setQuery("DELETE FROM #__nwm_operation_protection WHERE kind='deployment' AND operation=".$this->db->quote($target['operation']))->execute();$this->db->transactionCommit(true);}catch(\Throwable $e){$this->db->transactionRollback(true);throw $e;}
         }
     }
     public function cancel(string $id,bool $confirmed): void { $this->locked(fn()=>$this->cancelUnlocked($id,$confirmed)); }

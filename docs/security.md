@@ -1,6 +1,6 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.4, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.5, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
@@ -34,7 +34,7 @@ Joomla se instala mediante un ejecutor local independiente y se verifica en otro
 
 SafeConfiguration solo permite caching, cachetime, gzip, debug y offline. Exige revisión vigente y reemplazo atómico. No hay shell, edición libre de archivos ni consulta/modificación de claves o DB. Las acciones operativas respetan la exclusión frente a otro mantenimiento.
 
-La cuenta API de Akeeba requiere 10.5+ y permisos restringidos: iniciar/consultar, perfiles aprobados, sin descarga/configuración ni login interactivo. Se evita el Secret Word y las API antiguas de permiso global. Provisión y protocolo están probados con simulador; falta runtime comercial real.
+La cuenta API de Akeeba requiere 10.5+ y permisos restringidos: iniciar/consultar, perfiles aprobados, sin descarga/configuración ni login interactivo. Joomla exige `core.api` además de `core.manage`: se concede solo en `com_akeebabackup`, nunca globalmente ni para otros componentes. La renovación explícita comprueba que la cuenta sigue siendo exclusiva y repone ese permiso acotado. Se evita el Secret Word y las API antiguas de permiso global. La provisión usa usuarios/ACL Joomla reales; el protocolo utiliza proveedor simulado y falta runtime comercial real.
 
 ## Revocación
 
@@ -61,6 +61,6 @@ La distribución usa una sexta credencial y ACL nwm.deploy. Solo root aprueba ar
 
 ## Protecciones de despliegue y páginas
 
-La política por sitio añade restricciones a Paquetes: copia reciente del perfil exacto o copia específica antes de instalar, y páginas posteriores si se exigen. La política y criterios quedan ligados al plan; cambios, permisos revocados o consentimiento caducado bloquean la continuación. Las reservas se enlazan duraderamente antes de contactar con el proveedor. No repetir inicio ni un paso incierto; se lee la misma operación. Cancelar solo retira reservas sin petición remota; una copia iniciada conserva su resultado y pasos.
+La política por sitio añade restricciones a Paquetes, ofertas de extensiones y Joomla core gestionados por Nicode: copia reciente del perfil exacto o copia específica antes de instalar, y páginas posteriores si se exigen. La política y criterios quedan ligados al plan; cambios, permisos revocados o consentimiento caducado bloquean la continuación. Las reservas se enlazan duraderamente antes de contactar con el proveedor. No repetir inicio ni un paso incierto; se lee la misma operación. Cancelar solo retira reservas sin petición remota; una copia iniciada conserva su resultado y pasos.
 
-Las páginas requieren el consentimiento independiente page_checks, denegado de entrada. La sonda de portada no lo concede. GET sin cookies/credenciales, origen fijo del sitio, TLS/pinning, sin redirecciones, rutas canónicas sin parámetros ni administrador/API, 512 KiB y diez segundos. Se evalúa HTML estático; no se ejecutan scripts ni se guardan cuerpos. La ausencia de evidencia completa no habilita instalar/continuar. El piloto sigue requiriendo comprobación funcional. Los flujos de core y ofertas no adquieren por ello copia previa automática. [Guía](deployment-protection.md).
+Las páginas requieren el consentimiento independiente page_checks, denegado de entrada. La sonda de portada no lo concede. GET sin cookies/credenciales, origen fijo del sitio, TLS/pinning, sin redirecciones, rutas canónicas sin parámetros ni administrador/API, 512 KiB y diez segundos. Se evalúa HTML estático; no se ejecutan scripts ni se guardan cuerpos. La ausencia de evidencia completa no habilita instalar/continuar. El piloto sigue requiriendo comprobación funcional. La confirmación de core/ofertas liga también la política capturada; la comprobación previa nunca instala. Los estados de trabajos distinguen instalación incierta, instalación técnica y páginas posteriores. Las herramientas nativas que se abren fuera de Nicode conservan sus controles propios. [Guía](deployment-protection.md).

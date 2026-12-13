@@ -25,6 +25,7 @@ p.add_argument('--operations-tests',action='store_true')
 p.add_argument('--deployment-tests',action='store_true')
 p.add_argument('--protection-tests',action='store_true')
 p.add_argument('--changes-tests',action='store_true')
+p.add_argument('--protected-updates-tests',action='store_true')
 for name in ['site','php','certificate','private-key','output']:
     p.add_argument('--'+name,type=Path,required=True)
 p.add_argument('--browser',help='Chrome/Chromium executable path')
@@ -343,6 +344,9 @@ try:
         if a.operations_tests or a.deployment_tests:
             from browser_operations import exercise_deployment_ui
             exercise_deployment_ui(page,context,base,central,connector,a.output,check,site,a.php)
+        if a.operations_tests or a.protected_updates_tests:
+            from browser_protected_updates import exercise_protected_updates
+            exercise_protected_updates(page,context,central,a.output,check,fixture)
         for width in [1440,390]:
             page.set_viewport_size({'width':width,'height':1000}); page.goto(central); page.wait_for_load_state('networkidle')
             check(page.get_by_role('link',name='Entrar en Self monitored central',exact=True).count()==1,f'{width}: enrolled site appears in dashboard')

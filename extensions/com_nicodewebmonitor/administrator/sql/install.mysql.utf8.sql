@@ -27,10 +27,13 @@ CREATE TABLE IF NOT EXISTS `#__nwm_maintenance_policies` (
 CREATE TABLE IF NOT EXISTS `#__nwm_deployment_turns` (
  `deployment` char(32) NOT NULL, `last_run` bigint NOT NULL, PRIMARY KEY (`deployment`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-CREATE TABLE IF NOT EXISTS `#__nwm_deployment_protection` (
- `operation` varchar(64) NOT NULL, `site` int unsigned NOT NULL, `policy` text NOT NULL,
+CREATE TABLE IF NOT EXISTS `#__nwm_operation_protection` (
+ `kind` varchar(12) NOT NULL, `operation` varchar(64) NOT NULL,
+ `site` int unsigned NOT NULL, `site_identity` char(36) NOT NULL, `policy` text NOT NULL,
+ `expires_at` bigint NOT NULL DEFAULT 0,
  `backup_operation` varchar(64) NOT NULL DEFAULT '', `backup_reserved_at` bigint NOT NULL DEFAULT 0, `verified_at` bigint NOT NULL DEFAULT 0,
- `state` varchar(32) NOT NULL DEFAULT 'pending', PRIMARY KEY (`operation`), KEY `site` (`site`)
+ `verified_page_cursor` bigint unsigned NOT NULL DEFAULT 0,
+ `state` varchar(32) NOT NULL DEFAULT 'pending', PRIMARY KEY (`kind`,`operation`), KEY `site` (`site`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `#__nwm_inventory` (

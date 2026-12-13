@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.4 — ejecución continua
+Nicode Web Monitor 1.2.0-dev.5 — ejecución continua
 
 Comprobaciones prepara idempotentemente la tarea nativa nicode.monitor. No crea
 tareas al instalar. Respeta pausas y personalizaciones existentes. Comprueba hasta
@@ -53,3 +53,7 @@ page_checks es consentimiento propio, independiente de public_monitoring y OSV.
 Sin permiso reciente, no hay petición ni condición verde. Una página buena no
 recupera otra fallida. Las protecciones de Paquetes avanzan las páginas posteriores
 de una en una; los resultados previos a instalar no sirven. Ver deployment-protection.md.
+
+Los trabajos de actualización con postchecking solo consultan su operación, nunca
+repiten instalación. Esperan páginas posteriores de la tarea de monitorización o
+una comprobación explícita desde la ficha. Un 202 uncertain no es Completado.

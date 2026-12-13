@@ -76,8 +76,8 @@ params={'site_id':site_id,'token_hash':hashlib.sha256(inventory.encode()).hexdig
     'backup_token_hash':hashlib.sha256(backup.encode()).hexdigest(),
     'update_token_hash':hashlib.sha256(token.encode()).hexdigest(),'update_storage':str(store),
     'maintenance_storage':str(store/'maintenance')}
-fixture('install',packages=[str(repo/'dist/plg_system_nicodewebmonitor-1.2.0-dev.4.zip')])
-fixture('install',target=central,packages=[str(repo/'dist/com_nicodewebmonitor-1.2.0-dev.4.zip')])
+fixture('install',packages=[str(repo/'dist/plg_system_nicodewebmonitor-1.2.0-dev.5.zip')])
+fixture('install',target=central,packages=[str(repo/'dist/com_nicodewebmonitor-1.2.0-dev.5.zip')])
 remote=None;roledata=None
 path=central/'administrator/components/com_nicodewebmonitor/src/Service/UpdateCoordinator.php'
 original=path.read_bytes()
@@ -215,8 +215,9 @@ try:
     check(call({'task':'updateBegin','id':roledata['site'],'operation':'native-update-01','confirmed':'1'})[0]==403,'CSRF required')
     check(call({'task':'updateDiscover','id':roledata['site']})[0]==403,'discovery requires native CSRF')
     def panel(task,op='native-update-01',confirm='1'):
-        permit=store/'prepared'/op/'permit.json'
-        digest=hashlib.sha256(permit.read_bytes()).hexdigest() if permit.exists() else '0'*64
+        _,current=call(url='http://127.0.0.1:8767/administrator/index.php?option=com_nicodewebmonitor&site='+str(roledata['site'])+'&section=maintenance&tool=extensions&operation='+op)
+        match=re.search(r'name="review_hash" value="([a-f0-9]{64})"',current)
+        digest=match.group(1) if match else '0'*64
         return call({'task':'updateSelect' if task=='updateBegin' else task,'id':roledata['site'],'operation':op,'confirmed':confirm,'review_hash':digest,csrf:1})
     prepared=subprocess.run([str(a.php),str(repo/('tools/prepare_plugin_update.php' if kind=='plugin' else 'tools/prepare_extension_update.php')),str(site),str(store),str(v2),
         'native-update-01','--writers-stopped-and-recovery-verified'],text=True,capture_output=True,timeout=30)

@@ -1,6 +1,6 @@
 # Copias previas y páginas clave
 
-**Nicode Web Monitor 1.2.0-dev.4 · desarrollo previo a beta.** Las protecciones de esta guía se aplican al flujo **Central → Paquetes**. Los flujos independientes de ofertas de extensiones y Joomla core conservan sus propios controles; no se les atribuye esta nueva política de copias automáticas.
+**Nicode Web Monitor 1.2.0-dev.5 · desarrollo previo a beta.** La misma política se aplica a **Paquetes, ofertas de extensiones y Joomla core gestionados por Nicode**. Las herramientas nativas de Joomla que se abren fuera de Nicode conservan sus propios controles; no quedan interceptadas por esta política.
 
 ## Preparar páginas clave
 
@@ -23,9 +23,9 @@ Un criterio cambiado, una observación caducada o falta de permisos no reutiliza
 
 ## Preparar la protección de un sitio
 
-Central → sitio → Más herramientas → **Protecciones de distribución**. Un administrador configura y confirma:
+Central → sitio → Más herramientas → **Protecciones de mantenimiento**. Un administrador configura y confirma:
 
-| Modo | Condición antes de encolar |
+| Modo | Condición antes de encolar o instalar |
 | --- | --- |
 | Recuperación manual | El operador declara copia recuperable y procedimiento comprobado al aprobar. Central no inventa evidencia automática. |
 | Copia reciente | Existe una finalización conocida del perfil elegido, dentro de la antigüedad máxima. Otro perfil, una fecha futura o consultar hoy una copia antigua no sirven. |
@@ -46,6 +46,49 @@ Si la web continúa offline, puede responder 503. Revisa y vuelve a publicarla e
 El resultado posterior satisfactorio es evidencia de ese momento, no vigilancia continua garantizada. Las sondas y alertas posteriores conservan su propio estado. Un lote grande puede superar ventanas de mantenimiento o antigüedad de las copias: se detiene, nunca amplía permisos ni renueva un plan caducado por sí solo.
 
 Cancelar retira reservas de copia que todavía no hicieron una petición remota. Una copia iniciada no se interrumpe ni se borra: entra en Copias, consulta la misma operación y completa sus pasos cuando estén confirmados. La cancelación no es rollback. Si el resultado sigue incierto, conserva diarios y exclusiones; no fuerces otra instalación.
+
+## Ofertas de extensiones y Joomla core
+
+Preparar y revisar una operación captura la política y los criterios del sitio.
+La confirmación liga ese snapshot y el plan concreto del proveedor: una política,
+criterios, identidad o revisión cambiados no permiten reutilizar un formulario
+antiguo. Si cambian antes de instalar, prepara una operación nueva.
+
+1. Abre la preparación de la extensión o de Joomla. El bloque Protecciones muestra
+   la condición previa y el estado de la copia concreta.
+2. Si falta evidencia, confirma **Comprobar copia reciente** o **Continuar protección
+   de copia**. Cada envío hace como máximo una reserva/paso. No instala. Una respuesta
+   perdida se reconcilia con la misma operación; no se repite el paso incierto.
+3. Con la copia válida aparece otra confirmación para instalar la extensión o poner
+   Joomla en cola. Antes de efectos se vuelven a revisar aprobación, política,
+   permisos, fechas e identidad. Una copia no amplía la ventana local de preparación.
+   Si caduca la preparación, se retiran también los botones de avance de copia de
+   esa operación; hay que preparar otra vigente.
+4. Después se separan **instalación técnica confirmada** y **páginas posteriores**.
+   Comprobar página posterior consulta una pendiente por envío y requiere confirmación,
+   permiso de monitor y consentimiento público reciente. También sirve la tarea de
+   monitorización normal. No se repite el instalador ni se publica el sitio.
+
+La verificación fija una vez su fecha y el último registro de páginas conocido.
+Solo se aceptan observaciones insertadas después de ese punto y con comienzo posterior
+al segundo de verificación. Una lectura previa, incluso del mismo segundo o de otra
+operación, no acredita el resultado posterior. Identidad, criterios y frescura se
+siguen comprobando. Una respuesta HTTP correcta no acredita negocio o restauración.
+
+Los trabajos de extensiones conservan su aprobación exacta. La condición previa debe
+estar preparada antes de programar. Si cambia o caduca antes del turno, el trabajo
+se pausa sin solicitar instalar. Un recibo incierto no se marca Completado ni se
+reintenta. Con instalación técnica confirmada y páginas pendientes queda **Comprobación
+posterior pendiente**: sus siguientes turnos solo consultan el estado. Se completa
+cuando existen resultados posteriores satisfactorios; desde el trabajo se puede abrir
+su actualización de origen. Sin tarea de monitorización, completa las páginas desde
+la operación. Los pasos de copia en esta ruta requieren acción explícita; no hay una
+nueva política recurrente de actualizaciones desatendidas.
+
+Joomla core conserva el ejecutor CLI y la verificación en otro proceso, también si
+Central se supervisa a sí mismo. La ruta de ofertas de extensiones del propio Central
+sigue abriendo el instalador nativo; la distribución de ZIP a ese Joomla sí utiliza
+el flujo protegido de Nicode por CLI.
 
 ## Desarrollo y actualización
 

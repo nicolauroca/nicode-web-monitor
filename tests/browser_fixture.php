@@ -92,8 +92,13 @@ if ($action === 'seed') {
                     ],str_repeat('b',64),true,true));
                 }
                 if($kind==='backup')$record->next_sequence=0;
+                if($kind==='core'){
+                    (new \Nicode\Component\NicodeWebMonitor\Administrator\Service\CoreUpdateCoordinator($db,new CredentialVault($app->get('secret')),new User($adminId)))->enroll($id,bin2hex(random_bytes(32)));
+                    $record->receipt=json_encode(['plan'=>['extension_id'=>7,'from'=>'6.2.0','to'=>'6.2.1','package_sha256'=>str_repeat('a',64)]],JSON_THROW_ON_ERROR);
+                }
                 $db->insertObject($table,$record);
-                if($kind==='core'){$record->operation.='-uncertain';$record->status='uncertain';$db->insertObject($table,$record);}
+                if(in_array($kind,['core','update'],true))(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\MaintenanceProtection($db,new CredentialVault($app->get('secret')),new User($adminId),kind:$kind))->capture($record->operation,$id,$kind==='core'?time()+600:0);
+                if($kind==='core'){$record->operation.='-uncertain';$record->status='uncertain';$db->insertObject($table,$record);(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\MaintenanceProtection($db,new CredentialVault($app->get('secret')),new User($adminId),kind:'core'))->capture($record->operation,$id,time()+600);}
             }
         }
         if ($state === 'stale') {

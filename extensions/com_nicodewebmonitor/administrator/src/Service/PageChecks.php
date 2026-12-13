@@ -49,15 +49,15 @@ final class PageChecks
         return ($observed['ok']??false)===true&&($observed['inventory']['capabilities']['page_checks']??false)===true&&$at!==false&&$at>=time()-900&&$at<=time()+60;
     }
     public function allowed(int $site):bool{SiteAccess::permit($this->user,$site,'nwm.monitor');return $this->consent($site);}
-    public function readiness(int $site,int $since=0): array
+    public function readiness(int $site,int $since=0,int $afterId=0): array
     {
         $rows=array_values(array_filter($this->definitions($site),static fn($r)=>$r['enabled']));if(!$rows)return ['state'=>'unconfigured','pending'=>[]];
         if(!$this->consent($site))return ['state'=>'consent_unconfirmed','pending'=>[]];
         $identity=$this->db->setQuery('SELECT site_id FROM #__nwm_sites WHERE id='.$site)->loadResult();$pending=[];$failed=false;
         foreach($rows as $definition){
             if(!SiteAccess::allows(new User($definition['actor']),$site,'nwm.monitor'))return ['state'=>'authority_changed','pending'=>[]];
-            $result=$this->db->setQuery('SELECT state,observed_at,config_hash,site_identity FROM #__nwm_page_observations WHERE check_id='.$definition['id'].' ORDER BY id DESC',0,1)->loadAssoc();
-            $current=$result&&$result['site_identity']===$identity&&$result['config_hash']===DeploymentPlan::hash($definition)&&(int)$result['observed_at']>=max($since,time()-900)&&(int)$result['observed_at']<=time()+60;
+            $result=$this->db->setQuery('SELECT id,state,observed_at,config_hash,site_identity FROM #__nwm_page_observations WHERE check_id='.$definition['id'].' ORDER BY id DESC',0,1)->loadAssoc();
+            $current=$result&&(int)$result['id']>$afterId&&$result['site_identity']===$identity&&$result['config_hash']===DeploymentPlan::hash($definition)&&(int)$result['observed_at']>=max($since,time()-900)&&(int)$result['observed_at']<=time()+60;
             if(!$current||$result['state']!=='passed'){$pending[]=$definition['id'];$failed=$failed||($current&&$result['state']==='failed');}
         }
         return ['state'=>$pending?($failed?'failed':'pending'):'passed','pending'=>$pending];

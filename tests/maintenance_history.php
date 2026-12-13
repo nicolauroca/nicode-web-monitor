@@ -51,7 +51,7 @@ try {
   };
   $service=new $class($db,$vault,$admin,$transport);
   $service->enroll($site,bin2hex(random_bytes(32)));
-  $id='history-'.$kind.'-314';$service->begin($site,$id,true,...($kind==='core'?[['extension_id'=>7,'from'=>'6.1.3','to'=>'6.1.4','package_sha256'=>str_repeat('a',64)]]:[]));
+  $id='history-'.$kind.'-314';$service->begin($site,$id,true,...($kind==='core'?[['extension_id'=>7,'from'=>'6.1.3','to'=>'6.1.4','package_sha256'=>str_repeat('a',64)],time()+600]:[]));
   check($service->recent()[0]['history'][0]['status']==='ready',$kind.' begin recorded');
   $table=$kind==='core'?'#__nwm_core_update_operations':'#__nwm_update_operations';
   $foreign=$db->setQuery('SELECT * FROM '.$table.' WHERE operation='.$db->quote($id))->loadObject();
@@ -63,7 +63,7 @@ try {
   check($service->recent($site+2)===[],$kind.' missing site has no other operations');
   $db->setQuery('DELETE FROM '.$table.' WHERE site='.($site+1))->execute();
   if($kind==='update')$service->run($id,false,false,true);
-  if($kind==='update')$service->run($id,true,true,false,str_repeat('b',64));else $service->run($id,true,true);
+  if($kind==='update')$service->run($id,true,true,false,$service->approvalHash($id));else $service->run($id,true,true,$service->approvalHash($id));
   $lost=false;$service->run($id);
   $history=$service->recent()[0]['history'];
   check(array_column($history,'status')===($kind==='core'?['verified','uncertain','ready']:['updated','uncertain','prepared','ready']),$kind.' lost response and reconciliation retained: '.implode(',',array_column($history,'status')));

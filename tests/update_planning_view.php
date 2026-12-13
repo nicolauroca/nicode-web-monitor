@@ -40,23 +40,27 @@ $html=render(['viewOffer'=>999]);check(str_contains($html,'Oferta no disponible'
 $html=render(['viewOperation'=>'unknown-operation']);check(str_contains($html,'Operación no disponible'),'unknown operation does not open another operation');
 $review=\Nicode\Maintenance\UpdateReview::project(['identity'=>['type'=>'plugin','element'=>'example1','folder'=>'system','client_id'=>0],
     'expires_at'=>time()+600,'plan'=>['extension_id'=>1,'from'=>'1.0','to'=>'1.1','package_sha256'=>str_repeat('a',64)]],str_repeat('b',64),true,true);
-$op=['operation'=>'prepared-example','site'=>1,'updated_at'=>time(),'history'=>[]]+$review;
+$op=['operation'=>'prepared-example','site'=>1,'updated_at'=>time(),'history'=>[],'protection'=>['snapshot'=>['policy'=>['backup_mode'=>'manual','page_checks'=>false]],'pre_ready'=>true,'pre_state'=>'ready','post_state'=>'verification_required','approval_hash'=>str_repeat('c',64),'backup_operation'=>'']]+$review;
 $html=render(['viewOperation'=>$op['operation'],'updateOperations'=>[$op]]);
-check(str_contains($html,'value="updateExecute"') && str_contains($html,'name="review_hash" value="'.str_repeat('b',64).'"'),'execution is bound to the displayed review');
+check(str_contains($html,'value="updateExecute"') && str_contains($html,'name="review_hash" value="'.str_repeat('c',64).'"'),'execution is bound to the displayed review');
 check(str_contains($html,'name="confirmed" value="1" required') && !str_contains($html,'checked'),'fresh confirmation is required');
 check(str_contains($html,'no prueba una restauración') && str_contains($html,'puede dejar cambios parciales'),'recovery limits and installation risk are visible');
 check(!str_contains($html,'<img') && str_contains($html,'Site &lt;img'),'site name is escaped in the confirmation');
-foreach(['offline','maintenance_available','expired','uncertain','local','credential'] as $case){
+foreach(['offline','maintenance_available','expired','uncertain','local','credential','protection'] as $case){
     $bad=$op;$extra=[];
     if(in_array($case,['offline','maintenance_available'],true))$bad['review'][$case]=false;
     elseif($case==='expired')$bad['review']['expires_at']=time()-1;
     elseif($case==='uncertain')$bad['status']='uncertain';
     elseif($case==='local')$extra['canDispatch']=false;
+    elseif($case==='protection')$bad['protection']['pre_ready']=false;
     else $extra['maintenanceCredentialStored']=false;
     $html=render(['viewOperation'=>$bad['operation'],'updateOperations'=>[$bad]]+$extra);
     check(!str_contains($html,'value="updateExecute"'),$case.' has no execution form');
 }
 $html=render(['viewUpdateStage'=>'access']);check(!str_contains($html,'name="update_credential"') && str_contains($html,'section=connection') && !str_contains($html,'Revisar oferta</a>'),'authorization has its own page');
+$expired=$op;$expired['protection']['pre_ready']=false;$expired['protection']['pre_state']='preparation_expired';
+$html=render(['viewOperation'=>$expired['operation'],'updateOperations'=>[$expired]]);
+check(!str_contains($html,'value="protectionBefore"') && str_contains($html,'Prepara o revisa una operación vigente'),'expired preparation cannot offer backup progress that the server must refuse');
 $html=render(['viewUpdateStage'=>'not-a-page']);check(str_contains($html,'Sección no disponible'),'invalid subpage has a clear outcome');
 $session=['site_id'=>'site-fixture','read_at'=>time(),'items'=>[['operation'=>'prepared-example']+$review],'truncated'=>false];
 $html=render(['viewUpdateStage'=>'prepared','availablePreparations'=>$session]);

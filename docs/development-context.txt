@@ -1,5 +1,5 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.4. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.5. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
@@ -122,14 +122,20 @@ La guía package-distribution.md define límites y contratos opcionales avanzado
 
 Copias
 BackupAccount requiere Akeeba Backup Professional 10.5+ y crea/renueva una cuenta
-API exclusiva, sin login interactivo ni permisos de descarga/configuración. Activa
+API exclusiva, sin login interactivo ni permisos de descarga/configuración.
+core.api se concede únicamente en com_akeebabackup, además de core.manage; el
+dispatcher API de Joomla comprueba ambos. Nunca conceder core.api global. La
+renovación explícita comprueba exclusividad y repone solo ese acceso acotado. Activa
 los plugins necesarios bajo confirmación root. Su seed nativo y token cifrado nunca
 se envían a Central. Los perfiles se permiten localmente; no exportar su configuración.
 BackupProvider usa APIv3 HTTPS, sin Secret Word ni API antigua. Reserva cada paso
 antes de contactar, verifica secuencia esperada, serializa con MaintenanceGate y no
 repite una llamada incierta. El registro local del proveedor puede demostrar cierre;
 un backup completo no significa restore_verified. Las pruebas actuales usan un
-proveedor simulado. Faltan licencia/runtime reales, destino externo y restauración.
+proveedor simulado. Faltan licencia/runtime reales, destino externo y restauración
+del archivo comercial. La captura nativa sí se ha restaurado en un Joomla local
+aislado, con comparación de datos y arranque de ambos componentes; no atribuir ese
+resultado a Akeeba ni a un entorno de producción.
 BackupSchedules programa por perfil, confirma autoridad continua, transfiere periodo y
 Job en transacción y evita solapamiento con copias inciertas. El aviso backup_stale
 agrega todos los perfiles activos del sitio: uno reciente no tapa otro atrasado.
@@ -182,16 +188,16 @@ No usar resultados históricos como prueba de paquetes actuales. Nuevas capacida
 necesitan contrato, UI, permisos, fallos y recuperación. Solo instalaciones desechables
 para escritura; no ejecutar suites mutantes simultáneas sobre el mismo Joomla.
 Quedan validaciones externas de hosting/cron/SMTP/observador, Akeeba Pro real,
-restauración completa, cartera grande, accesibilidad ampliada y auditoría independiente.
+restauración comercial y más casos funcionales, cartera grande, accesibilidad ampliada y auditoría independiente.
 Renderizador PDF del servidor, feed completo de vulnerabilidades de terceros,
 escáner profundo de malware, SSO y Lighthouse no están implementados. Mantener estos límites
 visibles y no llamar final o totalmente seguro a la prerelease.
 
-Protecciones de distribución
+Protecciones de mantenimiento
 PageChecks usa permiso local page_checks separado de portada/OSV. Rutas canónicas
 del sitio, GET sin cookies/credenciales, TLS/pinning, cero redirecciones, 512 KiB,
 HTML estático y resultados sin cuerpo. PageCheckContract es verificable sin Joomla.
-DeploymentProtection captura política/huella de criterios en una tabla por operación.
+MaintenanceProtection captura política/huella de criterios en una tabla por operación.
 Copia manual declarada, evidencia reciente o copia específica; ésta se reserva y
 enlaza en transacción antes del primer POST. start usa CAS desde reserved a uncertain.
 Una pérdida de respuesta no inicia otra copia ni repite un paso incierto.
@@ -200,8 +206,7 @@ ligar un periodo. Cancelar solo retira reservas sin efectos; copias iniciadas se
 conservan para consulta/pasos desde Copias. Los recibos de otro perfil se rechazan.
 Tras CLI/verificación fresca, páginas obligatorias posteriores bloquean el resto.
 La confirmación funcional del piloto vuelve a exigir resultados actuales; un HTTP
-correcto no acredita negocio, JS, pagos ni restauración. Esta política solo aplica
-a Paquetes, no a core/ofertas. Metadata actualiza consentimiento en inventario.
+correcto no acredita negocio, JS, pagos ni restauración. Esta política aplica a los tres flujos Nicode: Paquetes, ofertas y core. Metadata actualiza consentimiento en inventario.
 Campañas usan turno propio; también rotan candidatos sin autoridad. Jobs ordena por
 último turno e ignora sitios inexistentes para no acaparar el cron con huérfanos.
 Guía de operación: deployment-protection.md. Sin compatibilidad de planes dev previos;
@@ -223,8 +228,39 @@ competitive-analysis.md separa Nicode implementado/validación pendiente, Watchf
 Free/Premium, mySites.guru pago/auditoría gratuita y YourSites. NC no significa No.
 Panopticon está archivado y su fabricante anunció EOL el 08/12/2026; solo benchmark
 funcional, no alternativa mantenida. Akeeba Backup Pro es un producto distinto.
-Prioridades: recuperación/operación real, unificar protecciones Paquetes/ofertas/core,
+Prioridades: recuperación/operación real, ampliar selección de ofertas por destino,
 políticas recurrentes, integridad/avisos de extensiones, ciclo remoto de extensiones,
 informes/SSO/API/Lighthouse y matriz soportada. Programar un plan actual no autoriza
 versiones futuras. No declarar paridad, exclusividad ni superioridad de seguridad
 sin evidencia. La revisión de documentación no cambia la versión de aplicación.
+
+Protecciones unificadas (dev.5)
+MaintenanceProtection sustituye la clase específica de distribución; no hay alias
+ni migración de planes dev anteriores. Tabla operation_protection con PK kind+operation,
+identidad de vinculación, política/criterios, fecha core, copia y punto de verificación.
+ProtectedUpdate liga hash del proveedor y snapshot local. La UI envía aprobación
+combinada; al proveedor solo se envía su fingerprint original. Core exige la caducidad
+recibida al preparar; no se renueva por consultar o copiar.
+GET recent/view es solo lectura. protectionBefore/protectionAfter requieren POST,
+CSRF, ACL y confirmación; un paso de copia o página por envío, nunca instala. run
+valida solo evidencia ya completada antes de marcar uncertain y contactar. Los cambios
+de políticas/permisos/criterios/identidad bloquean aprobaciones existentes.
+verified_at y verified_page_cursor se fijan una vez al confirmar resultado técnico.
+PageChecks.readiness exige fecha posterior y un ID mayor al cursor capturado; no
+reusar páginas antiguas entre operaciones, ni del mismo segundo de verificación.
+Jobs usa aprobación combinada; un 202 uncertain no significa complete. Faltas previas
+conocidas pausan antes de efecto; postchecking solo lee la operación y espera páginas
+actuales de monitor/manual. No repite instalación ni inicia copias nuevas por sí solo.
+Las ofertas del propio Central continúan en herramientas nativas, fuera de este control;
+core local y distribución local sí comparten la protección. No declarar SSO/API,
+recurrencia desatendida ni malware por completar este bloque. La recuperación
+nativa local está documentada en recovery.txt; no acredita el proveedor comercial.
+
+Laboratorios locales vigentes
+Dos Joomla desechables con ambos paquetes independientes; otro clon se obtuvo por
+restauración nativa en carpeta y DB distintas. En dev.5 pasaron core_panel 42
+(6.2.0 → 6.2.1, Central/CLI) y core_http --installed-worker 14 (6.2.0 → 6.2.2).
+Las versiones instaladas ahora son 6.2.1 en los dos laboratorios iniciales y 6.2.2
+en el clon. No deducir la versión actual del nombre antiguo de la carpeta.
+Entornos, credenciales, CA, capturas y resultados brutos permanecen fuera de Git.
+No comprar ni atribuir validación a Akeeba Professional sin paquete/licencia real.

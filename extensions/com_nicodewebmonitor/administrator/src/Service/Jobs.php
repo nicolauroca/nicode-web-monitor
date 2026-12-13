@@ -6,7 +6,7 @@ use Joomla\CMS\User\User;use Joomla\Database\DatabaseInterface;
 final class Jobs
 {
     private const MAP=['inventory'=>'nwm.monitor','cache'=>'nwm.actions','backup'=>'nwm.backup','update'=>'nwm.update'];
-    public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?\Closure $execute=null){}
+    public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?\Closure $execute=null,private ?ControlClient $control=null){}
     public function enqueue(array $sites,string $kind,array $payload,int $when,bool $confirmed):void{
         $acl=self::MAP[$kind]??throw new \InvalidArgumentException();if(!$confirmed||!$sites||count($sites)>20||$when<time()-60||$when>time()+604800)throw new \InvalidArgumentException('Invalid job confirmation');
         $sites=array_values(array_unique(array_map('intval',$sites)));foreach($sites as $site)SiteAccess::permit($this->user,$site,$acl);
@@ -35,7 +35,7 @@ final class Jobs
     }
     public function run():array{
         if($this->user->guest||$this->user->block||!$this->user->authorise('core.admin','com_nicodewebmonitor')||!DurableDispatch::ready($this->db))throw new \RuntimeException('Task owner unavailable');
-        $rows=$this->db->setQuery("SELECT j.*,m.server_group FROM #__nwm_jobs j LEFT JOIN #__nwm_site_metadata m ON m.site=j.site WHERE j.state IN ('pending','provider_started') AND j.scheduled_at<=".time().' ORDER BY j.scheduled_at,j.id',0,100)->loadAssocList();
+        $rows=$this->db->setQuery("SELECT j.*,m.server_group FROM #__nwm_jobs j LEFT JOIN #__nwm_site_metadata m ON m.site=j.site WHERE (j.state IN ('pending','provider_started') OR (j.state='uncertain' AND j.kind='backup' AND j.updated_at<".(time()-60).')) AND j.scheduled_at<='.time().' ORDER BY j.scheduled_at,j.id',0,100)->loadAssocList();
         foreach($rows as $job){
             $site=(int)$job['site'];$actor=new User((int)$job['actor']);$kind=$job['kind'];
             if(!isset(self::MAP[$kind])||!SiteAccess::allows($actor,$site,self::MAP[$kind])||!SiteAccess::allows($this->user,$site)){ $this->save((int)$job['id'],'revoked');continue; }
@@ -47,10 +47,14 @@ final class Jobs
                 try{
                     if($this->execute)$ok=($this->execute)($job,$actor)===true;
                     elseif($kind==='inventory')$ok=(new SiteRegistry($this->db,$this->vault,$actor))->inspect($site)['ok']??false;
-                    elseif($kind==='cache')$ok=((new GuidedMaintenance($this->db,$this->vault,$actor))->call($site,'actions','cache_clear',['groups'=>['com_content','com_modules','com_plugins','mod_menu','page']],true,true)['status']??'')==='complete';
+                    elseif($kind==='cache')$ok=((new GuidedMaintenance($this->db,$this->vault,$actor,$this->control))->call($site,'actions','cache_clear',['groups'=>['com_content','com_modules','com_plugins','mod_menu','page']],true,true)['status']??'')==='complete';
                     elseif($kind==='backup'){
-                        $provider=new ProviderBackups($this->db,$actor,new GuidedMaintenance($this->db,$this->vault,$actor));$op=$payload['provider_operation']??null;
-                        if($op===null){$op=$provider->begin($site,$payload['profile'],true);$payload['provider_operation']=$op;$this->db->setQuery('UPDATE #__nwm_jobs SET payload='.$this->db->quote(json_encode($payload)).' WHERE id='.(int)$job['id'])->execute();}
+                        $provider=new ProviderBackups($this->db,$actor,new GuidedMaintenance($this->db,$this->vault,$actor,$this->control));$op=$payload['provider_operation']??null;
+                        if($job['state']==='uncertain'){
+                            if(!is_string($op))throw new \RuntimeException('Read existing backup before any new effect');
+                            $provider->step($op,false,false,-1);
+                        }
+                        elseif($op===null){$op=$provider->begin($site,$payload['profile'],true);$payload['provider_operation']=$op;$this->db->setQuery('UPDATE #__nwm_jobs SET payload='.$this->db->quote(json_encode($payload)).' WHERE id='.(int)$job['id'])->execute();}
                         else{
                             $prior=$this->db->setQuery('SELECT status,step FROM #__nwm_provider_backups WHERE operation='.$this->db->quote($op).' AND site='.$site)->loadAssoc();if(!$prior)throw new \RuntimeException('Backup missing');
                             $provider->step($op,$prior['status']==='running',true,(int)$prior['step']);

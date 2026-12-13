@@ -44,3 +44,6 @@
 .nwm-central .nwm-site-tabs a[aria-current=location]{border-color:var(--nwm-accent);color:var(--nwm-accent)}
 .nwm-central .nwm-detail-panel code{overflow-wrap:anywhere;white-space:pre-wrap}
 .nwm-central .nwm-detail-panel :is(input,select){max-width:100%;min-width:0}
+
+.nwm-central .nwm-target-picker{max-height:24rem;overflow:auto;overscroll-behavior:contain}.nwm-central .nwm-target-picker th{position:sticky;top:0;background:var(--nwm-surface,#fff);z-index:1}.nwm-central .nwm-target-picker input[type=checkbox]{min-width:20px;min-height:20px}
+.nwm-central :is(.nwm-deployment-results,.nwm-target-picker) table{min-width:44rem;table-layout:auto}.nwm-central .nwm-deployment-results th{white-space:nowrap}.nwm-central .nwm-deployment-results td{min-width:9rem}

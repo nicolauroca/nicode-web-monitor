@@ -15,15 +15,17 @@ final class LocalMaintenance
         return ['recommended'=>rtrim(sys_get_temp_dir(),'/\\').'/nicode-'.substr(hash_hmac('sha256',JPATH_ROOT,$this->secret),0,32),
             'control_allowed'=>(array)$p->get('control_allowed',[]),
             'storage'=>(string)$p->get('maintenance_root',''),'window_until'=>(int)$p->get('maintenance_window_until',0),
-            'offline'=>(bool)\Joomla\CMS\Factory::getConfig()->get('offline')];
+            'deployment_window_until'=>(int)$p->get('deployment_window_until',0),'offline'=>(bool)\Joomla\CMS\Factory::getConfig()->get('offline')];
     }
-    public function prepare(User $user,string $path,bool $privateConfirmed,bool $writersStopped,bool $recoveryVerified,bool $setOffline):void{
-        $this->locked(fn()=>$this->prepareUnlocked($user,$path,$privateConfirmed,$writersStopped,$recoveryVerified,$setOffline));
+    public function prepare(User $user,string $path,bool $privateConfirmed,bool $writersStopped,bool $recoveryVerified,bool $setOffline,int $deploymentMinutes=15):void{
+        $this->locked(fn()=>$this->prepareUnlocked($user,$path,$privateConfirmed,$writersStopped,$recoveryVerified,$setOffline,$deploymentMinutes));
     }
-    private function prepareUnlocked(User $user,string $path,bool $privateConfirmed,bool $writersStopped,bool $recoveryVerified,bool $setOffline):void{
+    private function prepareUnlocked(User $user,string $path,bool $privateConfirmed,bool $writersStopped,bool $recoveryVerified,bool $setOffline,int $deploymentMinutes):void{
         if($user->guest||$user->block||!$user->authorise('core.admin')||!$privateConfirmed||!$writersStopped||!$recoveryVerified)throw new \RuntimeException('Local confirmation required',403);
+        if(!in_array($deploymentMinutes,[15,60,240],true))throw new \InvalidArgumentException('Invalid deployment window');
         $path=$path!==''?$path:$this->state()['recommended'];
-        if(!preg_match('~^(?:[A-Za-z]:[\\/]|/)~',$path)||str_contains($path,"\0")||is_link($path))throw new \RuntimeException('Private directory required');
+        $path=str_replace('\\','/',$path);
+        if(!preg_match('~^(?:[A-Za-z]:/|/)~',$path)||str_starts_with($path,'//')||str_contains($path,"\0")||is_link($path))throw new \RuntimeException('Private directory required');
         if(!is_dir($path)&&!mkdir($path,0700))throw new \RuntimeException('Cannot create private directory');
         $root=realpath($path);$web=realpath(JPATH_ROOT);$a=strtolower(str_replace('\\','/',$root));$b=strtolower(str_replace('\\','/',$web));
         if($a===$b||str_starts_with($a,$b.'/')||str_starts_with($b,$a.'/'))throw new \RuntimeException('Private directory overlaps web root');
@@ -36,7 +38,7 @@ final class LocalMaintenance
         }
         $p=$this->params();$p->set('maintenance_root',$root);$p->set('update_storage',$root.'/updates');$p->set('backup_storage',$root.'/backups');$p->set('maintenance_storage',$root.'/gate');
         $p->set('maintenance_runner',(int)$user->id);
-        $p->set('maintenance_window_until',time()+900);$p->set('writers_stopped',true);$p->set('recovery_verified',true);$this->save($p);
+        $p->set('maintenance_window_until',time()+900);$p->set('deployment_window_until',time()+60*$deploymentMinutes);$p->set('writers_stopped',true);$p->set('recovery_verified',true);$this->save($p);
     }
     public function close(User $user):void{$this->locked(fn()=>$this->closeUnlocked($user));}
     public function policy(User $user,array $allowed):void{
@@ -47,7 +49,7 @@ final class LocalMaintenance
     }
     private function closeUnlocked(User $user):void{
         if($user->guest||$user->block||!$user->authorise('core.admin','com_nicodeconnector'))throw new \RuntimeException('Access denied',403);
-        $p=$this->params();$p->set('maintenance_window_until',0);$p->set('writers_stopped',false);$p->set('recovery_verified',false);$this->save($p);
+        $p=$this->params();$p->set('maintenance_window_until',0);$p->set('deployment_window_until',0);$p->set('writers_stopped',false);$p->set('recovery_verified',false);$this->save($p);
     }
     private function params():Registry{return new Registry($this->db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadResult()??'{}');}
     private function save(Registry $p):void{$this->db->setQuery("UPDATE #__extensions SET params=".$this->db->quote($p->toString())." WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->execute();}

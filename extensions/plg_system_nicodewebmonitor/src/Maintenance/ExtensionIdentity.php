@@ -19,7 +19,7 @@ final class ExtensionIdentity
             if ($explicit !== '' && $explicit !== $element) { throw new \RuntimeException('Conflicting element'); }
             if ($type === 'plugin') {
                 $folder = (string)$m['group'];
-                if (!preg_match('/^[a-z0-9_]+$/D', $folder)) { throw new \RuntimeException('Invalid group'); }
+                if (!preg_match('/^[a-z0-9_-]+$/D', $folder)) { throw new \RuntimeException('Invalid group'); }
             } else {
                 $name = (string)$m['client'];
                 if (!in_array($name, ['', 'site', 'administrator'], true)) { throw new \RuntimeException('Invalid client'); }
@@ -29,7 +29,7 @@ final class ExtensionIdentity
             $names = [$element.'.xml'];
         } elseif ($type === 'component') {
             // Require canonical names instead of guessing Joomla's sanitized name.
-            $element = (string)$m->name; $client = 1;
+            $element = strtolower((string)$m->element ?: (string)$m->name); $client = 1;
             if (!str_starts_with($element, 'com_') || ((string)$m->element !== '' && (string)$m->element !== $element)) {
                 throw new \RuntimeException('Canonical component name required');
             }

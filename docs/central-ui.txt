@@ -1,7 +1,7 @@
-Nicode Web Monitor 1.2.0-dev.1 — interfaz de Central
+Nicode Web Monitor 1.2.0-dev.2 — interfaz de Central
 
 El toolbar nativo Joomla contiene Sitios, Comprobaciones, Mantenimiento, Extensiones,
-Informes, Añadir sitio y Opciones según ACL. No duplicar ese menú en el cuerpo.
+Paquetes, Informes, Añadir sitio y Opciones según ACL. No duplicar ese menú en el cuerpo.
 La barra corporativa mantiene 56 px, ancho disponible completo, icono propio y
 nombre a izquierda, firma Studio a derecha. Las copias independientes proceden
 de tools/brand; no modificar la normativa portátil al versionar la aplicación.
@@ -33,7 +33,8 @@ que offline puede dejar la portada inaccesible y debug revelar información.
 Mantenimiento empieza por elegir herramienta. Extensiones separa catálogo, oferta,
 revisión, acceso y operación. Joomla separa preparación y confirmación de cola;
 la cancelación se limita a una instalación aún no reservada. Copias de proveedor
-y captura nativa experimental son páginas distintas. Lo incierto ofrece consulta
+y captura nativa experimental son páginas distintas. Programar copias abre una
+página por objetivo con perfil, frecuencia y fecha real de la última finalización. Lo incierto ofrece consulta
 y revisión, nunca una repetición ciega.
 
 Carteras y actividad
@@ -52,3 +53,12 @@ Tablas grandes dentro de regiones desplazables por teclado, sin ensanchar la pá
 Tema oscuro, contraste, 1440/390/320 px y navegación sin JS requieren regresión.
 No mezclar pantallas de producto con preparación técnica de laboratorio.
 Referencias: administrator-shell.md, administrator-ux.md y operational-guide.md.
+
+Paquetes
+Toolbar → Paquetes abre el catálogo aprobado. Añadir ZIP, elegir destinos y revisar
+campaña son páginas diferentes con enlaces de vuelta. Selección de todos o
+determinados sitios autorizados; lista desplazable acotada, piloto obligatorio.
+La revisión muestra una fila por destino, bloqueo concreto y cambios internos
+solo al desplegar el detalle. Confirmar no instala en la petición: encola para CLI.
+Verificado el piloto, exige revisión funcional antes de continuar; incierto o
+bloqueado detiene el resto. Resultados paginados, cancelación sin prometer rollback.

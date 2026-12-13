@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.1 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.2 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor,
@@ -21,7 +21,8 @@ las operaciones de árbol en transacciones InnoDB sin LOCK TABLES implícito.
 Fleet ordena/filtra antes de paginar. Portfolio añade cliente, etiquetas y servidor.
 
 SafeHttp transporta proveedores, sondas y webhooks con TLS/pinning y límites. No hay
-URL de descarga o ruta libre enviada desde Central. ProviderUpdates/CoreProvider
+URL de descarga o ruta libre elegible desde Central. Distribución usa solo el
+endpoint HTTPS fijo del Central vinculado y un archivo aprobado por root. ProviderUpdates/CoreProvider
 usan fuentes registradas en Joomla, revisan compatibilidad e integridad y preparan en
 almacenamiento privado. El permiso revisado determina la instalación de extensiones;
 CorePlan determina la cola Joomla. MaintenanceGate excluye mantenimiento conflictivo.
@@ -29,7 +30,8 @@ CorePlan determina la cola Joomla. MaintenanceGate excluye mantenimiento conflic
 CoreDispatch encola y permite cancelación únicamente antes de la reserva de efectos.
 El ejecutor CLI instalado hace una operación y requiere otro proceso para reconciliar
 la sustitución del propio Joomla. El núcleo del Central admite este transporte local;
-la actualización de sus extensiones utiliza herramientas nativas de Joomla.
+la ruta de ofertas de sus extensiones utiliza Joomla nativo. La distribución local
+de paquetes aprobados se ejecuta en CLI y no sustituye clases durante una petición web.
 
 BackupAccount administra una cuenta API limitada de Akeeba 10.5+ bajo consentimiento
 root local. BackupProvider conserva diarios por paso, secuencia y efectos inciertos.
@@ -56,3 +58,11 @@ al desinstalar. Los diarios inciertos no se borran ni se toman por un TTL.
 VERSION es la versión de aplicación. Los pkg tienen feeds Joomla separados y hashes
 reproducibles; no hay estable publicada. La normativa Studio 1.0.0 es documental,
 independiente y portátil. Más contrato y decisiones en development-context.txt.
+
+ArtifactStore/DeploymentCampaigns separan aprobación de código, selección fija y
+planes por sitio. DeploymentArchive/DeploymentPlan son fuentes compartidas que el
+build copia con namespaces propios. DeploymentProvider limita origen y leases;
+DeploymentDispatch conserva diario/gate antes de instalar. CLI y reconciliación
+se ejecutan en procesos independientes. Ver package-distribution.md.
+BackupSchedules reserva periodos junto con Jobs y detecta atraso por todos los
+perfiles activos. Backup completions conserva fechas fijas, no fechas de consulta.

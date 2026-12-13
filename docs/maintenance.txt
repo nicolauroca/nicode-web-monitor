@@ -1,17 +1,18 @@
-Nicode Web Monitor 1.2.0-dev.1 — mantenimiento
+Nicode Web Monitor 1.2.0-dev.2 — mantenimiento
 
 Desarrollo previo a beta. Recorrido de usuario en operational-guide.md. Esta guía
 fija las precondiciones y la organización interna; no es una instrucción para
 rellenar parámetros del plugin ni copiar credenciales manualmente.
 
 Permisos y almacenamiento
-Conector autoriza updates/core/backups/actions y envía grants verificados a Central.
+Conector autoriza updates/core/backups/actions/deployments y envía grants verificados a Central.
 Central necesita aceptarlos; cada acción mantiene su ACL por sitio y confirmación.
 Los secretos son independientes del inventario y están cifrados en Central.
 LocalMaintenance crea directorios privados fuera de todos los webroots mediante
 confirmación local. PHP necesita acceso exclusivo y suficiente disco. La recomendación
 del sistema temporal debe revisarse en hostings con limpieza automática.
-La ventana dura quince minutos. El administrador declara escritores detenidos y
+La ventana de ofertas/core dura quince minutos; distribución permite 15/60/240
+minutos elegidos localmente. El administrador declara escritores detenidos y
 recuperación comprobada. Activar offline no demuestra quiescencia externa.
 
 Extensiones
@@ -65,3 +66,15 @@ server_group. Una cola no significa ejecutado. Los resultados inciertos requiere
 consulta/revisión. Pausar/cancelar solo cambia trabajos aún pendientes.
 
 La copia completa no acredita una restauración. Consultar recovery.txt y verification.txt.
+
+Distribución y recurrencia
+Paquetes → selección fija de todos o determinados sitios → planes individuales →
+piloto → revisión funcional → resto. ZIPs originales aprobados por root, evidencia
+del fabricante y requisitos explícitos; nwm.deploy independiente. Nunca forzar
+metadatos para saltarse un bloqueo ni desactivar firewall/TLS. CLI instala una vez
+y verifica en otro proceso. Guía completa: package-distribution.md.
+Copias → Programar: perfil aprobado, frecuencia, autorización continua y pausa.
+Los periodos se entregan a Jobs en una transacción; no se solapan con copias
+pendientes/inciertas del mismo sitio. Finalización desconocida no cuenta como
+copia reciente. No existe restauración automática ni copia previa automática
+ligada a cada despliegue: el operador debe disponer de recuperación comprobada.

@@ -10,7 +10,7 @@ final class PreparationQuota
         if(!$file||!flock($file,LOCK_EX|LOCK_NB)){if($file)fclose($file);throw new \RuntimeException('private_storage_limit');}
         try{
             $bytes=0;$count=0;
-            foreach(['prepared','core'] as $kind){$base=$storage.'/'.$kind;if(!is_dir($base))continue;BackupEndpoint::privateDirectory($base,JPATH_ROOT);
+            foreach(['prepared','core','deployments'] as $kind){$base=$storage.'/'.$kind;if(!is_dir($base))continue;BackupEndpoint::privateDirectory($base,JPATH_ROOT);
                 foreach(new \DirectoryIterator($base) as $entry){if($entry->isDot())continue;if(++$count>200||$entry->isLink()||!$entry->isDir())throw new \RuntimeException('private_storage_limit');
                     $dir=$entry->getPathname();$op=$entry->getFilename();if(!preg_match('/^[a-z0-9-]{8,64}$/D',$op))throw new \RuntimeException('private_storage_limit');
                     $permit=$dir.'/permit.json';$journal=$kind==='core'?$dir.'/journal/op-'.$op:$storage.'/journal/'.$op;

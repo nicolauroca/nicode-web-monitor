@@ -1,6 +1,6 @@
 # Documentación vigente — Nicode Web Monitor
 
-Versión de desarrollo: **1.2.0-dev.1**. No es una beta final ni una versión de
+Versión de desarrollo: **1.2.0-dev.2**. No es una beta final ni una versión de
 producción. La compatibilidad con anteriores versiones de desarrollo no forma
 parte del contrato actual.
 
@@ -16,7 +16,7 @@ parte del contrato actual.
 - [Interfaz del Central](central-ui.txt): organización, estados, inventario y mantenimiento.
 - [Interfaz del Conector](connector-ui.txt): diseño, estados, accesibilidad y límites.
 - [Prioridades y diagnóstico](site-health.txt): semáforos, referencias, criterios y tiempo de consulta.
-- [Comparativa y siguientes capacidades](competitive-analysis.md): mySites.guru, Watchful y alcance actual.
+- [Comparativa y siguientes capacidades](competitive-analysis.md): mySites.guru, Watchful, Panopticon, YourSites y alcance actual.
 - [Inventario y permisos por sitio](inventory-and-sharing.txt): categorías, consentimiento y detalle guardado.
 - [Protocolo de conexión](connector-contract.txt): vinculación, inventario y TLS.
 - [Seguridad y revisión vigente](security.md): modelo de confianza, revocación, límites HTTP y pendientes antes de producción.
@@ -24,6 +24,7 @@ parte del contrato actual.
   ejecución en el hosting y correo.
 - [Acciones desde Central](central-actions.md): catálogo, prioridades, permisos y confirmaciones.
 - [Planificación y revisión de actualizaciones](update-planning.md): ofertas, preparaciones, revisión y confirmación ligada al plan.
+- [Distribución de paquetes](package-distribution.md): instalar o actualizar en todos los sitios o una selección, requisitos, piloto, CLI y resultados por destino.
 - [Hoja de cierre de producto](product-roadmap.md): bloques pendientes y condiciones para beta/estable.
 - [Mantenimiento experimental](maintenance.txt): copias, extensiones y Joomla core.
 - [Recuperación](recovery.txt): límites de las capturas y restauración aislada.

@@ -62,9 +62,11 @@ with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED, compressleve
     files['administrator/tmpl/release-channel.php']=source_bytes(root / 'tools/release-channel-view.php')
     files['administrator/src/Service/RequestBudget.php'] = source_bytes(root / 'tools/RequestBudget.php').replace(b'Nicode\\Security', b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service')
     files['administrator/src/Service/InventorySchema.php'] = source_bytes(root / 'extensions/plg_console_nicodewebmonitor/src/Inventory/InventorySchema.php').replace(b'Nicode\\Plugin\\Console\\NicodeWebMonitor\\Inventory', b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service')
-    for name in ['PackageReceipt', 'PackageState', 'UpdateReview', 'TransactionalAsset', 'CorePlan', 'ReleaseChannel']:
+    for name in ['PackageReceipt', 'PackageState', 'UpdateReview', 'TransactionalAsset', 'CorePlan', 'ReleaseChannel', 'DeploymentPlan', 'DeploymentArchive']:
         files['administrator/src/Service/' + name + '.php'] = source_bytes(root / 'tools' / (name + '.php')).replace(
             b'Nicode\\Maintenance', b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service')
+    files['administrator/src/Service/PackagePreflight.php'] = source_bytes(root / 'tools/PackagePreflight.php').replace(b'Nicode\\Maintenance', b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service').replace(b'Nicode\\Plugin\\System\\NicodeWebMonitor\\Maintenance\\ExtensionIdentity', b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service\\ExtensionIdentity')
+    files['administrator/src/Service/ExtensionIdentity.php'] = source_bytes(root / 'extensions/plg_system_nicodewebmonitor/src/Maintenance/ExtensionIdentity.php').replace(b'Nicode\\Plugin\\System\\NicodeWebMonitor\\Maintenance', b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service')
     files['administrator/src/Service/CapabilityPolicy.php'] = source_bytes(root / 'tools/CapabilityPolicy.php').replace(b'Nicode\\Maintenance', b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service')
     for name, content in sorted(files.items()):
         info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
@@ -88,7 +90,7 @@ for path in (root / 'tools/connection').glob('*.php'):
 files['src/Maintenance/CapabilityPolicy.php'] = source_bytes(root / 'tools/CapabilityPolicy.php').replace(b'Nicode\\Maintenance', b'Nicode\\Plugin\\System\\NicodeWebMonitor\\Maintenance')
 files['src/Maintenance/SafeConfiguration.php'] = source_bytes(root / 'tools/SafeConfiguration.php').replace(b'Nicode\\Maintenance', b'Nicode\\Plugin\\System\\NicodeWebMonitor\\Maintenance')
 files['src/Maintenance/CredentialVault.php'] = source_bytes(root / 'extensions/com_nicodewebmonitor/administrator/src/Service/CredentialVault.php').replace(b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service', b'Nicode\\Plugin\\System\\NicodeWebMonitor\\Maintenance')
-for name in ['BackupOperations', 'FileSnapshot', 'DatabaseSnapshot', 'SiteSnapshot', 'TreeOperations', 'TreeManifest', 'ResumableFile', 'ResumableTree', 'ResumableDatabase', 'ResumableSite', 'ExtensionUpdate', 'UpdateReview', 'MaintenanceGate', 'CoreDispatch', 'CorePlan', 'CoreOperation', 'CoreUpdatePreflight', 'InstalledCore', 'NativeCoreUpdate', 'PackageReceipt', 'PackageState', 'PackagePreflight', 'PackageOperation', 'NativePackageUpdate']:
+for name in ['BackupOperations', 'FileSnapshot', 'DatabaseSnapshot', 'SiteSnapshot', 'TreeOperations', 'TreeManifest', 'ResumableFile', 'ResumableTree', 'ResumableDatabase', 'ResumableSite', 'ExtensionUpdate', 'UpdateReview', 'MaintenanceGate', 'CoreDispatch', 'CorePlan', 'CoreOperation', 'CoreUpdatePreflight', 'InstalledCore', 'NativeCoreUpdate', 'PackageReceipt', 'PackageState', 'PackagePreflight', 'PackageOperation', 'NativePackageUpdate', 'DeploymentPlan', 'DeploymentArchive']:
     files['src/Maintenance/' + name + '.php'] = source_bytes(root / 'tools' / (name + '.php')).replace(
         b'Nicode\\Maintenance', b'Nicode\\Plugin\\System\\NicodeWebMonitor\\Maintenance')
 with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
@@ -140,3 +142,9 @@ for package, children in {
     for child in children:
         files['packages/' + child + '.zip'] = (root / 'dist' / (child + f'-{version}.zip')).read_bytes()
     write_zip(root / 'dist' / ('pkg_' + package + f'-{version}.zip'), files)
+
+# Publish checksums for exactly the two user installers of this build, never stale ZIPs.
+installers = [root / 'dist' / f'pkg_{name}-{version}.zip' for name in ['nicodeconnector','nicodemonitor']]
+(root / 'dist/SHA256SUMS.txt').write_text(''.join(
+    hashlib.sha256(path.read_bytes()).hexdigest() + '  ' + path.name + '\n' for path in installers
+), encoding='ascii', newline='\n')

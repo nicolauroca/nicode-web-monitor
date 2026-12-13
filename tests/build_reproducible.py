@@ -49,6 +49,11 @@ with tempfile.TemporaryDirectory(prefix='nwm-build-') as tmp:
                             assert child.read('administrator/tmpl/brand/admin-navigation.js')==(repo/'tools/brand/admin-navigation.js').read_bytes().replace(b'\r\n',b'\n')
                 else:assert b'\r\n' not in z.read(name),name
     assert len(hashes)==7
+    checksums=(roots[0]/'dist/SHA256SUMS.txt').read_bytes()
+    assert checksums==(roots[1]/'dist/SHA256SUMS.txt').read_bytes()
+    listed={name:sha for sha,name in (line.split() for line in checksums.decode('ascii').splitlines())}
+    assert len(listed)==2 and all(name.startswith('pkg_') for name in listed)
+    assert all(hashes[name]==sha for name,sha in listed.items())
 a.output.write_text(json.dumps({'equivalent_packages':7,'binary_preserved':True,'fixture_hashes':hashes,
     'note':'Component fixture contains a synthetic binary; these are not release artifact hashes.'},indent=2))
 print('7 packages identical across LF/CRLF; binary bytes preserved.')

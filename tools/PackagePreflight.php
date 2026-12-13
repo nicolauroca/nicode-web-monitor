@@ -21,10 +21,15 @@ final class PackagePreflight
             $name = (string)$m->packagename;
             if ((string)$m['type'] !== 'package' || count($m->packagename) !== 1
                 || !preg_match('/^[a-z0-9_]+$/D', $name) || $filename !== 'pkg_'.$name.'.xml'
-                || count($m->files) !== 1 || (string)$m->files['folder'] !== '') {
+                || count($m->files) !== 1) {
                 throw new \RuntimeException('Unsupported package manifest');
             }
             $version = self::version($m);
+            $prefix = trim((string)$m->files['folder']);
+            if ($prefix !== '' && !preg_match('/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/D', $prefix)) {
+                throw new \RuntimeException('Unsafe package folder');
+            }
+            $prefix = $prefix === '' ? '' : $prefix.'/';
             $targets = []; $children = []; $seen = []; $paths = [];
             foreach ($m->files->children() as $entry) {
                 $path = (string)$entry;
@@ -33,6 +38,7 @@ final class PackagePreflight
                     throw new \RuntimeException('Unsupported or duplicate child archive');
                 }
                 $paths[strtolower($path)] = true;
+                $path = $prefix.$path;
                 $bytes = $zip->getFromName($path);
                 if (!is_string($bytes) || strlen($bytes) > 67108864) { throw new \RuntimeException('Missing child archive'); }
                 // Temporary child ZIP is data only; never extract its files or load its PHP.
@@ -65,7 +71,7 @@ final class PackagePreflight
             if (!$targets) { throw new \RuntimeException('Empty package'); }
             for ($i=0; $i<$zip->numFiles; $i++) {
                 $entry = $zip->getNameIndex($i);
-                if (str_ends_with(strtolower($entry), '.zip') && !isset($paths[strtolower($entry)])) {
+                if (str_ends_with(strtolower($entry), '.zip') && (!str_starts_with($entry, $prefix) || !isset($paths[strtolower(substr($entry, strlen($prefix)))]))) {
                     throw new \RuntimeException('Undeclared child archive');
                 }
             }
@@ -93,14 +99,14 @@ final class PackagePreflight
         return ['before'=>$before, 'to'=>$report['to'], 'targets'=>$report['targets'], 'package_sha256'=>$report['package_sha256']];
     }
 
-    private static function version(\SimpleXMLElement $m): string
+    public static function version(\SimpleXMLElement $m): string
     {
         $v = (string)$m->version;
         if (count($m->version) !== 1 || !preg_match('/^[0-9][a-zA-Z0-9.+_-]{0,79}$/D', $v)) { throw new \RuntimeException('Invalid version'); }
         return $v;
     }
 
-    private static function manifest(\ZipArchive $zip): array
+    public static function manifest(\ZipArchive $zip): array
     {
         $found = [];
         for ($i=0; $i<$zip->numFiles; $i++) {
@@ -120,7 +126,7 @@ final class PackagePreflight
         return $found[0];
     }
 
-    private static function open(string $path, int &$budget): \ZipArchive
+    public static function open(string $path, int &$budget): \ZipArchive
     {
         $zip = new \ZipArchive();
         if ($zip->open($path, \ZipArchive::RDONLY)!==true) { throw new \RuntimeException('Invalid ZIP'); }

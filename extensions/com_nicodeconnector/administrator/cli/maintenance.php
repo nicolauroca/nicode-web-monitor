@@ -12,9 +12,22 @@ try{
     $db=$c->get(DatabaseInterface::class);$app->bootComponent('com_nicodeconnector');$app->bootPlugin('nicodewebmonitor','system');
     $raw=$db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor' AND enabled=1")->loadResult();$p=json_decode((string)$raw,true,32,JSON_THROW_ON_ERROR);
     $user=new Joomla\CMS\User\User((int)($p['maintenance_runner']??0));
-    if(!$user->id||$user->guest||$user->block||!$user->authorise('core.admin')||empty($p['core_token_hash']))throw new RuntimeException('Worker not authorised');
+    if(!$user->id||$user->guest||$user->block||!$user->authorise('core.admin')||(empty($p['core_token_hash'])&&empty($p['deployment_token_hash'])))throw new RuntimeException('Worker not authorised');
+    $deploymentBase=($p['update_storage']??'').'/deployments';
+    if(!empty($p['deployment_token_hash'])&&is_dir($deploymentBase)){
+        Nicode\Plugin\System\NicodeWebMonitor\Transport\BackupEndpoint::privateDirectory($deploymentBase,JPATH_ROOT);
+        $deployments=new M\DeploymentDispatch($db,$p);$count=0;
+        foreach(new DirectoryIterator($deploymentBase) as $entry){
+            if($entry->isDot())continue;if(++$count>200)throw new RuntimeException('Preparation limit');
+            $op=$entry->getFilename();if(!$entry->isDir()||$entry->isLink()||!preg_match('/^deploy-[a-f0-9]{32}$/D',$op)||!is_file($entry->getPathname().'/queued.json'))continue;
+            $state=$deployments->status($op);if(in_array($state['status'],['verified','cancelled','blocked'],true))continue;
+            try{$state=$state['status']==='queued'?$deployments->execute($op):$deployments->reconcile($op);}
+            catch(Throwable){$state=['status'=>'review_required'];}
+            echo json_encode(['status'=>'complete','operations'=>[['operation'=>$op,'status'=>$state['status']]]],JSON_THROW_ON_ERROR),"\n";exit;
+        }
+    }
     $base=($p['update_storage']??'').'/core';$results=[];
-    if(is_dir($base)){
+    if(!empty($p['core_token_hash'])&&is_dir($base)){
         Nicode\Plugin\System\NicodeWebMonitor\Transport\BackupEndpoint::privateDirectory($base,JPATH_ROOT);
         $dispatch=new M\CoreDispatch($p['update_storage'],new M\MaintenanceGate($p['maintenance_storage']??'',JPATH_ROOT),JPATH_ROOT);$count=0;
         foreach(new DirectoryIterator($base) as $entry){

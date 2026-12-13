@@ -15,7 +15,7 @@ class Com_NicodeconnectorInstallerScript
         if ($raw!==null) {
             $params=new \Joomla\Registry\Registry($raw);
             $id=(int)$params->get('backup_service_user',0);if($id)$db->setQuery("UPDATE #__users SET block=1 WHERE id=".$id." AND username LIKE 'nwm-backup-%'")->execute();$params->set('backup_api_token','');
-            foreach(['token_hash','backup_token_hash','update_token_hash','core_token_hash','action_token_hash'] as $key)$params->set($key,'');
+            foreach(['token_hash','backup_token_hash','update_token_hash','core_token_hash','action_token_hash','deployment_token_hash'] as $key)$params->set($key,'');
             $db->setQuery('UPDATE #__extensions SET params='.$db->quote($params->toString())." WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->execute();
         }
     }

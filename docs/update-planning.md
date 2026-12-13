@@ -1,6 +1,6 @@
 # Actualizaciones guiadas
 
-**1.2.0-dev.1, desarrollo previo a beta.** [Operación](operational-guide.md) y [mantenimiento](maintenance.txt).
+**1.2.0-dev.2, desarrollo previo a beta.** [Operación](operational-guide.md) y [mantenimiento](maintenance.txt).
 
 ## Recorrido
 
@@ -30,4 +30,6 @@ La cola puede programar el mismo plan durante la ventana restante; no instala of
 
 CoreProvider prepara Joomla con fuentes e integridad comprobadas. CorePlan liga el envío a cola al plan revisado. CoreDispatch no instala durante HTTP: lo hace el ejecutor CLI del Conector, y otro proceso verifica runtime/manifiesto/DB/esquema. Central permite cancelar una cola que aún no haya reservado efectos; no es rollback.
 
-El propio Central utiliza inventario, opciones y cola de Joomla en proceso. Sus extensiones se mantienen mediante el actualizador nativo de Joomla. Las dependencias no interpretables, licencias inaccesibles, fuentes sin integridad y precondiciones incumplidas permanecen bloqueadas. Ensayos de proveedores reales y recuperación en hosting siguen pendientes para beta final.
+El propio Central utiliza inventario, opciones y cola de Joomla en proceso. La ruta de ofertas de sus extensiones usa el actualizador nativo. Para instalar
+o distribuir un ZIP aprobado en el propio Central o en varios sitios, usar
+[Paquetes](package-distribution.md), con permiso propio y ejecutor CLI. Las dependencias no interpretables, licencias inaccesibles, fuentes sin integridad y precondiciones incumplidas permanecen bloqueadas. Ensayos de proveedores reales y recuperación en hosting siguen pendientes para beta final.

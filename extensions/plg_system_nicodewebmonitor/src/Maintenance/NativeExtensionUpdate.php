@@ -80,7 +80,7 @@ final class NativeExtensionUpdate
             || !in_array($identity['type'], ['plugin','module','component','template','library'], true)
             || !in_array($identity['client_id'], [0,1], true)
             || !preg_match('/^[a-z0-9_]+$/D', $identity['element'])
-            || !preg_match('/^[a-z0-9_]*$/D', $identity['folder'])) { throw new \RuntimeException('Unsupported identity'); }
+            || !preg_match('/^[a-z0-9_-]*$/D', $identity['folder'])) { throw new \RuntimeException('Unsupported identity'); }
         $inspect = function () use ($plan, $identity): array {
             // Libraries are uninstalled/reinstalled by Joomla: match the complete identity,
             // never a guessed replacement ID. Duplicates and surviving original rows fail closed.

@@ -58,8 +58,11 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         $capabilityGrants=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\CapabilityGrants(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')));
         $pendingGrants=$selectedSiteId>0&&$viewSection==='connection'&&$user->authorise('core.admin','com_nicodewebmonitor')?$capabilityGrants->pending($selectedSiteId,$user):[];
         $guidedMaintenance=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\GuidedMaintenance(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
+        $artifactStore=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ArtifactStore(Factory::getContainer()->get(DatabaseInterface::class),$this->app->get('secret'));
+        $deploymentCampaigns=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\DeploymentCampaigns(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user,$artifactStore);
         $jobs=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\Jobs(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
         $providerBackups=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ProviderBackups(Factory::getContainer()->get(DatabaseInterface::class),$user,$guidedMaintenance);
+        $backupSchedules=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\BackupSchedules(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
         $portfolio=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\Portfolio(Factory::getContainer()->get(DatabaseInterface::class),$user);
         $siteAccess=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess(Factory::getContainer()->get(DatabaseInterface::class));
         $audit=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\Audit(Factory::getContainer()->get(DatabaseInterface::class));
@@ -99,11 +102,44 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
             if ($this->input->getMethod() !== 'POST' || !Session::checkToken('post')) {
                 throw new \RuntimeException('Invalid request', 403);
             }
-            if(in_array($task,['providerProfiles','providerBegin','providerStep'],true)){
+            if(in_array($task,['artifactUpload','artifactRetire','deploymentCreate','deploymentReview','deploymentApprove','deploymentContinue','deploymentRecheck','deploymentCancel'],true)){
+                $post=$this->input->post;$campaign=$post->getString('campaign','');$redirect='index.php?option=com_nicodewebmonitor&screen=packages';
+                try{
+                    if(!$user->authorise('nwm.deploy','com_nicodewebmonitor'))throw new \RuntimeException('Access denied',403);
+                    $confirmed=$post->getString('confirmed')==='1';
+                    if($task==='artifactUpload'){
+                        $file=$_FILES['package']??[];
+                        if(($file['error']??1)!==UPLOAD_ERR_OK||!is_string($file['tmp_name']??null)||!is_uploaded_file($file['tmp_name']))throw new \RuntimeException('Upload unavailable');
+                        $profile=[];foreach(['joomla_min','joomla_max','php_min','php_max','mysql_min','mariadb_min','mysql_max','mariadb_max','evidence'] as $key)$profile[$key]=$post->getString($key);
+                        $profile['php_extensions']=array_values(array_filter(array_map('trim',explode(',',strtolower($post->getString('php_extensions'))))));
+                        foreach(['dependencies','conflicts'] as $key)$profile[$key]=json_decode($post->getString($key,'[]'),true,16,JSON_THROW_ON_ERROR);
+                        $artifact=$artifactStore->add($user,$file['tmp_name'],$post->getString('label'),$profile,$confirmed);
+                        $redirect.='&stage=targets&artifact='.$artifact;$this->app->enqueueMessage('Paquete inspeccionado y aprobado para preparar revisiones. Todavía no se ha enviado ni instalado en ningún sitio.');
+                    }elseif($task==='artifactRetire'){$artifactStore->retire($user,$post->getString('artifact'),$confirmed);$this->app->enqueueMessage('Archivo privado retirado. Se conservan los resultados del historial.');}
+                    elseif($task==='deploymentCreate'){
+                        $sites=$post->get('sites',[],'array');
+                        if($post->getString('selection')==='all'){$sites=[];foreach(Factory::getContainer()->get(DatabaseInterface::class)->setQuery('SELECT id FROM #__nwm_sites ORDER BY id')->loadColumn() as $id)if(\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,(int)$id,'nwm.deploy'))$sites[]=(int)$id;}
+                        $campaign=$deploymentCampaigns->create($post->getString('artifact'),$sites,$post->getInt('pilot'),$confirmed);$redirect.='&campaign='.$campaign;
+                        $this->app->enqueueMessage('Selección guardada. La revisión de cada destino prepara un plan; no instala ni confirma la ejecución.');
+                    }else{
+                        $redirect.='&campaign='.rawurlencode($campaign);
+                        if($task==='deploymentReview')$deploymentCampaigns->tick($campaign,rtrim(\Joomla\CMS\Uri\Uri::root(),'/'));
+                        elseif($task==='deploymentApprove')$deploymentCampaigns->approve($campaign,$post->getString('review_hash'),$confirmed);
+                        elseif($task==='deploymentContinue')$deploymentCampaigns->continue($campaign,$confirmed);
+                        elseif($task==='deploymentRecheck')$deploymentCampaigns->recheck($campaign,$confirmed);
+                        else $deploymentCampaigns->cancel($campaign,$confirmed);
+                        $this->app->enqueueMessage('Solicitud procesada. Consulta el resultado de cada sitio. Un resultado incierto no se interpreta como una instalación terminada.');
+                    }
+                }catch(\Throwable){$this->app->enqueueMessage('No se ha confirmado la solicitud. Comprueba los requisitos oficiales, tus permisos, la selección, la caducidad de los planes y las operaciones existentes. No repitas una instalación con resultado incierto.','error');}
+                $this->app->redirect($redirect,303);return;
+            }
+            if(in_array($task,['providerProfiles','providerBegin','providerStep','backupScheduleCreate','backupScheduleToggle'],true)){
                 // Provider operation identity is checked again by its coordinator.
                 $id=$this->input->post->getInt('id');\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::permit($user,$id,'nwm.backup');
                 try{
-                    if($task==='providerProfiles'){
+                    if($task==='backupScheduleCreate')$backupSchedules->create($id,$this->input->post->getInt('profile'),$this->input->post->getInt('frequency'),$this->input->post->getString('confirmed')==='1');
+                    elseif($task==='backupScheduleToggle')$backupSchedules->toggle($this->input->post->getInt('schedule'),$this->input->post->getString('enabled')==='1');
+                    elseif($task==='providerProfiles'){
                         $r=$guidedMaintenance->call($id,'backups','backup_profiles');$items=[];
                         foreach(array_slice($r['profiles']??[],0,20) as $p)if(is_int($p['id']??null)&&is_string($p['label']??null))$items[]=['id'=>$p['id'],'label'=>mb_substr($p['label'],0,120)];
                         $this->app->setUserState('com_nicodewebmonitor.backup_profiles',['site'=>$id,'at'=>time(),'items'=>$items]);

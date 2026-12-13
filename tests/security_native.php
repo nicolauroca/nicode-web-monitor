@@ -69,14 +69,14 @@ try{
     $where="type='plugin' AND folder='system' AND element='nicodewebmonitor'";
     $component="type='component' AND element='com_nicodeconnector'";
     $plugin=new Registry($db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult());
-    $tokens=[];foreach(['token_hash','backup_token_hash','update_token_hash','core_token_hash','action_token_hash'] as $key){$tokens[$key]=bin2hex(random_bytes(32));$plugin->set($key,hash('sha256',$tokens[$key]));}
+    $tokens=[];foreach(['token_hash','backup_token_hash','update_token_hash','core_token_hash','action_token_hash','deployment_token_hash'] as $key){$tokens[$key]=bin2hex(random_bytes(32));$plugin->set($key,hash('sha256',$tokens[$key]));}
     $plugin->set('maintenance_storage',$storage);
     $db->setQuery('UPDATE #__extensions SET params='.$db->quote($plugin->toString()).',enabled=1 WHERE '.$where)->execute();
     $params=new Registry(['connection_state'=>'pending','central_url'=>'https://example.invalid','pending_token'=>'synthetic-pending','inventory_sharing'=>['joomla'=>false]]);
     $db->setQuery('UPDATE #__extensions SET params='.$db->quote($params->toString()).' WHERE '.$component)->execute();
     $connection=new Connection($db,new CredentialVault($app->get('secret')));
     $connection->disconnect();
-    check($connection->state()['state']==='disconnected'&&$connection->state()['maintenance_credentials']===4,'inventory-only disconnection keeps emergency revocation available');
+    check($connection->state()['state']==='disconnected'&&$connection->state()['maintenance_credentials']===5,'inventory-only disconnection keeps emergency revocation available');
     $db->setQuery('UPDATE #__extensions SET params='.$db->quote($plugin->toString()).' WHERE '.$where)->execute();
     $db->setQuery('UPDATE #__extensions SET params='.$db->quote($params->toString()).' WHERE '.$component)->execute();
     $before=$db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult();

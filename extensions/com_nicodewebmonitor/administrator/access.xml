@@ -6,6 +6,7 @@
  <action name="nwm.backup" title="Run and reconcile remote backups" />
  <action name="nwm.coreupdate" title="Queue and reconcile prepared Joomla core updates" />
  <action name="nwm.update" title="Run and reconcile prepared remote updates" />
+ <action name="nwm.deploy" title="Distribuir paquetes revisados" />
  <action name="nwm.actions" title="Ejecutar acciones de mantenimiento permitidas" />
  <action name="core.create" title="JACTION_CREATE" />
  <action name="core.delete" title="JACTION_DELETE" />
@@ -15,6 +16,7 @@
  <action name="nwm.backup" title="Copias de este sitio" />
  <action name="nwm.update" title="Actualizar extensiones de este sitio" />
  <action name="nwm.coreupdate" title="Actualizar Joomla de este sitio" />
+ <action name="nwm.deploy" title="Distribuir paquetes revisados" />
  <action name="nwm.actions" title="Acciones permitidas en este sitio" />
  <action name="core.delete" title="Eliminar el registro de este sitio" />
 </section></access>

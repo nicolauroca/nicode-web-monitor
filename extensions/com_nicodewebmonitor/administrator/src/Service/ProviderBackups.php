@@ -26,6 +26,12 @@ final class ProviderBackups
     private function save(string $op,array $result):void{
         if(($result['operation']??'')!==$op||!in_array($result['status']??'',['running','complete','failed','uncertain','not_found'],true)||!is_int($result['step']??null)||!is_int($result['progress']??null)||$result['progress']<0||$result['progress']>100)throw new \RuntimeException('Invalid provider receipt');
         $this->db->setQuery('UPDATE #__nwm_provider_backups SET status='.$this->db->quote($result['status']).',step='.(int)$result['step'].',progress='.(int)$result['progress'].',record_id='.(int)($result['record_id']??0).',updated_at='.time().' WHERE operation='.$this->db->quote($op))->execute();
+        $completed=$result['completed_at']??0;
+        if($result['status']==='complete'&&is_int($completed)&&$completed>0&&$completed<=time()+60){
+            $row=$this->db->setQuery('SELECT site,profile FROM #__nwm_provider_backups WHERE operation='.$this->db->quote($op))->loadAssoc();
+            $this->db->setQuery('INSERT INTO #__nwm_backup_completions (operation,site,profile,completed_at) VALUES ('.$this->db->quote($op).','.(int)$row['site'].','.(int)$row['profile'].','.$completed.') ON DUPLICATE KEY UPDATE completed_at=LEAST(completed_at,VALUES(completed_at))')->execute();
+            $this->db->setQuery('DELETE FROM #__nwm_backup_completions WHERE site='.(int)$row['site'].' AND completed_at<'.(time()-90*86400))->execute();
+        }
     }
     public function recent(int $site):array{SiteAccess::permit($this->user,$site,'nwm.backup');return $this->db->setQuery('SELECT operation,profile,status,step,progress,record_id,updated_at FROM #__nwm_provider_backups WHERE site='.$site.' ORDER BY updated_at DESC',0,50)->loadAssocList();}
 }

@@ -14,6 +14,17 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
     {
         $status=400; $response=['ok'=>false,'error'=>'connection_failed'];$retryAfter=0;
         $task=$this->input->getCmd('task');
+        if($task==='deployment.artifact'){
+            $db=Factory::getContainer()->get(DatabaseInterface::class);$status=403;
+            try{
+                $limit=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\RequestBudget($db,'central',$this->app->get('secret')))->consume('artifact',(string)($_SERVER['REMOTE_ADDR']??''));
+                if(!$limit['ok']){$status=429;throw new \RuntimeException();}
+                $download=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ArtifactStore($db,$this->app->get('secret')))->download($_SERVER,$_GET);
+                $this->app->setHeader('Content-Type','application/zip',true);$this->app->setHeader('Content-Disposition','attachment; filename="approved-package.zip"',true);$this->app->setHeader('Content-Length',(string)$download['bytes'],true);$this->app->setHeader('Cache-Control','no-store, private',true);$this->app->setHeader('X-Content-Type-Options','nosniff',true);$this->app->setHeader('Referrer-Policy','no-referrer',true);$this->app->sendHeaders();
+                try{fpassthru($download['file']);}finally{fclose($download['file']);}$this->app->close();return;
+            }catch(\Throwable){}
+            http_response_code($status);$this->app->setHeader('Content-Type','application/json',true);$this->app->setHeader('Cache-Control','no-store, private',true);$this->app->sendHeaders();echo '{"ok":false}';$this->app->close();return;
+        }
         if($task==='health'){
             $db=Factory::getContainer()->get(DatabaseInterface::class);$status=503;$response=['ok'=>false];
             try{

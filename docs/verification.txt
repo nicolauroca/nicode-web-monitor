@@ -1,77 +1,77 @@
-Nicode Web Monitor 1.2.0-dev.1 — verificación de la entrega
+Nicode Web Monitor 1.2.0-dev.2 — verificación vigente
+13 de diciembre de 2026. Desarrollo previo a beta, sin garantía de seguridad absoluta.
 
-13 de diciembre de 2026, Europe/Madrid. Desarrollo previo a beta.
-Laboratorios desechables: Joomla 6.2.0 y 6.1.4, actualizado durante el ensayo a
-6.2.0 y después a 6.2.1; PHP 8.5.8 Windows, MariaDB 10.4.28. Esta combinación de
-laboratorio no constituye una matriz soportada completa. No se ha modificado
-ningún hosting del propietario ni enviado correo a destinatarios externos.
+Entorno y alcance
+Windows, PHP 8.5.8, MariaDB 10.4.28 y dos Joomla desechables: 6.2.0 y 6.2.1.
+Solo datos sintéticos, CA y destino de red de fixture inyectados en constructores.
+No se han modificado los alojamientos del propietario, enviado mensajes externos
+ni desactivado controles TLS para ejecutar estas pruebas.
 
-Actualizaciones y proveedores
-- core_http.py --installed-worker: 14 comprobaciones completas, actualización
-  oficial Joomla 6.2.0 -> 6.2.1. Cola HTTPS, respuesta perdida, lectura del mismo
-  recibo, ejecutor instalado en Conector, repetición sin reinstalar, otro proceso
-  de verificación, esquema sin errores y liberación de mantenimiento.
-  También se obtuvo recibo verified del salto 6.1.4 -> 6.2.0; la primera pasada
-  detectó un fallo del fixture al buscar un campo deliberadamente omitido de la
-  respuesta pública. Se corrigió el fixture y la pasada completa a 6.2.1 pasó.
-- provider_preparation.py: 9. Fuentes registradas en DB, feeds y descargas TLS
-  reales, comprobación de hashes, preparación nativa de extensión y paquete
-  oficial Joomla sin instalar ni encolar. Proveedor TLS local de prueba;
-  no acredita un proveedor comercial o su sistema de licencias.
-- update_http.py: 48; package_http.py: 31. Instalador Joomla real por TLS entre
-  los dos laboratorios, revisión ligada al plan, permisos y respuesta perdida.
-- core_dispatch.py: 24. Exclusión, caída del proceso, cancelación previa y
-  reconciliación de cancelación interrumpida, con efectos simulados.
-- provider_feed.php: 13. Identidad, estabilidad, plataforma/PHP/DB, integridad,
-  dependencias desconocidas, HTTPS, colecciones y rechazo de entidades XML.
+Distribución
+- deployment_plan: 29. Identidad, integridad, compatibilidad Joomla/PHP/DB, máximos
+  exclusivos, módulos, dependencias/conflictos, propietario y baseline completo.
+- deployment_native: 35. Instalador Joomla y CLI instalado reales: alta, actualización,
+  paquete compuesto con carpeta packages, propiedad de hijos, revisión sin efectos,
+  cancelación y script fallido que produce un efecto una sola vez. Otro proceso
+  verifica el resultado. Renovar la autorización bloquea una cola antes de efectos.
+  Ventanas 15/60/240, rutas privadas Windows, confirmaciones, rechazo de UNC/webroot
+  y cierre de ambos plazos. No se simula el instalador.
+- deployment_campaigns: 40. DB y ACL Joomla reales; llamadas a sitios simuladas.
+  Selección fija, permisos, leases/archivo exacto, cierre tras preparar, revisión
+  vigente, piloto y confirmación funcional, respuesta perdida sin reenvío del efecto,
+  recibo ajeno rechazado, preparación independiente con sitio inaccesible, lectura
+  tras cancelación incierta y cancelación remota de una cola bloqueada.
+- deployment_transport: 16. TLS y endpoint nativo reales, sin instalar por HTTP.
+  Rechaza secreto ajeno, HTTP, campos arbitrarios, origen externo, redirección y
+  archivo alterado; cola idempotente, consulta y cancelación con permiso propio.
 
-Permisos, operación y copias
-- operations_native.php: 61. ACL por sitio en servidor, grants cifrados,
-  métodos/confirmación, incidentes sin falsa recuperación por inventario antiguo,
-  entrega incierta sin repetición, cobertura, exportación, carteras, cola,
-  informes programados, observador de solo lectura y canales independientes.
-  Joomla/DB reales; efectos externos simulados.
-- provider_native.php: 16. Cuenta API Joomla real y permisos restringidos,
-  protocolo de copias, secuencias, duplicados, exclusión y respuesta perdida.
-  Proveedor simulado: Akeeba Professional real NO probado.
-- security_native.php: 63. Límites compartidos/concurrencia, fallo cerrado,
-  cinco ámbitos de credenciales, revocación, rollback y retirada del Conector.
-- self_monitoring.php: 13; inventory_permissions.php: 68;
-  maintenance_history.php: 20; update_coordinator_review.php: 25;
-  schema_repair.php: 14; scheduler.php: 10; lifecycle_native.php: 11.
-  Incluye coexistencia, propietarios independientes y pausa de ambas tareas.
-- notifications.php: 20. notifications_smtp.py: un mensaje aceptado por SMTP
-  TLS local con verificación del certificado, sin intento duplicado; no entrega
-  en un buzón externo.
+Copias y automatización
+- backup_schedules: 15. DB/ACL nativas, proveedor simulado: autorización continua,
+  periodo y trabajo transaccionales, no solapamiento incierto, revocación y pausa,
+  fecha fija; un perfil reciente no oculta otro atrasado ni una fecha futura es verde.
+- provider_native: 17. Cuenta Joomla real y proveedor simulado: permisos API mínimos,
+  token local cifrado, perfiles, secuencia, duplicados, incertidumbre y exclusión.
+  Consultar una copia completa conserva su fecha original de finalización.
+- operations_native: 61. ACL de sitios, acciones/grants, configuración concurrente,
+  incidentes y cobertura, CSV, OSV, colas, reportes y entregas externas simuladas.
+- scheduler: 10. CLI nativo por vencimiento, siguiente periodo, contadores y fallo.
+- operations_scheduler: 5. CLI nativo de nicode.operations con carriles vacíos,
+  renovación del plazo/lock, rechazo de autoridad retirada y desbloqueo tras fallo.
+  Esto no acredita una carga real de mil destinos ni un hosting externo.
 
-Instalación, interfaz y transporte
-- connector_clean_install.py: 24 sobre Joomla 6.2.0 sin ninguna extensión Nicode.
-  Ausencias reales de Sodium/cURL, diagnóstico español, ningún hijo tras rechazo,
-  instalación sin Central, reinstalación y desinstalación sin esos módulos.
-- onboarding_http.py --operations-tests: 181 en Chrome/Atum, TLS real local,
-  permisos guiados del propio Central, lectura de opciones sin DNS a sí mismo,
-  rechazo de escritura sin confirmar, HTML imprimible autónomo y pantallas nuevas
-  de Central/Conector en 1440/390/320 px sin desbordamiento de página.
-- onboarding_http.py --without-js --central-design: 225. Lista y filtros de
-  servidor, detalle separado, retorno, mantenimiento, recursos de marca, contraste
-  y navegación nativa con JavaScript desactivado. No es una auditoría WCAG completa.
-- safe_http.py: 15. TLS, pinning, destinos privados, redirecciones, separación
-  de credenciales entre orígenes, límites, archivos exclusivos y limpieza parcial.
-- Contratos: public_address 25; transport 16; update_contract 32;
-  update_planning 29; update_planning_view 22; inventory_view 8; alerts 16;
-  site_health 29.
-- Sintaxis: 247 PHP, 16 XML, 4 JavaScript y 39 Python sin errores.
-- build_reproducible.py: siete ZIP idénticos entre LF y CRLF, binarios conservados.
-- standards_package.py: 87; 66 archivos del kit corporativo 1.0.0, reproducible
-  y sin modificar sus insumos congelados.
+Regresiones
+security_native 65 (seis ámbitos, revocación y rollback); self_monitoring 13;
+inventory_permissions 68; maintenance_history 20; update_coordinator_review 25;
+schema_repair 14; lifecycle_native 11. Instalación limpia Conector: 24, sin Central,
+con perfiles PHP realmente sin Sodium/cURL, diagnóstico, reinstalación y retirada.
+Actualización HTTP nativa de extensión simple: 48; paquete compuesto: 31.
+Se verifican TLS, instalación, revisión y reconciliación; no son paquetes comerciales.
 
-Límites de esta validación
-No auditoría independiente, matriz completa de hosting/PHP/DB o prueba de gran
-cartera. Faltan Akeeba Pro real, destino externo y restauración funcional completa
-actual, recepción de correo/webhook y observador en infraestructura externa del
-propietario. La preparación nativa probada no acredita compatibilidad con todos
-los proveedores. OSV para Joomla tiene cobertura limitada, sin feed completo de
-vulnerabilidades de terceros. No hay renderizador PDF en servidor ni ejecutor
-independiente para actualizar extensiones del propio Central; usa Joomla nativo.
-Las copias en cola son ejecuciones programadas, no series recurrentes diarias.
-No es una versión final ni una declaración de seguridad absoluta.
+Contratos rápidos
+public_address 25; transport 16; update_contract 32; update_planning 29;
+update_planning_view 22; inventory_view 8; alerts 16; site_health 29;
+provider_feed 13; extension_identity 18; package_preflight 33; package_receipt 14;
+core_dispatch 24 (efectos simulados, caída de proceso y cancelación).
+La actualización oficial de Joomla ejecutada en una entrega anterior no se cuenta
+como ensayo de estos paquetes. En esta revisión core_dispatch es una regresión
+simulada del coordinador; no se ha repetido una actualización oficial de núcleo.
+
+Interfaz y construcción
+El recorrido integrado de operaciones y distribución pasa 203 comprobaciones en
+Atum real: autorización, UI sin secretos, paquete/selección/revisión, CLI en dos
+procesos y piloto, retirada del archivo, navegación y 1440/390/320 px.
+La pasada específica final de distribución pasa 101 comprobaciones, incluyendo
+columnas legibles en móvil y revocación de la ventana larga con la corta caducada.
+La pasada sin JavaScript pasa 225 comprobaciones. Sintaxis: 263 PHP, cuatro JS,
+41 Python y doce XML correctos. Se han revisado enlaces locales, codificación UTF-8
+y ausencia de archivos de laboratorio/credenciales entre los cambios publicados.
+Siete ZIP reproducibles entre LF/CRLF, binarios conservados. Kit Studio 1.0.0: 87
+comprobaciones, sin modificar los originales congelados ni su versión documental.
+
+Límites de la evidencia
+No hay Akeeba Professional real ni licencia comercial ensayada, destino externo,
+restauración funcional completa, recepción SMTP/webhook externa, observador en otra
+máquina, auditoría independiente, matriz real de hosting ni prueba de carga grande.
+Tampoco se demuestra compatibilidad funcional de scripts de terceros por leer sus
+manifiestos. El piloto exige comprobación del operador; no hay rollback automático.
+Los restantes huecos funcionales están en product-roadmap.md y competitive-analysis.md.

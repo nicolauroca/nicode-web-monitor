@@ -25,9 +25,22 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface {
             $this->getApplication()->bootComponent('com_nicodewebmonitor');$params=$event->getArgument('params');$owner=new User((int)$event->getArgument('subject')->get('created_by'));$runner=new User((int)($params->user_id??0));
             if(!$owner->id||$owner->block||!$owner->authorise('core.admin','com_nicodewebmonitor')||!$runner->id||$runner->block||!$runner->authorise('core.admin','com_nicodewebmonitor'))throw new \RuntimeException('Task permissions changed');
             $vault=new CredentialVault($this->getApplication()->get('secret'));
-            if(intdiv(time(),60)%2===0)$result=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\Jobs($this->db,$vault,$runner))->run();
-            else $result=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportSchedules($this->db,$runner))->run();
-            $this->snapshot['output']=json_encode($result,JSON_THROW_ON_ERROR);return in_array($result['status'],['complete','provider_started','idle','accepted'],true)?Status::OK:Status::KNOCKOUT;
+            $deadline=hrtime(true)+20000000000;
+            $result=['backups'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\BackupSchedules($this->db,$vault,$runner))->run()];
+            $lanes=['deployments','jobs','reports'];$offset=intdiv(time(),60)%3;$lanes=[...array_slice($lanes,$offset),...array_slice($lanes,0,$offset)];
+            $client=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ControlClient(timeoutMs:15000);
+            foreach($lanes as $lane){
+                $remaining=(int)(($deadline-hrtime(true))/1000000);if($remaining<($lane==='reports'?6000:16000))continue;
+                try{
+                    $result[$lane]=match($lane){
+                        'jobs'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\Jobs($this->db,$vault,$runner,control:$client))->run(),
+                        'reports'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportSchedules($this->db,$runner))->run(),
+                        'deployments'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\DeploymentCampaigns($this->db,$vault,$runner,new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ArtifactStore($this->db,$this->getApplication()->get('secret')),client:$client))->tick(),
+                    };
+                }catch(\Throwable){$result[$lane]=['status'=>'attention_required'];}
+            }
+            // Business uncertainty remains in its own durable record; the scheduler must keep reading it.
+            $this->snapshot['output']=json_encode($result,JSON_THROW_ON_ERROR);return Status::OK;
         }catch(\Throwable){$this->snapshot['output']='Operations unavailable: review permissions and existing results before retrying.';return Status::KNOCKOUT;}
     }
     protected function monitor(ExecuteTaskEvent $event): int {

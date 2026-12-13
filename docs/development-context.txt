@@ -1,5 +1,5 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.1. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.2. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
@@ -37,15 +37,15 @@ La metadata añade public_monitoring y external_advisories, ambos false salvo tr
 explícito. Las consultas externas necesitan consentimiento de los últimos 15 minutos
 con tolerancia de reloj de 60 segundos. La revocación se conoce al refrescar o caducar.
 
-CapabilityPolicy fija updates/core/backups/actions y sus secretos separados del
+CapabilityPolicy fija updates/core/backups/actions/deployments y sus secretos separados del
 inventario. Conector permite/renueva/revoca con confirmación; permitir requiere
 superusuario local. El intercambio usa la prueba de vinculación y un callback de
 verificación al Conector. Central almacena un grant cifrado pendiente, sin activarlo
 hasta aceptación administrativa. Sujeto a ACL por capacidad y por sitio.
 Las solicitudes pendientes de Central caducan a las 24 horas. Reenviar un pendiente
 conserva su secreto; después de caducar, revocar y volver a permitir.
-El quinto ámbito Nicode es actions. El token de Akeeba es distinto y permanece local.
-Revocar todos retira los cinco hashes y bloquea la cuenta API de copias creada por
+Hay seis ámbitos: inventario y cinco capacidades de mantenimiento. El token de
+Akeeba es distinto y permanece local. Revocar todos retira los seis hashes y bloquea la cuenta API de copias creada por
 Nicode. Los diarios y gates se conservan; no interrumpir ni repetir efectos en curso.
 Desconectar solo retira inventario y conserva política local, canales y mantenimiento.
 Los escritores de parámetros de Conector comparten el lock nwm-connector para no
@@ -71,7 +71,8 @@ se carga en bloques mediante ROW_NUMBER; no dos consultas por sitio del director
 Preparación y mantenimiento
 LocalMaintenance establece almacenamiento privado fuera de todos los webroots por
 confirmación local. Offline no prueba ausencia de cron/otros escritores. Ventana de
-15 minutos, recuperación y quiescencia declaradas por operador. Nunca marcarlas desde
+15 minutos para updates/core; distribución permite 15/60/240 minutos elegidos por
+root local. Recuperación y quiescencia declaradas por operador. Nunca marcarlas desde
 una llamada remota ni deducirlas del checkbox de ejecución de Central.
 SafeHttp es el transporte compartido de proveedores, sondas, avisos y webhooks:
 HTTPS, validación de destinos públicos y pinning por salto, sin proxy implícito,
@@ -92,9 +93,32 @@ proveedores; CoreDispatch solo encola. administrator/components/com_nicodeconnec
 cli/maintenance.php ejecuta una operación por proceso y reconcilia en otro. El cron
 lo configura el hosting. Una cancelación solo procede antes de reservar instalación;
 su recibo duradero permite finalizar una cancelación interrumpida sin instalar.
-El propio Central usa cola local de Joomla; sus extensiones van por Joomla nativo.
+El propio Central usa cola local de Joomla y distribución local de paquetes desde
+CLI. La ruta de ofertas de extensiones de Central conserva el actualizador nativo.
 NativeCoreUpdate conserva snapshot de DB; la copia recuperable completa sigue siendo
 una precondición local. No atribuirle una captura automática completa de archivos.
+
+Distribución de paquetes aprobados
+ArtifactStore guarda originales fuera del webroot, con consentimiento root, SHA-256,
+requisitos explícitos y enlace HTTPS del fabricante. DeploymentArchive inspecciona
+sin ejecutar PHP; DeploymentPlan valida Joomla/PHP/DB/módulos, esquema, dependencias,
+conflictos y baseline completo de extensiones, incluidos enabled/propietarios.
+No se garantiza compatibilidad funcional de scripts ni de dependencias no declaradas.
+DeploymentCampaigns fija la selección (hasta 1000), exige piloto y confirmación
+funcional antes del resto. Revisa cada destino aunque otro no responda; no incorpora
+altas posteriores. Actor/ACL/identidad se revalidan. Incertidumbre aprobada conserva
+la exclusión global, incluso tras cancelar; solo se consulta el mismo identificador.
+DeploymentProvider solo descarga del endpoint fijo de su Central vinculado, por
+TLS/pinning, sin redirecciones, con bearer por destino y caducidad; cierra el enlace
+tras preparar. No hay URL/ruta de ejecución elegible por payload. Solo CLI instala.
+DeploymentDispatch liga permiso exacto local, archivo/perfil, baseline, ventana y
+review_hash. Antes del instalador reserva efectos; otro proceso verifica versiones,
+propietarios, esquema y extensiones ajenas. Fallo del script conserva uncertain,
+sin repetir efectos ni prometer rollback. El gate común protege core/extensiones/copias.
+El PHP web y CLI pueden tener módulos adicionales distintos: la huella exige solo
+los módulos declarados, pero mantiene versión PHP/DB y esquema exactos. Normalizar
+separadores antes de comprobar rutas Windows absolutas; rechazar UNC.
+La guía package-distribution.md define límites y contratos opcionales avanzados.
 
 Copias
 BackupAccount requiere Akeeba Backup Professional 10.5+ y crea/renueva una cuenta
@@ -106,6 +130,11 @@ antes de contactar, verifica secuencia esperada, serializa con MaintenanceGate y
 repite una llamada incierta. El registro local del proveedor puede demostrar cierre;
 un backup completo no significa restore_verified. Las pruebas actuales usan un
 proveedor simulado. Faltan licencia/runtime reales, destino externo y restauración.
+BackupSchedules programa por perfil, confirma autoridad continua, transfiere periodo y
+Job en transacción y evita solapamiento con copias inciertas. El aviso backup_stale
+agrega todos los perfiles activos del sitio: uno reciente no tapa otro atrasado.
+completed_at se fija al completar y no se rejuvenece al consultar. Si se desconoce
+la fecha tras reconciliar un proveedor, no se inventa una fecha reciente.
 La captura nativa experimental mantiene precondiciones y recuperación aislada.
 
 Operación continua
@@ -126,8 +155,10 @@ reintentan. Copias en cola avanzan por pasos con secuencia comprobada.
 ReportSchedules reserva periodo y envío antes de SMTP; revalida al propietario y
 los sitios actuales. CSV sanea fórmulas, indica fechas/cobertura y exporta hasta cien
 sitios por informe. Historial de inventario sigue limitado a cien observaciones.
-La tarea nicode.operations alterna trabajos e informes, uno por ejecución; requiere
-cron externo. CentralHealth solo expone estado del scheduler con token de observador
+La tarea nicode.operations realiza el traspaso DB de copias recurrentes y usa
+carriles acotados de distribución/trabajos/informes con orden rotatorio y presupuesto
+de 20 s; transporte de mantenimiento 15 s y SMTP 5 s. No inicia una llamada sin
+margen. Requiere cron externo. CentralHealth solo expone estado del scheduler con token de observador
 separado; observer.py debe desplegarse fuera del servidor vigilado.
 
 Interfaz y distribución
@@ -144,14 +175,14 @@ No versionar credenciales, inventarios, dumps ni entornos generados; .local y di
 son artefactos. La normativa portátil sigue separada, sin convertirla en dependencia.
 
 Validación y pendientes
-El ejecutor instalado ha pasado actualización oficial 6.2.0 a 6.2.1, con pérdida
-de respuesta y verificación fresca. Las preparaciones de extensión y core desde
-feeds TLS registrados también pasan sin ejecutar efectos. Detalle en verification.txt.
+Los resultados de esta revisión y el alcance de cada simulación están únicamente
+en verification.txt. No atribuir una actualización real de una versión anterior
+a los paquetes actuales. La existencia de un fixture tampoco acredita su ejecución.
 No usar resultados históricos como prueba de paquetes actuales. Nuevas capacidades
 necesitan contrato, UI, permisos, fallos y recuperación. Solo instalaciones desechables
 para escritura; no ejecutar suites mutantes simultáneas sobre el mismo Joomla.
 Quedan validaciones externas de hosting/cron/SMTP/observador, Akeeba Pro real,
 restauración completa, cartera grande, accesibilidad ampliada y auditoría independiente.
-Renderizador PDF del servidor, feed completo de vulnerabilidades de terceros y extensiones
-propias por ejecutor independiente no están implementados. Mantener estos límites
+Renderizador PDF del servidor, feed completo de vulnerabilidades de terceros,
+escáner profundo de malware, SSO y Lighthouse no están implementados. Mantener estos límites
 visibles y no llamar final o totalmente seguro a la prerelease.

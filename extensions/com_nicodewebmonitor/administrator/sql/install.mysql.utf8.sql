@@ -177,3 +177,39 @@ CREATE TABLE IF NOT EXISTS `#__nwm_probes` (
  `http_status` int NULL, `duration_ms` int NULL, `ttfb_ms` int NULL, `tls_expires_at` bigint NULL,
  PRIMARY KEY (`id`), KEY `site_history` (`site`,`id`), KEY `probe_time` (`observed_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `#__nwm_deployment_credentials` (
+ `site` int unsigned NOT NULL, `credential` text NOT NULL, PRIMARY KEY (`site`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_backup_schedules` (
+ `id` bigint unsigned NOT NULL AUTO_INCREMENT, `site` int unsigned NOT NULL,
+ `actor` int unsigned NOT NULL, `profile` int unsigned NOT NULL, `frequency` int NOT NULL,
+ `next_run` bigint NOT NULL, `enabled` tinyint NOT NULL DEFAULT 1,
+ `last_job` bigint unsigned NOT NULL DEFAULT 0, `state` varchar(24) NOT NULL DEFAULT 'waiting',
+ PRIMARY KEY (`id`), KEY `pending` (`enabled`,`next_run`), KEY `site` (`site`,`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_backup_completions` (
+ `operation` varchar(64) NOT NULL, `site` int unsigned NOT NULL, `profile` int unsigned NOT NULL,
+ `completed_at` bigint NOT NULL, PRIMARY KEY (`operation`), KEY `freshness` (`site`,`profile`,`completed_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_artifacts` (
+ `id` char(32) NOT NULL, `label` varchar(120) NOT NULL, `sha256` char(64) NOT NULL,
+ `bytes` bigint NOT NULL, `report` mediumtext NOT NULL, `profile` text NOT NULL,
+ `created_by` int unsigned NOT NULL, `created_at` bigint NOT NULL,
+ `state` varchar(24) NOT NULL DEFAULT 'approved', PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_deployments` (
+ `id` char(32) NOT NULL, `artifact` char(32) NOT NULL, `actor` int unsigned NOT NULL, `central_url` varchar(2048) NOT NULL,
+ `state` varchar(24) NOT NULL, `created_at` bigint NOT NULL, `pilot` int unsigned NOT NULL,
+ PRIMARY KEY (`id`), KEY `pending` (`state`,`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_deployment_targets` (
+ `operation` varchar(64) NOT NULL, `deployment` char(32) NOT NULL,
+ `site` int unsigned NOT NULL, `site_identity` char(36) NOT NULL,
+ `state` varchar(24) NOT NULL, `receipt` mediumtext NOT NULL,
+ `review_hash` char(64) NOT NULL DEFAULT '', `approved_hash` char(64) NOT NULL DEFAULT '',
+ `lease` char(32) NOT NULL DEFAULT '', `lease_hash` char(64) NOT NULL DEFAULT '',
+ `lease_until` bigint NOT NULL DEFAULT 0, `updated_at` bigint NOT NULL,
+ PRIMARY KEY (`operation`), UNIQUE KEY `destination` (`deployment`,`site`),
+ KEY `site_history` (`site`,`updated_at`), KEY `download_lease` (`lease`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -2,14 +2,14 @@
 
 Monitorización y mantenimiento de varios Joomla desde un Joomla central. Software libre, GPL-2.0-or-later, desarrollo público.
 
-**1.2.0-dev.1 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
+**1.2.0-dev.2 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
 
 ## Instalar y conectar
 
-Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.1). Los archivos «Source code» de GitHub no son instaladores Joomla.
+Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.2). Los archivos «Source code» de GitHub no son instaladores Joomla.
 
-1. Instala `pkg_nicodemonitor-1.2.0-dev.1.zip` en Central.
-2. Instala `pkg_nicodeconnector-1.2.0-dev.1.zip` en cada sitio.
+1. Instala `pkg_nicodemonitor-1.2.0-dev.2.zip` en Central.
+2. Instala `pkg_nicodeconnector-1.2.0-dev.2.zip` en cada sitio.
 3. En Central → Añadir sitio, genera un código.
 4. En Conector, introduce URL HTTPS de Central y código; conecta.
 
@@ -24,7 +24,8 @@ Joomla 6, PHP 8.3+, MySQL/MariaDB, Sodium, cURL y HTTPS válido. Preparar actual
 - Permisos Joomla por sitio, búsqueda de extensiones entre sitios y registro de actividad.
 - Autorización guiada por capacidad; proveedores registrados, integridad, revisión y confirmación de actualizaciones.
 - Preparación y cola de Joomla, cancelación previa y ejecutor independiente con verificación en otro proceso.
-- Integración de Akeeba Backup Professional 10.5+ con cuenta API restringida, perfiles locales y copias en cola.
+- Instalación/actualización de ZIP aprobados en todos los sitios o una selección: requisitos por destino, piloto y ejecutor CLI.
+- Integración de Akeeba Backup Professional 10.5+ con cuenta API restringida, perfiles locales, copias recurrentes y avisos de atraso.
 - Sonda pública HTTP/TLS/tiempos, cobertura, incidentes, silencios, SMTP y webhooks firmados.
 - Opciones operativas permitidas localmente, cachés, trabajos, lotes y programación.
 - Informes CSV por sitio/cartera, HTML autónomo imprimible y envíos programados.
@@ -33,7 +34,7 @@ Joomla 6, PHP 8.3+, MySQL/MariaDB, Sodium, cURL y HTTPS válido. Preparar actual
 
 Inventario no acredita disponibilidad pública. Tiempo HTTP no mide renderizado. Una copia no acredita una restauración. Un resultado vacío de OSV no certifica seguridad. La integración comercial de copias se ha ensayado con proveedor simulado; faltan runtime real, destino externo y restauración funcional.
 
-Las escrituras exigen permisos locales y de Central, precondiciones y confirmación. Un resultado incierto conserva sus diarios y no habilita repetir efectos a ciegas. El propio Central mantiene sus extensiones mediante Joomla nativo.
+Las escrituras exigen permisos locales y de Central, precondiciones y confirmación. Un resultado incierto conserva sus diarios y no habilita repetir efectos a ciegas. La distribución también admite el propio Central y usa el instalador nativo desde CLI. Los ZIP de terceros deben proceder del fabricante, tener requisitos comprobados y cumplir su licencia.
 
 [Guía de operación](docs/operational-guide.md) · [Documentación vigente](docs/README.md) · [Seguridad](docs/security.md) · [Criterios de beta y estable](docs/product-roadmap.md).
 

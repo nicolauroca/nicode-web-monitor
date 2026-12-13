@@ -30,6 +30,7 @@ $db->transactionStart(true);try{
     $provider->handle('backup_start',$request);check($calls===1,'repeated start returns existing journal without repeating effect');
     $provider->handle('backup_step',['operation'=>$request['operation'],'expected_step'=>99]);check($calls===1,'stale or forged sequence cannot advance provider');
     $r=$provider->handle('backup_step',['operation'=>$request['operation'],'expected_step'=>0]);check($r['status']==='complete'&&$calls===2&&!file_exists($path.'/gate/owner.json'),'completed provider step releases shared maintenance gate');
+    $completedAt=$r['completed_at'];$again=$provider->handle('backup_status',['operation'=>$request['operation']]);check($completedAt>0&&$again['completed_at']===$completedAt,'reading a completed backup preserves its original completion time');
     $provider->handle('backup_step',['operation'=>$request['operation'],'expected_step'=>0]);check($calls===2,'duplicate step cannot repeat after completion');
     $crash=true;$request['operation']='provider-'.bin2hex(random_bytes(16));$r=$provider->handle('backup_start',$request);check($r['status']==='uncertain'&&$calls===3,'lost provider response persists uncertainty');
     $provider->handle('backup_start',$request);check($calls===3,'uncertain start never retries provider automatically');

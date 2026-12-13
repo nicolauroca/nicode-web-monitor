@@ -158,7 +158,7 @@ final class SiteRegistry
             $this->db->setQuery('DELETE FROM #__nwm_core_update_operations WHERE site=' . $id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_update_credentials WHERE site=' . $id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_update_operations WHERE site=' . $id)->execute();
-            foreach(['action_credentials','capability_grants','probe_settings','probes','site_metadata','audit','incidents','integrations','advisories','provider_backups','jobs'] as $table)$this->db->setQuery('DELETE FROM #__nwm_'.$table.' WHERE site='.$id)->execute();
+            foreach(['backup_completions','backup_schedules','deployment_credentials','deployment_targets','action_credentials','capability_grants','probe_settings','probes','site_metadata','audit','incidents','integrations','advisories','provider_backups','jobs'] as $table)$this->db->setQuery('DELETE FROM #__nwm_'.$table.' WHERE site='.$id)->execute();
             $this->db->setQuery('DELETE d FROM #__nwm_event_delivery d INNER JOIN #__nwm_incident_events e ON e.id=d.event WHERE e.site='.$id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_incident_events WHERE site='.$id)->execute();
             (new SiteAccess($this->db))->remove($id);

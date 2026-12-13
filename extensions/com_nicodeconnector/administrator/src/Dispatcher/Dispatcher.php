@@ -42,8 +42,8 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 }
                 if(in_array($task,['prepareWindow','closeWindow'],true)){
                     if($task==='closeWindow')$localMaintenance->close($user);
-                    else $localMaintenance->prepare($user,$this->input->post->getString('private_path'),$this->input->post->getString('private_confirmed')==='1',$this->input->post->getString('writers_stopped')==='1',$this->input->post->getString('recovery_verified')==='1',$this->input->post->getString('set_offline')==='1');
-                    $this->app->enqueueMessage($task==='closeWindow'?'Ventana cerrada para nuevas preparaciones. Revisa las operaciones pendientes antes de reactivar procesos.':'Ventana local preparada durante quince minutos. Puedes preparar una actualización desde Central.');
+                    else $localMaintenance->prepare($user,$this->input->post->getString('private_path'),$this->input->post->getString('private_confirmed')==='1',$this->input->post->getString('writers_stopped')==='1',$this->input->post->getString('recovery_verified')==='1',$this->input->post->getString('set_offline')==='1',$this->input->post->getInt('deployment_minutes',15));
+                    $this->app->enqueueMessage($task==='closeWindow'?'Ventana cerrada para nuevas preparaciones. Revisa las operaciones pendientes antes de reactivar procesos.':'Ventanas locales preparadas. Revisa sus fechas y conserva las condiciones durante toda la operación.');
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=window',303);return;
                 }
                 if($task==='maintenancePermission'){

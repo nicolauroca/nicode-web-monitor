@@ -6,7 +6,7 @@ use Joomla\Database\DatabaseInterface;
 final class GuidedMaintenance
 {
     public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?ControlClient $client=null){}
-    public function call(int $site,string $capability,string $action,array $fields=[],bool $write=false,bool $confirmed=false):array{
+    public function call(int $site,string $capability,string $action,array $fields=[],bool $write=false,bool $confirmed=false,?string $localArchive=null):array{
         $spec=CapabilityPolicy::get($capability);
         [$expected,$verb]=CapabilityPolicy::ACTIONS[$action]??throw new \InvalidArgumentException('Invalid action');
         if($capability!==$expected||$write!==($verb==='POST'))throw new \InvalidArgumentException('Invalid action capability or method');
@@ -21,6 +21,7 @@ final class GuidedMaintenance
             $plugin=$this->db->setQuery("SELECT enabled,params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadAssoc();
             $settings=json_decode($plugin['params']??'{}',true);
             if(!$plugin||!(int)$plugin['enabled']||($settings['site_id']??'')!==$row['site_id']||!CapabilityPolicy::authenticate($capability,$token,$settings))throw new \RuntimeException('action_not_permitted');
+            if($capability==='deployments')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\DeploymentProvider($this->db,$settings))->handle($action,$fields,$localArchive);
             if($capability==='core'){
                 if($action==='core_cancel')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreDispatch($settings['update_storage']??'',new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\MaintenanceGate($settings['maintenance_storage']??'',JPATH_ROOT),JPATH_ROOT))->cancel($fields['operation'],$fields['expected_plan']);
                 $provider=new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreProvider($this->db,$settings,new \Nicode\Plugin\System\NicodeWebMonitor\Connection\SafeHttp());
@@ -32,6 +33,7 @@ final class GuidedMaintenance
             if($capability!=='actions')throw new \RuntimeException('Use independent maintenance worker for the central site');
             return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeActions($settings))->run($action,$fields);
         }
+        if($localArchive!==null)throw new \RuntimeException('local_transport_only');
         return ($this->client??new ControlClient())->call($row,$token,$action,$fields,$write);
     }
 }

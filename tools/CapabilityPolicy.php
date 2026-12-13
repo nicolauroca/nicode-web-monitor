@@ -7,12 +7,14 @@ final class CapabilityPolicy
 {
     public const ACTIONS=['offers'=>['updates','GET'],'prepare_update'=>['updates','POST'],'core_offers'=>['core','GET'],'core_prepare'=>['core','POST'],'core_cancel'=>['core','POST'],
         'cache_clear'=>['actions','POST'],'config_preview'=>['actions','GET'],'config_apply'=>['actions','POST'],
-        'backup_profiles'=>['backups','GET'],'backup_start'=>['backups','POST'],'backup_step'=>['backups','POST'],'backup_status'=>['backups','GET']];
+        'backup_profiles'=>['backups','GET'],'backup_start'=>['backups','POST'],'backup_step'=>['backups','POST'],'backup_status'=>['backups','GET'],
+        'deploy_prepare'=>['deployments','POST'],'deploy_status'=>['deployments','GET'],'deploy_queue'=>['deployments','POST'],'deploy_cancel'=>['deployments','POST']];
     public const CAPABILITIES=[
         'updates'=>['label'=>'Actualizar extensiones','hash'=>'update_token_hash','table'=>'update','suffix'=>':update','acl'=>'nwm.update'],
         'core'=>['label'=>'Actualizar Joomla','hash'=>'core_token_hash','table'=>'core_update','suffix'=>':core-update','acl'=>'nwm.coreupdate'],
         'backups'=>['label'=>'Crear y consultar copias','hash'=>'backup_token_hash','table'=>'backup','suffix'=>':backup','acl'=>'nwm.backup'],
         'actions'=>['label'=>'Caché y ajustes permitidos','hash'=>'action_token_hash','table'=>'action','suffix'=>':actions','acl'=>'nwm.actions'],
+        'deployments'=>['label'=>'Instalar y distribuir paquetes aprobados','hash'=>'deployment_token_hash','table'=>'deployment','suffix'=>':deployments','acl'=>'nwm.deploy'],
     ];
     public static function get(string $capability):array{return self::CAPABILITIES[$capability]??throw new \InvalidArgumentException('unknown_capability');}
     public static function authenticate(string $capability,string $token,array $params):bool{

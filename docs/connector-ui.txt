@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.1 — interfaz de Conector
+Nicode Web Monitor 1.2.0-dev.2 — interfaz de Conector
 
 Toolbar nativo de Joomla: Conexión, Permisos de consulta, Accesos, Avanzado,
 Monitorización pública y Opciones según estado/ACL. Barra corporativa compacta,
@@ -12,17 +12,19 @@ Permisos de consulta guarda las trece categorías como una decisión coherente, 
 mezclar desconexión ni mantenimiento. Los perfiles necesitan Guardar.
 Accesos separa desconexión y revocación completa, con sus consecuencias, checkbox,
 POST/CSRF y comprobación en servidor. La ordinaria solo retira inventario; la completa
-retira cinco ámbitos y bloquea la cuenta API de copias creada por Nicode.
+retira seis ámbitos y bloquea la cuenta API de copias creada por Nicode.
 
-Avanzado lista las cuatro capacidades de mantenimiento: permitir/renovar/reenviar
+Avanzado lista las cinco capacidades de mantenimiento: permitir/renovar/reenviar
 y revocar. Concederlas exige superusuario local. El intercambio genera/verifica
 credenciales sin copiarlas; Central aún debe aceptarlas. ZIP es necesario para
-preparar actualizaciones, sin convertirlo en requisito del inventario.
+preparar actualizaciones y distribuir paquetes, sin convertirlo en requisito del inventario.
 La ventana, opciones permitidas, proveedor de copias y canal de distribución tienen
 pantallas independientes y enlaces de vuelta. No acumular todos los flujos en
 accordion de una misma página ni recuperar los campos técnicos del plugin.
 
-La ventana local identifica almacenamiento privado, duración y offline; el operador
+La ventana local identifica almacenamiento privado, duración y offline. Distribución
+permite 15 minutos, una hora o cuatro horas; core/ofertas conservan quince minutos.
+El permiso de distribución advierte que permite instalar código PHP aprobado. El operador
 confirma privacidad de carpeta, recuperación y otros escritores detenidos. Offline
 no detiene cron/administradores. Muestra el comando del ejecutor instalado; el
 hosting configura el cron. Cerrar ventana impide nuevas preparaciones, no revierte

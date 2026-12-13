@@ -1,6 +1,6 @@
 # Acciones desde Central
 
-**1.2.0-dev.1, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
+**1.2.0-dev.2, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
 
 | Acción | Autorización en Central | Consentimiento en Conector | Confirmación y resultado |
 | --- | --- | --- | --- |
@@ -11,6 +11,8 @@
 | Actualizar extensión | nwm.update y sitio | Capacidad updates aceptada | Proveedor/integridad/revisión; confirmación ligada al permiso; resultado o incertidumbre |
 | Actualizar Joomla | nwm.coreupdate y sitio | Capacidad core aceptada | Preparar → confirmar cola ligada al plan → CLI → verificación en proceso nuevo |
 | Cancelar cola Joomla | nwm.coreupdate y sitio | Capacidad core | Solo antes de reservar instalación; recibo duradero, sin rollback |
+| Distribuir/actualizar ZIP aprobado | nwm.deploy y sitio; aprobar código exige root de Central | Capacidad deployments y ventana local | Todos o selección fija → revisión individual → piloto → confirmación funcional → resto; CLI y verificación fresca |
+| Copias recurrentes | nwm.backup y sitio | Capacidad backups y perfil local | Frecuencia y autorización continua explícitas; sin solapar inciertos; fecha real y aviso de atraso |
 | Copia de proveedor | nwm.backup y sitio | Capacidad backups, proveedor y perfil aprobados | Confirmación de perfil/recursos; pasos secuenciados; no repetir inciertos |
 | Limpiar cachés | nwm.actions y sitio | Capacidad actions + cache_clear | Checkbox y POST/CSRF; grupos fijos; bloqueo frente a mantenimiento conflictivo |
 | Opciones operativas | nwm.actions y sitio | config_read y permiso de cada grupo | Consultar valores → elegir cambios → confirmar; revisión concurrente obligatoria |
@@ -27,4 +29,5 @@ Las copias de Akeeba utilizan el destino, cifrado y conservación del perfil loc
 
 Los avisos críticos se muestran junto a la confirmación. La explicación ampliada queda en la ayuda de su concepto. El catálogo, la revisión, el acceso, la cola y la recuperación conservan páginas separadas. Un fallo no se sustituye por éxito en caché.
 
-En el propio Central se admiten inventario, permisos, opciones y cola Joomla en proceso. Sus extensiones utilizan el actualizador nativo. No introducir llamadas HTTP a sí mismo para el inventario ni sustituir clases del componente durante la petición que las está ejecutando.
+En el propio Central se admiten inventario, permisos, opciones y cola Joomla en proceso. La ruta de ofertas de sus extensiones utiliza el actualizador nativo; la nueva
+distribución local de paquetes aprobados se ejecuta fuera de la petición, por CLI. No introducir llamadas HTTP a sí mismo para el inventario ni sustituir clases del componente durante la petición que las está ejecutando.

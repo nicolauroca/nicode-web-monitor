@@ -92,7 +92,8 @@ try {
             $db->insertObject('#__nwm_backup_operations',$op);
         }
     } elseif ($d['action']==='cleanup') {
-        (new \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess($db))->remove((int)$d['site']);
+        $cleanupUser=new User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());
+        (new \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteRegistry($db,new \Nicode\Component\NicodeWebMonitor\Administrator\Service\CredentialVault(Factory::$application->get('secret')),$cleanupUser))->remove((int)$d['site']);
         $db->setQuery('DELETE FROM #__nwm_maintenance_events WHERE site='.(int)$d['site'])->execute();
         foreach (['backup_operations','backup_credentials'] as $table) { $db->setQuery('DELETE FROM #__nwm_'.$table.' WHERE site='.(int)$d['site'])->execute(); }
         if (isset($d['users']['backup_operator'])) {

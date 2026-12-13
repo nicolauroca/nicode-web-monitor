@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.1 — ejecución continua
+Nicode Web Monitor 1.2.0-dev.2 — ejecución continua
 
 Comprobaciones prepara idempotentemente la tarea nativa nicode.monitor. No crea
 tareas al instalar. Respeta pausas y personalizaciones existentes. Comprueba hasta
@@ -25,9 +25,10 @@ pasada. No reenvía automáticamente una entrega incierta. Configurar canales so
 afecta eventos nuevos; aceptado no significa llegada al destinatario final.
 Notifications conserva también el aviso agregado de observaciones del Conector.
 
-Trabajos prepara nicode.operations. Alterna una operación de cola y un informe entre
-ejecuciones sucesivas para no sumar varias operaciones de mantenimiento largas en
-una petición. Revalida propietario/ejecutor y el autor de cada trabajo. Copias en
+Trabajos prepara nicode.operations. La tarea transfiere periodos de copias a Jobs
+en transacción y distribuye el presupuesto de 20 segundos entre distribución,
+trabajos e informes con orden rotatorio. Cada llamada tiene límites propios y no
+se inicia sin margen. Revalida propietario/ejecutor y el autor de cada trabajo. Copias en
 cola avanzan un paso por ejecución; un incierto nunca habilita repetir el paso.
 ReportSchedules reserva cada periodo antes de SMTP, con frecuencia y destinatario
 confirmados. Mantiene el resultado accepted/not_accepted/uncertain.

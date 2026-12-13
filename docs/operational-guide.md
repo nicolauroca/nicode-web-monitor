@@ -1,6 +1,6 @@
 # Operación de Nicode Web Monitor
 
-Versión **1.2.0-dev.1**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+Versión **1.2.0-dev.2**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
 
 ## Conectar y compartir
 
@@ -26,19 +26,25 @@ Conector → Avanzado → Ventana de mantenimiento prepara el almacenamiento pri
 
 El paquete se vuelve a revisar al instalar. La confirmación queda ligada al permiso exacto. Puede programarse el mismo plan a corto plazo desde su revisión; tiene que seguir vigente cuando se ejecute. Una respuesta perdida exige consultar la misma operación. No iniciar otra ni borrar bloqueos para forzar la instalación.
 
+## Distribuir un paquete en varios sitios
+
+Central → Paquetes: aprobar ZIP y requisitos → todos o selección de destinos → revisar cada sitio → confirmar planes listos → piloto → comprobar funcionamiento → continuar. La instalación usa el CLI del Conector y otro proceso verifica el resultado. Una identidad protegida, una versión no superior, un propietario distinto o requisitos incompatibles bloquean ese destino. [Guía completa de distribución](package-distribution.md).
+
+El permiso de distribución es independiente. Las ventanas locales de paquetes permiten quince minutos, una hora o cuatro horas, elegidas por el superusuario del sitio; Central no las amplía. Un bloqueo o resultado incierto detiene la continuación del lote.
+
 ## Actualizar Joomla
 
 La herramienta Joomla consulta sus proveedores, descarga y revisa una versión y registra su plan. Encolar requiere otra confirmación ligada a ese plan. El ejecutor instalado en Conector realiza la instalación fuera de la petición de administrador; otra ejecución, con clases Joomla recién cargadas, verifica versiones y esquema.
 
 El hosting debe ejecutar el comando mostrado en Ventana de mantenimiento. Si la instalación aún no se ha reservado, Central permite cancelar la cola. La cancelación no deshace una ejecución iniciada. No hay rollback automático.
 
-En el propio Central, inventario, permisos, acciones y cola de Joomla se comprueban en proceso. Las extensiones del propio Central se actualizan con las herramientas nativas de Joomla; no se sustituyen durante su petición de administrador.
+En el propio Central, inventario, permisos, acciones y cola de Joomla se comprueban en proceso. La ruta de ofertas del propio Central usa el actualizador nativo. La distribución de ZIP aprobados también admite el transporte local y ejecuta el instalador desde CLI; no sustituye código durante la petición de administrador.
 
 ## Copias
 
 Conector → Avanzado → Proveedor de copias prepara una cuenta exclusiva de API para Akeeba Backup Professional 10.5 o superior. Necesita confirmación de un superusuario. Puede iniciar y consultar copias de perfiles aprobados; no descargar archivos ni exportar o modificar configuración. La credencial API permanece cifrada en el sitio.
 
-Configura y prueba allí los perfiles, destino externo, cifrado y conservación. Prepara también el almacenamiento privado desde la ventana local. Central permite consultar perfiles, iniciar por pasos o programar una copia mediante la cola. Un paso incierto no se repite automáticamente. La captura nativa experimental conserva una pantalla independiente y sus diarios.
+Configura y prueba allí los perfiles, destino externo, cifrado y conservación. Prepara también el almacenamiento privado desde la ventana local. Central permite consultar perfiles, iniciar por pasos, programar una copia mediante la cola o crear planes recurrentes por perfil, cada hora, seis horas, día o semana. Los planes se pausan o reanudan y revalidan los permisos al generar cada trabajo. No se solapan con otra copia pendiente o incierta del sitio. Se avisa si falta una finalización fechada en el doble del intervalo, sin hacer pasar una lectura reciente de un backup viejo por una copia nueva. Un paso incierto no se repite automáticamente. La captura nativa experimental conserva una pantalla independiente y sus diarios.
 
 Una copia completada por el proveedor no acredita una restauración. Recuperar un Joomla caído debe poder hacerse fuera del Conector, con las herramientas del proveedor o los procedimientos de recuperación aislada. Esta revisión prueba el contrato del proveedor con un simulador; todavía necesita ensayo con Akeeba Professional real y almacenamiento externo.
 
@@ -64,7 +70,7 @@ La ficha del sitio permite descargar un informe HTML autónomo con la marca y gu
 
 ## Ejecutar y distribuir
 
-Comprobaciones prepara la tarea de inventario. Trabajos prepara la tarea de trabajos e informes. El cron del hosting central debe disparar el programador aunque no haya visitas. El ejecutor de Joomla necesita su propio cron en cada sitio que vaya a actualizar su núcleo.
+Comprobaciones prepara la tarea de inventario. Trabajos prepara la tarea de operaciones: lotes, copias recurrentes, distribuciones e informes, con límites por turno y presupuesto de ejecución. El cron del hosting central debe disparar el programador aunque no haya visitas. El ejecutor de Joomla necesita su propio cron en cada sitio que vaya a actualizar su núcleo.
 
 Comprobaciones → Observador externo ofrece una credencial de solo lectura y un script para otro servidor. Es ese servidor externo el que debe avisar si Central o su programador dejan de responder. No basta con vigilar Central desde sí mismo.
 

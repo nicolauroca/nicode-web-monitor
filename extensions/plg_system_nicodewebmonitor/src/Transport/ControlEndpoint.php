@@ -25,6 +25,8 @@ final class ControlEndpoint
                 'offers'=>['extension_id'], 'prepare_update'=>['extension_id','from','to'], 'core_offers'=>[],'core_prepare'=>['from','to'],'core_cancel'=>['operation','expected_plan'],'cache_clear'=>['groups'],
                 'config_preview'=>[], 'config_apply'=>['before_hash','changes'], 'backup_profiles'=>[],
                 'backup_start'=>['operation','profile'], 'backup_step'=>['operation','expected_step'], 'backup_status'=>['operation'],
+                'deploy_prepare'=>['operation','url','download_token','sha256','profile'], 'deploy_status'=>['operation'],
+                'deploy_queue','deploy_cancel'=>['operation','review_hash'],
             };
             $keys=['site_id','action',...$allowed,...($method==='POST'?['confirmed']:[])];
             if(array_diff(array_keys($r),$keys)||array_diff($keys,array_keys($r)))throw new \InvalidArgumentException();

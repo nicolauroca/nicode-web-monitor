@@ -56,7 +56,7 @@ final class BackupProvider
                 $reply=$this->query($method,$payload);
                 if(!is_bool($reply['HasRun']??null)||!is_int($reply['stepNumber']??null)||$reply['stepNumber']<=$state['step']||!is_int($reply['Progress']??null)||$reply['Progress']<0||$reply['Progress']>100||!is_string($reply['backupid']??null)||strlen($reply['backupid'])>256)throw new \RuntimeException('Invalid provider receipt');
                 $state['backupid']=$reply['backupid'];$state['step']=$reply['stepNumber'];$state['progress']=$reply['Progress'];$state['record_id']=(int)($reply['BackupID']??$state['record_id']);
-                $state['status']=!empty($reply['Error'])?'failed':($reply['HasRun']?'running':'complete');$state['warnings']=count((array)($reply['Warnings']??[]));$state['next_at']=microtime(true)+max(0,min(60,(int)($reply['sleepTime']??0)/1000));$this->write($path,$state);
+                $state['status']=!empty($reply['Error'])?'failed':($reply['HasRun']?'running':'complete');if($state['status']==='complete')$state['completed_at']=time();$state['warnings']=count((array)($reply['Warnings']??[]));$state['next_at']=microtime(true)+max(0,min(60,(int)($reply['sleepTime']??0)/1000));$this->write($path,$state);
             }catch(\Throwable){/* Preserve uncertainty. Status inspection may prove provider completion. */}
             return $this->publicState($state);
         }finally{flock($lock,LOCK_UN);fclose($lock);}
@@ -75,5 +75,5 @@ final class BackupProvider
         try{$bytes=json_encode($state,JSON_THROW_ON_ERROR);if(fwrite($f,$bytes)!==strlen($bytes)||!fflush($f)||!fsync($f))throw new \RuntimeException('Journal not durable');}finally{fclose($f);}
         try{if(!rename($tmp,$path))throw new \RuntimeException('Journal unavailable');}finally{if(is_file($tmp))unlink($tmp);}
     }
-    private function publicState(array $s):array{return array_intersect_key($s,array_flip(['operation','profile','status','step','progress','record_id','warnings']))+['restore_verified'=>false,'provider'=>'akeeba'];}
+    private function publicState(array $s):array{return array_intersect_key($s,array_flip(['operation','profile','status','step','progress','record_id','warnings','completed_at']))+['completed_at'=>0,'restore_verified'=>false,'provider'=>'akeeba'];}
 }

@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.1 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.2 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -16,7 +16,8 @@ python tests/standards_package.py
 Comprobar PHP con php -l, JavaScript con node --check y XML con un parser sin
 entidades externas. build_reproducible verifica siete ZIP LF/CRLF, binarios,
 recursos de marca y copias independientes. Solo los dos pkg_ son instalables
-recomendados al usuario. standards_package verifica el kit corporativo 1.0.0,
+recomendados al usuario. build.py genera también SHA256SUMS.txt para exactamente
+esos dos instaladores y su versión, sin reutilizar hashes de otros ZIP. standards_package verifica el kit corporativo 1.0.0,
 que no cambia con esta versión de aplicación. Los feeds deben contener los hashes
 reales de pkg_ y stable permanecer vacío mientras no exista una versión estable.
 
@@ -49,10 +50,11 @@ php tests/update_coordinator_review.php JOOMLA_ROOT --allow-disposable-writes
 php tests/security_native.php JOOMLA_ROOT --allow-disposable-writes
 php tests/schema_repair.php JOOMLA_ROOT --allow-disposable-writes
 php tests/scheduler.php JOOMLA_ROOT --allow-disposable-writes
+php tests/operations_scheduler.php JOOMLA_ROOT --allow-disposable-writes
 php tests/lifecycle_native.php JOOMLA_ROOT PRIVATE_OUTPUT --allow-disposable-writes
 Cada suite tiene precondiciones de registro/tareas vacíos. security_native provoca
 un fallo con trigger temporal y retira sus contadores; ese privilegio SQL solo lo
-necesita el fixture. Verifica cinco credenciales separadas, rollback y revocación.
+necesita el fixture. Verifica seis credenciales separadas, rollback y revocación.
 lifecycle usa los paquetes actuales, no un contrato de compatibilidad dev antigua;
 comprueba propietarios independientes y pausa de las dos tareas al retirar Central.
 
@@ -74,7 +76,9 @@ stdin, CA y clave TLS del laboratorio y --allow-disposable-writes.
 --central-design: lista, filtros de servidor, detalle separado y contexto al volver,
 recorridos de mantenimiento y barra nativa. --operations-tests: intercambio local
 de permisos y páginas nuevas, acciones sin secretos, rechazo de escritura sin
-confirmación y descarga HTML autónoma. --without-js mantiene navegación/formularios
+confirmación, descarga HTML autónoma y distribución completa. --deployment-tests
+ejecuta solo el recorrido de distribución: grant, ventana local, ZIP aprobado,
+selección, revisión, piloto, CLI en dos procesos, resultado y retirada del archivo. --without-js mantiene navegación/formularios
 nativos. --inventory-sharing recorre permisos de consulta. --remote-transport usa
 excepciones de red inyectadas temporalmente y restauradas en finally, nunca una
 configuración distribuida. Los fixtures comprueban 1440/390/320 px, tema/contraste,
@@ -112,3 +116,16 @@ inyectada solo al fixture, usa tablas temporales que ocultan las fuentes reales
 en esa conexión y prepara la extensión y un paquete oficial Joomla sin instalarlos.
 Requiere Joomla 6.2.0 desechable y el ZIP oficial 6.2.1 ya verificado. Retira la
 extensión sintética y restaura parámetros; los archivos quedan privados en output.
+
+Distribución y copias recurrentes
+php tests/deployment_plan.php
+python tests/deployment_native.py --site JOOMLA_ROOT --php PHP --output PRIVATE_NEW_DIR --allow-disposable-writes
+python tests/deployment_transport.py --site JOOMLA_ROOT --php PHP --certificate CERT --private-key KEY --output PRIVATE_NEW_DIR --allow-disposable-writes
+El primer runner instala, actualiza y retira extensiones sintéticas mediante el
+instalador real. Incluye scripts fallidos y verifica que nunca se reejecutan.
+El segundo prueba el endpoint real y el transporte TLS con CA/destino de fixture.
+deployment_campaigns.php y backup_schedules.php reciben el JSON del setup de
+backup_roles_fixture.php: setup → suite → cleanup en finally. DB/ACL son nativas;
+las llamadas remotas se simulan. Comprueban permisos, leases, selección fija,
+piloto, incertidumbre, ausencia de bloqueo entre preparaciones, cancelación,
+periodos transaccionales y que una copia reciente no oculte otro perfil atrasado.

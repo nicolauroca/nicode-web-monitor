@@ -24,6 +24,12 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task!=='display') {
             if ($this->input->getMethod()!=='POST' || !Session::checkToken('post') || !$user->authorise('core.admin','com_nicodeconnector') || $user->guest || $user->block) throw new \RuntimeException('Access denied',403);
             try {
+                if(in_array($task,['saveLifecycleConsent','cancelLifecycleLocal'],true)){
+                    $provider=new \Nicode\Component\NicodeConnector\Administrator\Service\LifecycleConsent(Factory::getContainer()->get(DatabaseInterface::class),$user);$post=$this->input->post;
+                    if($task==='saveLifecycleConsent')$provider->save($post->get('extensions',[],'array'),$post->get('actions',[],'array'),$post->getString('revision'),$post->getString('confirmed')==='1',$post->getString('dependencies_reviewed')==='1');
+                    else $provider->cancel($post->getString('operation'),$post->getString('review_hash'),$post->getString('confirmed')==='1');
+                    $this->app->enqueueMessage($task==='saveLifecycleConsent'?'Permisos locales de extensiones guardados.':'Operación no iniciada cancelada.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=lifecycle',303);return;
+                }
                 if(in_array($task,['saveAutomaticConsent','revokeAutomaticConsent','abortAutomaticWindow','resolveAutomaticWindow'],true)){
                     $automatic=new \Nicode\Component\NicodeConnector\Administrator\Service\AutomaticConsent(Factory::getContainer()->get(DatabaseInterface::class),$user);$post=$this->input->post;
                     if($task==='resolveAutomaticWindow')$automatic->resolve($post->getString('period'),$post->getString('configuration_hash'),$post->getString('confirmed')==='1');
@@ -79,10 +85,11 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     $connection->disconnect(); $this->app->enqueueMessage('Acceso de inventario revocado. Puedes eliminar el registro del panel central.');
                 } else { throw new \RuntimeException('Invalid request'); }
             } catch (\Throwable $e) {
+                if(in_array($task,['saveLifecycleConsent','cancelLifecycleLocal'],true)){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage('No se ha confirmado el cambio. Revisa permisos, selección y operación vigente. Una ejecución iniciada se consulta; no se cancela ni se repite.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen=lifecycle',303);return;}
                 if(in_array($task,['saveAutomaticConsent','revokeAutomaticConsent','abortAutomaticWindow','resolveAutomaticWindow'],true)){if((int)$e->getCode()===403)throw $e;$messages=['Resolve the uncertain installation first'=>'El instalador sigue incierto. Conserva su diario y bloqueo y completa la recuperación; revisar configuración no permite liberar ese intento.','Read the existing installation first'=>'Ya existe un intento de instalación. Revisa su resultado; no puede cancelarse como no ejecutado.','Review the current local configuration'=>'Ha cambiado la configuración o el periodo. Recarga y revisa el estado actual antes de cerrar.','Cancel the unstarted preparation first'=>'Primero cancela la preparación no ejecutada de esta ventana.','Configuration changed'=>'La configuración ha cambiado. Revisa de nuevo el estado actual.','Policy changed'=>'La autorización ha cambiado. Recarga el formulario antes de guardarlo.'];$this->app->enqueueMessage($messages[$e->getMessage()]??'No se ha confirmado el paso. Revisa permisos, selección, revisión vigente y ventana pendiente. No se repiten operaciones inciertas.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen=automatic',303);return;}
                 if($task==='cancelLocalExtension'){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage('No se ha cancelado la cola. Comprueba el resultado: una instalación reservada no se puede cancelar ni repetir.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen=extensionqueue',303);return;}
                 if(in_array($task,['prepareWindow','closeWindow'],true)){
-                    $this->app->enqueueMessage('No se ha confirmado la preparación. Comprueba los permisos, la carpeta privada y el modo offline. Revisa el estado antes de continuar.','error');
+                    $this->app->enqueueMessage($e->getMessage()==='local_maintenance_reserved'?'Hay una operación de mantenimiento reservada. Revisa su resultado o cancélala antes de iniciar otra ventana. Cambiar de carpeta no descarta su bloqueo.':'No se ha confirmado la preparación. Comprueba los permisos, la carpeta privada y el modo offline. Revisa el estado antes de continuar.','error');
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=window',303);return;
                 }
                 if($task==='maintenancePermission'){

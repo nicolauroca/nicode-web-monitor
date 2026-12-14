@@ -5,11 +5,29 @@ namespace Nicode\Maintenance;
 /** Fixed capabilities: no generic command, filesystem or arbitrary configuration API. */
 final class CapabilityPolicy
 {
-    public const ACTIONS=['automatic_status'=>['autoupdates','GET'],'automatic_offers'=>['autoupdates','GET'],'automatic_begin'=>['autoupdates','POST'],'automatic_prepare'=>['autoupdates','POST'],'automatic_queue'=>['autoupdates','POST'],'offers'=>['updates','GET'],'prepare_update'=>['updates','POST'],'core_offers'=>['core','GET'],'core_prepare'=>['core','POST'],'core_cancel'=>['core','POST'],
+    public const LIFECYCLE_ERRORS=[
+        'local_maintenance_window_required'=>'Prepara una ventana manual vigente, con el sitio offline, otros escritores detenidos y recuperación comprobada.',
+        'action_not_permitted'=>'El Conector no autoriza esta acción e identidad. Revisa su alcance local y la credencial aceptada.',
+        'lifecycle_protected'=>'Este elemento está protegido o pertenece al núcleo, al acceso o al propio monitor. Usa su administración local.',
+        'lifecycle_choose_package'=>'Selecciona el paquete propietario para retirar todos sus hijos de forma coherente.',
+        'lifecycle_package_changed'=>'El paquete y sus hijos no coinciden con el manifiesto. Revisa la instalación local antes de retirarlo.',
+        'lifecycle_unknown_dependencies'=>'Existe una declaración de dependencias que no se puede interpretar con seguridad. Revisa el contrato del fabricante localmente.',
+        'lifecycle_dependency_missing'=>'Falta una dependencia declarada. Resuélvela en el Joomla local antes de activar la extensión.',
+        'lifecycle_dependency_disabled'=>'Una dependencia declarada está desactivada. Revisa primero su estado en el sitio.',
+        'lifecycle_required_elsewhere'=>'Otra extensión requiere este elemento. Revisa sus consumidores localmente antes de desactivarlo o retirarlo.',
+        'lifecycle_template_in_use'=>'La plantilla está en uso, es predeterminada o tiene hijas. Revisa sus asignaciones antes de cambiarla.',
+        'lifecycle_already_desired'=>'La extensión ya tiene el estado solicitado. Actualiza el catálogo para seleccionar un cambio real.',
+        'lifecycle_manifest_unavailable'=>'No se puede comprobar un manifiesto instalado. Revisa sus archivos y permisos en el sitio.',
+        'lifecycle_inventory_limit'=>'La instalación supera el límite de inventario o manifiestos para esta revisión. Usa la administración local.',
+        'lifecycle_reference_limit'=>'Hay demasiadas referencias para revisarlas dentro del límite admitido. Usa la administración local.',
+        'lifecycle_unsupported'=>'Este tipo de extensión no admite la acción solicitada desde Central. Usa la administración local.',
+    ];
+    public const ACTIONS=['lifecycle_catalog'=>['lifecycle','GET'],'lifecycle_prepare'=>['lifecycle','POST'],'lifecycle_status'=>['lifecycle','GET'],'lifecycle_queue'=>['lifecycle','POST'],'lifecycle_cancel'=>['lifecycle','POST'],'automatic_status'=>['autoupdates','GET'],'automatic_offers'=>['autoupdates','GET'],'automatic_begin'=>['autoupdates','POST'],'automatic_prepare'=>['autoupdates','POST'],'automatic_queue'=>['autoupdates','POST'],'offers'=>['updates','GET'],'prepare_update'=>['updates','POST'],'core_offers'=>['core','GET'],'core_prepare'=>['core','POST'],'core_cancel'=>['core','POST'],
         'cache_clear'=>['actions','POST'],'config_preview'=>['actions','GET'],'config_apply'=>['actions','POST'],
         'backup_profiles'=>['backups','GET'],'backup_start'=>['backups','POST'],'backup_step'=>['backups','POST'],'backup_status'=>['backups','GET'],
         'deploy_prepare'=>['deployments','POST'],'deploy_status'=>['deployments','GET'],'deploy_queue'=>['deployments','POST'],'deploy_cancel'=>['deployments','POST']];
     public const CAPABILITIES=[
+        'lifecycle'=>['label'=>'Activar, desactivar y desinstalar extensiones elegidas','hash'=>'lifecycle_token_hash','table'=>'lifecycle','suffix'=>':lifecycle','acl'=>'nwm.lifecycle'],
         'autoupdates'=>['label'=>'Actualizaciones recurrentes autorizadas','hash'=>'automatic_token_hash','table'=>'automatic_update','suffix'=>':automatic-update','acl'=>'nwm.autoupdate'],
         'updates'=>['label'=>'Actualizar extensiones','hash'=>'update_token_hash','table'=>'update','suffix'=>':update','acl'=>'nwm.update'],
         'core'=>['label'=>'Actualizar Joomla','hash'=>'core_token_hash','table'=>'core_update','suffix'=>':core-update','acl'=>'nwm.coreupdate'],

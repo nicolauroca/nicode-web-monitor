@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.8 — verificación vigente
+Nicode Web Monitor 1.2.0-dev.9 — verificación vigente
 14 de diciembre de 2026. Desarrollo previo a beta.
 
 Entorno y alcance
@@ -8,97 +8,100 @@ privados; no se han modificado alojamientos reales ni enviado mensajes externos.
 Solo se enumeran ensayos ejecutados sobre esta revisión. La evidencia histórica
 permanece en Git y no se atribuye como validación nueva.
 
-Autorización de versiones futuras
-- automatic_policy: 30 controles sin Joomla. Contrato exacto, identidades,
-  separación de secretos, parches/menores, zona horaria, DST, medianoche,
-  caducidad y siguiente consulta fuera de ventana.
-- automatic_policies: 36 con DB/ACL/Jobs Joomla reales. Proveedor, copia y efectos
-  de instalación simulados. Aprobación de subconjunto, filtros de versión,
-  protecciones, pausa/reanudación y epoch antiguo, pérdida de respuesta,
-  reconciliación por lectura, reserva del grupo de servidor y equidad entre sitios.
-  Intercambio del nuevo grant cifrado y separación de propósito comprobados.
-- automatic_window_native: 32. Root, instalador y CLI instalado reales con ZIP
-  sintéticos. Offline propio, apertura/cierre interrumpidos, revocación y cancelación;
-  configuración concurrente antes de efectos y cambiada por el script real de la
-  extensión. Cierre revisado con hash/confirmación sin sobrescribir configuración,
-  y recuperación de reserva propia tras interrupción del cierre duradero. El caso
-  de diario incierto se genera con un callback fallido inyectado; no se atribuye a
-  un fallo real de instalación de un proveedor. Ese diario y gate quedan bloqueados.
-- automatic_http: 24. CGI/HTTPS, feed registrado, descarga e instalador/CLI reales
-  para una extensión sintética. Scope propio, oferta exacta, apertura offline solo
-  local, preparación sin efectos, endpoint manual sin autoridad automática, pérdida
-  del ACK de cola recuperada por lectura, éxito sin repetición, revocación y
-  cancelación local sin restaurar el permiso remoto. CA/IP solo en copia desechable.
+Ciclo remoto de extensiones
+- lifecycle_control_native: 38. Instalador, modelo de estados y CLI instalado
+  reales. Activación/desactivación, retirada de plugin y paquete con sus hijos,
+  núcleo/producto/acceso protegidos, dependencias declaradas y desconocidas,
+  plantilla predeterminada, revisión exacta y concurrencia. Revocación antes de
+  efectos, cancelación root sin restaurar acceso y verificación de éxito conocido
+  tras revocar. La cancelación de ausencia impide una preparación tardía.
+  Un script de desinstalación sintético lanza una excepción real: se intenta una
+  sola vez y conserva diario/reserva inciertos. Abrir otra ventana/ruta no permite
+  abandonar esa reserva. Limpieza y restauración de parámetros comprobadas.
+- lifecycle_central: 44. DB, ACL y Jobs Joomla reales; proveedor, instalador y
+  copia simulados. Grant cifrado y propósito independiente, selección fija entre
+  sitios, catálogo caducado o revocado, revisión y protección exactas, aprobación
+  atómica sin Jobs parciales, respuesta perdida y reconciliación por lectura.
+  Cancelación sin inventar prueba de protección, causa conocida de bloqueo,
+  pausa por pérdida de autoridad y aprobación de los destinos restantes sin
+  reactivar el destino expresamente cancelado.
+- lifecycle_http: 20. CGI/HTTPS y CLI nativo reales. Otros scopes denegados,
+  revisión exacta, pérdida del acuse de cola, endpoint de actualización sin
+  autoridad de ciclo, activación/verificación fresca, revocación que bloquea
+  retirada pendiente y cancelación root local. CA/IP solo en copias desechables.
 
 Regresiones con Joomla real
-security_native 67; update_coordinator_review 25; self_monitoring 13;
+security_native 69; update_coordinator_review 25; self_monitoring 13;
 schema_repair 14; operations_scheduler 5; protected_updates 43;
 protected_update_jobs 15; operations_native 61; report_templates 43;
-update_campaigns 48.
-Se comprueban siete ámbitos separados, revocación/desinstalación, pertenencia,
-monitorización del mismo Joomla, protección de planes y cola. Una reserva incierta
-del grupo persiste entre turnos; consultar el resultado no reinstala ni un resultado
-tardío del ejecutor sobrescribe el estado terminal confirmado. Los trabajos enviados
-conservan su reserva si el autor pierde autoridad: no se consulta sin permisos ni
-se permite otro envío del grupo por convertirlos en revocados. Los transportes
-inyectados de proveedor/copia son simulados. La reparación de esquema utiliza el
-instalador actual; no establece compatibilidad general con anteriores dev.
-Las pruebas de plantillas generan PDF reales, con transporte de envío inyectado.
+update_campaigns 48; automatic_policies 36.
+Se comprueban ocho ámbitos separados, revocación/desinstalación, pertenencia,
+monitorización del mismo Joomla, protección de planes y cola. Proveedores/copias
+inyectados son simulados. Los resultados tardíos no sobrescriben terminales y
+consultar no reinstala. Las pruebas de plantillas generan PDF reales, con
+transporte de envío inyectado. La reparación de esquema utiliza el instalador
+actual; no establece compatibilidad general con anteriores dev.
 
-Preparación e instalación nativas
-- lifecycle_native: 11. Reinstalación/desinstalación con instalador Joomla actual,
-  propietarios independientes, configuración conservada, tareas de Central
-  pausadas y datos retenidos; retirar un paquete no elimina el otro.
-- update_http: 50, TLS y cliente/panel nativos. Extensión sintética, separación de
-  credenciales, CSRF/ACL, revisión, respuesta perdida, consulta y cancelación.
-- package_http: 34, TLS e instalador de paquete compuesto reales. Padre/hijos,
-  sustitución de IDs, observaciones completas, fallo parcial que conserva gate y
-  no se repite. Una preparación compuesta cancelada tampoco puede ejecutarse
-  directamente por el endpoint. La cola local exige CLI independiente incluso
-  antes de cancelarse. No son paquetes comerciales de terceros.
-- extension_dispatch_native: 25. Instalador y CLI instalado reales sobre una
-  extensión sintética del propio Central; ningún HTTP a sí mismo. Confirmar solo
-  encola, otro proceso instala/verifica. Caducidad, rotación del permiso, concurrencia,
-  contexto PHP, ventanas de una/cuatro horas y cancelación root aun tras revocar.
-  Un endpoint HTTP tampoco puede ejecutar una preparación/cola cancelada.
-- provider_preparation: 11. Feed registrado y descarga HTTPS locales reales;
-  preparación de extensión sintética y paquete oficial Joomla 6.2.2 desde Joomla
-  6.2.1, sin instalar core. Ventana de una hora y presupuesto agregado de 150 ms
-  frente a un proveedor de 1,2 s. El timeout no habilita ejecución.
+Preparación, instalación y políticas recurrentes
+- lifecycle_native: 11. Reinstalación/desinstalación mediante Joomla, propietarios
+  independientes, configuración conservada, tareas pausadas y datos retenidos;
+  retirar un paquete no elimina el otro.
+- update_http: 50. TLS y panel/cliente nativos, extensión sintética, separación
+  de credenciales, CSRF/ACL, revisión, respuesta perdida, consulta y cancelación.
+- package_http: 34. TLS e instalador de paquete compuesto reales. Padre/hijos,
+  sustitución de IDs, observaciones completas, fallo parcial que conserva reserva
+  y no se repite. Preparaciones canceladas no ejecutables por endpoint; la cola
+  local exige CLI independiente. No son paquetes comerciales de terceros.
+  Ambos harnesses aceptan el puerto local del servidor desechable; el override
+  de CA se limita al transporte, sin modificar la validación del recibo.
+- automatic_window_native: 32. Root, instalador y CLI instalado reales con ZIP
+  sintéticos. Offline propio, apertura/cierre interrumpidos, revocación y
+  cancelación; configuración concurrente y cambiada por el script de extensión.
+  Cierre revisado sin sobrescribir configuración y recuperación de reserva propia
+  tras interrupción. El diario incierto de esta suite usa callback fallido
+  inyectado; no se atribuye a un fallo comercial real.
+- automatic_http: 24. CGI/HTTPS, feed, descarga e instalador/CLI reales para una
+  extensión sintética. Scope propio, oferta exacta, apertura offline solo local,
+  preparación sin efectos, endpoint manual sin autoridad automática, pérdida del
+  ACK recuperada por lectura, éxito sin repetición, revocación y cancelación local.
 
 Contratos rápidos
 public_address 25; transport 16; update_contract 36; update_planning 29;
 update_planning_view 24; inventory_view 8; alerts 16; site_health 29;
 provider_feed 13; extension_identity 18; package_preflight 33; package_receipt 14;
-deployment_plan 29; page_check_contract 37; inventory_diff 34; backup_endpoint 15;
-core_dispatch 24 con efectos simulados.
+deployment_plan 29; page_check_contract 37; inventory_diff 34;
+automatic_policy 30; backup_endpoint 15; core_dispatch 24 con efectos simulados.
 report_design: 30 controles funcionales y 321 verificaciones de hashes del runtime
 PDF; los hashes no se cuentan como escenarios funcionales independientes.
 
 Interfaz y distribución
-Atum: recorrido integrado de 384 controles con JavaScript y 338 sin JavaScript.
-Incluye conexión/capas comunes, diseño de Central, cambios, protecciones, informes,
-lotes y políticas recurrentes. Formularios, consentimiento, CSRF/XSS, retorno al
-padre, selección en servidor, piloto, claro/oscuro y tablas a 1440/390/320 px.
-Capturas de escritorio y móvil revisadas visualmente. No es una auditoría WCAG.
-Tras completar la página local de recuperación y sus avisos se recorre además la
-suite específica: 114 controles con JavaScript y 100 sin JavaScript. Revisión
-caducada con aviso guiado, confirmación sin marcar, POST/CSRF, revocación y cierre
-que conserva exactamente la configuración actual. No ejecuta instaladores desde UI.
-Sintaxis de archivos publicables: 536 PHP, cuatro JS, 51 Python y trece XML.
-Siete ZIP reproducibles LF/CRLF, incluidos .htaccess y licencias; fuentes e imágenes
-binarias conservadas. Kit Studio 1.0.0: 87 controles, sin modificar sus originales.
-SHA256SUMS incluye exactamente los dos instaladores actuales; feeds development con
-sus hashes y stable vacío. Enlaces locales, UTF-8 y contenido publicable revisados;
-no se incluyen entornos, inventarios, volcados ni credenciales de laboratorio.
+Atum: recorrido integrado de 415 controles con JavaScript y 369 sin JavaScript.
+Incluye conexión/capas comunes, Central, cambios, protecciones, informes, lotes,
+políticas recurrentes y ciclo de extensiones. Suite final específica de ciclo:
+110 con JavaScript y 96 sin JavaScript; selección/plan/cola, CLI real, confirmación,
+CSRF, revocación, cancelación local, bloqueo por ventana cerrada y cancelación
+duradera de ausencia. Autoobservación y reconciliación root sin conceder efectos.
+Formularios sintéticos, navegación y retorno; escritorio/móvil 1440/390/320 px,
+capturas revisadas visualmente. No es una auditoría WCAG. Tras esos recorridos se
+ajustaron textos de protección, paginación del directorio y casillas de permisos;
+la aprobación de destinos restantes tras cancelar otro se comprobó en modelo/DB.
+No se atribuye otro recorrido integrado de navegador a esos últimos ajustes.
+Sintaxis publicable: 545 PHP, cuatro JS, 53 Python y trece XML.
+Siete ZIP reproducibles LF/CRLF, incluidos .htaccess y licencias; binarios intactos.
+Kit Studio 1.0.0: 87 controles, sin modificar sus originales. SHA256SUMS enumera
+los dos instaladores; feeds development con hashes y stable vacío. Revisión UTF-8,
+enlaces y archivos publicables sin entornos, inventarios, volcados ni credenciales.
+Tras limpiar fixtures, ambas bases quedan sin sitios/inventarios ni operaciones de
+ciclo, políticas, trabajos activos, usuarios de prueba o planes de informes.
 
 Límites de la evidencia
-No se ha repetido una instalación oficial de núcleo ni una restauración completa
-en esta revisión. No se repite ni se atribuye como nueva la prueba SMTP de dev.6.
+No se han repetido aquí una instalación oficial de núcleo, restauración completa,
+preparación de proveedor/core ni el recorrido SMTP externo de revisiones anteriores.
 Pendientes Akeeba Professional real/licencia comercial, destino externo y restauración
-de su archivo, recepción de correo/webhook en el proveedor externo del usuario,
-observador en otra máquina, auditoría independiente, matriz real de hosting y carga.
+de su archivo, recepción de correo/webhook externo, observador en otra máquina,
+auditoría independiente, matriz real de hosting y carga. Las dependencias no
+declaradas y efectos de scripts comerciales requieren validación del fabricante.
 Las páginas HTTP/texto y un PDF correcto no prueban negocio ni recuperación.
 Sin rollback automático; la revisión funcional y recuperación siguen siendo necesarias.
 No se declara seguridad absoluta ni paridad comercial cerrada. Los huecos funcionales
-que requieren código constan en product-roadmap.md y competitive-analysis.md.
+constan en product-roadmap.md y competitive-analysis.md.

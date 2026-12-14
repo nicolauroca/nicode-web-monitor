@@ -7,8 +7,8 @@ use Joomla\CMS\User\User;use Joomla\Database\DatabaseInterface;
 final class MaintenanceProtection
 {
     public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?\Closure $backupRequest=null,private ?PageChecks $pages=null,private ?ControlClient $client=null,private string $kind='deployment')
-    {if(!in_array($kind,['deployment','update','core'],true))throw new \InvalidArgumentException('Invalid protection kind');}
-    private function permission():string{return ['deployment'=>'nwm.deploy','update'=>'nwm.update','core'=>'nwm.coreupdate'][$this->kind];}
+    {if(!in_array($kind,['deployment','update','core','lifecycle'],true))throw new \InvalidArgumentException('Invalid protection kind');}
+    private function permission():string{return ['deployment'=>'nwm.deploy','update'=>'nwm.update','core'=>'nwm.coreupdate','lifecycle'=>'nwm.lifecycle'][$this->kind];}
     private function where(string $operation):string{return 'kind='.$this->db->quote($this->kind).' AND operation='.$this->db->quote($operation);}
     public function policy(int $site): array
     {

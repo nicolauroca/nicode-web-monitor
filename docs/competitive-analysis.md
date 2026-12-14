@@ -1,6 +1,6 @@
 # Comparativa de gestión Joomla y pendientes de Nicode
 
-**Nicode Web Monitor 1.2.0-dev.8 · desarrollo previo a beta · estado propio: 14/12/2026; fuentes externas contrastadas: 13/12/2026.**
+**Nicode Web Monitor 1.2.0-dev.9 · desarrollo previo a beta · estado propio: 14/12/2026; fuentes externas contrastadas: 13/12/2026.**
 
 Comparación con las funciones publicadas por sus fabricantes. No hemos contratado
 ni ensayado estos servicios. En Nicode se distingue código implementado de validación
@@ -16,14 +16,14 @@ validación distingue pruebas locales, proveedor simulado y ensayos externos
 pendientes. No convertir una validación pendiente en «No implementado», ni
 presentar «Sí» como garantía de madurez o compatibilidad universal.
 
-| Capacidad de Nicode dev.8 | Implementación | Alcance y validación |
+| Capacidad de Nicode dev.9 | Implementación | Alcance y validación |
 | --- | --- | --- |
 | Central autoalojado y conexión guiada | Sí | Dos paquetes independientes; URL/código temporal, sin copiar secretos. Alta y revocación ensayadas en Joomla real. |
 | Supervisar el mismo Joomla que aloja Central | Sí | Ambos paquetes coexisten; inventario en proceso y mantenimiento local autorizado. Ensayos de self-monitoring y ciclo de paquetes. |
 | Inventario con consentimiento por categoría | Sí | Trece categorías, incluidas Joomla, PHP, DB, extensiones y configuración; denegación local y purga al recibirla. Usuarios/contenidos solo agregados. |
 | Resumen de salud y versiones | Sí | Semáforos de Joomla/PHP, soporte, actualizaciones, señales de configuración y almacenamiento; fechas, cobertura y desconocidos explícitos. No es un escaneo de malware. |
 | Organización y búsqueda de la cartera | Sí | Clientes, etiquetas, grupos de servidor, filtros/ordenación/paginación y búsqueda de extensiones entre sitios autorizados. Falta carga real grande. |
-| Permisos de equipo y acceso por sitio | Sí | ACL Joomla en servidor y siete ámbitos de credenciales separados, autorización/renovación/revocación guiadas. No es SSO a los sitios. |
+| Permisos de equipo y acceso por sitio | Sí | ACL Joomla en servidor y ocho ámbitos de credenciales separados, autorización/renovación/revocación guiadas. No es SSO a los sitios. |
 | Historial de cambios entre inventarios | Sí | Diferencias Antes/Después, revisión exacta y categorías revocadas purgadas. No genera avisos de archivos ni identifica autores remotos. |
 | Actualizar extensiones desde Central | Sí | Ofertas de proveedores registrados, selección de varias extensiones/sitios, preparación por turnos, aprobación de planes exactos y piloto. El propio Central usa cola/CLI. Pendientes ensayos comerciales y de hosting. |
 | Actualizar Joomla desde Central | Sí | Preparar/encolar, ejecutor CLI instalado, cancelación previa y verificación en otro proceso. Actualizaciones reales a 6.2.1 y 6.2.2 ensayadas. Requiere cron del sitio. |
@@ -31,6 +31,7 @@ presentar «Sí» como garantía de madurez o compatibilidad universal.
 | Protecciones de las actualizaciones | Sí | Requisitos Joomla/PHP/DB, integridad, dependencias/conflictos declarados, política de copia previa y páginas posteriores en los tres flujos Nicode. Akeeba Pro real pendiente; HTTP/texto no prueba negocio. |
 | Cola y programación de operaciones aprobadas | Sí | Lotes, pausa/cancelación previa, revalidación de autoridad, exclusión por servidor e incertidumbre sin repetición automática. No autoriza futuras versiones por política. |
 | Políticas recurrentes de versiones futuras | Sí | Permiso y credencial independientes; subconjunto de extensiones, parches/menores estables, ventanas locales con zona/caducidad, una extensión por periodo, copia y páginas obligatorias. Instalador/CLI/HTTPS locales reales; validación comercial/hosting pendiente. |
+| Activar, desactivar y desinstalar extensiones | Sí | Permiso/credencial local independientes, selección entre sitios, planes exactos, propiedad de paquetes, dependencias declaradas y verificación CLI. Un objetivo principal por sitio/lote, hasta veinte sitios; núcleo/acceso/propio producto excluidos. Contrato y límites en extension-lifecycle.md. |
 | Cachés y configuración operativa remotas | Sí | Limpiar cachés y cambiar opciones permitidas localmente, con revisión concurrente y confirmación. Sin edición libre de configuración. |
 | Disponibilidad, TLS y tiempo de respuesta | Sí | Sonda pública separada de inventario, consentimiento, umbrales, cobertura y caducidad de certificado. TLS real local ensayado; no mide Lighthouse/Core Web Vitals. |
 | Incidentes y canales de aviso | Sí | Apertura/recuperación, silencios, SMTP TLS y webhooks firmados. Entrega reservada sin repetir resultados inciertos; recepción externa pendiente. |
@@ -64,7 +65,7 @@ arriba. **Parcial** indica límites de alcance, no la mera falta de un ensayo ex
 Las columnas de terceros enlazan sus fuentes; no se presupone que una prestación
 publicitada para WordPress también esté disponible para Joomla.
 
-| Función | Nicode dev.8 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
+| Función | Nicode dev.9 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
 | --- | --- | --- | --- | --- | --- |
 | Consultar versiones y gestionar actualizaciones | Sí, guiadas | Sí | Sí | Sí | Sí |
 | Instalar/actualizar ZIP en sitios seleccionados | Sí, con piloto | Sí | Sí | Sí | Sí |
@@ -80,8 +81,8 @@ publicitada para WordPress también esté disponible para Joomla.
 | Envío programado de informes | Sí, pendiente recepción externa | No | Sí | NC para programación equivalente | NC |
 | Acceso directo al administrador / SSO | No | No | Sí | Sí | Sí |
 | API pública de gestión | No | No | Sí | Sí | NC |
-| Activar/desactivar plugins desde Central | No | No | Sí | NC | NC |
-| Desinstalar extensiones en varios sitios | No | NC | NC | NC | Sí |
+| Activar/desactivar plugins desde Central | Sí | No | Sí | NC | NC |
+| Desinstalar extensiones en varios sitios | Sí | NC | NC | NC | Sí |
 | Central como componente dentro de Joomla | Sí | No, servicio alojado | No, servicio alojado | No, servicio alojado | Sí |
 | Gestionar Joomla y WordPress | Solo Joomla 6 | Ambos | Ambos | Ambos | Ambos; también ClassicPress |
 | Alertas de cambios de archivos y accesos administrativos | No; cambios de inventario sin avisos | NC para equivalente exacto | NC para equivalente exacto | Sí | NC |
@@ -97,7 +98,7 @@ Precisiones que cambian la lectura:
 - **Actualizaciones:** en Nicode hay revisión y confirmación de planes concretos;
   programar un plan no habilita automáticamente versiones futuras. Los ZIP aprobados
   admiten distribución por lotes, además de seleccionar hasta cien ofertas y
-  planes exactos por destino. La política recurrente de dev.8 tiene consentimiento
+  planes exactos por destino. La política recurrente tiene consentimiento
   independiente: parches/menores, extensiones elegidas, copia/páginas y CLI local.
   Una ventana procesa una extensión por sitio; no automatiza core ni versiones mayores. Proveedores sin integridad, licencias inaccesibles
   o dependencias desconocidas siguen bloqueados. [Contrato actual](update-planning.md).
@@ -134,7 +135,7 @@ Precisiones que cambian la lectura:
 
 ## Qué aporta Nicode y qué no es exclusivo
 
-Tenemos trece categorías elegidas localmente, siete ámbitos de credenciales separados,
+Tenemos trece categorías elegidas localmente, ocho ámbitos de credenciales separados,
 ACL por sitio, piloto ligado al plan, requisitos e integridad antes de efectos,
 reconciliación duradera de incertidumbre y revisión exacta de cambios con purga al
 recibir categorías denegadas. Son decisiones verificables de nuestro diseño.
@@ -150,8 +151,9 @@ no equivale a alertas de cambios de archivos, auditoría de autores o malware.
    restauración del archivo comercial, recepción SMTP/webhook y observador externo;
    hosting/cron, carga y revisión independiente de seguridad. Son condiciones de
    cierre, aunque la integración ya tenga código y fixtures.
-2. **Ciclo de extensiones:** activar/desactivar y desinstalar por selección con
-   dependencias, propietarios, confirmación y recuperación; no están implementados.
+2. **Validación comercial del ciclo de extensiones:** implementado con permiso independiente, revisión,
+   propietarios, dependencias declaradas, CLI y recuperación. Quedan ensayos de
+   scripts comerciales y de hosting; no declarar detección universal de dependencias.
 3. **Seguridad de archivos y avisos:** integridad de core frente a referencias
    fiables, tratamiento de modificaciones legítimas, escaneo de archivos y fuente
    mantenida de vulnerabilidades de terceros. OSV para Joomla no cierra ese bloque.
@@ -163,7 +165,7 @@ no equivale a alertas de cambios de archivos, auditoría de autores o malware.
 ## Separar implementación de validación
 
 Hay trabajo de código pendiente que se puede continuar sin una licencia comercial:
-ciclo de extensiones, integridad de archivos, SSO/API y Lighthouse. No presentar todo
+integridad de archivos, SSO/API y Lighthouse. No presentar todo
 el retraso como dependencia de Akeeba, hosting o auditoría externa.
 
 La recuperación nativa de Joomla se ha demostrado localmente; su evidencia

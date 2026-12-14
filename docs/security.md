@@ -1,10 +1,10 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.8, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.9, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
-El administrador local conserva la autoridad sobre su Joomla. Solo un superusuario puede conceder mantenimiento o preparar cuentas/proveedores. Inventario, actualizaciones, Joomla, copias, acciones y distribución tienen credenciales Nicode separadas; aceptar una no concede las demás. El token API de Akeeba es distinto y permanece cifrado localmente.
+El administrador local conserva la autoridad sobre su Joomla. Solo un superusuario puede conceder mantenimiento o preparar cuentas/proveedores. Inventario y las siete capacidades de mantenimiento tienen credenciales Nicode separadas; aceptar una no concede las demás. El token API de Akeeba es distinto y permanece cifrado localmente.
 
 Las cuentas ordinarias de Central necesitan acceso al componente y pertenencia explícita al asset del sitio, además de la acción correspondiente. Se comprueba en servidor para directorio, consultas, historiales, acciones, tareas y exportaciones. Las denegaciones heredadas Joomla tienen prioridad. Los superusuarios conservan autoridad global; administrar el componente no se presenta como un rol aislado de cliente.
 
@@ -38,7 +38,7 @@ La cuenta API de Akeeba requiere 10.5+ y permisos restringidos: iniciar/consulta
 
 ## Revocación
 
-Revocar todos retira los siete hashes Nicode y el estado de conexión/grants pendientes, bloquea la cuenta API creada por Nicode y conserva diarios/gates. Se mantiene la política de categorías y el canal de distribución. Desinstalar Conector bloquea también esa cuenta y retira credenciales; no reutilizar una credencial sospechosa.
+Revocar todos retira los ocho hashes Nicode y el estado de conexión/grants pendientes, bloquea la cuenta API creada por Nicode y conserva diarios/gates. Se mantiene la política de categorías y el canal de distribución. Desinstalar Conector bloquea también esa cuenta y retira credenciales; no reutilizar una credencial sospechosa.
 
 La desconexión ordinaria retira solo inventario y conserva las políticas locales y mantenimiento. Revocar impide nuevas autenticaciones; no cancela una petición ya autorizada, no deshace efectos y no borra una reserva incierta. Los ejecutores de core y distribución vuelven a exigir autorización local vigente.
 
@@ -152,3 +152,18 @@ sin convertir su reserva pendiente en un trabajo revocado ya resuelto. Otro oper
 autorizado debe consultar el resultado; los nuevos envíos del grupo siguen bloqueados.
 La revocación local bloquea inmediatamente efectos nuevos; Central reflejará el cambio
 al consultarlo o en su siguiente turno elegible, sin sondear fuera del horario aprobado.
+
+## Ciclo remoto de extensiones
+
+La capacidad lifecycle tiene secreto propio, ACL nwm.lifecycle y alcance root local
+de acciones/identidades. Se revalidan actor, revisión, hash, caducidad, baseline,
+configuración, dependencias y entorno al encolar y antes de reservar efectos.
+NativeLifecycle solo usa rutas instaladas canónicas; no acepta código, SQL o ruta
+elegibles por payload. Desinstalar sí ejecuta scripts ya instalados del fabricante.
+Cada POST queda reservado antes de enviar. La cancelación de ausencia usa el mismo
+lock que preparar y deja un sello que deniega peticiones tardías. started sin resultado
+confirmado conserva el gate y no se repite. Revocar después de efectos no impide
+verificar su resultado: se exceptúan de la comparación posterior solo los parámetros
+de nuestro plano de control, nunca identidades/versiones/estados ni la revalidación
+anterior a efectos. Root local puede cancelar no iniciados y leer pruebas propias
+sin restaurar acceso remoto. [Contrato y límites](extension-lifecycle.md).

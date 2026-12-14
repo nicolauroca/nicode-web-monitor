@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.8 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.9 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -54,7 +54,7 @@ php tests/operations_scheduler.php JOOMLA_ROOT --allow-disposable-writes
 php tests/lifecycle_native.php JOOMLA_ROOT PRIVATE_OUTPUT --allow-disposable-writes
 Cada suite tiene precondiciones de registro/tareas vacíos. security_native provoca
 un fallo con trigger temporal y retira sus contadores; ese privilegio SQL solo lo
-necesita el fixture. Verifica siete ámbitos de credenciales separados, rollback y revocación.
+necesita el fixture. Verifica ocho ámbitos de credenciales separados, rollback y revocación.
 lifecycle usa los paquetes actuales, no un contrato de compatibilidad dev antigua;
 comprueba propietarios independientes y pausa de las dos tareas al retirar Central.
 
@@ -257,3 +257,22 @@ revocación, consulta de trabajo sin evidencia, claro/oscuro y 1440/390/320 px.
 También forma parte de --operations-tests; repetir con --without-js. automatic_ui_fixture
 solo se carga desde el fixture CLI explícito, conserva estado privado y retira sus filas.
 No ejecuta el instalador ni acredita un hosting de producción.
+
+Ciclo remoto de extensiones
+php tests/lifecycle_control_native.php JOOMLA_ROOT PRIVATE_NEW_DIR --allow-disposable-writes
+Exige marcador desechable y MariaDB en 3308. Instalador, modelo de estado y CLI reales:
+activar/desactivar, retirar plugin/paquete, dependencias y plantilla en uso, revocación,
+verificación fresca y excepción real de script sin repetición. Conserva respaldo
+privado de configuración/estado; nunca subirlo a Git.
+php tests/lifecycle_central.php JOOMLA_ROOT --allow-disposable-writes
+Recibe setup/cleanup de backup_roles_fixture.php. DB/ACL/Jobs y protección reales,
+proveedor simulado: grant cifrado separado, selección, revisión, pérdidas de respuesta
+y cancelación de ausencia. No atribuirle efectos nativos de instalador.
+python tests/lifecycle_http.py --site JOOMLA_ROOT --central OTHER_JOOMLA_ROOT --php PHP --certificate CERT --private-key KEY --storage PRIVATE_NEW_DIR --allow-disposable-writes
+HTTPS/CGI reales, scope separado, revisión, cola perdida, CLI y revocación. Reutiliza
+el harness de update_http.py, con datos sintéticos y restauración en finally.
+onboarding_http.py --lifecycle-tests recorre administrador nativo, permisos locales,
+selección/plan, Jobs, CLI y cancelación tras revocación. Repetir con --without-js;
+también se incluye en --operations-tests. La identidad UI se siembra directamente
+para aislar eventos de instalación de la sesión del navegador; la instalación y
+retirada reales están en el fixture nativo separado.

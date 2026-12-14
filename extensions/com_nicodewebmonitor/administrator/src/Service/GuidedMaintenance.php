@@ -45,6 +45,7 @@ final class GuidedMaintenance
                 throw new \RuntimeException('action_not_permitted');
             }
             if($capability==='backups'&&in_array($action,['backup_profiles','backup_start','backup_step','backup_status'],true))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\BackupProvider($this->db,$settings))->handle($action,$fields);
+            if($capability==='lifecycle')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeLifecycle($this->db,$settings))->handle($action,$fields);
             if($capability!=='actions')throw new \RuntimeException('Use independent maintenance worker for the central site');
             return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeActions($settings))->run($action,$fields);
         }

@@ -26,6 +26,7 @@ for name in ['site','central','php','certificate','private-key','storage']:
     p.add_argument('--'+name,type=Path,required=True)
 p.add_argument('--allow-disposable-writes',action='store_true',required=True)
 p.add_argument('--extension-kind',choices=['plugin','module-site','module-admin','component','template-site','template-admin','library'],default='plugin')
+p.add_argument('--central-url',default='http://127.0.0.1:8767',help='Base URL of the disposable Central HTTP server')
 a=p.parse_args()
 repo=Path(__file__).resolve().parents[1]
 site=a.site.resolve(); central=a.central.resolve(); store=a.storage.resolve()
@@ -76,8 +77,8 @@ params={'site_id':site_id,'token_hash':hashlib.sha256(inventory.encode()).hexdig
     'backup_token_hash':hashlib.sha256(backup.encode()).hexdigest(),
     'update_token_hash':hashlib.sha256(token.encode()).hexdigest(),'update_storage':str(store),
     'maintenance_storage':str(store/'maintenance')}
-fixture('install',packages=[str(repo/'dist/plg_system_nicodewebmonitor-1.2.0-dev.8.zip')])
-fixture('install',target=central,packages=[str(repo/'dist/com_nicodewebmonitor-1.2.0-dev.8.zip')])
+fixture('install',packages=[str(repo/'dist/plg_system_nicodewebmonitor-1.2.0-dev.9.zip')])
+fixture('install',target=central,packages=[str(repo/'dist/com_nicodewebmonitor-1.2.0-dev.9.zip')])
 remote=None;roledata=None
 path=central/'administrator/components/com_nicodewebmonitor/src/Service/UpdateCoordinator.php'
 original=path.read_bytes()
@@ -149,7 +150,7 @@ def prepare(op,package,from_version,to_version,**changes):
     permit.update(changes);(d/'permit.json').write_text(json.dumps(permit),encoding='utf-8');return d
 def session(role):
     opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-    base='http://127.0.0.1:8767/administrator/index.php'
+    base=a.central_url.rstrip('/')+'/administrator/index.php'
     def call(data=None,url=None):
         if url is None:url=base+'?option=com_nicodewebmonitor&site='+str(roledata['site'])+'&section=overview'
         try:r=opener.open(url,None if data is None else urllib.parse.urlencode(data).encode(),timeout=40)
@@ -220,7 +221,7 @@ try:
     check(call({'task':'updateBegin','id':roledata['site'],'operation':'native-update-01','confirmed':'1'})[0]==403,'CSRF required')
     check(call({'task':'updateDiscover','id':roledata['site']})[0]==403,'discovery requires native CSRF')
     def panel(task,op='native-update-01',confirm='1'):
-        _,current=call(url='http://127.0.0.1:8767/administrator/index.php?option=com_nicodewebmonitor&site='+str(roledata['site'])+'&section=maintenance&tool=extensions&operation='+op)
+        _,current=call(url=a.central_url.rstrip('/')+'/administrator/index.php?option=com_nicodewebmonitor&site='+str(roledata['site'])+'&section=maintenance&tool=extensions&operation='+op)
         match=re.search(r'name="review_hash" value="([a-f0-9]{64})"',current)
         digest=match.group(1) if match else '0'*64
         return call({'task':'updateSelect' if task=='updateBegin' else task,'id':roledata['site'],'operation':op,'confirmed':confirm,'review_hash':digest,csrf:1})

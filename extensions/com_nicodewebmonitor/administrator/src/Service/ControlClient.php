@@ -15,7 +15,7 @@ final class ControlClient
         $data=json_decode($reply['body'],true,32,JSON_THROW_ON_ERROR);
         if($reply['status']!==200||!is_array($data)||($data['ok']??false)!==true||($data['site_id']??'')!==$site['site_id']||($data['action']??'')!==$action||!is_array($data['result']??null)){
             $code=$data['error']??'';
-            throw new \RuntimeException(in_array($code,['local_maintenance_window_required','provider_checksum_required','provider_checksum_mismatch','offer_changed_or_ambiguous','compatible_offer_unavailable','configuration_changed','action_not_permitted','provider_not_available'],true)?$code:'remote_action_not_confirmed');
+            throw new \RuntimeException(in_array($code,['local_maintenance_window_required','provider_checksum_required','provider_checksum_mismatch','offer_changed_or_ambiguous','compatible_offer_unavailable','configuration_changed','action_not_permitted','provider_not_available',...array_keys(CapabilityPolicy::LIFECYCLE_ERRORS)],true)?$code:'remote_action_not_confirmed');
         }
         return $data['result'];
     }

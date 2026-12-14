@@ -1,6 +1,6 @@
 # Documentación vigente — Nicode Web Monitor
 
-Versión de desarrollo: **1.2.0-dev.8**. No es una beta final ni una versión de
+Versión de desarrollo: **1.2.0-dev.9**. No es una beta final ni una versión de
 producción. La compatibilidad con anteriores versiones de desarrollo no forma
 parte del contrato actual.
 
@@ -27,6 +27,7 @@ parte del contrato actual.
 - [Informes y diseñador](reports.md): plantillas privadas, marca del cliente, PDF/HTML/CSV, programación y límites de datos.
 - [Planificación y revisión de actualizaciones](update-planning.md): ofertas, preparaciones, revisión y confirmación ligada al plan.
 - [Actualizaciones recurrentes](automatic-updates.md): consentimiento independiente, ventanas locales, versiones futuras y recuperación.
+- [Ciclo remoto de extensiones](extension-lifecycle.md): activar, desactivar y desinstalar por selección, permisos locales, paquetes, CLI y recuperación.
 - [Actualizaciones por selección](update-campaigns.md): varias ofertas/sitios, preparación, revisión, piloto y cola local del propio Central.
 - [Distribución de paquetes](package-distribution.md): instalar o actualizar en todos los sitios o una selección, requisitos, piloto, CLI y resultados por destino.
 - [Copias previas y páginas clave](deployment-protection.md): consentimiento independiente, políticas por sitio, comprobación posterior y resolución de estados.

@@ -36,7 +36,9 @@ try:
     check(request(tls=False)[0]==403,'plain HTTP denied')
     check(request()[0]==404,'unknown status read only')
     replacement='(new UpdateClient('+json.dumps(str(a.certificate.resolve()).replace('\\','/'))+", ['127.0.0.1']))"
-    path.write_bytes(original.replace(b'(new UpdateClient())',replacement.encode()))
+    transport_call=b'(new UpdateClient())->request'
+    assert original.count(transport_call)==2
+    path.write_bytes(original.replace(transport_call,replacement.encode()+b'->request'))
     roledata=roles('setup',site_id=site_id,url=f'https://localhost:{secure.server_port}',backup_token=backup,update_token=token)
     for role in ['reader','backup_operator']:
         call,csrf,html=session(role)
@@ -44,7 +46,7 @@ try:
         check(call({'task':'updateExecute','operation':'compound-http-01','confirmed':'1',csrf:1})[0]==403,'update ACL denies '+role)
     call,csrf,html=session('operator')
     def panel(task,op='compound-http-01',confirm='1'):
-        _,current=call(url='http://127.0.0.1:8767/administrator/index.php?option=com_nicodewebmonitor&site='+str(roledata['site'])+'&section=maintenance&tool=extensions&operation='+op)
+        _,current=call(url=a.central_url.rstrip('/')+'/administrator/index.php?option=com_nicodewebmonitor&site='+str(roledata['site'])+'&section=maintenance&tool=extensions&operation='+op)
         match=re.search(r'name="review_hash" value="([a-f0-9]{64})"',current)
         digest=match.group(1) if match else '0'*64
         return call({'task':'updateSelect' if task=='updateBegin' else task,'id':roledata['site'],'operation':op,'confirmed':confirm,'review_hash':digest,csrf:1})

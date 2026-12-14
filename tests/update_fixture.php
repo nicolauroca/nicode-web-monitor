@@ -56,6 +56,12 @@ case 'automatic_setup':
     $consent->save(['extensions'=>[(string)$extension],'days'=>['1','2','3','4','5','6','7'],'timezone'=>'UTC','start'=>gmdate('H:i',time()-120),'minutes'=>60,'valid_days'=>7,'level'=>'minor'],$params['automatic_policy']['revision']??'',true,true,true);
     if(isset($d['feed'])){$source=(object)['name'=>'Disposable automatic TLS vendor','type'=>'extension','location'=>$d['feed'],'enabled'=>1,'last_check_timestamp'=>0,'extra_query'=>''];$db->insertObject('#__update_sites',$source,'update_site_id');$link=(object)['update_site_id'=>$source->update_site_id,'extension_id'=>$extension];$db->insertObject('#__update_sites_extensions',$link);}
     echo json_encode(['configured'=>true]);break;
+case 'lifecycle_setup':
+    $p=json_decode($db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult(),true);$p['maintenance_runner']=(int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult();$p['extension_window_until']=time()+3600;$p['writers_stopped']=true;$p['recovery_verified']=true;$db->setQuery('UPDATE #__extensions SET params='.$db->quote(json_encode($p)).' WHERE '.$where)->execute();$admin=new Joomla\CMS\User\User($p['maintenance_runner']);$id=(int)$db->setQuery('SELECT extension_id FROM #__extensions WHERE '.$fixture)->loadResult();(new Nicode\Component\NicodeConnector\Administrator\Service\LifecycleConsent($db,$admin))->save([(string)$id],['enable','disable','uninstall'],$p['lifecycle_policy']['revision']??'',true,true);echo json_encode(['id'=>$id]);break;
+case 'lifecycle_revoke':
+    $p=json_decode($db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult(),true);$p['lifecycle_token_hash']='';$db->setQuery('UPDATE #__extensions SET params='.$db->quote(json_encode($p)).' WHERE '.$where)->execute();echo '{"revoked":true}';break;
+case 'lifecycle_cancel':
+    $admin=new Joomla\CMS\User\User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());(new Nicode\Component\NicodeConnector\Administrator\Service\LifecycleConsent($db,$admin))->cancel($d['operation'],$d['review_hash'],true);echo '{"cancelled":true}';break;
 case 'automatic_abort':
     $admin=new Joomla\CMS\User\User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());
     (new Nicode\Component\NicodeConnector\Administrator\Service\AutomaticConsent($db,$admin))->abort($d['period'],true);echo '{"cancelled":true}';break;

@@ -23,6 +23,10 @@ final class LocalMaintenance
     private function prepareUnlocked(User $user,string $path,bool $privateConfirmed,bool $writersStopped,bool $recoveryVerified,bool $setOffline,int $deploymentMinutes):void{
         if($user->guest||$user->block||!$user->authorise('core.admin')||!$privateConfirmed||!$writersStopped||!$recoveryVerified)throw new \RuntimeException('Local confirmation required',403);
         $existing=$this->params()->toArray();
+        if(!empty($existing['maintenance_storage'])&&is_dir($existing['maintenance_storage'])){
+            $gate=new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\MaintenanceGate($existing['maintenance_storage'],JPATH_ROOT);
+            if($gate->currentOwner()!==null)throw new \RuntimeException('local_maintenance_reserved');
+        }
         if(!empty($existing['update_storage'])&&(file_exists($existing['update_storage'].'/automatic-window.json')||is_link($existing['update_storage'].'/automatic-window.json'))){
             $automatic=(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\AutomaticWindow($this->db,$existing))->state();
             if($automatic&&!in_array($automatic['state'],['available','finished'],true))throw new \RuntimeException('Review the automatic window first');

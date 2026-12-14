@@ -28,6 +28,7 @@ p.add_argument('--changes-tests',action='store_true')
 p.add_argument('--protected-updates-tests',action='store_true')
 p.add_argument('--reports-tests',action='store_true')
 p.add_argument('--automatic-tests',action='store_true')
+p.add_argument('--lifecycle-tests',action='store_true')
 p.add_argument('--campaign-tests',action='store_true')
 for name in ['site','php','certificate','private-key','output']:
     p.add_argument('--'+name,type=Path,required=True)
@@ -359,6 +360,9 @@ try:
         if a.operations_tests or a.automatic_tests:
             from browser_automatic import exercise_automatic
             exercise_automatic(page,context,central,connector,a.output,check,fixture)
+        if a.operations_tests or a.lifecycle_tests:
+            from browser_lifecycle import exercise_lifecycle
+            exercise_lifecycle(page,context,central,connector,a.output,check,fixture)
         for width in [1440,390]:
             page.set_viewport_size({'width':width,'height':1000}); page.goto(central); page.wait_for_load_state('networkidle')
             check(page.get_by_role('link',name='Entrar en Self monitored central',exact=True).count()==1,f'{width}: enrolled site appears in dashboard')

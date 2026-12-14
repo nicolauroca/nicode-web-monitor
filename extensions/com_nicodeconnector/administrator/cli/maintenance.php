@@ -12,9 +12,20 @@ try{
     $db=$c->get(DatabaseInterface::class);$app->bootComponent('com_nicodeconnector');$app->bootPlugin('nicodewebmonitor','system');
     $raw=$db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor' AND enabled=1")->loadResult();$p=json_decode((string)$raw,true,32,JSON_THROW_ON_ERROR);
     $user=new Joomla\CMS\User\User((int)($p['maintenance_runner']??0));
-    if(!$user->id||$user->guest||$user->block||!$user->authorise('core.admin')||(empty($p['core_token_hash'])&&empty($p['deployment_token_hash'])&&empty($p['update_token_hash'])))throw new RuntimeException('Worker not authorised');
+    if(!$user->id||$user->guest||$user->block||!$user->authorise('core.admin')||(empty($p['core_token_hash'])&&empty($p['deployment_token_hash'])&&empty($p['update_token_hash'])&&empty($p['lifecycle_token_hash'])&&!is_dir(($p['update_storage']??'').'/lifecycle')))throw new RuntimeException('Worker not authorised');
     // Local scheduling cannot be triggered through the public controller.
     if(!empty($p['update_storage'])){try{(new M\AutomaticWindow($db,$p))->tick();}catch(Throwable){/* Invalid/revoked consent never authorizes new work. */}}
+    $lifecycleBase=($p['update_storage']??'').'/lifecycle';
+    if(is_dir($lifecycleBase)){
+        Nicode\Plugin\System\NicodeWebMonitor\Transport\BackupEndpoint::privateDirectory($lifecycleBase,JPATH_ROOT);$provider=new M\NativeLifecycle($db,$p);$count=0;
+        foreach(new DirectoryIterator($lifecycleBase) as $entry){
+            if($entry->isDot())continue;if(++$count>200)throw new RuntimeException('Lifecycle quota');$op=$entry->getFilename();if(!$entry->isDir()||$entry->isLink()||!preg_match('/^lifecycle-[a-f0-9]{32}$/D',$op)||!is_file($entry->getPathname().'/permit.json'))continue;
+            $state=$provider->status($op);if(!in_array($state['status'],['queued','verifying','complete','cancelled'],true))continue;
+            if(in_array($state['status'],['complete','cancelled'],true)){if((new M\MaintenanceGate($p['maintenance_storage'],JPATH_ROOT))->currentOwner()==='extension:'.$op)$provider->reconcile($op);continue;}
+            try{$state=$state['status']==='queued'?$provider->execute($op):$provider->reconcile($op);}catch(Throwable){$state=['status'=>'review_required'];}
+            echo json_encode(['status'=>'complete','operations'=>[['operation'=>$op,'status'=>$state['status']]]],JSON_THROW_ON_ERROR),"\n";exit;
+        }
+    }
     $extensionsBase=($p['update_storage']??'').'/prepared';
     if(!empty($p['update_token_hash'])&&is_dir($extensionsBase)){
         Nicode\Plugin\System\NicodeWebMonitor\Transport\BackupEndpoint::privateDirectory($extensionsBase,JPATH_ROOT);

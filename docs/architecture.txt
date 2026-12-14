@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.8 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.9 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor,
@@ -105,5 +105,17 @@ después; solo CLI cambia offline y nunca sobrescribe cambios concurrentes.
 AutomaticUpdates valida proveedores antes de pedir la apertura local y prepara con
 una autoridad ligada a revisión/periodo/hashes. NativeExtensionUpdate y paquetes
 compuestos comprueban esa autoridad antes y dentro del gate. Los permisos automáticos
-solo se instalan por CLI, aunque todavía no exista queued.json. Los siete ámbitos
+solo se instalan por CLI, aunque todavía no exista queued.json. Los ocho ámbitos
 usan hashes separados; revocación total y uninstall incluyen automatic_token_hash.
+
+Ciclo de extensiones
+LifecycleInspection fija identidades/propietarios, estados, versiones, referencias,
+manifiestos y entorno. NativeLifecycle persiste permisos, cola, inicio y resultado
+en almacenamiento privado; el CLI cambia estado con ManageModel o retira con
+Installer y otro proceso verifica. No reejecutar started sin applied. El contexto
+previo incluye todos los parámetros; la verificación posterior exceptúa únicamente
+los parámetros del plano de control Nicode para permitir revocación tras efectos.
+Nunca exceptúa identidades, versiones o estados. LifecycleConsent solo admite root
+local y alcance explícito. LifecycleCoordinator fija destinos, revisiones y protecciones
+y transfiere aprobación a Jobs; su nueva clase comparte exclusión por servidor.
+Tablas lifecycle_credentials/catalog/operations pertenecen a Central, no al Conector.

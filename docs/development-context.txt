@@ -1,15 +1,15 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.8. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.9. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
-La entrega dev.8 incorpora autorización local independiente para versiones futuras,
-ventanas recurrentes con CLI, políticas de Central por sitio, copia/páginas
-obligatorias y parada ante incertidumbre. La recuperación/cancelación tiene recorrido
-local propio: revisar configuración no borra el resultado incierto de un instalador.
+Dev.9 añade el ciclo remoto de activar/desactivar/desinstalar extensiones, con
+permiso y credencial propios, selección entre sitios, planes exactos, paquetes y
+dependencias declaradas, protección compartida, Jobs y CLI/verificación fresca.
 Las pruebas nativas, HTTPS y UI con/sin JavaScript se detallan en verification.txt.
-La siguiente implementación pendiente es el ciclo remoto de activar/desactivar y
-desinstalar por selección con permisos, dependencias y propietarios independientes.
+Se conservan las políticas recurrentes y demás capacidades anteriores. La próxima
+implementación prioritaria es integridad de archivos de core, sin anunciar malware
+ni vulnerabilidades de terceros como capacidades ya terminadas.
 Los ensayos comerciales de copias/recuperación y la matriz real siguen pendientes.
 Los lotes de ofertas, informes y demás capacidades anteriores siguen incluidos.
 El encargo exige recorridos completos dentro del soporte declarado: no cambiar un
@@ -49,15 +49,15 @@ La metadata añade public_monitoring, page_checks y external_advisories, todos f
 explícito. Las consultas externas necesitan consentimiento de los últimos 15 minutos
 con tolerancia de reloj de 60 segundos. La revocación se conoce al refrescar o caducar.
 
-CapabilityPolicy fija updates/core/backups/actions/deployments/autoupdates y sus secretos separados del
+CapabilityPolicy fija updates/core/backups/actions/deployments/autoupdates/lifecycle y sus secretos separados del
 inventario. Conector permite/renueva/revoca con confirmación; permitir requiere
 superusuario local. El intercambio usa la prueba de vinculación y un callback de
 verificación al Conector. Central almacena un grant cifrado pendiente, sin activarlo
 hasta aceptación administrativa. Sujeto a ACL por capacidad y por sitio.
 Las solicitudes pendientes de Central caducan a las 24 horas. Reenviar un pendiente
 conserva su secreto; después de caducar, revocar y volver a permitir.
-Hay siete ámbitos: inventario y seis capacidades de mantenimiento. El token de
-Akeeba es distinto y permanece local. Revocar todos retira los siete hashes y bloquea la cuenta API de copias creada por
+Hay ocho ámbitos: inventario y siete capacidades de mantenimiento. El token de
+Akeeba es distinto y permanece local. Revocar todos retira los ocho hashes y bloquea la cuenta API de copias creada por
 Nicode. Los diarios y gates se conservan; no interrumpir ni repetir efectos en curso.
 Desconectar solo retira inventario y conserva política local, canales y mantenimiento.
 Los escritores de parámetros de Conector comparten el lock nwm-connector para no
@@ -225,7 +225,8 @@ ligar un periodo. Cancelar solo retira reservas sin efectos; copias iniciadas se
 conservan para consulta/pasos desde Copias. Los recibos de otro perfil se rechazan.
 Tras CLI/verificación fresca, páginas obligatorias posteriores bloquean el resto.
 La confirmación funcional del piloto vuelve a exigir resultados actuales; un HTTP
-correcto no acredita negocio, JS, pagos ni restauración. Esta política aplica a los tres flujos Nicode: Paquetes, ofertas y core. Metadata actualiza consentimiento en inventario.
+correcto no acredita negocio, JS, pagos ni restauración. Esta política aplica a
+Paquetes, ofertas, core y ciclo remoto de extensiones. Metadata actualiza consentimiento en inventario.
 Campañas usan turno propio; también rotan candidatos sin autoridad. Jobs ordena por
 último turno e ignora sitios inexistentes para no acaparar el cron con huérfanos.
 Guía de operación: deployment-protection.md. Sin compatibilidad de planes dev previos;
@@ -309,9 +310,9 @@ La reconciliación solo lee y no reactiva lotes pausados o cancelados. Cada tick
 revalida autor, ACL, identidad y plan. ProviderUpdates acota el presupuesto conjunto
 de consultas/descarga, no un tiempo independiente ilimitado por fuente.
 
-Automatización recurrente (dev.8)
+Automatización recurrente
 AutomaticUpdatePolicy es canónica en tools y se copia a Central/plugin con namespace
-propio. Una séptima credencial/ACL nwm.autoupdate autoriza endpoints automatic_*;
+propio. Una credencial/ACL nwm.autoupdate independiente autoriza endpoints automatic_*;
 requiere además la capacidad manual, copia reciente/específica y páginas posteriores.
 AutomaticConsent permite al root local elegir hasta 25 identidades independientes,
 parches/menores estables de tres partes, días/zona/hora, 60/240 minutos y 7/30/90 días.
@@ -343,3 +344,20 @@ acaparar el cron ni detener otra. No afirmar carga de mil sitios probada por est
 Tablas automatic_update_credentials, automatic_policies y automatic_runs pertenecen
 solo al paquete Central. Eliminar sitio limpia sus filas; Conector no depende de
 ellas para ejecutar/cancelar. No comprar ni simular validación de Akeeba Pro real.
+
+Ciclo remoto de extensiones
+Leer extension-lifecycle.md antes de ampliar alcances. El canal lifecycle, su secreto
+y nwm.lifecycle son independientes. No retirar ni desactivar el propio producto,
+núcleo o acceso/autenticación. Un paquete tiene que coincidir con todos sus hijos;
+no adivinar dependencias desconocidas. El root atestigua revisión del fabricante.
+NativeLifecycle usa ficheros privados durables y el gate compartido. Solo CLI efectúa
+y otro proceso verifica. Una excepción real de script deja incertidumbre sin replay.
+Cancelación de ausencia crea tombstone bajo el mismo lock que preparar; una petición
+tardía no puede superar ese sello. No retirar un diario iniciado como no ejecutado.
+La verificación posterior conserva controles de identidad/versión/estado de otras
+extensiones, pero permite revocar nuestros parámetros de control después de efectos.
+La preparación y el envío sí exigen baseline completo y autoridad fresca.
+Central admite veinte sitios, un objetivo principal por sitio/lote y máximo 200
+operaciones privadas por Conector. No prometer cartera ilimitada ni detección de
+dependencias no declaradas. El carril de tarea prepara un destino por turno; aprobación
+explícita crea Jobs. Leer no repite POST ni sustituye confirmación.

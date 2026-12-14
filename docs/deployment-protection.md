@@ -1,6 +1,6 @@
 # Copias previas y páginas clave
 
-**Nicode Web Monitor 1.2.0-dev.8 · desarrollo previo a beta.** La misma política se aplica a **Paquetes, ofertas de extensiones y Joomla core gestionados por Nicode**. Las herramientas nativas de Joomla que se abren fuera de Nicode conservan sus propios controles; no quedan interceptadas por esta política.
+**Nicode Web Monitor 1.2.0-dev.9 · desarrollo previo a beta.** La misma política se aplica a **Paquetes, ofertas de extensiones y Joomla core gestionados por Nicode**. Las herramientas nativas de Joomla que se abren fuera de Nicode conservan sus propios controles; no quedan interceptadas por esta política.
 
 ## Preparar páginas clave
 
@@ -97,3 +97,9 @@ Antes de cambiar entre prereleases, finaliza o cancela operaciones pendientes y 
 La reserva de copias de trabajos programados también se enlaza al trabajo antes de cualquier petición. Los identificadores se devuelven explícitamente al crear trabajos; no dependen de que el controlador SQL conserve su último ID después de confirmar. Las colas rotan por turno para que un sitio inaccesible o una tarea incierta no acaparen todas las pasadas.
 
 [Distribución](package-distribution.md), [seguridad](security.md), [verificación vigente](verification.txt) y [pendientes de producto](product-roadmap.md).
+
+El ciclo remoto de extensiones comparte estas protecciones con `kind=lifecycle` y
+ACL `nwm.lifecycle`. Su revisión enlaza el plan exacto y el snapshot de protección;
+los botones separados avanzan copia o páginas. Recuperación declarada manualmente
+no se presenta como copia comprobada. El resultado técnico solo completa el trabajo
+cuando pasan las páginas exigidas. [Recorrido](extension-lifecycle.md).

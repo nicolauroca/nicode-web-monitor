@@ -1,6 +1,6 @@
 # Operación de Nicode Web Monitor
 
-Versión **1.2.0-dev.8**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+Versión **1.2.0-dev.9**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
 
 ## Conectar y compartir
 
@@ -101,3 +101,12 @@ excluidas. Cada ventana procesa una extensión por sitio. El CLI local controla 
 y su recuperación, con parada ante incertidumbre o cambios concurrentes. Cron de
 ambos Joomla y exclusión local de otros escritores son necesarios. No se automatiza
 Joomla core por esta política. [Recorrido y recuperación](automatic-updates.md).
+
+## Ciclo remoto de extensiones
+
+Conector autoriza el canal independiente y el alcance de acciones/identidades. Central
+acepta la credencial y entra desde Extensiones → Ciclo de extensiones. Consulta los
+catálogos permitidos, selecciona destinos, prepara/revisa planes y completa la copia
+previa exigida. Confirmar encola; CLI efectúa y otra invocación verifica. La interfaz
+explica retirada de datos, estados pendientes y cancelación previa, sin repetir
+resultados inciertos. [Recorrido completo y exclusiones](extension-lifecycle.md).

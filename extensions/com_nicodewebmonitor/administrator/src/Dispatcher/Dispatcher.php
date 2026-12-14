@@ -35,6 +35,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         $backups = new BackupCoordinator(Factory::getContainer()->get(DatabaseInterface::class), new CredentialVault($this->app->get('secret')), $user);
         $canBackup = !$user->guest && !$user->block && $user->authorise('nwm.backup', 'com_nicodewebmonitor') && (!$selectedSiteId || \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.backup'));
         $updates = new \Nicode\Component\NicodeWebMonitor\Administrator\Service\UpdateCoordinator(Factory::getContainer()->get(DatabaseInterface::class), new CredentialVault($this->app->get('secret')), $user);
+        $lifecycle=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\LifecycleCoordinator(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
         $automaticPolicies=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\AutomaticPolicies(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
         $updateCampaigns=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\UpdateCampaigns(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
         $canUpdate = !$user->guest && !$user->block && $user->authorise('nwm.update', 'com_nicodewebmonitor') && (!$selectedSiteId || \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.update'));
@@ -76,7 +77,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         $publicMonitor=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\PublicMonitor(Factory::getContainer()->get(DatabaseInterface::class),$user);
         $pageChecks=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\PageChecks(Factory::getContainer()->get(DatabaseInterface::class),$user);
         $inventoryChanges=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\InventoryChanges(Factory::getContainer()->get(DatabaseInterface::class),$user);
-        $policyKind=$canUpdate?'update':($canCoreUpdate?'core':'deployment');
+        $policyKind=$canUpdate?'update':($canCoreUpdate?'core':($user->authorise('nwm.lifecycle','com_nicodewebmonitor')?'lifecycle':'deployment'));
         $maintenanceProtection=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\MaintenanceProtection(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user,kind:$policyKind);
         $campaignProtection=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\MaintenanceProtection(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
         $probeSettings=$selectedSiteId>0&&$viewSection==='availability'?$publicMonitor->settings($selectedSiteId):[];
@@ -108,6 +109,21 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task !== 'display') {
             if ($this->input->getMethod() !== 'POST' || !Session::checkToken('post')) {
                 throw new \RuntimeException('Invalid request', 403);
+            }
+            if($task==='lifecycle'){
+                $post=$this->input->post;$batch=$post->getString('batch','');$op=$post->getString('operation','');$confirmed=$post->getString('confirmed')==='1';$action=$post->getCmd('action');$hash=$post->getString('review_hash','');
+                try{match($action){
+                    'refresh'=>$lifecycle->refresh($post->getInt('target')),
+                    'create'=>$batch=$post->getString('all')==='1'?$lifecycle->createAll($post->getString('q',''),$post->getCmd('intent'),$confirmed):$lifecycle->create($post->get('selection',[],'array'),$post->getCmd('intent'),$confirmed),
+                    'prepare'=>$confirmed?$lifecycle->prepareNext($batch):throw new \RuntimeException('Confirmation required'),
+                    'approve'=>$lifecycle->approve($batch,$hash,$confirmed),
+                    'read'=>$confirmed?$lifecycle->dispatch($op):throw new \RuntimeException('Confirmation required'),
+                    'cancel'=>$lifecycle->cancel($op,$confirmed),
+                    'backup'=>$lifecycle->progress($op,$hash,$confirmed),
+                    'pages'=>$lifecycle->progress($op,$hash,$confirmed,true),
+                    default=>throw new \RuntimeException('Invalid lifecycle action')};$this->app->enqueueMessage('Paso comprobado. Revisa el estado y el resultado antes de continuar.');
+                }catch(\Throwable $e){if((int)$e->getCode()===403)throw $e;$messages=['One lifecycle target per site'=>'Elige un objetivo principal por sitio y lote. Finaliza ese cambio antes de preparar el siguiente en el mismo Joomla.','Refresh lifecycle catalog'=>'Consulta de nuevo las extensiones autorizadas del sitio; la selección ha cambiado o caducado.','Resolve lifecycle operation first'=>'Resuelve la operación pendiente de ese sitio antes de preparar otro cambio.','Backup protection required'=>'Completa la protección de copia previa del plan antes de aprobar el lote.','Prepare all lifecycle targets'=>'Prepara y revisa todos los destinos del lote antes de aprobarlo.','Lifecycle approval changed'=>'El plan, la ventana o sus protecciones han cambiado. Revisa el resultado y prepara una nueva selección cuando corresponda.'];$this->app->enqueueMessage($messages[$e->getMessage()]??\Nicode\Component\NicodeWebMonitor\Administrator\Service\CapabilityPolicy::LIFECYCLE_ERRORS[$e->getMessage()]??'No se ha confirmado el paso. Revisa el permiso local, la ventana, las dependencias y el resultado existente. Una respuesta incierta se consulta o cancela antes de efectos; no se repite.','warning');}
+                $this->app->redirect('index.php?option=com_nicodewebmonitor&screen=lifecycle'.($op!==''?'&operation='.rawurlencode($op):($batch!==''?'&batch='.rawurlencode($batch):($action==='refresh'?'&page='.max(1,$post->getInt('return_page',1)):''))),303);return;
             }
             if($task==='automaticPolicy'){
                 $post=$this->input->post;$id=$post->getInt('target');$confirmed=$post->getString('confirmed')==='1';$revision=$post->getString('revision');

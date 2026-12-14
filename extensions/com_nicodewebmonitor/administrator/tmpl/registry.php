@@ -8,12 +8,12 @@ foreach($sites as &$row)$row['health']=\Nicode\Component\NicodeWebMonitor\Admini
 $priorityFilters=['all'=>'Todas las prioridades','critical'=>'Prioritarias','review'=>'Para revisar','updates'=>'Extensiones pendientes','php'=>'PHP requiere revisión','joomla'=>'Joomla requiere revisión','security'=>'Señales de configuración','storage'=>'Espacio escaso','unknown'=>'Datos insuficientes'];
 $priorityFilter=isset($priorityFilters[$priorityFilter??'all'])?($priorityFilter??'all'):'all';
 $canReferences=$user->authorise('nwm.monitor','com_nicodewebmonitor');
-$uiVersion='1.2.0-dev.8';
+$uiVersion='1.2.0-dev.9';
 $canCreate=$user->authorise('core.create','com_nicodewebmonitor');
 $canAdmin=$user->authorise('core.admin','com_nicodewebmonitor');
 $canDelete=$user->authorise('core.delete','com_nicodewebmonitor');
 $canBackup=$canBackup??false;$canUpdate=$canUpdate??false;$canCoreUpdate=$canCoreUpdate??false;
-$canMaintain=$canBackup||$canUpdate||$canCoreUpdate;
+$canMaintain=$canBackup||$canUpdate||$canCoreUpdate||$user->authorise('nwm.lifecycle','com_nicodewebmonitor');
 $monitoring=$monitoring??['state'=>'pending','last'=>null,'next'=>null,'tasks'=>0];
 $rootUrl='index.php?option=com_nicodewebmonitor';
 $directoryContext=[];
@@ -35,7 +35,7 @@ $siteLabels['advisories']='Avisos de seguridad';
 $siteLabels['tools']='Más herramientas';
 if($user->authorise('nwm.monitor','com_nicodewebmonitor'))$siteLabels['pagechecks']='Páginas clave';
 if($user->authorise('nwm.monitor','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.monitor')))$siteLabels['changes']='Cambios detectados';
-if($canUpdate||$canCoreUpdate||($user->authorise('nwm.deploy','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.deploy'))))$siteLabels['protection']='Protecciones de mantenimiento';
+if($user->authorise('nwm.lifecycle','com_nicodewebmonitor')||$canUpdate||$canCoreUpdate||($user->authorise('nwm.deploy','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.deploy'))))$siteLabels['protection']='Protecciones de mantenimiento';
 if($user->authorise('nwm.actions','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.actions')))$siteLabels['actions']='Acciones';
 if($user->authorise('nwm.monitor','com_nicodewebmonitor'))$siteLabels['availability']='Disponibilidad';
 if($canMaintain)$siteLabels['maintenance']='Mantenimiento';
@@ -46,7 +46,7 @@ $base=(isset($this)&&isset($this->app)?\Joomla\CMS\Uri\Uri::root().'administrato
 if(isset($this)&&isset($this->app)){
     $document=$this->app->getDocument();
     $adminToolbar=['title'=>'Nicode Web Monitor — Central','links'=>[]];
-    $activePage=$selectedSiteId?'sites':($viewPage==='jobs'?'maintenance':$viewPage);
+    $activePage=$selectedSiteId?'sites':($viewPage==='jobs'?'maintenance':($viewPage==='lifecycle'?'extensions':$viewPage));
     foreach(['sites'=>['Sitios','icon-globe'],'monitoring'=>['Comprobaciones','icon-clock']]+($canMaintain?['maintenance'=>['Mantenimiento','icon-tools']]:[]) as $key=>[$label,$toolbarIcon]){
         $adminToolbar['links'][]=['name'=>'nwm-'.$key,'label'=>$label,'url'=>$pageUrl($key),'icon'=>$toolbarIcon,'active'=>$activePage===$key];
     }
@@ -82,6 +82,7 @@ require __DIR__.'/brand/admin-bar.php'; ?>
 <?php elseif($viewPage==='sites'): require __DIR__.'/sites.php'; ?>
 <?php elseif($viewPage==='jobs'): require __DIR__.'/jobs.php'; ?>
 <?php elseif($viewPage==='extensions'): require __DIR__.'/fleet-extensions.php'; ?>
+<?php elseif($viewPage==='lifecycle'&&$user->authorise('nwm.lifecycle','com_nicodewebmonitor')): require __DIR__.'/lifecycle.php'; ?>
 <?php elseif($viewPage==='automatic'&&$user->authorise('nwm.autoupdate','com_nicodewebmonitor')): require __DIR__.'/automatic.php'; ?>
 <?php elseif($viewPage==='updates'&&$user->authorise('nwm.update','com_nicodewebmonitor')): require __DIR__.'/update-campaigns.php'; ?>
 <?php elseif($viewPage==='packages'&&$user->authorise('nwm.deploy','com_nicodewebmonitor')): require __DIR__.'/packages.php'; ?>

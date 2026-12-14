@@ -2,14 +2,14 @@
 
 Monitorización y mantenimiento de varios Joomla desde un Joomla central. Software libre, GPL-2.0-or-later, desarrollo público.
 
-**1.2.0-dev.8 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
+**1.2.0-dev.9 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
 
 ## Instalar y conectar
 
-Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.8). Los archivos «Source code» de GitHub no son instaladores Joomla.
+Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.9). Los archivos «Source code» de GitHub no son instaladores Joomla.
 
-1. Instala `pkg_nicodemonitor-1.2.0-dev.8.zip` en Central.
-2. Instala `pkg_nicodeconnector-1.2.0-dev.8.zip` en cada sitio.
+1. Instala `pkg_nicodemonitor-1.2.0-dev.9.zip` en Central.
+2. Instala `pkg_nicodeconnector-1.2.0-dev.9.zip` en cada sitio.
 3. En Central → Añadir sitio, genera un código.
 4. En Conector, introduce URL HTTPS de Central y código; conecta.
 
@@ -32,6 +32,7 @@ Joomla 6, PHP 8.3+, MySQL/MariaDB, Sodium, cURL y HTTPS válido. Preparar actual
 - Integración de Akeeba Backup Professional 10.5+ con cuenta API restringida, perfiles locales, copias recurrentes y avisos de atraso.
 - Sonda pública HTTP/TLS/tiempos, cobertura, incidentes, silencios, SMTP y webhooks firmados.
 - Opciones operativas permitidas localmente, cachés, trabajos, lotes y programación.
+- Activar, desactivar y desinstalar extensiones elegidas en varios sitios, con permiso local independiente, revisión, protecciones y CLI. [Recorrido y alcance](docs/extension-lifecycle.md).
 - Informes PDF/HTML/CSV por sitio o cartera, diseñador por bloques con marca del cliente y envíos programados con diseño aprobado.
 - Consulta exacta de avisos Joomla en OSV con consentimiento y cobertura limitada.
 - Feeds Joomla con integridad y canales independientes por paquete; observador de Central para otro servidor.

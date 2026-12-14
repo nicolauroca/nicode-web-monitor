@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.7 — ejecución continua
+Nicode Web Monitor 1.2.0-dev.8 — ejecución continua
 
 Comprobaciones prepara idempotentemente la tarea nativa nicode.monitor. No crea
 tareas al instalar. Respeta pausas y personalizaciones existentes. Comprueba hasta
@@ -57,3 +57,8 @@ de una en una; los resultados previos a instalar no sirven. Ver deployment-prote
 Los trabajos de actualización con postchecking solo consultan su operación, nunca
 repiten instalación. Esperan páginas posteriores de la tarea de monitorización o
 una comprobación explícita desde la ficha. Un 202 uncertain no es Completado.
+
+La tarea de trabajos/informes tiene también un carril de políticas recurrentes.
+Procesa hasta 25 sitios en 15 segundos agregados; calcula el próximo horario sin
+I/O cuando no corresponde consultar. El CLI del Conector solo abre offline para
+una oferta autorizada. No confundir la sonda pública con esta capacidad de escritura.

@@ -1,19 +1,17 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.7. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.8. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
-El objetivo vigente es cerrar recorridos limitados y añadir capacidades coherentes,
-sin maquillar estados de validación. Dev.7 incorpora lotes de ofertas con selección
-fija, preparación por turnos, aprobación de planes exactos, piloto y exclusión ante
-incertidumbre incluso tras cancelar. Las extensiones del propio Central se instalan
-por cola privada/CLI, con cancelación anterior a efectos y permiso exacto. El contexto
-Joomla/PHP/DB queda ligado al permiso preparado. Ver update-campaigns.md.
-Entrega de desarrollo v1.2.0-dev.7: paquetes, feeds y prerelease en GitHub.
-La evidencia actual está delimitada en verification.txt; no declarar beta ni estable.
-Después continuar con políticas recurrentes y ciclo remoto de extensiones; siguen
-sin implementar y no se cuentan como parte del lote. Los informes de dev.6 siguen
-incluidos, con su contrato en reports.md.
+La entrega dev.8 incorpora autorización local independiente para versiones futuras,
+ventanas recurrentes con CLI, políticas de Central por sitio, copia/páginas
+obligatorias y parada ante incertidumbre. La recuperación/cancelación tiene recorrido
+local propio: revisar configuración no borra el resultado incierto de un instalador.
+Las pruebas nativas, HTTPS y UI con/sin JavaScript se detallan en verification.txt.
+La siguiente implementación pendiente es el ciclo remoto de activar/desactivar y
+desinstalar por selección con permisos, dependencias y propietarios independientes.
+Los ensayos comerciales de copias/recuperación y la matriz real siguen pendientes.
+Los lotes de ofertas, informes y demás capacidades anteriores siguen incluidos.
 El encargo exige recorridos completos dentro del soporte declarado: no cambiar un
 estado de la comparativa a Sí sin implementar y comprobar el alcance descrito.
 Añadir capacidades coherentes sin reutilizar permisos que no las autorizan.
@@ -51,15 +49,15 @@ La metadata añade public_monitoring, page_checks y external_advisories, todos f
 explícito. Las consultas externas necesitan consentimiento de los últimos 15 minutos
 con tolerancia de reloj de 60 segundos. La revocación se conoce al refrescar o caducar.
 
-CapabilityPolicy fija updates/core/backups/actions/deployments y sus secretos separados del
+CapabilityPolicy fija updates/core/backups/actions/deployments/autoupdates y sus secretos separados del
 inventario. Conector permite/renueva/revoca con confirmación; permitir requiere
 superusuario local. El intercambio usa la prueba de vinculación y un callback de
 verificación al Conector. Central almacena un grant cifrado pendiente, sin activarlo
 hasta aceptación administrativa. Sujeto a ACL por capacidad y por sitio.
 Las solicitudes pendientes de Central caducan a las 24 horas. Reenviar un pendiente
 conserva su secreto; después de caducar, revocar y volver a permitir.
-Hay seis ámbitos: inventario y cinco capacidades de mantenimiento. El token de
-Akeeba es distinto y permanece local. Revocar todos retira los seis hashes y bloquea la cuenta API de copias creada por
+Hay siete ámbitos: inventario y seis capacidades de mantenimiento. El token de
+Akeeba es distinto y permanece local. Revocar todos retira los siete hashes y bloquea la cuenta API de copias creada por
 Nicode. Los diarios y gates se conservan; no interrumpir ni repetir efectos en curso.
 Desconectar solo retira inventario y conserva política local, canales y mantenimiento.
 Los escritores de parámetros de Conector comparten el lock nwm-connector para no
@@ -86,8 +84,9 @@ Preparación y mantenimiento
 LocalMaintenance establece almacenamiento privado fuera de todos los webroots por
 confirmación local. Offline no prueba ausencia de cron/otros escritores. Ventana de
 15 minutos para core; extensiones/distribución permiten 15/60/240 minutos elegidos por
-root local. Recuperación y quiescencia declaradas por operador. Nunca marcarlas desde
-una llamada remota ni deducirlas del checkbox de ejecución de Central.
+root local. La automatización tiene además consentimiento local recurrente con
+exclusión de escritores, recuperación, identidades, reglas de versión y caducidad;
+solo su CLI abre offline. Nunca deducir esas condiciones del checkbox de Central.
 SafeHttp es el transporte compartido de proveedores, sondas, avisos y webhooks:
 HTTPS, validación de destinos públicos y pinning por salto, sin proxy implícito,
 límites de tiempo/cuerpo/cabeceras y archivos exclusivos. No redirigir POST ni
@@ -255,9 +254,9 @@ NC no significa No.
 Panopticon está archivado y su fabricante anunció EOL el 08/12/2026; solo benchmark
 funcional, no alternativa mantenida. Akeeba Backup Pro es un producto distinto.
 Prioridades: recuperación/operación real,
-políticas recurrentes, integridad/avisos de extensiones, ciclo remoto de extensiones,
-SSO/API/Lighthouse y matriz soportada. Programar un plan actual no autoriza
-versiones futuras. No declarar paridad, exclusividad ni superioridad de seguridad
+integridad/avisos de extensiones, ciclo remoto de extensiones, SSO/API/Lighthouse y matriz soportada. Los lotes de
+planes actuales no conceden autoridad futura; automatic-updates.md define la
+autorización recurrente independiente. No declarar paridad, exclusividad ni superioridad de seguridad
 sin evidencia. La revisión de documentación no cambia la versión de aplicación.
 La revisión ampliada recoge gestión de usuarios, alertas de archivos/accesos,
 análisis estático de ZIP, editor remoto, clonado de producto, PostgreSQL y MCP.
@@ -283,8 +282,8 @@ Jobs usa aprobación combinada; un 202 uncertain no significa complete. Faltas p
 conocidas pausan antes de efecto; postchecking solo lee la operación y espera páginas
 actuales de monitor/manual. No repite instalación ni inicia copias nuevas por sí solo.
 Las ofertas locales, core y distribución gestionados por Nicode comparten la protección;
-la instalación local de extensiones utiliza el CLI independiente. No declarar SSO/API,
-recurrencia desatendida ni malware por completar este bloque. La recuperación
+la instalación local de extensiones utiliza el CLI independiente. No declarar SSO/API ni malware por completar la protección de planes.
+La recurrencia de extensiones tiene un contrato propio en automatic-updates.md. La recuperación
 nativa local está documentada en recovery.txt; no acredita el proveedor comercial.
 
 Laboratorios locales vigentes
@@ -309,3 +308,38 @@ no enviado; cancel mantiene exclusión por colas/uncertumbres/páginas pendiente
 La reconciliación solo lee y no reactiva lotes pausados o cancelados. Cada tick
 revalida autor, ACL, identidad y plan. ProviderUpdates acota el presupuesto conjunto
 de consultas/descarga, no un tiempo independiente ilimitado por fuente.
+
+Automatización recurrente (dev.8)
+AutomaticUpdatePolicy es canónica en tools y se copia a Central/plugin con namespace
+propio. Una séptima credencial/ACL nwm.autoupdate autoriza endpoints automatic_*;
+requiere además la capacidad manual, copia reciente/específica y páginas posteriores.
+AutomaticConsent permite al root local elegir hasta 25 identidades independientes,
+parches/menores estables de tres partes, días/zona/hora, 60/240 minutos y 7/30/90 días.
+Excluye protected/locked y los hijos de paquetes. Rotar hashes invalida el consentimiento.
+AutomaticWindow solo abre offline desde CLI tras una oferta registrada comprobada.
+Persistir antes/after hashes antes de escribir configuración; reconocer sus propios
+estados opening/closing tras interrupción. Nunca sobrescribir una edición concurrente.
+Un periodo solo procesa una extensión. Éxito técnico restaura el estado que cambió
+el CLI; preexistencia de offline e incertidumbre no se convierten en publicación.
+Local root cancela antes de diario, incluso revocado; conserva sello y gate conocidos.
+assertPermit bloquea cambios de configuración anteriores a los efectos. Si la
+configuración cambia durante una instalación correcta, el cierre revisado local
+conserva sus bytes y exige hash actual/confirmación; solo admite ausencia de permiso,
+cancelación durable o diario updated. No libera incertidumbre ni un gate ajeno.
+La recuperación tiene página propia bajo el estado del consentimiento local.
+Si una interrupción conserva el gate propio tras persistir finished, el siguiente
+CLI lo vuelve a marcar uncertain para cierre local con prueba terminal conocida.
+Nunca liberar un gate ajeno ni hacer takeover por tiempo.
+AutomaticPolicies fija autorización de Central y snapshot de protección. Cada periodo
+reserva su operación; no repetir POST de begin/prepare/queue perdido. Reconciliar
+solo lee el mismo recibo y deja pausada la política. Jobs automatic_update liga
+policy_epoch y revisión local; trabajos viejos no recuperan permiso al reautorizar.
+Los Jobs pending no se envían si otro del mismo grupo tiene incertidumbre/CLI/
+postchecking pendiente; las lecturas pueden seguir reconciliando. Preservar esta
+reserva entre turnos, no solo el lock SQL durante el POST de encolado.
+El carril automático usa 15 segundos agregados, hasta 25 sitios por turno, uno por
+sitio; fuera de horario calcula next_check localmente. Una política fallida no debe
+acaparar el cron ni detener otra. No afirmar carga de mil sitios probada por esto.
+Tablas automatic_update_credentials, automatic_policies y automatic_runs pertenecen
+solo al paquete Central. Eliminar sitio limpia sus filas; Conector no depende de
+ellas para ejecutar/cancelar. No comprar ni simular validación de Akeeba Pro real.

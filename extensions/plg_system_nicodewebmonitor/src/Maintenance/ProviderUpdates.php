@@ -84,10 +84,10 @@ final class ProviderUpdates
             return $result;
         }finally{libxml_clear_errors();libxml_use_internal_errors($old);}
     }
-    public function prepare(int $extensionId,string $expectedFrom,string $expectedTo,array $settings,bool $offline):array{
-        return PreparationQuota::run($settings['update_storage']??'',fn()=>$this->prepareUnlocked($extensionId,$expectedFrom,$expectedTo,$settings,$offline),67108864);
+    public function prepare(int $extensionId,string $expectedFrom,string $expectedTo,array $settings,bool $offline,?array $automatic=null):array{
+        return PreparationQuota::run($settings['update_storage']??'',fn()=>$this->prepareUnlocked($extensionId,$expectedFrom,$expectedTo,$settings,$offline,$automatic),67108864);
     }
-    private function prepareUnlocked(int $extensionId,string $expectedFrom,string $expectedTo,array $settings,bool $offline):array{
+    private function prepareUnlocked(int $extensionId,string $expectedFrom,string $expectedTo,array $settings,bool $offline,?array $automatic):array{
         $until=(int)($settings['extension_window_until']??$settings['maintenance_window_until']??0);
         if(!$offline||$until<time()||$until>time()+14400||empty($settings['writers_stopped'])||empty($settings['recovery_verified']))throw new \RuntimeException('local_maintenance_window_required');
         $offers=$this->offers($extensionId);
@@ -96,13 +96,13 @@ final class ProviderUpdates
         $offer=$matches[0];if($offer['hash_algorithm']==='')throw new \RuntimeException('provider_checksum_required');
         $storage=(string)($settings['update_storage']??'');
         \Nicode\Plugin\System\NicodeWebMonitor\Transport\BackupEndpoint::privateDirectory($storage,JPATH_ROOT);
-        $operation='auto-'.bin2hex(random_bytes(16));$path=$storage.'/download-'.bin2hex(random_bytes(16)).'.zip';
+        $operation=$automatic['operation']??'auto-'.bin2hex(random_bytes(16));$path=$storage.'/download-'.bin2hex(random_bytes(16)).'.zip';
         $url=html_entity_decode($offer['download_url'],ENT_QUOTES|ENT_XML1,'UTF-8');
         if($offer['extra_query']!=='')$url.=(str_contains($url,'?')?'&':'?').html_entity_decode($offer['extra_query'],ENT_QUOTES|ENT_XML1,'UTF-8');
         try{
             $this->request($url,'GET',[],null,67108864,30000,3,$path);
             if(!hash_equals($offer['expected_hash'],hash_file($offer['hash_algorithm'],$path)))throw new \RuntimeException('provider_checksum_mismatch');
-            $prepared=(new PreparedPackage($this->db,$storage,JPATH_ROOT))->prepare($path,$operation,$extensionId,$until,$offer['to']);
+            $prepared=(new PreparedPackage($this->db,$storage,JPATH_ROOT))->prepare($path,$operation,$extensionId,$until,$offer['to'],$automatic['authority']??null);
             return (new NativeExtensionUpdate($this->db,$storage,JPATH_ROOT,$offline,(string)($settings['maintenance_storage']??'')))->handle($operation,false,true)+['operation'=>$operation];
         }finally{if(is_file($path)&&!is_link($path))unlink($path);}
     }

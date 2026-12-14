@@ -143,3 +143,15 @@
 .nwm-connector .nwm-sharing-options[open]>summary>.nwm-icon:last-child{transform:rotate(90deg)}
 
 .nwm-connector .nwm-panel code{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Standing approvals: bounded choices and readable native controls, including narrow screens. */
+.nwm-connector .nwm-automatic-form { display:grid; gap:16px; max-width:860px; }
+.nwm-connector .nwm-automatic-form fieldset { display:grid; gap:12px; min-width:0; border:1px solid var(--nwm-border,#E1DCE7); border-radius:8px; padding:16px; }
+.nwm-connector .nwm-automatic-form legend { float:none; width:auto; font-size:16px; font-weight:600; padding:0 6px; margin:0; }
+.nwm-connector .nwm-automatic-form label { display:grid; gap:6px; font-size:14px; font-weight:400; margin:0; }
+.nwm-connector .nwm-automatic-form input:not([type=checkbox]), .nwm-connector .nwm-automatic-form select { min-width:0; max-width:100%; width:100%; min-height:44px; border:1px solid var(--nwm-control-border,#817687); border-radius:6px; background:var(--nwm-surface,#fff); color:var(--nwm-ink,#201429); padding:8px; font:inherit; }
+.nwm-connector label.nwm-automatic-check { display:flex; align-items:flex-start; gap:8px; min-height:44px; padding:6px 0; line-height:1.5; }
+.nwm-connector .nwm-automatic-check input[type=checkbox] { flex:0 0 18px; width:18px; height:18px; margin:2px 0 0; accent-color:#7023DF; }
+.nwm-connector .nwm-automatic-days { display:flex; flex-wrap:wrap; gap:8px 16px; }
+.nwm-connector .nwm-automatic-ext-list { max-height:352px; overflow:auto; padding:8px; border:1px solid var(--nwm-border,#E1DCE7); border-radius:6px; }
+.nwm-connector .nwm-automatic-form button { justify-self:start; max-width:100%; }

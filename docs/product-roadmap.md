@@ -1,22 +1,23 @@
 # Cierre de producto — Nicode Web Monitor
 
-**1.2.0-dev.7 · desarrollo previo a beta · 14 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
+**1.2.0-dev.8 · desarrollo previo a beta · 14 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
 
 | Bloque | Implementado en esta línea | Condición de cierre pendiente |
 | --- | --- | --- |
 | Actualizaciones | Autorización guiada por capacidad; proveedores registrados, colecciones, descarga, checksums y requisitos; revisión ligada al permiso; paquetes simples/compuestos; selección de varias ofertas/sitios, preparación por turnos, aprobación exacta y piloto; cola local de extensiones y Joomla con ejecutor independiente. | Ensayos de proveedores comerciales/licencias y matriz real de hosting. Las dependencias desconocidas y proveedores sin integridad quedan bloqueados. Las ofertas del propio Central también utilizan cola/CLI, con cancelación local incluso tras revocar el permiso del Central. |
+| Políticas recurrentes | Credencial y consentimiento local independientes, ventanas con zona/caducidad, extensiones elegidas y parches/menores estables, una extensión por periodo, copia/páginas obligatorias y parada ante incertidumbre; control offline por CLI sin sobrescribir configuración concurrente. | Ensayos comerciales, matriz real de cron/hosting y carga prolongada. La regla no autoriza versiones mayores, desarrollo ni core; las sustituciones de identidad requieren nueva autorización. |
 | Distribución a la cartera | ZIP aprobado por root, permiso separado, todos o determinados sitios, requisitos por destino, dependencias/conflictos, piloto y CLI; verificación fresca y cancelación previa; copia reciente/específica y páginas HTTP/texto posteriores por sitio. | Ensayos comerciales de paquetes/scripts, matriz de hosting y carga real. La recuperación y revisión funcional siguen siendo precondiciones del operador. Falta validar la copia previa con Akeeba Pro real y ampliar pruebas de negocio; las comprobaciones HTTP/texto no las sustituyen. |
 | Copias y recuperación | Integración Akeeba v3 con cuenta API restringida y perfiles aprobados; copias recurrentes por perfil, aviso de atraso y cola sin solapar inciertos; destino/conservación delegados en el perfil; captura nativa experimental y recuperación aislada de Joomla demostrada localmente. | Akeeba Professional real, destino externo y restauración de su archivo; más casos funcionales de recuperación. La cuenta usa ACL Joomla reales y el protocolo se prueba con proveedor simulado; no se atribuye la recuperación nativa al producto comercial. |
 | Disponibilidad y avisos | Sonda pública separada y consentida, HTTP/TLS/tiempos, cobertura y huecos desconocidos, umbrales, incidentes, recuperación, silencios, SMTP y webhooks firmados; observador externo. | Cron, observador en otra máquina y recepción real en buzón/canal externo del propietario. |
 | Carteras y equipos | Clientes, etiquetas, grupos de servidor, directorio ordenado/paginado, búsqueda entre sitios, cambios entre inventarios con revisión exacta y ACL nativa por sitio aplicada en servidor. | Ensayos de carga con una cartera grande y revisión de administración delegada con equipos reales. |
-| Seguridad operativa | Seis ámbitos de acceso Nicode separados, renovación/revocación guiadas, registro de actividad, incertidumbre duradera y consulta exacta de avisos Joomla en OSV con consentimiento. | Auditoría independiente y cobertura mantenida de vulnerabilidades de terceros. OSV para Joomla tiene cobertura limitada; no sustituye un feed completo de extensiones. |
+| Seguridad operativa | Siete ámbitos de acceso Nicode separados, renovación/revocación guiadas, registro de actividad, incertidumbre duradera y consulta exacta de avisos Joomla en OSV con consentimiento. | Auditoría independiente y cobertura mantenida de vulnerabilidades de terceros. OSV para Joomla tiene cobertura limitada; no sustituye un feed completo de extensiones. |
 | Informes e integraciones | PDF de servidor, HTML/CSV, diseñador por bloques, marca/logotipo, plantillas privadas, snapshot aprobado por programación, edición/pausa/revisión manual y retirada; SMTP TLS nativo y webhooks HMAC. | SMTP probado con receptor TLS local, PDF recibido y rechazo de CA no fiable. Falta validar la recepción en el proveedor/buzón externo del usuario; eso no sustituye la función ya implementada. |
 | Mantenimiento ampliado | Cachés y opciones operativas permitidas localmente; revisión de valores y detección de concurrencia; cola, programación, lotes, exclusión por servidor, pausa/cancelación y revalidación de permisos. | Ensayos prolongados y operativa de recuperación con fallos de hosting. No hay consola remota genérica. |
 | Distribución y calidad | Paquetes independientes, ZIP reproducibles, versión centralizada, feeds Joomla con hashes y canales separados; UI nativa y documentación actualizada. | Matriz real PHP/servidores/DB, accesibilidad y carga ampliadas, congelación de contrato beta y política de soporte definitivo. |
 
 ## Diferencias funcionales que siguen abiertas
 
-No están implementados: políticas recurrentes de actualización desatendida, activación/desactivación remota y desinstalación masiva, escáner profundo de malware/integridad, feed mantenido de vulnerabilidades de terceros, SSO, Lighthouse, API pública de gestión. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
+No están implementados: activación/desactivación remota y desinstalación masiva, escáner profundo de malware/integridad, feed mantenido de vulnerabilidades de terceros, SSO, Lighthouse, API pública de gestión. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
 
 La comparativa ampliada registra además gestión remota de usuarios, alertas de
 archivos/accesos, análisis estático de código de paquetes, editor de archivos,
@@ -34,13 +35,11 @@ auditoría independiente son condiciones de calidad separadas.
 
 1. Demostrar copia externa/restauración real con Akeeba Pro, entrega de avisos y
    observador externo; completar matriz de hosting/carga y auditoría independiente.
-2. Implementar políticas recurrentes de actualización con ventanas, exclusiones,
-   pausa y detención por fallo/incertidumbre. Una cola de un plan no equivale a esto.
-3. Activación/desactivación y desinstalación por selección, con dependencias y
+2. Activación/desactivación y desinstalación por selección, con dependencias y
    propietarios; después SSO/API y Lighthouse.
-4. Integridad de archivos de core y cobertura mantenida de vulnerabilidades de
+3. Integridad de archivos de core y cobertura mantenida de vulnerabilidades de
    extensiones; distinguir alteraciones legítimas, desconocido y fallo de escaneo.
-5. Decidir alcance Joomla 5 frente al actual Joomla 6 y fijar matriz soportada.
+4. Decidir alcance Joomla 5 frente al actual Joomla 6 y fijar matriz soportada.
 
 La [comparativa revisada](competitive-analysis.md) separa Free/Premium y prestaciones
 no confirmadas. Panopticon queda como referencia funcional archivada: el fabricante
@@ -53,6 +52,7 @@ Todos los recorridos necesitan pasar interfaz, contrato, ACL/consentimiento, err
 
 La compatibilidad con versiones anteriores de desarrollo no es requisito. La normativa Nicode Studio conserva su versión documental independiente 1.0.0. [Guía de operación](operational-guide.md), [verificación vigente](verification.txt) y [seguridad](security.md).
 
-Los lotes de ofertas, preparación por turnos y cola local de extensiones están
-implementados en dev.7. No equivalen a políticas recurrentes para versiones futuras.
-[Contrato](update-campaigns.md).
+Lotes y preparación por turnos siguen su [contrato](update-campaigns.md). Las
+[políticas recurrentes](automatic-updates.md) tienen autorización independiente y
+recorrido propio. El encargo global continúa abierto; este bloque no lo convierte
+en beta final.

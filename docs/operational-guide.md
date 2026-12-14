@@ -1,6 +1,6 @@
 # Operación de Nicode Web Monitor
 
-Versión **1.2.0-dev.7**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+Versión **1.2.0-dev.8**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
 
 ## Conectar y compartir
 
@@ -87,3 +87,17 @@ preparación por turnos y revisar los planes antes de aprobar. Primero ejecuta u
 piloto; el resto espera comprobación funcional explícita. Pausa/cancelación no
 repite ni deshace instalaciones. Una incertidumbre mantiene la exclusión del sitio
 incluso tras cancelar el lote. [Contrato y recorrido](update-campaigns.md).
+
+## Versiones futuras mediante política
+
+Central → Actualizaciones → Políticas recurrentes separa configuración, estado e
+historial. Conector → Avanzado → Actualizaciones recurrentes establece primero el
+consentimiento local y su credencial independiente. Central requiere además el
+permiso de actualización, copia reciente/específica y páginas posteriores; al activar
+se aprueba código futuro dentro del alcance visible. No basta con programar un plan.
+
+Se eligen extensiones independientes y parches/menores estables; las demás quedan
+excluidas. Cada ventana procesa una extensión por sitio. El CLI local controla offline
+y su recuperación, con parada ante incertidumbre o cambios concurrentes. Cron de
+ambos Joomla y exclusión local de otros escritores son necesarios. No se automatiza
+Joomla core por esta política. [Recorrido y recuperación](automatic-updates.md).

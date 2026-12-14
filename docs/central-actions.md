@@ -1,6 +1,6 @@
 # Acciones desde Central
 
-**1.2.0-dev.7, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
+**1.2.0-dev.8, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
 
 | Acción | Autorización en Central | Consentimiento en Conector | Confirmación y resultado |
 | --- | --- | --- | --- |
@@ -12,6 +12,7 @@
 | Avisos OSV | nwm.monitor y sitio | external_advisories reciente | POST explícito; identidad exacta y cobertura limitada |
 | Actualizar extensión | nwm.update y sitio | Capacidad updates aceptada | Proveedor/integridad/revisión; confirmación ligada al permiso; resultado o incertidumbre |
 | Actualizar varias ofertas | nwm.update y acceso a todos los sitios seleccionados | Capacidad updates por sitio | Selección fija, preparación por turnos, revisión individual, aprobación global, piloto y parada ante incertidumbre |
+| Autorizar versiones futuras | nwm.autoupdate, nwm.update, nwm.backup, nwm.monitor y sitio | Capacidad autoupdates y consentimiento root local con extensiones, regla, ventana y caducidad | Aprobación recurrente separada, copia/páginas obligatorias, una extensión por periodo; CLI, pausa y reconciliación sin reinstalar |
 | Actualizar Joomla | nwm.coreupdate y sitio | Capacidad core aceptada | Preparar → confirmar cola ligada al plan → CLI → verificación en proceso nuevo |
 | Cancelar cola Joomla | nwm.coreupdate y sitio | Capacidad core | Solo antes de reservar instalación; recibo duradero, sin rollback |
 | Distribuir/actualizar ZIP aprobado | nwm.deploy y sitio; aprobar código exige root de Central | Capacidad deployments y ventana local | Todos o selección fija → revisión individual → piloto → confirmación funcional → resto; CLI y verificación fresca |

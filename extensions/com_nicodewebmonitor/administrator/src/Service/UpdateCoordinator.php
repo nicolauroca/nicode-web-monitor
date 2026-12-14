@@ -14,7 +14,7 @@ require_once __DIR__ . '/DurableDispatch.php';
 final class UpdateCoordinator
 {
     public function __construct(private DatabaseInterface $db, private CredentialVault $vault,
-        private User $user, private ?\Closure $transport = null,private ?MaintenanceProtection $protection=null) {}
+        private User $user, private ?\Closure $transport = null,private ?MaintenanceProtection $protection=null,private ?\Closure $automaticQueue=null) {}
     private function protection():ProtectedUpdate{return new ProtectedUpdate($this->db,$this->vault,$this->user,'update',$this->protection);}
     public function approvalHash(string $operation):string{return $this->protection()->approvalHash($operation);}
 
@@ -118,9 +118,10 @@ final class UpdateCoordinator
         return $rows;
     }
 
-    public function run(string $operation, bool $advance = false, bool $confirmed = false, bool $review = false, ?string $reviewHash = null): array
+    public function run(string $operation, bool $advance = false, bool $confirmed = false, bool $review = false, ?string $reviewHash = null,?string $automaticRevision=null): array
     {
         $this->permit();
+        if($automaticRevision!==null){$this->permit('nwm.autoupdate');if(!$advance||$review||!preg_match('/^[a-f0-9]{32}$/D',$automaticRevision))throw new \InvalidArgumentException('Invalid automatic approval');}
         if (!preg_match('/^[a-z0-9-]{8,64}$/D', $operation) || ($advance && (!$confirmed || $review))) {
             throw new \InvalidArgumentException('Invalid operation or confirmation');
         }
@@ -162,7 +163,13 @@ final class UpdateCoordinator
             if ($advance) { $this->save($operation, 'uncertain', $op['receipt']); }
             try {
                 $args = [$row['base_url'], $row['address'], $row['site_id'], $token, $operation, $advance, $confirmed, $review, $advance?$approved['review']['hash']:null];
-                $result = $localRootRead?$this->localRootStatus($row,$operation):(($row['connection_type']??'https')==='local'?$this->local($row,$token,$operation,$advance,$review,$advance?$approved['review']['hash']:null):($this->transport ? ($this->transport)(...$args) : (new UpdateClient())->request(...$args)));
+                if($automaticRevision!==null){
+                    SiteAccess::permit($this->user,(int)$row['id'],'nwm.autoupdate');
+                    $fields=['revision'=>$automaticRevision,'operation'=>$operation,'review_hash'=>$approved['review']['hash']];
+                    $queued=$this->automaticQueue?($this->automaticQueue)((int)$row['id'],$fields):(new GuidedMaintenance($this->db,$this->vault,$this->user,new ControlClient(timeoutMs:15000)))->call((int)$row['id'],'autoupdates','automatic_queue',$fields,true,true);
+                    $receipt=(new UpdateClient())->receipt(['site_id'=>$row['site_id'],'scope'=>'extension_update']+$queued,$row['site_id'],$operation,true,202);
+                    $result=$receipt?['ok'=>true,'receipt'=>$receipt]:['ok'=>false,'error'=>'automatic_queue_not_confirmed','reconcile_required'=>true];
+                }else $result = $localRootRead?$this->localRootStatus($row,$operation):(($row['connection_type']??'https')==='local'?$this->local($row,$token,$operation,$advance,$review,$advance?$approved['review']['hash']:null):($this->transport ? ($this->transport)(...$args) : (new UpdateClient())->request(...$args)));
             } catch (\Throwable) { $result = ['ok'=>false, 'error'=>'transport_failed', 'reconcile_required'=>$advance]; }
             if ($result['ok'] ?? false) {
                 $receipt = $result['receipt']; // Validated and whitelisted by UpdateClient.

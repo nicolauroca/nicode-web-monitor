@@ -56,6 +56,10 @@ final class NativeExtensionUpdate
         }
         $dir = $this->storage.'/prepared/'.$operation;
         if(is_file($dir.'/cancelled.json')||is_link($dir.'/cancelled.json')){BackupEndpoint::privateDirectory($dir,$this->webRoot);return UpdateCancellation::read($dir,$operation);}
+        if(!$execute&&!$review&&is_file($dir.'/queued.json')){
+            $raw=$this->db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadResult();
+            return (new ExtensionDispatch($this->db,json_decode((string)$raw,true,32,JSON_THROW_ON_ERROR)))->status($operation);
+        }
         if($execute&&PHP_SAPI!=='cli'&&(file_exists($dir.'/queued.json')||is_link($dir.'/queued.json')))throw new \RuntimeException('Independent CLI required');
         if (!$execute && !$review) { throw new \OutOfBoundsException('Unknown operation'); }
         BackupEndpoint::privateDirectory($dir, $this->webRoot);
@@ -69,6 +73,8 @@ final class NativeExtensionUpdate
             throw new \RuntimeException('Reviewed preparation changed');
         }
         $permit = json_decode($permitBytes, true, 32, JSON_THROW_ON_ERROR);
+        if($execute&&isset($permit['automatic'])&&PHP_SAPI!=='cli')throw new \RuntimeException('Independent CLI required');
+        AutomaticWindow::check($this->db,$permit);
         if(($permit['environment']??null)!==ExtensionEnvironment::read($this->db))throw new \RuntimeException('Compatibility environment changed');
         if (($permit['kind'] ?? null)==='compound-package-v1') {
             $receipt = (new NativePackageUpdate($this->db,$this->storage,$this->webRoot,
@@ -149,6 +155,7 @@ final class NativeExtensionUpdate
         return (new MaintenanceGate($this->maintenanceStorage, $this->webRoot))->run('extension:'.$operation,
             function () use ($core, $operation, $plan, $identity, $inspect, $package, $manifest, $file, $permitHash, $permit): array {
             if($cancelled=UpdateCancellation::read(dirname($file),$operation))return $cancelled;
+            AutomaticWindow::check($this->db,$permit);
             if(PHP_SAPI!=='cli'&&(file_exists(dirname($file).'/queued.json')||is_link(dirname($file).'/queued.json')))throw new \RuntimeException('Independent CLI required');
             clearstatcache(true, $file);
             if (is_link($file) || !is_file($file) || !hash_equals($permitHash, hash_file('sha256', $file))

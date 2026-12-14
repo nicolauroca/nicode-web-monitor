@@ -34,6 +34,7 @@ final class MaintenanceProtection
         $policy=$this->policy($site);if($policy['backup_mode']!=='manual')SiteAccess::permit($this->user,$site,'nwm.backup');
         return ['policy'=>$policy,'checks_hash'=>$policy['page_checks']?$this->checks()->signature($site):''];
     }
+    public function configurationHash(int $site):string{return DeploymentPlan::hash($this->snapshot($site));}
     public function capture(string $operation,int $site,int $expiresAt=0):void
     {
         if(!preg_match('/^[a-z0-9-]{8,64}$/D',$operation)||$expiresAt<0)throw new \InvalidArgumentException('Invalid operation');
@@ -110,13 +111,13 @@ final class MaintenanceProtection
     {
         $row=$this->state($operation);if($row['backup_operation']!=='')(new ProviderBackups($this->db,$this->user,new GuidedMaintenance($this->db,$this->vault,$this->user,$this->client),$this->backupRequest))->cancelReservation($row['backup_operation'],true);
     }
-    public function after(string $operation,bool $run=false,bool $fresh=false):string
+    public function after(string $operation,bool $run=false,bool $fresh=false,int $budgetMs=10000):string
     {
         $policy=$this->unchanged($operation);$row=$this->state($operation);if(!(int)$row['verified_at'])return $this->result($operation,'verification_required');
         if(!$fresh&&$row['state']==='passed')return 'passed';
         if(!$policy['page_checks'])return $this->result($operation,'passed');
         $ready=$this->checks()->readiness((int)$row['site'],(int)$row['verified_at']+1,(int)$row['verified_page_cursor']);
-        if($run&&in_array($ready['state'],['pending','failed'],true)&&$ready['pending']){$this->checks()->run((int)$row['site'],$ready['pending'][0],true);$ready=$this->checks()->readiness((int)$row['site'],(int)$row['verified_at']+1,(int)$row['verified_page_cursor']);}
+        if($run&&in_array($ready['state'],['pending','failed'],true)&&$ready['pending']){$this->checks()->run((int)$row['site'],$ready['pending'][0],true,$budgetMs);$ready=$this->checks()->readiness((int)$row['site'],(int)$row['verified_at']+1,(int)$row['verified_page_cursor']);}
         return $this->result($operation,$ready['state']==='passed'?'passed':'page_checks_required');
     }
 }

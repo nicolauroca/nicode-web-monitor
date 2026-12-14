@@ -72,7 +72,7 @@ final class UpdateEndpoint
             if (($receipt['status'] ?? null) === 'prepared' && $review) {
                 $receipt = \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\UpdateReview::validate($receipt);
             } elseif (!in_array($receipt['status'] ?? null, $this->scope === 'core_update'
-                ? ['queued','uncertain','verified','cancelled'] : ['uncertain','updated','cancelled'], true)) {
+                ? ['queued','uncertain','verified','cancelled'] : ['uncertain','updated','cancelled','queued'], true)) {
                 throw new \RuntimeException('Invalid provider state');
             }
             return [in_array($receipt['status'], ['prepared','updated','verified','cancelled'], true) ? 200 : 202,

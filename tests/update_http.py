@@ -76,8 +76,8 @@ params={'site_id':site_id,'token_hash':hashlib.sha256(inventory.encode()).hexdig
     'backup_token_hash':hashlib.sha256(backup.encode()).hexdigest(),
     'update_token_hash':hashlib.sha256(token.encode()).hexdigest(),'update_storage':str(store),
     'maintenance_storage':str(store/'maintenance')}
-fixture('install',packages=[str(repo/'dist/plg_system_nicodewebmonitor-1.2.0-dev.7.zip')])
-fixture('install',target=central,packages=[str(repo/'dist/com_nicodewebmonitor-1.2.0-dev.7.zip')])
+fixture('install',packages=[str(repo/'dist/plg_system_nicodewebmonitor-1.2.0-dev.8.zip')])
+fixture('install',target=central,packages=[str(repo/'dist/com_nicodewebmonitor-1.2.0-dev.8.zip')])
 remote=None;roledata=None
 path=central/'administrator/components/com_nicodewebmonitor/src/Service/UpdateCoordinator.php'
 original=path.read_bytes()
@@ -206,8 +206,9 @@ try:
     check(not list((store/'journal').glob('*/started.json')) and not (store/'maintenance/owner.json').exists()
         and fixture('inspect')['version']=='1.0.0','rejected updates have no native effects or shared reservation')
     replacement='(new UpdateClient('+json.dumps(str(a.certificate.resolve()).replace('\\','/'))+", ['127.0.0.1']))"
-    check(original.count(b'(new UpdateClient())')==2,'discovery and operation transports receive test-only CA override')
-    path.write_bytes(original.replace(b'(new UpdateClient())',replacement.encode()))
+    transport_call=b'(new UpdateClient())->request'
+    check(original.count(transport_call)==2,'discovery and operation transports receive test-only CA override')
+    path.write_bytes(original.replace(transport_call,replacement.encode()+b'->request'))
     roledata=roles('setup',site_id=site_id,url=f'https://localhost:{secure.server_port}',backup_token=backup,update_token=token)
     call,csrf,html=session('reader');check('aria-label="Actualizaciones de extensiones"' not in html,'reader cannot see update forms')
     check(call({'task':'updateBegin','id':roledata['site'],'operation':'native-update-01','confirmed':'1',csrf:1})[0]==403,'reader update denied')

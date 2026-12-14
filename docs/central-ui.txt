@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.7 — interfaz de Central
+Nicode Web Monitor 1.2.0-dev.8 — interfaz de Central
 
 El toolbar nativo Joomla contiene Sitios, Comprobaciones, Mantenimiento, Extensiones,
 Paquetes, Informes, Añadir sitio y Opciones según ACL. No duplicar ese menú en el cuerpo.
@@ -106,3 +106,8 @@ Los resultados conservan enlace a cada operación. La tabla usa región desplaza
 no mezcla listados con todos los formularios. Conector → Ventana → Extensiones en
 cola local permite al superusuario cancelar una cola todavía no iniciada incluso
 tras revocar el permiso del Central. Contrato: update-campaigns.md.
+
+Actualizaciones → Políticas recurrentes → sitio separa estado, alcance e historial.
+Consulta local no activa ejecución; aprobar versiones futuras requiere confirmación
+propia, copia y páginas. Los periodos inciertos ofrecen consulta sin reenviar.
+Ver automatic-updates.md.

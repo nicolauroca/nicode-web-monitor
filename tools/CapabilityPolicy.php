@@ -5,11 +5,12 @@ namespace Nicode\Maintenance;
 /** Fixed capabilities: no generic command, filesystem or arbitrary configuration API. */
 final class CapabilityPolicy
 {
-    public const ACTIONS=['offers'=>['updates','GET'],'prepare_update'=>['updates','POST'],'core_offers'=>['core','GET'],'core_prepare'=>['core','POST'],'core_cancel'=>['core','POST'],
+    public const ACTIONS=['automatic_status'=>['autoupdates','GET'],'automatic_offers'=>['autoupdates','GET'],'automatic_begin'=>['autoupdates','POST'],'automatic_prepare'=>['autoupdates','POST'],'automatic_queue'=>['autoupdates','POST'],'offers'=>['updates','GET'],'prepare_update'=>['updates','POST'],'core_offers'=>['core','GET'],'core_prepare'=>['core','POST'],'core_cancel'=>['core','POST'],
         'cache_clear'=>['actions','POST'],'config_preview'=>['actions','GET'],'config_apply'=>['actions','POST'],
         'backup_profiles'=>['backups','GET'],'backup_start'=>['backups','POST'],'backup_step'=>['backups','POST'],'backup_status'=>['backups','GET'],
         'deploy_prepare'=>['deployments','POST'],'deploy_status'=>['deployments','GET'],'deploy_queue'=>['deployments','POST'],'deploy_cancel'=>['deployments','POST']];
     public const CAPABILITIES=[
+        'autoupdates'=>['label'=>'Actualizaciones recurrentes autorizadas','hash'=>'automatic_token_hash','table'=>'automatic_update','suffix'=>':automatic-update','acl'=>'nwm.autoupdate'],
         'updates'=>['label'=>'Actualizar extensiones','hash'=>'update_token_hash','table'=>'update','suffix'=>':update','acl'=>'nwm.update'],
         'core'=>['label'=>'Actualizar Joomla','hash'=>'core_token_hash','table'=>'core_update','suffix'=>':core-update','acl'=>'nwm.coreupdate'],
         'backups'=>['label'=>'Crear y consultar copias','hash'=>'backup_token_hash','table'=>'backup','suffix'=>':backup','acl'=>'nwm.backup'],

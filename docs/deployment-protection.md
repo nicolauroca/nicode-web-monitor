@@ -1,6 +1,6 @@
 # Copias previas y páginas clave
 
-**Nicode Web Monitor 1.2.0-dev.7 · desarrollo previo a beta.** La misma política se aplica a **Paquetes, ofertas de extensiones y Joomla core gestionados por Nicode**. Las herramientas nativas de Joomla que se abren fuera de Nicode conservan sus propios controles; no quedan interceptadas por esta política.
+**Nicode Web Monitor 1.2.0-dev.8 · desarrollo previo a beta.** La misma política se aplica a **Paquetes, ofertas de extensiones y Joomla core gestionados por Nicode**. Las herramientas nativas de Joomla que se abren fuera de Nicode conservan sus propios controles; no quedan interceptadas por esta política.
 
 ## Preparar páginas clave
 
@@ -83,7 +83,8 @@ posterior pendiente**: sus siguientes turnos solo consultan el estado. Se comple
 cuando existen resultados posteriores satisfactorios; desde el trabajo se puede abrir
 su actualización de origen. Sin tarea de monitorización, completa las páginas desde
 la operación. Los pasos de copia en esta ruta requieren acción explícita; no hay una
-nueva política recurrente de actualizaciones desatendidas.
+política de versiones futuras. Esa autorización independiente se describe en
+automatic-updates.md.
 
 Joomla core conserva el ejecutor CLI y la verificación en otro proceso, también si
 Central se supervisa a sí mismo. Las ofertas locales de extensiones y la distribución

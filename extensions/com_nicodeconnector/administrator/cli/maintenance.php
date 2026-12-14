@@ -13,6 +13,8 @@ try{
     $raw=$db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor' AND enabled=1")->loadResult();$p=json_decode((string)$raw,true,32,JSON_THROW_ON_ERROR);
     $user=new Joomla\CMS\User\User((int)($p['maintenance_runner']??0));
     if(!$user->id||$user->guest||$user->block||!$user->authorise('core.admin')||(empty($p['core_token_hash'])&&empty($p['deployment_token_hash'])&&empty($p['update_token_hash'])))throw new RuntimeException('Worker not authorised');
+    // Local scheduling cannot be triggered through the public controller.
+    if(!empty($p['update_storage'])){try{(new M\AutomaticWindow($db,$p))->tick();}catch(Throwable){/* Invalid/revoked consent never authorizes new work. */}}
     $extensionsBase=($p['update_storage']??'').'/prepared';
     if(!empty($p['update_token_hash'])&&is_dir($extensionsBase)){
         Nicode\Plugin\System\NicodeWebMonitor\Transport\BackupEndpoint::privateDirectory($extensionsBase,JPATH_ROOT);
@@ -22,6 +24,7 @@ try{
             $op=$entry->getFilename();if(!$entry->isDir()||$entry->isLink()||!preg_match('/^[a-z0-9-]{8,64}$/D',$op)||!is_file($entry->getPathname().'/queued.json'))continue;
             $state=$dispatch->status($op);if($state['status']!=='queued')continue;
             try{$state=$dispatch->execute($op);}catch(Throwable){$state=['status'=>'review_required'];}
+            try{(new M\AutomaticWindow($db,$p))->tick();}catch(Throwable){}
             echo json_encode(['status'=>'complete','operations'=>[['operation'=>$op,'status'=>$state['status']]]],JSON_THROW_ON_ERROR),"\n";exit;
         }
     }

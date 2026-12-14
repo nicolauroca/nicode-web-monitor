@@ -1,6 +1,6 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.7, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.8, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
@@ -38,7 +38,7 @@ La cuenta API de Akeeba requiere 10.5+ y permisos restringidos: iniciar/consulta
 
 ## Revocación
 
-Revocar todos retira los seis hashes Nicode y el estado de conexión/grants pendientes, bloquea la cuenta API creada por Nicode y conserva diarios/gates. Se mantiene la política de categorías y el canal de distribución. Desinstalar Conector bloquea también esa cuenta y retira credenciales; no reutilizar una credencial sospechosa.
+Revocar todos retira los siete hashes Nicode y el estado de conexión/grants pendientes, bloquea la cuenta API creada por Nicode y conserva diarios/gates. Se mantiene la política de categorías y el canal de distribución. Desinstalar Conector bloquea también esa cuenta y retira credenciales; no reutilizar una credencial sospechosa.
 
 La desconexión ordinaria retira solo inventario y conserva las políticas locales y mantenimiento. Revocar impide nuevas autenticaciones; no cancela una petición ya autorizada, no deshace efectos y no borra una reserva incierta. Los ejecutores de core y distribución vuelven a exigir autorización local vigente.
 
@@ -118,3 +118,37 @@ lectura: preparar y ejecutar siguen exigiendo el permiso/credencial vigentes.
 Una cola local aún activa también bloquea ejecución por HTTP, incluso con permiso
 válido y revisión exacta. La condición de CLI se comprueba de nuevo dentro del gate;
 la consulta de diarios y cancelaciones no dispara el instalador.
+
+## Autoridad sobre versiones futuras
+
+La capacidad autoupdates tiene secreto y ACL nwm.autoupdate independientes. El root
+local fija identidades (sin núcleo protegido/locked ni hijos ajenos), regla de versión,
+horario y caducidad. Su consentimiento liga ambos hashes manual/automático; rotarlos
+invalida la autorización. Central solo elige un subconjunto y una regla más restrictiva.
+Nunca versiones mayores ni formatos prerelease/desconocidos por este recorrido.
+
+La declaración recurrente de exclusión de escritores y recuperación solo se configura
+localmente. Central no puede ampliarla ni activar offline desde HTTP. La oferta debe
+estar confirmada por un proveedor registrado antes de pedir la apertura del CLI.
+La configuración y reserva se escriben de forma duradera antes de efectos. El CLI
+restaura únicamente el estado propio si el hash sigue intacto; un cambio concurrente,
+diario incierto o gate retenido obliga a revisión local. No publicar automáticamente
+un Joomla que ya estaba offline. La revisión de negocio sigue siendo responsabilidad
+del operador; copia comprobada y páginas son requisitos adicionales, no una garantía.
+Un cambio del archivo de configuración antes de los efectos también bloquea el
+instalador. El cierre local revisado exige root, CSRF, confirmación y el hash actual
+del archivo. Conserva su contenido y solo admite ausencia de preparación, cancelación
+durable o instalación confirmada. Puede liberar exclusivamente su propia reserva con
+resultado terminal conocido. Nunca libera un diario incierto ni una reserva ajena;
+tampoco reactiva una política de Central.
+
+La aprobación recurrente de Central liga selección, revisión local y protección. Cada
+periodo tiene una sola operación, sin reenvíos para recuperar respuestas. Jobs revalida
+actor, ACL, epoch y protecciones antes de enviar; después solo consulta el mismo recibo.
+Pausar no interrumpe instaladores; reaprobar no revive trabajos viejos. Un estado
+incierto o postchecking mantiene la reserva del grupo de servidor entre turnos.
+Si el autor pierde sus permisos después del envío, se deniega la consulta automática
+sin convertir su reserva pendiente en un trabajo revocado ya resuelto. Otro operador
+autorizado debe consultar el resultado; los nuevos envíos del grupo siguen bloqueados.
+La revocación local bloquea inmediatamente efectos nuevos; Central reflejará el cambio
+al consultarlo o en su siguiente turno elegible, sin sondear fuera del horario aprobado.

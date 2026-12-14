@@ -1,6 +1,6 @@
 # Actualizaciones guiadas
 
-**1.2.0-dev.7, desarrollo previo a beta.** [Operación](operational-guide.md) y [mantenimiento](maintenance.txt).
+**1.2.0-dev.8, desarrollo previo a beta.** [Operación](operational-guide.md) y [mantenimiento](maintenance.txt).
 
 ## Recorrido
 
@@ -42,3 +42,7 @@ pendientes. [Recorrido y límites](deployment-protection.md).
 La selección de varias ofertas y sitios, preparación por turnos y piloto se describe
 en [Actualizaciones por selección](update-campaigns.md). El contexto Joomla/PHP/DB
 se fija en cada permiso preparado y se contrasta de nuevo antes de instalar.
+
+Las políticas de versiones futuras están en automatic-updates.md. Conservan planes
+exactos y protección por operación; un hash aprobado manualmente no concede
+autoridad a una futura versión. Sus permisos solo se ejecutan por CLI.

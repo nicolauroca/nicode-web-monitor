@@ -24,6 +24,15 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task!=='display') {
             if ($this->input->getMethod()!=='POST' || !Session::checkToken('post') || !$user->authorise('core.admin','com_nicodeconnector') || $user->guest || $user->block) throw new \RuntimeException('Access denied',403);
             try {
+                if(in_array($task,['saveAutomaticConsent','revokeAutomaticConsent','abortAutomaticWindow','resolveAutomaticWindow'],true)){
+                    $automatic=new \Nicode\Component\NicodeConnector\Administrator\Service\AutomaticConsent(Factory::getContainer()->get(DatabaseInterface::class),$user);$post=$this->input->post;
+                    if($task==='resolveAutomaticWindow')$automatic->resolve($post->getString('period'),$post->getString('configuration_hash'),$post->getString('confirmed')==='1');
+                    elseif($task==='abortAutomaticWindow')$automatic->abort($post->getString('period'),$post->getString('confirmed')==='1');
+                    elseif($task==='revokeAutomaticConsent')$automatic->revoke($post->getString('revision'),$post->getString('confirmed')==='1');
+                    else $automatic->save(['extensions'=>$post->get('extensions',[],'array'),'days'=>$post->get('days',[],'array'),'timezone'=>$post->getString('timezone'),'start'=>$post->getString('start'),'minutes'=>$post->getInt('minutes'),'valid_days'=>$post->getInt('valid_days'),'level'=>$post->getCmd('level')],$post->getString('revision'),$post->getString('confirmed')==='1',$post->getString('quiescence')==='1',$post->getString('recovery')==='1');
+                    $outcomes=['resolveAutomaticWindow'=>'Periodo revisado y cerrado. Se conserva la configuración y no se reactiva la política de Central.','abortAutomaticWindow'=>'Ventana no ejecutada cancelada. Revisa el estado local antes de publicar el sitio.','revokeAutomaticConsent'=>'Autorización recurrente retirada. Las operaciones iniciadas conservan su resultado para revisión.','saveAutomaticConsent'=>'Autorización recurrente guardada. Revisa su alcance y vigencia.'];
+                    $this->app->enqueueMessage($outcomes[$task]);$this->app->redirect('index.php?option=com_nicodeconnector&screen=automatic',303);return;
+                }
                 if($task==='cancelLocalExtension'){
                     (new \Nicode\Component\NicodeConnector\Administrator\Service\LocalExtensionQueue(Factory::getContainer()->get(DatabaseInterface::class),$user))->cancel($this->input->post->getString('operation'),$this->input->post->getString('revision'),$this->input->post->getString('confirmed')==='1');
                     $this->app->enqueueMessage('Cola local cancelada antes de iniciar la instalación.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=extensionqueue',303);return;
@@ -47,7 +56,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 if(in_array($task,['prepareWindow','closeWindow'],true)){
                     if($task==='closeWindow')$localMaintenance->close($user);
                     else $localMaintenance->prepare($user,$this->input->post->getString('private_path'),$this->input->post->getString('private_confirmed')==='1',$this->input->post->getString('writers_stopped')==='1',$this->input->post->getString('recovery_verified')==='1',$this->input->post->getString('set_offline')==='1',$this->input->post->getInt('deployment_minutes',15));
-                    $this->app->enqueueMessage($task==='closeWindow'?'Ventana cerrada para nuevas preparaciones. Revisa las operaciones pendientes antes de reactivar procesos.':'Ventanas locales preparadas. Revisa sus fechas y conserva las condiciones durante toda la operación.');
+                    $this->app->enqueueMessage($task==='closeWindow'?'Ventanas manuales cerradas. Las autorizaciones recurrentes se retiran en su propia sección. Revisa operaciones pendientes antes de reactivar procesos.':'Ventanas locales preparadas. Revisa sus fechas y conserva las condiciones durante toda la operación.');
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=window',303);return;
                 }
                 if($task==='maintenancePermission'){
@@ -70,6 +79,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     $connection->disconnect(); $this->app->enqueueMessage('Acceso de inventario revocado. Puedes eliminar el registro del panel central.');
                 } else { throw new \RuntimeException('Invalid request'); }
             } catch (\Throwable $e) {
+                if(in_array($task,['saveAutomaticConsent','revokeAutomaticConsent','abortAutomaticWindow','resolveAutomaticWindow'],true)){if((int)$e->getCode()===403)throw $e;$messages=['Resolve the uncertain installation first'=>'El instalador sigue incierto. Conserva su diario y bloqueo y completa la recuperación; revisar configuración no permite liberar ese intento.','Read the existing installation first'=>'Ya existe un intento de instalación. Revisa su resultado; no puede cancelarse como no ejecutado.','Review the current local configuration'=>'Ha cambiado la configuración o el periodo. Recarga y revisa el estado actual antes de cerrar.','Cancel the unstarted preparation first'=>'Primero cancela la preparación no ejecutada de esta ventana.','Configuration changed'=>'La configuración ha cambiado. Revisa de nuevo el estado actual.','Policy changed'=>'La autorización ha cambiado. Recarga el formulario antes de guardarlo.'];$this->app->enqueueMessage($messages[$e->getMessage()]??'No se ha confirmado el paso. Revisa permisos, selección, revisión vigente y ventana pendiente. No se repiten operaciones inciertas.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen=automatic',303);return;}
                 if($task==='cancelLocalExtension'){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage('No se ha cancelado la cola. Comprueba el resultado: una instalación reservada no se puede cancelar ni repetir.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen=extensionqueue',303);return;}
                 if(in_array($task,['prepareWindow','closeWindow'],true)){
                     $this->app->enqueueMessage('No se ha confirmado la preparación. Comprueba los permisos, la carpeta privada y el modo offline. Revisa el estado antes de continuar.','error');

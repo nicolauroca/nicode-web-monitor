@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.7 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.8 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -54,7 +54,7 @@ php tests/operations_scheduler.php JOOMLA_ROOT --allow-disposable-writes
 php tests/lifecycle_native.php JOOMLA_ROOT PRIVATE_OUTPUT --allow-disposable-writes
 Cada suite tiene precondiciones de registro/tareas vacíos. security_native provoca
 un fallo con trigger temporal y retira sus contadores; ese privilegio SQL solo lo
-necesita el fixture. Verifica seis credenciales separadas, rollback y revocación.
+necesita el fixture. Verifica siete ámbitos de credenciales separados, rollback y revocación.
 lifecycle usa los paquetes actuales, no un contrato de compatibilidad dev antigua;
 comprueba propietarios independientes y pausa de las dos tareas al retirar Central.
 
@@ -225,3 +225,35 @@ suite UI se simulan solo mediante el fixture CLI; no acreditan instalación come
 provider_preparation.py admite --core-version para contrastar el paquete oficial de
 la versión elegida en un Joomla anterior. Añade ventana de extensiones de una hora
 y presupuesto agregado frente a un proveedor TLS realmente lento, sin instalar core.
+
+Automatización recurrente
+php tests/automatic_policy.php
+Contrato sin Joomla: reglas de versión, identidades, horarios/DST/caducidad,
+separación de credenciales y cálculo de la próxima consulta fuera de ventana.
+
+php tests/automatic_window_native.php JOOMLA_ROOT PRIVATE_NEW_DIR --allow-disposable-writes
+Solo Joomla desechable marcado y MariaDB en puerto 3308. Root local, instalador y
+CLI instalado reales; el fixture prepara ZIP sintéticos directamente (no prueba
+proveedor remoto). Controla offline propio, opening/closing interrumpidos, revocación,
+cancelación y preservación de una configuración concurrente antes/durante efectos.
+El script sintético del instalador cambia configuración para probar el cierre local
+revisado. La prueba de diario incierto usa un callback fallido inyectado; no atribuirlo
+a un fallo real de instalación de un proveedor. Restaura su configuración.
+
+python tests/automatic_http.py --site JOOMLA_ROOT --central OTHER_JOOMLA_ROOT --php PHP --certificate CERT --private-key KEY --storage PRIVATE_NEW_DIR --allow-disposable-writes
+Proveedor registrado, descarga y Joomla CGI/HTTPS locales reales, auto credencial,
+CLI instalado, preparación, pérdida del ACK de cola y revocación. Inyecta CA/IP solo
+en la copia instalada desechable y la restaura en finally; no añade opciones inseguras
+al producto. No exige servidor HTTP del segundo Joomla, pero usa el harness común.
+
+automatic_policies.php recibe setup/cleanup de backup_roles_fixture.php. DB/ACL/Jobs
+reales, proveedor/copia/instalador simulados. Aprobación, subconjunto, reserva de
+periodo, protecciones, grupos de servidor, pérdida de respuesta y reconciliación.
+No llamar copia real a su evidencia sintética de finalización.
+
+onboarding_http.py --automatic-tests añade estado/configuración/historial y permiso
+local, recuperación en página propia, cierre sin modificar configuración, CSRF,
+revocación, consulta de trabajo sin evidencia, claro/oscuro y 1440/390/320 px.
+También forma parte de --operations-tests; repetir con --without-js. automatic_ui_fixture
+solo se carga desde el fixture CLI explícito, conserva estado privado y retira sus filas.
+No ejecuta el instalador ni acredita un hosting de producción.

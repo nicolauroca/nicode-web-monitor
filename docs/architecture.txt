@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.7 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.8 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor,
@@ -97,3 +97,13 @@ UpdateCancellation es la validación canónica del recibo cancelado: el build in
 copias con namespace propio en Central y Conector. Los handlers simples/compuestos
 comprueban el sello antes y dentro del gate; un diario existente tiene precedencia.
 La consulta local root conserva comprobación de identidad y ACL sin restaurar grants.
+
+AutomaticPolicies separa consentimiento local, selección/aprobación de Central y
+periodos con operación/Job únicos. AutomaticUpdatePolicy valida versiones y horario
+sin I/O. AutomaticWindow mantiene su diario privado y configuración exacta antes y
+después; solo CLI cambia offline y nunca sobrescribe cambios concurrentes.
+AutomaticUpdates valida proveedores antes de pedir la apertura local y prepara con
+una autoridad ligada a revisión/periodo/hashes. NativeExtensionUpdate y paquetes
+compuestos comprueban esa autoridad antes y dentro del gate. Los permisos automáticos
+solo se instalan por CLI, aunque todavía no exista queued.json. Los siete ámbitos
+usan hashes separados; revocación total y uninstall incluyen automatic_token_hash.

@@ -8,7 +8,7 @@ use Joomla\CMS\Access\Rules;
 /** Ordinary team accounts need explicit site membership in Joomla's asset tree. */
 final class SiteAccess
 {
-    public const ACTIONS=['nwm.siteview','nwm.monitor','nwm.backup','nwm.update','nwm.coreupdate','nwm.actions','nwm.deploy','core.delete'];
+    public const ACTIONS=['nwm.siteview','nwm.monitor','nwm.backup','nwm.update','nwm.autoupdate','nwm.coreupdate','nwm.actions','nwm.deploy','core.delete'];
     public static function allows(User $user,int $site,string $action='core.manage'):bool{
         if($user->guest||$user->block||!$user->authorise('core.manage','com_nicodewebmonitor')||!$user->authorise($action,'com_nicodewebmonitor'))return false;
         if($user->authorise('core.admin'))return true;

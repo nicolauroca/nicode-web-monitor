@@ -35,6 +35,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         $backups = new BackupCoordinator(Factory::getContainer()->get(DatabaseInterface::class), new CredentialVault($this->app->get('secret')), $user);
         $canBackup = !$user->guest && !$user->block && $user->authorise('nwm.backup', 'com_nicodewebmonitor') && (!$selectedSiteId || \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.backup'));
         $updates = new \Nicode\Component\NicodeWebMonitor\Administrator\Service\UpdateCoordinator(Factory::getContainer()->get(DatabaseInterface::class), new CredentialVault($this->app->get('secret')), $user);
+        $automaticPolicies=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\AutomaticPolicies(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
         $updateCampaigns=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\UpdateCampaigns(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
         $canUpdate = !$user->guest && !$user->block && $user->authorise('nwm.update', 'com_nicodewebmonitor') && (!$selectedSiteId || \Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.update'));
         $updateOperations = $selectedSiteId>0 && $viewSection==='maintenance' && $viewTool==='extensions' && $canUpdate ? $updates->recent($selectedSiteId, $viewOperation !== '' ? $viewOperation : null) : [];
@@ -107,6 +108,19 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task !== 'display') {
             if ($this->input->getMethod() !== 'POST' || !Session::checkToken('post')) {
                 throw new \RuntimeException('Invalid request', 403);
+            }
+            if($task==='automaticPolicy'){
+                $post=$this->input->post;$id=$post->getInt('target');$confirmed=$post->getString('confirmed')==='1';$revision=$post->getString('revision');
+                try{match($post->getCmd('action')){
+                    'sync'=>$automaticPolicies->sync($id,$confirmed),
+                    'save'=>$automaticPolicies->save($id,$post->get('extensions',[],'array'),$post->getCmd('level'),$revision,$confirmed),
+                    'pause'=>$automaticPolicies->pause($id,$revision,$confirmed),
+                    'resume'=>$automaticPolicies->resume($id,$revision,$confirmed),
+                    'cancel'=>$automaticPolicies->cancelUnsent($id,$post->getString('run'),$confirmed),
+                    'reconcile'=>$automaticPolicies->reconcile($id,$post->getString('run'),$confirmed),
+                    default=>throw new \RuntimeException('Invalid automatic action')};$this->app->enqueueMessage('Política guardada. Revisa el estado y el siguiente paso.');
+                }catch(\Throwable $e){if((int)$e->getCode()===403)throw $e;$messages=['Automatic backup and page protections required'=>'Configura copia reciente o específica y páginas posteriores antes de autorizar futuras versiones.','Fresh page consent required'=>'Renueva el inventario del sitio para confirmar su permiso actual de páginas.','Local automatic consent required'=>'Falta la autorización local de futuras versiones en el Conector.','Local automatic consent expired'=>'Ha caducado la autorización local. Renuévala en el Conector y vuelve a consultarla.','Automatic policy changed'=>'La política o el formulario han cambiado. Revisa el estado actual antes de aprobar.','Resolve the existing period first'=>'Resuelve o cancela el periodo pendiente antes de reemplazar la autorización.','Reconcile the existing period first'=>'Consulta el resultado pendiente antes de reanudar; no se repite la operación.','Automatic authority changed'=>'Ha cambiado la identidad, el permiso o las protecciones. Revisa el periodo y autoriza el alcance actualizado.','Result not yet verified'=>'El resultado sigue pendiente de comprobación. Revisa su plan y las páginas posteriores.'];$this->app->enqueueMessage($messages[$e->getMessage()]??'No se ha confirmado el paso. Revisa la autorización local vigente, credenciales aceptadas, copia y páginas. Un periodo incierto se consulta; no se repite.','warning');}
+                $this->app->redirect('index.php?option=com_nicodewebmonitor&screen=automatic&target='.$id,303);return;
             }
             if($task==='updateCancelLocal'){
                 try{$updates->cancelLocal($this->input->post->getString('operation'),$this->input->post->getString('confirmed')==='1');$this->app->enqueueMessage('Cola cancelada antes de instalar.');}
@@ -243,13 +257,18 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 $this->app->setUserState('com_nicodewebmonitor.observer_once',$token);$this->app->redirect('index.php?option=com_nicodewebmonitor&screen=monitoring&setup=observer',303);return;
             }
             if($task==='changeReleaseChannel'){$distribution->save($user,$this->input->post->getCmd('channel'),$this->input->post->getString('confirmed')==='1');$this->app->enqueueMessage('Canal del paquete Central guardado.');$this->app->redirect('index.php?option=com_nicodewebmonitor&screen=distribution',303);return;}
-            if(in_array($task,['jobsCreate','jobsChange','jobsSetup'],true)){
+            if(in_array($task,['jobsCreate','jobsChange','jobsSetup','jobsReconcile'],true)){
                 try{
-                    if($task==='jobsSetup')$setup->enableOperations($user);
+                    if($task==='jobsReconcile'){
+                        $state=$jobs->reconcileUpdate($this->input->post->getInt('job'),$this->input->post->getString('confirmed')==='1');
+                        $messages=['complete'=>'Resultado verificado. La reserva del grupo de servidor queda liberada sin reinstalar.','cancelled'=>'Cancelación verificada sin repetir instalación.','postchecking'=>'Resultado consultado. Sigue en cola o pendiente de comprobación; no se ha reinstalado.','uncertain'=>'El resultado sigue sin confirmar. Revisa la operación; no se repite instalación.'];
+                        $this->app->enqueueMessage($messages[$state],$state==='uncertain'?'warning':'message');$this->app->redirect('index.php?option=com_nicodewebmonitor&screen=jobs',303);return;
+                    }
+                    elseif($task==='jobsSetup')$setup->enableOperations($user);
                     elseif($task==='jobsChange')$jobs->change($this->input->post->getInt('job'),$this->input->post->getCmd('state'));
                     else $jobs->enqueue($this->input->post->get('sites',[],'array'),$this->input->post->getCmd('kind'),[],time()+max(0,min(10080,$this->input->post->getInt('delay',0)))*60,$this->input->post->getString('confirmed')==='1');
                     $this->app->enqueueMessage('Cola actualizada. Los trabajos pendientes necesitan la tarea de Joomla activa y el disparador del hosting.');
-                }catch(\Throwable){$this->app->enqueueMessage('No se ha confirmado el cambio. Revisa los permisos, la selección y el estado del trabajo. Un trabajo incierto no se reejecuta automáticamente.','warning');}
+                }catch(\Throwable $e){if($task==='jobsReconcile'&&(int)$e->getCode()===403)throw $e;$this->app->enqueueMessage('No se ha confirmado el cambio. Revisa los permisos, la selección y el estado del trabajo. Un trabajo incierto no se reejecuta automáticamente.','warning');}
                 $this->app->redirect('index.php?option=com_nicodewebmonitor&screen=jobs',303);return;
             }
             if($task==='updateSchedule'){

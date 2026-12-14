@@ -39,6 +39,8 @@ final class NativePackageUpdate
                 throw new \RuntimeException('Reviewed preparation changed');
             }
             $permit = json_decode($bytes, true, 32, JSON_THROW_ON_ERROR);
+            if(!$review&&isset($permit['automatic'])&&PHP_SAPI!=='cli')throw new \RuntimeException('Independent CLI required');
+            if(isset($permit['automatic']))AutomaticWindow::check($this->db,$permit);
             if (($permit['kind']??null)!=='compound-package-v1' || ($permit['operation']??null)!==$operation
                 || ($permit['writers_stopped']??null)!==true || ($permit['recovery_verified']??null)!==true
                 || !is_int($permit['expires_at']??null) || $permit['expires_at']<time() || $permit['expires_at']>time()+14400

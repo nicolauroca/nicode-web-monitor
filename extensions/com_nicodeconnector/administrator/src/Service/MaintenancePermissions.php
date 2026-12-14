@@ -13,12 +13,12 @@ final class MaintenancePermissions
     public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private ?\Closure $send=null){}
     public function state():array{
         $p=$this->params(false);$result=[];
-        foreach(CapabilityPolicy::CAPABILITIES as $key=>$spec)$result[$key]=['label'=>$spec['label'],'allowed'=>(string)$p->get($spec['hash'],'')!=='','available'=>!in_array($key,['updates','core','deployments'],true)||extension_loaded('zip')];
+        foreach(CapabilityPolicy::CAPABILITIES as $key=>$spec)$result[$key]=['label'=>$spec['label'],'allowed'=>(string)$p->get($spec['hash'],'')!=='','available'=>!in_array($key,['updates','core','deployments','autoupdates'],true)||extension_loaded('zip')];
         return $result;
     }
     public function change(User $user,string $capability,bool $allow,bool $confirmed):void{
         if(!$confirmed||$user->guest||$user->block||!$user->authorise('core.manage','com_nicodeconnector')||!$user->authorise('core.admin','com_nicodeconnector'))throw new \RuntimeException('Access denied',403);
-        if($allow&&in_array($capability,['updates','core','deployments'],true)&&!extension_loaded('zip'))throw new \RuntimeException('zip_required');
+        if($allow&&in_array($capability,['updates','core','deployments','autoupdates'],true)&&!extension_loaded('zip'))throw new \RuntimeException('zip_required');
         if($allow&&!$user->authorise('core.admin'))throw new \RuntimeException('Local super user required',403);
         $spec=CapabilityPolicy::get($capability);$lock=$this->db->quote('nwm-connector:'.substr(hash('sha256',$this->db->getPrefix().JPATH_ROOT),0,40));
         if(!(int)$this->db->setQuery('SELECT GET_LOCK('.$lock.',0)')->loadResult())throw new \RuntimeException('connection_busy');

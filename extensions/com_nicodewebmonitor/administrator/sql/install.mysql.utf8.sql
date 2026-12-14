@@ -272,3 +272,19 @@ CREATE TABLE IF NOT EXISTS `#__nwm_deployment_targets` (
  PRIMARY KEY (`operation`), UNIQUE KEY `destination` (`deployment`,`site`),
  KEY `site_history` (`site`,`updated_at`), KEY `download_lease` (`lease`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `#__nwm_automatic_update_credentials` (`site` int unsigned NOT NULL, `credential` text NOT NULL, PRIMARY KEY (`site`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_automatic_policies` (
+ `site` int unsigned NOT NULL, `site_identity` char(36) NOT NULL, `actor` int unsigned NOT NULL,
+ `enabled` tinyint NOT NULL DEFAULT 0, `epoch` int unsigned NOT NULL DEFAULT 0,
+ `consent` text NOT NULL, `selection` text NOT NULL, `protection_hash` char(64) NOT NULL DEFAULT '',
+ `state` varchar(32) NOT NULL DEFAULT 'draft', `next_check` bigint NOT NULL DEFAULT 0, `updated_at` bigint NOT NULL,
+ PRIMARY KEY (`site`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_automatic_runs` (
+ `id` char(32) NOT NULL, `site` int unsigned NOT NULL, `period` char(64) NOT NULL,
+ `consent_revision` char(32) NOT NULL, `job` bigint unsigned NOT NULL DEFAULT 0, `state` varchar(32) NOT NULL, `offer` text NOT NULL,
+ `operation` varchar(64) NOT NULL DEFAULT '', `approval_hash` char(64) NOT NULL DEFAULT '',
+ `detail` varchar(64) NOT NULL DEFAULT '', `created_at` bigint NOT NULL, `updated_at` bigint NOT NULL,
+ PRIMARY KEY (`id`), UNIQUE KEY `period` (`site`,`period`), KEY `site` (`site`,`updated_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

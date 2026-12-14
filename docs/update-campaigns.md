@@ -1,6 +1,6 @@
 # Actualizaciones por selección
 
-**1.2.0-dev.7 · desarrollo previo a beta.** Las ofertas se obtienen del inventario
+**1.2.0-dev.8 · desarrollo previo a beta.** Las ofertas se obtienen del inventario
 compartido; cada paquete se comprueba después con el proveedor registrado del sitio.
 
 ## Recorrido
@@ -45,7 +45,8 @@ conservan. Las copias ya iniciadas conservan su operación y se completan desde 
 La tarea encola una oferta cada vez mediante Jobs. El piloto necesita instalación
 verificada y páginas posteriores exigidas; después queda esperando confirmación
 funcional del operador. Continuar autoriza el resto de los planes ya revisados.
-Esto no autoriza versiones futuras ni implementa políticas recurrentes desatendidas.
+El lote no autoriza versiones futuras. Las políticas recurrentes tienen su
+consentimiento y recorrido propios en automatic-updates.md.
 
 ## Pausa, cancelación e incertidumbre
 

@@ -48,6 +48,20 @@ case 'configure':
     echo json_encode(['configured'=>true]);break;
 case 'environment':
     echo json_encode(Nicode\Plugin\System\NicodeWebMonitor\Maintenance\ExtensionEnvironment::read($db));break;
+case 'automatic_setup':
+    $params=json_decode($db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult(),true);
+    $admin=new Joomla\CMS\User\User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());
+    $extension=(int)$db->setQuery('SELECT extension_id FROM #__extensions WHERE '.$fixture)->loadResult();
+    $consent=new Nicode\Component\NicodeConnector\Administrator\Service\AutomaticConsent($db,$admin);
+    $consent->save(['extensions'=>[(string)$extension],'days'=>['1','2','3','4','5','6','7'],'timezone'=>'UTC','start'=>gmdate('H:i',time()-120),'minutes'=>60,'valid_days'=>7,'level'=>'minor'],$params['automatic_policy']['revision']??'',true,true,true);
+    if(isset($d['feed'])){$source=(object)['name'=>'Disposable automatic TLS vendor','type'=>'extension','location'=>$d['feed'],'enabled'=>1,'last_check_timestamp'=>0,'extra_query'=>''];$db->insertObject('#__update_sites',$source,'update_site_id');$link=(object)['update_site_id'=>$source->update_site_id,'extension_id'=>$extension];$db->insertObject('#__update_sites_extensions',$link);}
+    echo json_encode(['configured'=>true]);break;
+case 'automatic_abort':
+    $admin=new Joomla\CMS\User\User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());
+    (new Nicode\Component\NicodeConnector\Administrator\Service\AutomaticConsent($db,$admin))->abort($d['period'],true);echo '{"cancelled":true}';break;
+case 'automatic_revoke':
+    $admin=new Joomla\CMS\User\User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());
+    (new Nicode\Component\NicodeConnector\Administrator\Service\MaintenancePermissions($db,new Nicode\Component\NicodeConnector\Administrator\Service\CredentialVault(Joomla\CMS\Factory::getApplication()->get('secret'))))->change($admin,'autoupdates',false,true);echo '{"revoked":true}';break;
 case 'queue_prepared':
 case 'cancel_prepared':
     $params=json_decode($db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult(),true);
@@ -59,7 +73,7 @@ case 'inspect':
         'enabled'=>(int)$row['enabled'],'file'=>trim(file_get_contents($fixturePath.'/version.txt'))]:['absent'=>true]);break;
 case 'cleanup':
     $id=$db->setQuery('SELECT extension_id FROM #__extensions WHERE '.$fixture)->loadResult();
-    if($id){$i=new Installer();$i->setDatabase($db);if(!$i->uninstall($type,(int)$id))throw new RuntimeException('Cleanup failed');}
+    if($id){$sources=$db->setQuery("SELECT s.update_site_id FROM #__update_sites s JOIN #__update_sites_extensions x ON x.update_site_id=s.update_site_id WHERE x.extension_id=".(int)$id." AND s.name='Disposable automatic TLS vendor'")->loadColumn();foreach($sources as $source){$db->setQuery('DELETE FROM #__update_sites_extensions WHERE extension_id='.(int)$id.' AND update_site_id='.(int)$source)->execute();if(!(int)$db->setQuery('SELECT COUNT(*) FROM #__update_sites_extensions WHERE update_site_id='.(int)$source)->loadResult())$db->setQuery('DELETE FROM #__update_sites WHERE update_site_id='.(int)$source)->execute();}$i=new Installer();$i->setDatabase($db);if(!$i->uninstall($type,(int)$id))throw new RuntimeException('Cleanup failed');}
     $db->setQuery('UPDATE #__extensions SET enabled='.(int)$d['old']['enabled'].',params='.$db->quote($d['old']['params']).' WHERE '.$where)->execute();
     if(is_dir($fixturePath))throw new RuntimeException('Fixture remains');
     echo json_encode(['removed'=>true]);break;

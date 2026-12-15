@@ -1,6 +1,6 @@
 # Operación de Nicode Web Monitor
 
-Versión **1.2.0-dev.9**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+Versión **1.2.0-dev.10**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
 
 ## Conectar y compartir
 
@@ -110,3 +110,5 @@ catálogos permitidos, selecciona destinos, prepara/revisa planes y completa la 
 previa exigida. Confirmar encola; CLI efectúa y otra invocación verifica. La interfaz
 explica retirada de datos, estados pendientes y cancelación previa, sin repetir
 resultados inciertos. [Recorrido completo y exclusiones](extension-lifecycle.md).
+
+Integridad de archivos: sitio → Más herramientas → Integridad del núcleo. Preparar Conector, autorizar/aceptar su capacidad y confirmar solicitud. Cron lee por lotes; consultar cobertura/diferencias. [Contrato y límites](core-integrity.md).

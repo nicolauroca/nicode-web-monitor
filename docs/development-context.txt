@@ -1,15 +1,17 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.9. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.10. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
-Dev.9 añade el ciclo remoto de activar/desactivar/desinstalar extensiones, con
-permiso y credencial propios, selección entre sitios, planes exactos, paquetes y
-dependencias declaradas, protección compartida, Jobs y CLI/verificación fresca.
-Las pruebas nativas, HTTPS y UI con/sin JavaScript se detallan en verification.txt.
-Se conservan las políticas recurrentes y demás capacidades anteriores. La próxima
-implementación prioritaria es integridad de archivos de core, sin anunciar malware
-ni vulnerabilidades de terceros como capacidades ya terminadas.
+Dev.10 añade integridad de archivos del núcleo frente al ZIP oficial de la misma
+versión estable 6.x.y, con SHA-256 de su asset GitHub, permiso/credencial/ACL propios,
+preparación root privada, reserva de observación, CLI por lotes y consulta local/HTTPS.
+Leer core-integrity.md. No se extrae ni ejecuta el ZIP ni se reparan archivos.
+La referencia oficial 6.2.1 se ha ensayado: 9.554 archivos elegibles, alteración y
+ausencia detectadas; revocación/concurrencia, UI y regresiones en verification.txt.
+Las capacidades anteriores siguen implementadas; no se atribuyen ensayos históricos
+a los paquetes nuevos. Malware, integridad de terceros, alertas recurrentes de
+archivos, feed mantenido de vulnerabilidades de terceros y SSO/API siguen pendientes.
 Los ensayos comerciales de copias/recuperación y la matriz real siguen pendientes.
 Los lotes de ofertas, informes y demás capacidades anteriores siguen incluidos.
 El encargo exige recorridos completos dentro del soporte declarado: no cambiar un
@@ -49,15 +51,15 @@ La metadata añade public_monitoring, page_checks y external_advisories, todos f
 explícito. Las consultas externas necesitan consentimiento de los últimos 15 minutos
 con tolerancia de reloj de 60 segundos. La revocación se conoce al refrescar o caducar.
 
-CapabilityPolicy fija updates/core/backups/actions/deployments/autoupdates/lifecycle y sus secretos separados del
+CapabilityPolicy fija updates/core/backups/actions/deployments/autoupdates/lifecycle/integrity y sus secretos separados del
 inventario. Conector permite/renueva/revoca con confirmación; permitir requiere
 superusuario local. El intercambio usa la prueba de vinculación y un callback de
 verificación al Conector. Central almacena un grant cifrado pendiente, sin activarlo
 hasta aceptación administrativa. Sujeto a ACL por capacidad y por sitio.
 Las solicitudes pendientes de Central caducan a las 24 horas. Reenviar un pendiente
 conserva su secreto; después de caducar, revocar y volver a permitir.
-Hay ocho ámbitos: inventario y siete capacidades de mantenimiento. El token de
-Akeeba es distinto y permanece local. Revocar todos retira los ocho hashes y bloquea la cuenta API de copias creada por
+Hay nueve ámbitos: inventario y ocho capacidades independientes. El token de
+Akeeba es distinto y permanece local. Revocar todos retira los nueve hashes y bloquea la cuenta API de copias creada por
 Nicode. Los diarios y gates se conservan; no interrumpir ni repetir efectos en curso.
 Desconectar solo retira inventario y conserva política local, canales y mantenimiento.
 Los escritores de parámetros de Conector comparten el lock nwm-connector para no
@@ -361,3 +363,24 @@ Central admite veinte sitios, un objetivo principal por sitio/lote y máximo 200
 operaciones privadas por Conector. No prometer cartera ilimitada ni detección de
 dependencias no declaradas. El carril de tarea prepara un destino por turno; aprobación
 explícita crea Jobs. Leer no repite POST ni sustituye confirmación.
+
+Integridad de núcleo
+CoreIntegrity es canónico en tools y se instala con namespace propio en Central/plugin.
+NativeIntegrity solo encola por HTTP; CLI obtiene referencia y compara hasta 150
+archivos/dos segundos por turno, con límites agregados. Reutiliza una referencia
+privada de la versión exacta. Source oficial validado y ZIP con SHA256 antes de
+hashes; ninguna URL/ruta de referencia viene del payload. Scan/reference JSON privados
+durables de hasta ocho MiB; solo una observación y referencia, sin contenidos.
+Setup local independiente de ventanas/offline/maintenance_runner: integrity_runner
+debe seguir siendo root; grant integrity separado y ACL nwm.integrity en sitio.
+Revocación se comprueba por turno, no interrumpe una lectura ya iniciada. Cuando
+hay gate Nicode, el turno comparte su lock y espera propietarios; no los libera.
+Counts matched/modified/missing/unreadable/unsafe/unstable, máximo 1.000 hallazgos,
+paginación de diez con ruta desplegable. Solo cobertura total completa sin diferencias
+puede mostrar coincidencia. No infiere malware, ausencia de archivos añadidos ni
+estado actual fuera de su intervalo. Core identity cambiado interrumpe sin éxito.
+IntegrityCoordinator reserva antes de POST, persiste incertidumbre, consulta mismoop,
+no repite inicio. Tarea operaciones refresca uno pendiente con autoridad original.
+Tablas integrity_credentials e integrity_reports pertenecen solo a Central; quitar
+sitio limpia ambas. Conector guarda su configuración en el plugin; quitarlo revoca
+también el noveno hash. No añadir compatibilidad de planes de versiones dev.

@@ -69,3 +69,12 @@
 .nwm-central .nwm-automatic-days { display:flex; flex-wrap:wrap; gap:8px 16px; }
 .nwm-central .nwm-automatic-ext-list { max-height:352px; overflow:auto; padding:8px; border:1px solid var(--nwm-border,#E1DCE7); border-radius:6px; }
 .nwm-central .nwm-automatic-form button { justify-self:start; max-width:100%; }
+
+/* Core integrity: compact findings, expandable canonical paths, bounded pages. */
+.nwm-central .nwm-integrity-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;border:1px solid var(--nwm-line)}
+.nwm-central .nwm-integrity-table caption{text-align:left;caption-side:top;color:var(--nwm-muted);font-size:12px;padding:8px 0}
+.nwm-central .nwm-integrity-table th,.nwm-central .nwm-integrity-table td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--nwm-line);overflow-wrap:anywhere}
+.nwm-central .nwm-integrity-table th{background:var(--nwm-soft);font-weight:600}.nwm-central .nwm-integrity-table th:last-child{width:10rem}
+.nwm-central .nwm-integrity-table details>summary{cursor:pointer;color:var(--nwm-accent);font-weight:600}.nwm-central .nwm-integrity-table details>p{margin:8px 0 0;color:var(--nwm-muted);font-size:12px}
+.nwm-central .nwm-integrity-action{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--nwm-line)}.nwm-central .nwm-integrity-action label{display:flex;align-items:flex-start;gap:8px;font-size:13px}.nwm-central .nwm-integrity-action input[type=checkbox]{flex:0 0 16px;margin-top:3px}
+@media(max-width:600px){.nwm-central .nwm-integrity-table th:last-child{width:38%}.nwm-central .nwm-integrity-table th,.nwm-central .nwm-integrity-table td{padding:10px 8px;font-size:12px}.nwm-central .nwm-integrity-action .nwm-button{width:100%}}

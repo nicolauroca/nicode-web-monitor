@@ -24,6 +24,11 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task!=='display') {
             if ($this->input->getMethod()!=='POST' || !Session::checkToken('post') || !$user->authorise('core.admin','com_nicodeconnector') || $user->guest || $user->block) throw new \RuntimeException('Access denied',403);
             try {
+                if(in_array($task,['prepareIntegrity','cancelIntegrityLocal'],true)){
+                    $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\IntegritySetup(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;
+                    if($task==='prepareIntegrity')$setup->prepare($post->getString('storage',''),$post->getString('confirmed')==='1');else $setup->cancel($post->getString('operation'),$post->getString('confirmed')==='1');
+                    $this->app->enqueueMessage('Configuración de integridad confirmada.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=integrity',303);return;
+                }
                 if(in_array($task,['saveLifecycleConsent','cancelLifecycleLocal'],true)){
                     $provider=new \Nicode\Component\NicodeConnector\Administrator\Service\LifecycleConsent(Factory::getContainer()->get(DatabaseInterface::class),$user);$post=$this->input->post;
                     if($task==='saveLifecycleConsent')$provider->save($post->get('extensions',[],'array'),$post->get('actions',[],'array'),$post->getString('revision'),$post->getString('confirmed')==='1',$post->getString('dependencies_reviewed')==='1');

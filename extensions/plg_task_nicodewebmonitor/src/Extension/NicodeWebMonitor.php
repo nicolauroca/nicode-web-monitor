@@ -27,12 +27,13 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface {
             $vault=new CredentialVault($this->getApplication()->get('secret'));
             $deadline=hrtime(true)+20000000000;
             $result=['backups'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\BackupSchedules($this->db,$vault,$runner))->run()];
-            $lanes=['deployments','jobs','reports','update_campaigns','automatic_policies','lifecycle'];$offset=intdiv(time(),60)%count($lanes);$lanes=[...array_slice($lanes,$offset),...array_slice($lanes,0,$offset)];
+            $lanes=['deployments','jobs','reports','update_campaigns','automatic_policies','lifecycle','integrity'];$offset=intdiv(time(),60)%count($lanes);$lanes=[...array_slice($lanes,$offset),...array_slice($lanes,0,$offset)];
             $client=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ControlClient(timeoutMs:15000);
             foreach($lanes as $lane){
                 $remaining=(int)(($deadline-hrtime(true))/1000000);if($remaining<($lane==='reports'?6000:16000))continue;
                 try{
                     $result[$lane]=match($lane){
+                        'integrity'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\IntegrityCoordinator($this->db,$vault,$runner))->tick(),
                         'lifecycle'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\LifecycleCoordinator($this->db,$vault,$runner))->tick(),
                         'jobs'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\Jobs($this->db,$vault,$runner,control:$client))->run(),
                         'reports'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportSchedules($this->db,$runner))->run(),

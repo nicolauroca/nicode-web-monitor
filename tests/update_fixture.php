@@ -48,6 +48,10 @@ case 'configure':
     echo json_encode(['configured'=>true]);break;
 case 'environment':
     echo json_encode(Nicode\Plugin\System\NicodeWebMonitor\Maintenance\ExtensionEnvironment::read($db));break;
+case 'integrity_setup':
+    $p=json_decode($db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult(),true);$p['integrity_runner']=(int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult();$p['integrity_storage']=$p['update_storage'].'/integrity';if(!is_dir($p['integrity_storage']))mkdir($p['integrity_storage'],0700);$files=[];
+    foreach(['index.php','administrator/index.php','libraries/src/Version.php','administrator/manifests/files/joomla.xml'] as $name)$files[$name]=['sha256'=>hash_file('sha256',JPATH_ROOT.'/'.$name),'bytes'=>filesize(JPATH_ROOT.'/'.$name)];ksort($files);
+    file_put_contents($p['integrity_storage'].'/reference.json',json_encode(['source'=>['version'=>JVERSION,'url'=>'https://github.com/joomla/joomla-cms/releases/download/'.JVERSION.'/Joomla_'.JVERSION.'-Stable-Full_Package.zip','sha256'=>str_repeat('a',64),'bytes'=>1],'files'=>$files]));$db->setQuery('UPDATE #__extensions SET params='.$db->quote(json_encode($p)).' WHERE '.$where)->execute();echo '{"configured":true}';break;
 case 'automatic_setup':
     $params=json_decode($db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult(),true);
     $admin=new Joomla\CMS\User\User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());

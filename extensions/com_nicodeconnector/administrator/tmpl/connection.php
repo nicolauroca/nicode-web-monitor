@@ -39,10 +39,10 @@ $icons=[
     'chevron'=>'<path d="m9 5 7 7-7 7"/>',
 ];
 $icon=static fn($name)=>'<svg class="nwm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'.$icons[$name].'</svg>';
-$uiVersion='1.2.0-dev.9';
+$uiVersion='1.2.0-dev.10';
 $document=$this->app->getDocument();
 $viewPage=$this->input->get->getCmd('screen','connection');
-$pageLabels=['connection'=>'Conexión','sharing'=>'Permisos de consulta','access'=>'Gestionar accesos','advanced'=>'Permisos de mantenimiento','lifecycle'=>'Ciclo de extensiones','automatic'=>'Actualizaciones recurrentes','window'=>'Ventanas manuales','extensionqueue'=>'Extensiones en cola local','actions'=>'Acciones permitidas','public'=>'Consultas externas','backup'=>'Proveedor de copias','distribution'=>'Canal de actualizaciones'];
+$pageLabels=['integrity'=>'Integridad del núcleo','connection'=>'Conexión','sharing'=>'Permisos de consulta','access'=>'Gestionar accesos','advanced'=>'Permisos de mantenimiento','lifecycle'=>'Ciclo de extensiones','automatic'=>'Actualizaciones recurrentes','window'=>'Ventanas manuales','extensionqueue'=>'Extensiones en cola local','actions'=>'Acciones permitidas','public'=>'Consultas externas','backup'=>'Proveedor de copias','distribution'=>'Canal de actualizaciones'];
 $pageLabels['public']='Monitorización pública';
 $canAccess=$canAdmin&&($connected||$pending||($state['maintenance_credentials']??0)>0);
 $adminToolbar=['title'=>'Nicode Web Monitor — Conector','links'=>[
@@ -96,6 +96,7 @@ $assets->registerAndUseScript('nicode.admin.navigation',$assetRoot.'brand/admin-
     <?php elseif($viewPage==='actions'&&$canAdmin): ?>
     <section class="nwm-panel nwm-section-intro"><h2>Acciones permitidas</h2><p>Además de autorizar la capacidad «Acciones», elige qué puede modificar Central. Los secretos y la configuración de base de datos nunca se comparten.</p><form method="post" data-nicode-dirty><input type="hidden" name="task" value="saveActionPolicy"><?php foreach(['cache_clear'=>'Vaciar cachés de Joomla','config_read'=>'Consultar opciones operativas','config_cache'=>'Cambiar caché, duración y compresión','config_debug'=>'Activar o desactivar depuración','config_offline'=>'Poner la web offline o volver a publicarla'] as $key=>$label): ?><p><label><input type="checkbox" name="allowed[]" value="<?= $key ?>" <?= in_array($key,$localMaintenanceState['control_allowed'],true)?'checked':'' ?>> <?= $label ?></label></p><?php endforeach; ?><?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Guardar permisos</button></form></section>
     <?php elseif($viewPage==='window'&&$canAdmin): require __DIR__.'/maintenance-window.php'; ?>
+    <?php elseif($viewPage==='integrity'&&$canAdmin&&$user->authorise('core.admin')): require __DIR__.'/integrity.php'; ?>
     <?php elseif($viewPage==='lifecycle'&&$canAdmin&&$user->authorise('core.admin')): require __DIR__.'/lifecycle.php'; ?>
     <?php elseif($viewPage==='automatic'&&$canAdmin&&$user->authorise('core.admin')): require __DIR__.'/automatic.php'; ?>
     <?php elseif($viewPage==='extensionqueue'&&$canAdmin&&$user->authorise('core.admin')): require __DIR__.'/extension-queue.php'; ?>
@@ -103,6 +104,7 @@ $assets->registerAndUseScript('nicode.admin.navigation',$assetRoot.'brand/admin-
         <section class="nwm-panel nwm-section-intro"><h2>Copias y actualizaciones</h2>
         <p><a href="index.php?option=com_nicodeconnector&amp;screen=window">Preparar una ventana manual de mantenimiento →</a></p>
         <p><a href="index.php?option=com_nicodeconnector&amp;screen=automatic">Autorizar actualizaciones recurrentes →</a></p>
+        <p><a href="index.php?option=com_nicodeconnector&amp;screen=integrity">Preparar integridad del núcleo →</a></p>
         <p><a href="index.php?option=com_nicodeconnector&amp;screen=lifecycle">Elegir acciones sobre extensiones →</a></p>
         <p><a href="index.php?option=com_nicodeconnector&amp;screen=actions">Elegir acciones permitidas →</a></p>
         <p><a href="index.php?option=com_nicodeconnector&amp;screen=backup">Preparar proveedor de copias →</a></p>

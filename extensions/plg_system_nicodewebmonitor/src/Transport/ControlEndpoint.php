@@ -22,6 +22,7 @@ final class ControlEndpoint
             if(!preg_match('/^Bearer ([a-f0-9]{64})$/D',(string)($server['HTTP_AUTHORIZATION']??''),$m)||!CapabilityPolicy::authenticate($cap,$m[1],$this->settings))return [401,['ok'=>false,'error'=>'unauthorized']];
             if($method==='POST'&&($r['confirmed']??null)!==true)throw new \InvalidArgumentException();
             $allowed=match($r['action']){
+                'integrity_start','integrity_status','integrity_cancel'=>['operation'],
                 'lifecycle_catalog'=>[], 'lifecycle_prepare'=>['operation','extension_id','intent'], 'lifecycle_status'=>['operation'], 'lifecycle_queue','lifecycle_cancel'=>['operation','review_hash'],
                 'automatic_status'=>[], 'automatic_offers'=>['revision','extension_id'], 'automatic_begin','automatic_prepare'=>['revision','period','extension_id','from','to'], 'automatic_queue'=>['revision','operation','review_hash'],
                 'offers'=>['extension_id'], 'prepare_update'=>['extension_id','from','to'], 'core_offers'=>[],'core_prepare'=>['from','to'],'core_cancel'=>['operation','expected_plan'],'cache_clear'=>['groups'],

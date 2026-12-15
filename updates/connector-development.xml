@@ -4,17 +4,17 @@
     <name>Nicode Web Monitor — Connector</name>
     <element>pkg_nicodeconnector</element>
     <type>package</type>
-    <version>1.2.0-dev.9</version>
+    <version>1.2.0-dev.10</version>
     <client>site</client>
     <php_minimum>8.3.0</php_minimum>
     <downloads>
-      <downloadurl type="full" format="zip">https://github.com/nicolauroca/nicode-web-monitor/releases/download/v1.2.0-dev.9/pkg_nicodeconnector-1.2.0-dev.9.zip</downloadurl>
+      <downloadurl type="full" format="zip">https://github.com/nicolauroca/nicode-web-monitor/releases/download/v1.2.0-dev.10/pkg_nicodeconnector-1.2.0-dev.10.zip</downloadurl>
     </downloads>
     <tags>
       <tag>dev</tag>
     </tags>
     <targetplatform name="joomla" version="6\." />
-    <sha256>948e3eb27048e3e64406aa174b35dca13a5d5f7d3a46227c821aa5c60645801b</sha256>
-    <sha512>5d81308788790be5c06106ceb32b03db82146e243d983d7631f0d66267b95ee362fdcacc33af14f5a17293bbac0f0a764de7c1268664a63669b5c422e220d7f9</sha512>
+    <sha256>2c715c422e1bf60071cd785dc2d749c326fa0812dd65bf927c890cc630dcacfc</sha256>
+    <sha512>1c41654ddc18af9e5d8bee54c6b586efcd8a846cbfd2f99b23319d734feface2bb497f6ddf3b3264cb1558e04899934fd9731e2fa721319cbd316f62d43bbfbb</sha512>
   </update>
 </updates>

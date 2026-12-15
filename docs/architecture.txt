@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.9 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.10 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor,
@@ -105,7 +105,7 @@ después; solo CLI cambia offline y nunca sobrescribe cambios concurrentes.
 AutomaticUpdates valida proveedores antes de pedir la apertura local y prepara con
 una autoridad ligada a revisión/periodo/hashes. NativeExtensionUpdate y paquetes
 compuestos comprueban esa autoridad antes y dentro del gate. Los permisos automáticos
-solo se instalan por CLI, aunque todavía no exista queued.json. Los ocho ámbitos
+solo se instalan por CLI, aunque todavía no exista queued.json. Los nueve ámbitos
 usan hashes separados; revocación total y uninstall incluyen automatic_token_hash.
 
 Ciclo de extensiones
@@ -119,3 +119,5 @@ Nunca exceptúa identidades, versiones o estados. LifecycleConsent solo admite r
 local y alcance explícito. LifecycleCoordinator fija destinos, revisiones y protecciones
 y transfiere aprobación a Jobs; su nueva clase comparte exclusión por servidor.
 Tablas lifecycle_credentials/catalog/operations pertenecen a Central, no al Conector.
+
+IntegrityCoordinator gestiona integrity_reports e integrity_credentials con ACL por sitio. NativeIntegrity usa integrity_storage e integrity_runner propios, referencia oficial SHA256 y CLI sin ejecutar paquetes. CoreIntegrity valida rutas y resultados. El canal integrity es independiente; mismo Joomla usa GuidedMaintenance local. Ver core-integrity.md.

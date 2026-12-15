@@ -19,7 +19,7 @@ final class Connection
         $enabled=(int)$this->db->setQuery("SELECT enabled FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadResult();
         return ['state'=>$params->get('connection_state','disconnected'),'central'=>$params->get('central_url',''),
             'connected_at'=>$params->get('connected_at',''),'connection_type'=>$params->get('connection_type','https'),'enabled'=>(bool)$enabled && $plugin->get('token_hash','')!=='',
-            'maintenance_credentials'=>count(array_filter(array_map(static fn($key)=>(string)$plugin->get($key,''),['backup_token_hash','update_token_hash','core_token_hash','action_token_hash','deployment_token_hash','lifecycle_token_hash','automatic_token_hash'])))];
+            'maintenance_credentials'=>count(array_filter(array_map(static fn($key)=>(string)$plugin->get($key,''),['backup_token_hash','update_token_hash','core_token_hash','action_token_hash','deployment_token_hash','lifecycle_token_hash','integrity_token_hash','automatic_token_hash'])))];
     }
 
     public function sharing(): array
@@ -148,7 +148,7 @@ final class Connection
                 $serviceUser=(int)$plugin->get('backup_service_user',0);
                 if($serviceUser)$this->db->setQuery("UPDATE #__users SET block=1 WHERE id=".$serviceUser." AND username LIKE 'nwm-backup-%'")->execute();
                 $plugin->set('backup_api_token','');
-                foreach(['token_hash','backup_token_hash','update_token_hash','core_token_hash','action_token_hash','deployment_token_hash','lifecycle_token_hash','automatic_token_hash'] as $key)$plugin->set($key,'');
+                foreach(['token_hash','backup_token_hash','update_token_hash','core_token_hash','action_token_hash','deployment_token_hash','lifecycle_token_hash','integrity_token_hash','automatic_token_hash'] as $key)$plugin->set($key,'');
                 $params=$this->params('component','com_nicodeconnector');$retained=new Registry();
                 if(array_key_exists('inventory_sharing',$params->toArray()))$retained->set('inventory_sharing',$this->sharing());
                 $retained->set('release_channel',$params->get('release_channel','stable'));

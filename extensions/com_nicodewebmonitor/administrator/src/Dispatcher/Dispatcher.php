@@ -110,6 +110,12 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
             if ($this->input->getMethod() !== 'POST' || !Session::checkToken('post')) {
                 throw new \RuntimeException('Invalid request', 403);
             }
+            if($task==='integrity'){
+                $post=$this->input->post;$id=$post->getInt('id');$service=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\IntegrityCoordinator(Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$user);
+                try{if($post->getCmd('action')==='start')$service->start($id,$post->getString('confirmed')==='1');elseif(in_array($post->getCmd('action'),['read','cancel'],true))$service->refresh($id,$post->getString('confirmed')==='1',$post->getCmd('action')==='cancel');else throw new \RuntimeException('Invalid action');$this->app->enqueueMessage('Consulta de integridad guardada. Revisa su estado y cobertura.');}
+                catch(\Throwable $e){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage('No se ha confirmado la consulta. Revisa el permiso de integridad aceptado, la preparación local y el cron del Conector. Consulta o cancela una solicitud pendiente antes de iniciar otra.','warning');}
+                $this->app->redirect('index.php?option=com_nicodewebmonitor&site='.$id.'&section=integrity',303);return;
+            }
             if($task==='lifecycle'){
                 $post=$this->input->post;$batch=$post->getString('batch','');$op=$post->getString('operation','');$confirmed=$post->getString('confirmed')==='1';$action=$post->getCmd('action');$hash=$post->getString('review_hash','');
                 try{match($action){

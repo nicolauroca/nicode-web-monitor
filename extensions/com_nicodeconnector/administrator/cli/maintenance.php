@@ -11,8 +11,15 @@ try{
     $c=Factory::getContainer();$c->alias('session','session.cli')->alias(Joomla\Session\SessionInterface::class,'session.cli');$app=$c->get(Joomla\CMS\Application\ConsoleApplication::class);Factory::$application=$app;$app->createExtensionNamespaceMap();
     $db=$c->get(DatabaseInterface::class);$app->bootComponent('com_nicodeconnector');$app->bootPlugin('nicodewebmonitor','system');
     $raw=$db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor' AND enabled=1")->loadResult();$p=json_decode((string)$raw,true,32,JSON_THROW_ON_ERROR);
+    if(!empty($p['integrity_storage'])){
+        try{$scan=(new M\NativeIntegrity($db,$p))->tick();}catch(Throwable){$scan=['status'=>'unavailable'];}
+        if(empty($p['maintenance_runner'])){echo json_encode(['status'=>'complete','integrity'=>$scan],JSON_THROW_ON_ERROR),"\n";exit;}
+    }
     $user=new Joomla\CMS\User\User((int)($p['maintenance_runner']??0));
-    if(!$user->id||$user->guest||$user->block||!$user->authorise('core.admin')||(empty($p['core_token_hash'])&&empty($p['deployment_token_hash'])&&empty($p['update_token_hash'])&&empty($p['lifecycle_token_hash'])&&!is_dir(($p['update_storage']??'').'/lifecycle')))throw new RuntimeException('Worker not authorised');
+    if(!$user->id||$user->guest||$user->block||!$user->authorise('core.admin')||(empty($p['core_token_hash'])&&empty($p['deployment_token_hash'])&&empty($p['update_token_hash'])&&empty($p['lifecycle_token_hash'])&&!is_dir(($p['update_storage']??'').'/lifecycle'))){
+        if(isset($scan)){echo json_encode(['status'=>'complete','integrity'=>$scan],JSON_THROW_ON_ERROR),"\n";exit;}
+        throw new RuntimeException('Worker not authorised');
+    }
     // Local scheduling cannot be triggered through the public controller.
     if(!empty($p['update_storage'])){try{(new M\AutomaticWindow($db,$p))->tick();}catch(Throwable){/* Invalid/revoked consent never authorizes new work. */}}
     $lifecycleBase=($p['update_storage']??'').'/lifecycle';
@@ -72,5 +79,5 @@ try{
             break;
         }
     }
-    echo json_encode(['status'=>'complete','operations'=>$results],JSON_THROW_ON_ERROR),"\n";
+    echo json_encode(['status'=>'complete','operations'=>$results,'integrity'=>$scan??null],JSON_THROW_ON_ERROR),"\n";
 }catch(Throwable){fwrite(STDERR,"Nicode maintenance worker unavailable. Check local authorisation, private storage and prerequisites.\n");exit(2);}

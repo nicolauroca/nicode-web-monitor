@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.9 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.10 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -276,3 +276,7 @@ selección/plan, Jobs, CLI y cancelación tras revocación. Repetir con --withou
 también se incluye en --operations-tests. La identidad UI se siembra directamente
 para aislar eventos de instalación de la sesión del navegador; la instalación y
 retirada reales están en el fixture nativo separado.
+
+Integridad: php tests/core_integrity.php (contrato aislado); php tests/integrity_native.php JOOMLA NUEVA_CARPETA_PRIVADA --allow-disposable-writes (solo lab marcado/puerto3308; consulta referencia oficial real y restaura dos archivos sintéticos alterados); tests/integrity_http.py usa los argumentos de update_http.py, con referencia sintética y TLS/CLI reales. onboarding_http.py --integrity-tests añade el recorrido UI con referencia sintética/CLI real, sin instalar ni alterar archivos del sitio; también --without-js. No atribuir el fixture de referencia de UI/HTTPS a una descarga oficial. Evidencia en verification.txt.
+
+integrity_coordinator.php JOOMLA --allow-disposable-writes recibe por stdin el resultado de setup de backup_roles_fixture.php. DB/ACL reales; proveedor simulado, ACK perdido y recibos inválidos sin repetición. integrity_native.php admite como cuarto argumento una referencia privada generada previamente por el propio ensayo: distingue cache de download, sin atribuir otra descarga oficial a esa ejecución.

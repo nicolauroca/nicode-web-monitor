@@ -1,19 +1,17 @@
-# Nicode Web Monitor 1.2.0-dev.9
+# Nicode Web Monitor 1.2.0-dev.10
 
-**Desarrollo previo a beta · 14 de diciembre de 2026. No es una versión final.**
+**Desarrollo previo a beta · 15 de diciembre de 2026. No es una versión final.**
 
-[Descarga de los paquetes](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.9): `pkg_nicodemonitor-1.2.0-dev.9.zip` y `pkg_nicodeconnector-1.2.0-dev.9.zip`, con `SHA256SUMS.txt`. Los archivos Source code no se instalan en Joomla.
+[Descargas](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.10): `pkg_nicodemonitor-1.2.0-dev.10.zip` y `pkg_nicodeconnector-1.2.0-dev.10.zip`, con `SHA256SUMS.txt`. Instalar los dos paquetes, no Source code.
 
-- **Activar, desactivar y desinstalar desde Central:** nuevo permiso y credencial independientes. El root local elige acciones e identidades; las opciones sin marcar quedan denegadas.
-- **Selección fija entre sitios:** hasta veinte destinos, un objetivo principal por sitio/lote; marcados o todas las coincidencias autorizadas recientes. Preparar no cambia extensiones. Cada plan abre una página independiente con estados, versiones y todos los hijos afectados.
-- **Propietarios y dependencias:** hijos se retiran mediante su paquete, con coincidencia exacta del manifiesto. Se bloquean núcleo, acceso/autenticación, el propio producto, plantillas en uso y dependencias declaradas incompatibles o de contrato desconocido. Las dependencias no declaradas requieren revisión del fabricante.
-- **Protección y ejecución independientes:** revisión ligada a las condiciones de copia/páginas del sitio, confirmación específica, Jobs con exclusión por servidor y CLI local. Joomla cambia estados o desinstala con sus mecanismos nativos; otra invocación verifica el resultado.
-- **Errores sin repetición:** preparación/envío se reservan antes del POST. Una respuesta perdida se consulta; la ausencia de permiso solo se cancela con un sello duradero que impide una preparación tardía. Un script iniciado sin resultado confirmado conserva diario y gate.
-- **Revocación y recuperación local:** retirar el acceso bloquea efectos nuevos. Root puede cancelar no iniciados y verificar resultados conocidos sin restaurar autoridad remota. Verificar no vuelve a ejecutar scripts ni libera resultados inciertos.
-- **Navegación y avisos:** Extensiones → selección → lote → plan/resultado, con enlaces de vuelta. Las confirmaciones de retirada avisan de scripts y posible pérdida de datos. Se distingue recuperación manual declarada de copia comprobada y de páginas sin condición automática.
+- **Integridad del núcleo:** compara los archivos incluidos en el paquete oficial de la misma versión estable de Joomla. Descarga verificada por SHA-256, sin extraer ni ejecutar PHP.
+- **Permiso independiente:** un superusuario prepara almacenamiento privado/cron y concede integridad. Central acepta esa credencial; inventario o actualizar no autorizan lecturas de archivos.
+- **Lectura por lotes:** la petición web reserva; CLI obtiene la referencia y compara por turnos. Central consulta el mismo resultado. Soporta Central y Conector en el mismo Joomla sin HTTP a sí mismo.
+- **Resultados claros:** archivos modificados, ausentes, no legibles, enlaces y lecturas inestables, con fecha/cobertura y rutas relativas desplegables. Diez hallazgos por página y máximo mil ejemplos, contadores completos.
+- **Revocación y concurrencia:** retirar el permiso detiene nuevos turnos. Cambiar Joomla interrumpe la observación. Cancelación local posible tras revocar; la respuesta perdida se consulta sin repetir inicio.
 
-Este recorrido necesita cron del Conector y de Central, ventana offline, exclusión real de otros escritores y recuperación comprobada. No modifica offline por su cuenta. No hay rollback automático ni garantía funcional de scripts de terceros. [Contrato y límites](extension-lifecycle.md), [verificación ejecutada](verification.txt).
+[Uso y límites](core-integrity.md), [pruebas ejecutadas](verification.txt) y [comparativa actualizada](competitive-analysis.md). Se ha ensayado la referencia oficial 6.2.1 con 9.554 archivos elegibles, alteración y ausencia detectadas, además de UI/HTTPS y regresiones.
 
-Antes de cambiar de prerelease, finaliza/cancela pendientes y revisa inciertos con la versión que los creó. Las tablas se conservan; no se promete reanudar planes de anteriores versiones de desarrollo. Central y Conector pueden coexistir y monitorizar el mismo Joomla.
+No repara archivos ni escanea malware, archivos añadidos o extensiones de terceros. La observación no es un snapshot atómico ni certifica un PHP comprometido. Las capacidades anteriores siguen incluidas. Copia/restauración comercial Akeeba Pro, hosting/carga, auditoría independiente y otros bloques de la [hoja de cierre](product-roadmap.md) siguen pendientes.
 
-La [comparativa](competitive-analysis.md) incorpora el ciclo remoto como implementado dentro de este alcance. Continúan pendientes integridad/malware, feed mantenido de vulnerabilidades de extensiones, SSO, API pública, Lighthouse y otros bloques de la [hoja de cierre](product-roadmap.md). Akeeba Professional real, destino externo, restauración comercial, hosting/carga y auditoría independiente siguen pendientes; la normativa portátil Studio permanece en 1.0.0.
+Antes de cambiar de prerelease, finaliza/cancela operaciones pendientes y revisa inciertos con la versión que los creó. Las tablas se conservan; no se promete reanudar planes de anteriores versiones de desarrollo. Normativa portátil Studio 1.0.0 sin cambios.

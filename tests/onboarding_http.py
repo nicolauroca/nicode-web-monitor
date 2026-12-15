@@ -29,6 +29,7 @@ p.add_argument('--protected-updates-tests',action='store_true')
 p.add_argument('--reports-tests',action='store_true')
 p.add_argument('--automatic-tests',action='store_true')
 p.add_argument('--lifecycle-tests',action='store_true')
+p.add_argument('--integrity-tests',action='store_true')
 p.add_argument('--campaign-tests',action='store_true')
 for name in ['site','php','certificate','private-key','output']:
     p.add_argument('--'+name,type=Path,required=True)
@@ -360,6 +361,9 @@ try:
         if a.operations_tests or a.automatic_tests:
             from browser_automatic import exercise_automatic
             exercise_automatic(page,context,central,connector,a.output,check,fixture)
+        if a.integrity_tests:
+            from browser_integrity import exercise_integrity
+            exercise_integrity(page,context,central,connector,a.output,check,fixture)
         if a.operations_tests or a.lifecycle_tests:
             from browser_lifecycle import exercise_lifecycle
             exercise_lifecycle(page,context,central,connector,a.output,check,fixture)

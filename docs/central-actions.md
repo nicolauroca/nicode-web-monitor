@@ -1,6 +1,6 @@
 # Acciones desde Central
 
-**1.2.0-dev.9, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
+**1.2.0-dev.10, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
 
 | Acción | Autorización en Central | Consentimiento en Conector | Confirmación y resultado |
 | --- | --- | --- | --- |
@@ -37,3 +37,5 @@ Las copias de Akeeba utilizan el destino, cifrado y conservación del perfil loc
 Los avisos críticos se muestran junto a la confirmación. La explicación ampliada queda en la ayuda de su concepto. El catálogo, la revisión, el acceso, la cola y la recuperación conservan páginas separadas. Un fallo no se sustituye por éxito en caché.
 
 En el propio Central se admiten inventario, permisos, opciones y preparación de ofertas en proceso. Joomla, extensiones locales y distribución de paquetes se instalan fuera de la petición, por CLI. No introducir llamadas HTTP a sí mismo para el inventario ni sustituir clases del componente durante la petición que las está ejecutando.
+
+Integridad del núcleo: solicitar lectura por lotes, consultar o cancelar bajo nwm.integrity y grant propio. No modifica archivos/offline ni concede instalar. Ruta y alcance: [Integridad](core-integrity.md).

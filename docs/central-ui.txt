@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.10 — interfaz de Central
+Nicode Web Monitor 1.2.0-dev.11 — interfaz de Central
 
 El toolbar nativo Joomla contiene Sitios, Comprobaciones, Mantenimiento, Extensiones,
 Paquetes, Informes, Añadir sitio y Opciones según ACL. No duplicar ese menú en el cuerpo.
@@ -118,3 +118,11 @@ encola para CLI. Copia manual declarada y copia comprobada tienen etiquetas dist
 La retirada avisa de datos/scripts antes de confirmar. Cada nivel tiene vuelta al padre.
 
 Ficha → Más herramientas → Integridad del núcleo abre una tarea independiente. Solicitar reserva; consultar lee la misma observación. Estados, fecha/cobertura, rutas relativas desplegables y diez hallazgos por página. No apilar contenido de otros sitios ni marcar como seguro un escaneo incompleto.
+
+Calidad web usa el toolbar nativo como entrada de cartera y la ficha del sitio
+como entrada contextual. El resumen no mezcla formularios: proveedores, ejecutor,
+páginas, selección, revisión, cola, prueba, historial, informe, categoría, auditoría,
+importación y programación tienen URL y retorno propios. Listas y hallazgos
+paginados, tablas con scroll de teclado y fechas/fuente/dispositivo visibles.
+Cuatro tarjetas de categoría llevan al detalle. CrUX muestra ventanas y huecos
+con tabla alternativa al gráfico; no colorear ausencia de muestra como éxito.

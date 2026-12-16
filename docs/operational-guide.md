@@ -1,6 +1,6 @@
 # Operación de Nicode Web Monitor
 
-Versión **1.2.0-dev.10**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+Versión **1.2.0-dev.11**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
 
 ## Conectar y compartir
 
@@ -112,3 +112,14 @@ explica retirada de datos, estados pendientes y cancelación previa, sin repetir
 resultados inciertos. [Recorrido completo y exclusiones](extension-lifecycle.md).
 
 Integridad de archivos: sitio → Más herramientas → Integridad del núcleo. Preparar Conector, autorizar/aceptar su capacidad y confirmar solicitud. Cron lee por lotes; consultar cobertura/diferencias. [Contrato y límites](core-integrity.md).
+
+## Calidad web
+
+En Conector → Calidad web, autorizar los servicios elegidos. Actualizar inventario
+en Central. En el toolbar de Central → Calidad web → Proveedores, configurar accesos;
+en Ejecutor de calidad, preparar su cron independiente y comprobar su actividad.
+Entrar en un sitio → Calidad web → Páginas/Preparar análisis → Revisar → Confirmar.
+La cola conserva resultados inciertos sin reenviar pruebas. Informes y categorías
+tienen páginas propias; Programación y alertas autoriza recurrencia por sitio.
+El [recorrido completo](web-quality.md) explica cuotas, perfiles, CrUX, importación,
+exportaciones, límites y validación de cuentas externas pendiente.

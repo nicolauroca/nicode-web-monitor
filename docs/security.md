@@ -1,6 +1,6 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.10, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.11, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
@@ -169,3 +169,31 @@ anterior a efectos. Root local puede cancelar no iniciados y leer pruebas propia
 sin restaurar acceso remoto. [Contrato y límites](extension-lifecycle.md).
 
 Integridad añade el noveno ámbito, independiente de inventario y de instalar código. Solo rutas del ZIP oficial exacto; SHA256 de asset oficial sobre HTTPS/pinning, sin URL/ruta elegible por usuario. El ZIP no se extrae/ejecuta. Resultados contienen rutas relativas y tipos, nunca contenidos. Fallos, revocación e interrupciones no acreditan coincidencia. No hay reparación ni garantía contra un PHP/servidor comprometidos; core-integrity.md fija límites y confianza.
+
+## Análisis de calidad y servicios externos
+
+Seis consentimientos locales separados y ACL nwm.quality por sitio; configurar
+claves requiere root global. Claves cifradas con CredentialVault, nunca rellenadas
+en formularios, inventario, exportaciones ni mensajes de error. PSI necesita su
+parámetro key documentado; se envía por TLS y no se conserva la URL de API.
+
+Solo rutas HTTPS públicas del sitio, sin query, fragmento, HTTP auth, cookies,
+cabeceras de usuario ni scripts; endpoints oficiales fijos. Validación pública y
+pinning DNS/TLS conservados; redirecciones de recursos GTmetrix acotadas con retirada
+de Authorization al cambiar de origen. Se conserva JSON allowlisted, no HTML, DOM,
+capturas ni trazas de terceros. Una recomendación nunca ejecuta cambios remotos.
+
+Una aprobación de diez minutos tiene identidad idempotente y selección fija.
+Presupuesto reservado e inicio durable antes del POST. Pérdida de respuesta o caída
+de proceso: incertidumbre, sin replay y política pausada. Los identificadores
+conocidos permiten solo GET de la misma prueba. Revocación/cancelación concurrente
+no se deshace por una respuesta tardía. Un identificador adjuntado manualmente no
+habilita comparaciones con condiciones supuestamente verificadas.
+
+El timeout ampliado hasta 120 segundos está restringido a CLI creado por código;
+el valor por defecto de SafeHttp permanece en 30 segundos. No hay navegador local
+en el hosting, acceso a administrador por los proveedores ni capturas autenticadas.
+La API comercial y su facturación deben validarse con la cuenta del operador.
+La validación y el pinning descritos protegen las conexiones que realiza Central.
+El navegador del servicio externo utiliza su propia red, DNS y política de
+redirecciones; Central no controla esa infraestructura ni su conservación de datos.

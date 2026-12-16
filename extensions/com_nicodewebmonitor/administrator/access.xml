@@ -5,6 +5,7 @@
  <action name="nwm.monitor" title="Run automatic inventory checks" />
  <action name="nwm.backup" title="Run and reconcile remote backups" />
  <action name="nwm.coreupdate" title="Queue and reconcile prepared Joomla core updates" />
+ <action name="nwm.quality" title="Solicitar y consultar auditorías externas de calidad web" />
  <action name="nwm.integrity" title="Consultar integridad de archivos de Joomla" />
  <action name="nwm.lifecycle" title="Activar, desactivar y desinstalar extensiones elegidas" />
  <action name="nwm.autoupdate" title="Autorizar actualizaciones recurrentes" />
@@ -17,6 +18,7 @@
  <action name="nwm.siteview" title="Ver este sitio" />
  <action name="nwm.monitor" title="Comprobar este sitio" />
  <action name="nwm.backup" title="Copias de este sitio" />
+ <action name="nwm.quality" title="Solicitar y consultar auditorías externas de calidad web" />
  <action name="nwm.integrity" title="Consultar integridad de archivos de Joomla" />
  <action name="nwm.lifecycle" title="Gestionar el ciclo de extensiones de este sitio" />
  <action name="nwm.autoupdate" title="Autorizar actualizaciones recurrentes" />

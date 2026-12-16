@@ -1,14 +1,16 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.10. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.11. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
-Dev.10 añade integridad de archivos del núcleo frente al ZIP oficial de la misma
-versión estable 6.x.y, con SHA-256 de su asset GitHub, permiso/credencial/ACL propios,
-preparación root privada, reserva de observación, CLI por lotes y consulta local/HTTPS.
-Leer core-integrity.md. No se extrae ni ejecuta el ZIP ni se reparan archivos.
-La referencia oficial 6.2.1 se ha ensayado: 9.554 archivos elegibles, alteración y
-ausencia detectadas; revocación/concurrencia, UI y regresiones en verification.txt.
+La línea actual incluye calidad web completa: Lighthouse/PageSpeed, CrUX actual e
+histórico, WPT/GTmetrix, perfiles, páginas, cola CLI con señal real, programación,
+alertas, historial, importación y documentos. Leer web-quality.md y verification.txt
+para contratos, pruebas locales y cuentas externas pendientes. Cada servicio tiene
+permiso local independiente, claves cifradas solo en Central y revisión de créditos.
+Integridad del núcleo permanece incluida: referencia oficial exacta, SHA-256,
+permiso/credencial/ACL propios, preparación root privada y lectura CLI por lotes.
+No se extrae ni ejecuta el ZIP ni se reparan archivos. Leer core-integrity.md.
 Las capacidades anteriores siguen implementadas; no se atribuyen ensayos históricos
 a los paquetes nuevos. Malware, integridad de terceros, alertas recurrentes de
 archivos, feed mantenido de vulnerabilidades de terceros y SSO/API siguen pendientes.
@@ -211,7 +213,7 @@ para escritura; no ejecutar suites mutantes simultáneas sobre el mismo Joomla.
 Quedan validaciones externas de hosting/cron/SMTP/observador, Akeeba Pro real,
 restauración comercial y más casos funcionales, cartera grande, accesibilidad ampliada y auditoría independiente.
 El PDF de servidor y el diseñador están implementados. Feed completo de vulnerabilidades de terceros,
-escáner profundo de malware, SSO y Lighthouse no están implementados. Mantener estos límites
+escáner profundo de malware y SSO no están implementados. Calidad web sí está implementada en su contrato propio. Mantener estos límites
 visibles y no llamar final o totalmente seguro a la prerelease.
 
 Protecciones de mantenimiento
@@ -257,7 +259,7 @@ NC no significa No.
 Panopticon está archivado y su fabricante anunció EOL el 08/12/2026; solo benchmark
 funcional, no alternativa mantenida. Akeeba Backup Pro es un producto distinto.
 Prioridades: recuperación/operación real,
-integridad/avisos de extensiones, ciclo remoto de extensiones, SSO/API/Lighthouse y matriz soportada. Los lotes de
+integridad/avisos de extensiones, ciclo remoto de extensiones, SSO/API y matriz soportada; calidad web implementada, pendiente validación de cuentas externas. Los lotes de
 planes actuales no conceden autoridad futura; automatic-updates.md define la
 autorización recurrente independiente. No declarar paridad, exclusividad ni superioridad de seguridad
 sin evidencia. La revisión de documentación no cambia la versión de aplicación.
@@ -384,3 +386,17 @@ no repite inicio. Tarea operaciones refresca uno pendiente con autoridad origina
 Tablas integrity_credentials e integrity_reports pertenecen solo a Central; quitar
 sitio limpia ambas. Conector guarda su configuración en el plugin; quitarlo revoca
 también el noveno hash. No añadir compatibilidad de planes de versiones dev.
+
+Calidad web implementada en dev.11 (solicitud 16/12/2026, revisión 17/12/2026)
+Incluye Lighthouse/PageSpeed + CrUX actual/histórico, móvil/escritorio, páginas,
+cola CLI separada, historial/comparaciones, programación, alertas y exportación.
+El propietario ha confirmado incluir WebPageTest y GTmetrix con sus claves/planes.
+Verificación y publicación: consultar verification.txt y release-notes.md; no atribuir fixtures a cuentas externas reales.
+Claves cifradas solo en Central, sin credenciales/cookies de Joomla en los proveedores.
+Permisos locales separados para Lighthouse Google, CrUX, CrUX origen, WPT, GTmetrix
+e informes importados; metadata de inventario actualizada antes de cada turno.
+No ejecutar Chrome dentro del hosting compartido: PSI externo y JSON Lighthouse
+importado; ensayar motor real en laboratorio Node/Chrome privado. No renderizar
+HTML del proveedor ni mezclar métricas de campo/laboratorio o perfiles distintos.
+WPT API clásica sigue documentada por Catchpoint durante su transición de UI;
+validación con cuentas comerciales reales requiere claves del propietario.

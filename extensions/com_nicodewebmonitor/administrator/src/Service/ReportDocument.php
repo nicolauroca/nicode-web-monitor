@@ -10,6 +10,7 @@ final class ReportDocument
         'availability'=>['coverage_percent'=>'Cobertura pública (%)','availability_percent'=>'Disponibilidad durante cobertura (%)','up_seconds'=>'Segundos disponibles','down_seconds'=>'Segundos no disponibles','unknown_seconds'=>'Segundos sin observación'],
         'activity'=>['inventory_checks'=>'Consultas conservadas','successful_inventory_checks'=>'Inventarios recibidos','incident_openings'=>'Aperturas de incidencia'],
         'updates'=>['pending_current_observation'=>'Extensiones pendientes en la última observación'],
+        'quality'=>['quality_observed_at'=>'Calidad observada (UTC)','quality_page'=>'Página y ámbito','quality_source'=>'Fuente, dispositivo y medición','quality_performance'=>'Rendimiento de laboratorio (0–100)','quality_cwv'=>'Core Web Vitals de usuarios reales'],
     ];
     public static function columns(array $design):array
     {
@@ -49,7 +50,15 @@ final class ReportDocument
     }
     public static function pdf(array $reports,array $design): string
     {
-        $design=ReportDesign::clean($design);$assets=realpath(dirname(__DIR__,2).'/pdf');
+        return self::renderPdf(self::html($reports,$design,true));
+    }
+    public static function qualityPdf(array $reports,array $design):string
+    {
+        return self::renderPdf(QualityDocument::html($reports,$design,true));
+    }
+    private static function renderPdf(string $html):string
+    {
+        $assets=realpath(dirname(__DIR__,2).'/pdf');
         if(!$assets)throw new \RuntimeException('PDF renderer unavailable');
         require_once $assets.'/autoload.php';
         $base=realpath(sys_get_temp_dir());if(!$base||!is_writable($base))throw new \RuntimeException('Private PHP temporary directory required');
@@ -69,7 +78,7 @@ final class ReportDocument
                 return $path===''&&$option==='logOutputFile'||is_string($path)&&$normal($path)===$normal($temporary);
             });
             $renderer=new \Nicode\WebMonitor\PdfVendor\Dompdf\Dompdf($options);$renderer->setPaper('A4','portrait');
-            $renderer->loadHtml(self::html($reports,$design,true),'UTF-8');$renderer->render();
+            $renderer->loadHtml($html,'UTF-8');$renderer->render();
             $canvas=$renderer->getCanvas();$font=$renderer->getFontMetrics()->getFont('DejaVu Sans','normal');
             $canvas->page_text(485,805,'{PAGE_NUM} / {PAGE_COUNT}',$font,8,[0.38,0.33,0.43]);
             $bytes=$renderer->output();if(!str_starts_with($bytes,'%PDF-')||strlen($bytes)>33554432)throw new \RuntimeException('Invalid or oversized PDF');return $bytes;

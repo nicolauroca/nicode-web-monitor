@@ -5,11 +5,11 @@ namespace Nicode\Component\NicodeWebMonitor\Administrator\Service;
 /** A bounded document contract. Never accepts HTML, CSS, URLs to resources or renderer options. */
 final class ReportDesign
 {
-    public const SECTIONS = ['versions'=>'Versiones observadas','availability'=>'Disponibilidad pública','activity'=>'Actividad e incidencias','updates'=>'Actualizaciones pendientes'];
+    public const SECTIONS = ['versions'=>'Versiones observadas','availability'=>'Disponibilidad pública','activity'=>'Actividad e incidencias','updates'=>'Actualizaciones pendientes','quality'=>'Última observación de calidad web'];
     public static function defaults(): array
     {
         return ['title'=>'Informe de mantenimiento','organization'=>'Nicode Web Monitor','client'=>'','intro'=>'',
-            'footer'=>'','accent'=>'#6B20DF','layout'=>'cards','sections'=>array_keys(self::SECTIONS),'logo'=>''];
+            'footer'=>'','accent'=>'#6B20DF','layout'=>'cards','sections'=>['versions','availability','activity','updates'],'logo'=>''];
     }
     public static function text(mixed $value, int $maximum, bool $multiline=false): string
     {
@@ -48,7 +48,7 @@ final class ReportDesign
         }
         if ($value['title']==='' || $value['organization']==='' || !in_array($value['accent'],['#6B20DF','#1C0D29','#39465A'],true)
             || !in_array($value['layout'],['cards','compact'],true) || !is_array($value['sections'])
-            || !$value['sections'] || count($value['sections'])>4 || array_values($value['sections'])!==$value['sections']
+            || !$value['sections'] || count($value['sections'])>count(self::SECTIONS) || array_values($value['sections'])!==$value['sections']
             || count(array_unique($value['sections'],SORT_REGULAR))!==count($value['sections'])) { throw new \InvalidArgumentException('Invalid report layout'); }
         foreach($value['sections'] as $section) { if(!is_string($section)||!isset(self::SECTIONS[$section]))throw new \InvalidArgumentException('Invalid report section'); }
         if (!is_string($value['logo']) || strlen($value['logo'])>350000)throw new \InvalidArgumentException('Invalid report logo');

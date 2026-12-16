@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.10 — protocolo de conexión
+Nicode Web Monitor 1.2.0-dev.11 — protocolo de conexión
 
 Seguridad de transporte
 HTTPS obligatorio según el entorno fiable de PHP. No se confía automáticamente
@@ -118,3 +118,9 @@ La metadata de inventario añade page_checks, booleano independiente y false sal
 true explícito. No amplía permisos de portada ni OSV. La observación debe ser reciente
 (quince minutos y tolerancia de un minuto) antes de consultar páginas o cumplir
 protecciones de despliegue. El esquema de trece categorías continúa en versión 2.
+
+Calidad: capabilities puede contener quality_lighthouse, quality_crux,
+quality_crux_origin, quality_webpagetest, quality_gtmetrix y quality_imports. Ausencia
+se normaliza a false. No son ámbitos nuevos de mantenimiento ni transportan claves
+API. El mismo Collector/InventorySchema se instala en los dueños independientes;
+la autorización vale también en self-monitoring mediante LocalInventory.

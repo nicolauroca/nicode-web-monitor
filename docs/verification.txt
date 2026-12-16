@@ -1,90 +1,82 @@
-Nicode Web Monitor 1.2.0-dev.10 — verificación vigente
-15 de diciembre de 2026. Desarrollo previo a beta.
+Nicode Web Monitor 1.2.0-dev.11 — verificación vigente
+17 de diciembre de 2026. Desarrollo previo a beta; no es una versión final.
 
-Entorno y alcance
-Windows, PHP 8.5.8, MariaDB 10.4.28 y dos Joomla 6.2.1 desechables independientes,
-con Central y Conector instalados. Solo datos sintéticos y entornos privados;
-ningún alojamiento del usuario modificado. Referencia oficial descargada desde
-GitHub con TLS verificado; el laboratorio PHP usa su almacén CA, sin desactivar TLS.
-Solo se enumeran ensayos ejecutados en esta revisión; Git conserva los anteriores.
+Entorno ejecutado
+Windows, PHP 8.5.8, MariaDB 10.4.28 en puerto desechable 3308, dos instalaciones
+Joomla 6.2.1 con ambos paquetes. Chrome aislado y Node 24.15.0 solo en laboratorio;
+no se distribuyen ni se necesitan en el alojamiento Joomla. Ningún ensayo mutante
+se ha dirigido a un sitio del propietario. No se guardan claves, inventarios
+reales, entornos, capturas ni informes generados en Git.
 
-Integridad de archivos
-- core_integrity: 36. Contrato aislado: origen/tag/asset/digest oficial exactos,
-  rechazo de MD5, URL ajena, ZIP alterado, rutas ambiguas/traversal, colisiones y
-  symlinks. Exclusiones, bytes/finales de línea, ausentes, archivos de tamaño
-  excesivo y recibos con cobertura/procedencia/rutas inválidas.
-- integrity_native: 19, dos ejecuciones. Primera con descarga y verificación
-  SHA256 reales del ZIP oficial Joomla 6.2.1; segunda reutiliza esa referencia
-  privada ya generada, sin atribuirle otra descarga. Se recorren sus 9.554 archivos
-  elegibles en turnos acotados, con CLI instalado real. Modificación sintética de
-  htaccess.txt y ausencia de web.config.txt detectadas; ambos archivos restaurados.
-  ACL/confirmación, preparación sin lecturas, ámbito separado, rechazo de paths
-  arbitrarios, transporte local Central/Conector sin HTTP a sí mismo, revocación
-  antes del siguiente turno, cancelación y cambio de identidad del núcleo que
-  interrumpe la observación. Configuración/offline permanecen byte a byte intactos.
-- integrity_coordinator: 16. DB/ACL reales y proveedor simulado. Reserva antes de
-  POST, ACK perdido, consulta del mismo resultado sin repetir inicio, prohibición
-  de reemplazar pendientes, cancelación sin cobertura inventada, recibos de otra
-  operación o falsa finalización rechazados sin borrar la observación conocida.
-- integrity_http: 13. CGI/HTTPS con CA verificada y CLI instalado reales; referencia
-  sintética de cuatro archivos, no una descarga oficial. Tres credenciales ajenas
-  denegadas, GET sin efectos, sin campo de ruta, pérdida del ACK recuperada mediante
-  lectura, token de integridad rechazado por actualización manual, cancelación y
-  revocación inmediatas para las nuevas consultas remotas.
+Calidad web
+- web_quality_contract: 68 controles con informe Lighthouse real. Normalización,
+  privacidad, categorías, perfiles, fechas, ausencia de muestra, catálogos y
+  contratos de peticiones. El catálogo WPT se contrastó también con el formato
+  documentado Browsers/location y descarta agentes offline y Chrome solo beta.
+- web_quality_native: 54 controles en Joomla/DB reales. Self-monitoring y permisos
+  locales frescos, claves cifradas, catálogos, páginas, aprobación idempotente,
+  bloqueo de solapamiento, presupuestos, revocación concurrente, POST perdido sin
+  replay, reconciliación incluso después de 24 horas, pausa de recurrencia, horarios
+  diario/semanal y salto DST, alertas, PDF y dos importaciones de motor real.
+  Las 23 peticiones de proveedor y seis POST de prueba de pago son respuestas
+  inyectadas de laboratorio: no son consumos ni cuentas externas reales.
+- web_quality_acl: 15 controles de cuentas ordinarias, permiso de componente y de
+  sitio, administración de claves, revocación y campos de informe desconocidos sin
+  acceso a calidad. Los diseños privados no conceden acceso a datos de otros sitios.
+- safe_http: 19 controles con HTTPS real local, CA, hostname, pinning, límites,
+  timeout CLI ampliado, rechazo de TLS no fiable, retirada de credenciales en cambio
+  de origen y ausencia de redirección/replay de POST.
+- Atum/HTTPS: 145 controles con JS y 129 sin JS. Incluyen recorrido de conexión y
+  revocación, seis permisos locales, proveedor, ejecutor real y su señal, páginas,
+  selección/revisión, doble envío, cola, categorías paginadas, XSS, programación,
+  importación multipart y descargas JSON/CSV/HTML/PDF con texto PDF extraído.
+  Vistas de informe, cartera, permisos e historial a 1440/390/320 px sin desbordar
+  la página; scroll local de tablas. La interfaz propia funciona con formularios
+  nativos sin JS; la interacción móvil del chrome Atum requiere su JavaScript y
+  el flujo independiente de revocación se comprueba en escritorio en ese modo.
+- El CLI instalado devuelve idle con cola vacía y genera su heartbeat; HTTP no
+  puede invocarlo. Abrir la pantalla de estado no crea una señal ficticia.
 
-Regresiones con Joomla real
-security_native 71; lifecycle_control_native 38; lifecycle_central 44;
-protected_updates 43; protected_update_jobs 15; operations_native 61;
-update_campaigns 48; automatic_policies 36; update_coordinator_review 25;
-self_monitoring 13; operations_scheduler 5.
-Se comprueban nueve ámbitos y revocación/desinstalación, pertenencia, protección,
-colas y reconciliación sin reinstalar. El ciclo nativo usa instalador/modelo/CLI
-reales y un script de retirada sintético que falla realmente. Los modelos Central,
-campañas, políticas, copias y transports inyectados usan proveedores simulados;
-no se atribuyen efectos comerciales a esos fixtures.
-automatic_window_native 32: instalador/CLI reales, ventanas propias, concurrencia,
-revocación, cancelación/cierre sin sobrescribir configuración; el diario incierto
-de esa suite usa un callback fallido inyectado. lifecycle_native 11: reinstalar y
-retirar los paquetes actuales conserva propietarios independientes y datos; quitar
-uno no retira el otro. Ambos paquetes finales se han instalado en ambos Joomla.
+Motor y servicios externos
+Lighthouse 13.8.0 se ejecutó realmente en Chrome aislado sobre https://example.com/
+en móvil y escritorio, cuatro categorías y sin runtimeError. Ambas observaciones:
+rendimiento 100, accesibilidad 96, buenas prácticas 100, SEO 80. Sus JSON se
+normalizaron e importaron por separado en Joomla. Son observaciones de una página
+pública de ejemplo, no una evaluación del sitio del usuario ni del producto entero.
 
-Contratos y distribución
-public_address 25; transport 16; update_contract 36; update_planning 29;
-update_planning_view 24; inventory_view 8; alerts 16; site_health 29;
-provider_feed 13; extension_identity 18; package_preflight 33; package_receipt 14;
-deployment_plan 29; page_check_contract 37; inventory_diff 34;
-automatic_policy 30; backup_endpoint 15; core_dispatch 24 con efectos simulados.
-report_design: 30 controles funcionales y 321 verificaciones de hashes del runtime
-PDF, sin contarlos como 321 escenarios funcionales independientes.
-Sintaxis publicable: 555 PHP, cuatro JS, 55 Python y trece XML. Siete ZIP idénticos
-entre fuentes LF/CRLF, binarios intactos. Normativa Studio 1.0.0: 87 controles y
-fuentes congeladas sin cambios. UTF-8/enlaces/contenido publicable sin credenciales,
-entornos, inventarios ni volcados de laboratorio. Feeds development con hashes de
-los paquetes y stable vacío. SHA256SUMS enumera solo los dos instaladores.
+PSI anónimo respondió HTTP 429: rechazo por cuota, no auditoría correcta. No hay
+claves comerciales del propietario ni se han comprado planes. CrUX/WPT/GTmetrix,
+sus perfiles, estados, informes y errores se ensayan con respuestas controladas.
+Falta validación de cuentas reales, restricciones de claves, créditos/facturación
+y sus infraestructuras. No se atribuye esa validación al motor Lighthouse local.
 
-Interfaz
-Recorrido de conexión, capas comunes y nueva integridad: 102 controles con JavaScript
-y 88 sin JavaScript. Atum real, referencia sintética y CLI real; preparación root,
-confirmación sin marcar, POST/CSRF, cola sin lectura por GET, ejecución independiente,
-cobertura incompleta con hallazgos, paginación de diez, revocación y diagnóstico.
-1440/390/320 px sin desbordamiento y capturas revisadas visualmente. Rutas largas
-compactadas con detalle desplegable, estados legibles y acciones con marca propia.
-Después del recorrido se alineó únicamente el guard del enlace de navegación con
-el patrón de ACL existente y se pasó la regresión del render empaquetado. No se
-atribuye otro recorrido integrado de navegador a ese guard. No es auditoría WCAG.
-La limpieza comprueba ambas bases sin sitios/inventarios ni informes/credenciales
-de integridad, políticas, trabajos activos, usuarios de prueba o planes de informes.
+Regresiones ejecutadas en esta revisión
+Contratos puros: core_integrity 36, public_address 25, transport 16, update_contract
+36, update_planning 29, update_planning_view 24, inventory_view 8, alerts 16,
+site_health 29, provider_feed 13, extension_identity 18, package_preflight 33,
+package_receipt 14, deployment_plan 29, page_check_contract 37, inventory_diff 34,
+automatic_policy 30 y report_design 351.
+Nativas: security_native 71, lifecycle_control_native 38, report_templates 43,
+lifecycle_central 44, protected_updates 43, protected_update_jobs 15,
+operations_native 61, update_campaigns 48, automatic_policies 36,
+update_coordinator_review 25, self_monitoring 13 y operations_scheduler 5.
+Integridad con referencia oficial 6.2.1: 19 controles; ventanas automáticas: 32;
+ciclo independiente de paquetes: 11. Esto no es una nueva actualización real de
+Joomla ni una copia/restauración comercial Akeeba.
 
-Límites de la evidencia
-Las observaciones de archivos cubren un intervalo, no un snapshot atómico ni un
-servidor comprometido. No se ensaya malware, archivos añadidos, reparación,
-aceptación de cambios legítimos ni alertas recurrentes: siguen sin implementarse.
-No se han repetido aquí una instalación oficial de núcleo, restauración completa,
-SMTP externo ni los escenarios de actualización HTTPS de revisiones anteriores;
-no se atribuyen como pruebas nuevas de dev.10. La nueva prueba HTTPS cubre integridad.
-Pendientes Akeeba Professional real/licencia comercial, destino externo y restauración
-de su archivo, recepción de correo/webhook externo, observador en otra máquina,
-auditoría independiente, matriz real de hosting y carga. Scripts y dependencias de
-proveedores comerciales requieren sus ensayos. No se declara seguridad absoluta,
-compatibilidad universal ni paridad comercial cerrada. Los huecos funcionales están
-en product-roadmap.md y competitive-analysis.md.
+Entrega
+Sintaxis pública: 584 PHP, 4 JavaScript, 56 Python y 13 XML; excluidas dependencias
+de construcción ignoradas. Kit corporativo: 87 controles, fuentes sin cambios.
+Los siete ZIP son idénticos entre LF y CRLF, con bytes binarios preservados.
+Instalación/reinstalación de ambos pkg_ en los dos Joomla desechables. SHA256SUMS
+contiene los dos paquetes; hashes SHA-256/SHA-512 de feeds coinciden con los ZIP.
+El canal estable sigue vacío. Auditoría de enlaces locales, UTF-8, patrones de
+secretos y git diff --check sin incidencias. La publicación se comprueba además
+descargando los tres assets públicos y comparando sus bytes con los locales.
+
+Límites de cierre
+Siguen pendientes cuentas externas anteriores, Akeeba Professional real con destino
+externo y restauración funcional de su archivo, recepción externa de avisos,
+observador en otra máquina, matriz PHP/hosting/DB y carga prolongada, accesibilidad
+ampliada y auditoría independiente. No se promete compatibilidad universal,
+madurez de producción, seguridad absoluta ni paridad completa de mercado.

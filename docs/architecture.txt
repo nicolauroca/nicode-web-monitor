@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.10 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.11 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor,
@@ -121,3 +121,16 @@ y transfiere aprobación a Jobs; su nueva clase comparte exclusión por servidor
 Tablas lifecycle_credentials/catalog/operations pertenecen a Central, no al Conector.
 
 IntegrityCoordinator gestiona integrity_reports e integrity_credentials con ACL por sitio. NativeIntegrity usa integrity_storage e integrity_runner propios, referencia oficial SHA256 y CLI sin ejecutar paquetes. CoreIntegrity valida rutas y resultados. El canal integrity es independiente; mismo Joomla usa GuidedMaintenance local. Ver core-integrity.md.
+
+Calidad web (Central)
+QualityContract/LighthouseReport/CruxReport/WebPageTestReport/GtmetrixReport normalizan
+JSON sin DOM, capturas ni HTML de terceros. QualitySettings guarda claves cifradas y
+catálogos de cuenta; QualityPages define rutas públicas. QualityCoordinator reserva
+selecciones revisadas/idempotentes, historial y periodos; QualityWorker ejecuta un
+paso CLI con exclusión SQL, presupuesto y consentimiento fresco; QualityAlerts usa
+Incidents y no recupera averías con datos desconocidos. QualityRunner registra la
+señal del CLI real. QualityDocument y ReportDocument producen documentos offline.
+Tablas quality_* pertenecen solo a Central. El Conector conserva seis flags locales
+en sus parámetros; inventario los transporta como capacidades, sin décimo ámbito de
+credenciales ni dependencia de propietario entre los dos paquetes. El CLI solo
+envía frontend público a endpoints de proveedor fijos. Ver docs/web-quality.md.

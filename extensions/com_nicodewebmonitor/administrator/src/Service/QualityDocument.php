@@ -1,0 +1,37 @@
+<?php
+declare(strict_types=1);
+namespace Nicode\Component\NicodeWebMonitor\Administrator\Service;
+
+/** Offline, escaped documents built from normalized data. Never renders a vendor HTML report. */
+final class QualityDocument
+{
+    public static function csv(array $records):string
+    {
+        if(!$records||count($records)>20)throw new \InvalidArgumentException('quality_export_limit');$f=fopen('php://temp','w+');fwrite($f,"\xEF\xBB\xBF");
+        $write=static function(array $row)use($f):void{fputcsv($f,array_map(Reports::cell(...),$row),',','"','');};
+        $write(['provider','kind','device','observed_at','url','section','key','value','unit','detail']);
+        foreach($records as $record){$r=$record['data'];$base=[$r['provider'],$r['kind'],$r['device'],$r['observed_at'],$r['final_url']];
+            foreach($r['scores'] as $name=>$v)$write([...$base,'score',$name,$v??'','0-100','']);
+            foreach($r['metrics'] as $name=>$v)$write([...$base,'metric',$name,$v??'',QualityContract::METRICS[$name][1]??'','']);
+            foreach($r['audits'] as $audit)$write([...$base,'audit',$audit['id'],$audit['score']??'','0-100',$audit['title'].' · '.$audit['description']]);
+            foreach($r['history'] as $period)foreach($period['metrics'] as $name=>$v)$write([...$base,'field_history',$name,$v??'',QualityContract::METRICS[$name][1]??'',$period['first_date'].' / '.$period['last_date']]);
+        }rewind($f);$bytes=stream_get_contents($f);fclose($f);return $bytes;
+    }
+    public static function html(array $records,array $design,bool $forPdf=false):string
+    {
+        if(!$records||count($records)>20||($forPdf&&count($records)>5))throw new \InvalidArgumentException('quality_export_limit');$design=ReportDesign::clean($design);$e=static fn($s)=>htmlspecialchars((string)$s,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+        $assets=dirname(__DIR__,2).'/pdf/fonts';$font=static fn($file)=>$forPdf?'file:///'.ltrim(str_replace('\\','/',$assets.'/'.$file),'/'):'data:font/ttf;base64,'.base64_encode(file_get_contents($assets.'/'.$file));
+        $level=ob_get_level();ob_start();try{ ?>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title><?= $e($design['title']) ?></title><style>
+@font-face{font-family:QualitySora;src:url('<?= $font('Sora-Regular.ttf') ?>')}@font-face{font-family:QualitySora;src:url('<?= $font('Sora-Semibold.ttf') ?>');font-weight:600}@page{margin:18mm}body{font-family:QualitySora,DejaVu Sans,sans-serif;color:#201429;font-size:11px;line-height:1.5;margin:0}main{max-width:980px;margin:auto}h1{font-size:25px}h2{font-size:19px;margin:18px 0 8px}h3{font-size:14px;color:<?= $design['accent'] ?>}p{overflow-wrap:anywhere;word-wrap:break-word}header{border-bottom:3px solid <?= $design['accent'] ?>;padding-bottom:12px}header img{max-width:150px;max-height:48px}table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0}th,td{text-align:left;vertical-align:top;padding:7px;border:1px solid #e1dce7;word-wrap:break-word}th{background:#f5f3f8}tr{page-break-inside:avoid}.report{page-break-before:always}.report:first-of-type{page-break-before:auto}.muted{color:#62586b;font-size:10px}.notice{border-left:3px solid <?= $design['accent'] ?>;padding-left:12px}.audit{margin:10px 0;padding:10px 0;border-bottom:1px solid #e1dce7;page-break-inside:avoid}footer{margin-top:24px;padding-top:12px;border-top:1px solid #e1dce7;font-size:9px;color:#62586b}@media screen{body{padding:24px;background:#f5f3f8}main{background:white;padding:28px}}@media(max-width:600px){body{padding:8px}main{padding:12px}th,td{font-size:10px;padding:5px}}
+</style></head><body><main><header><?php if($design['logo']!==''): ?><img src="<?= $e($design['logo']) ?>" alt="Logotipo"><?php endif; ?><p><strong><?= $e($design['organization']) ?></strong> · <?= $e($design['client']) ?></p><h1><?= $e($design['title']) ?></h1><p class="muted">Calidad web · Generado <?= gmdate('d/m/Y H:i') ?> UTC</p></header><?php if($design['intro']!==''): ?><p><?= nl2br($e($design['intro'])) ?></p><?php endif; ?>
+<?php foreach($records as $record): $r=$record['data']; ?><section class="report"><h2><?= $e($record['page_label']??'Página') ?></h2><p><?= $e(QualityContract::PROVIDERS[$r['provider']]) ?> · <?= $r['device']==='mobile'?'Móvil':'Escritorio' ?> · <?= $e($r['kind']==='lab'?'Laboratorio':($r['kind']==='field'?'Usuarios reales':'Historial de usuarios reales')) ?></p><p><?= $e($r['final_url']) ?></p><p class="muted">Observación: <?= $e($r['observed_at']) ?> · Motor: <?= $e($r['engine']) ?> · Estado: <?= $e($r['status']) ?></p>
+<?php if($r['field']): ?><p>Ventana de datos reales: <?= $e($r['field']['first_date']) ?> / <?= $e($r['field']['last_date']) ?> · Core Web Vitals: <?= $e($r['field']['cwv']) ?> · Ámbito: <?= $e($r['field']['scope']) ?></p><?php endif; ?>
+<table><thead><tr><th>Indicador</th><th>Valor</th></tr></thead><tbody><?php foreach($r['scores'] as $key=>$v): if($v===null)continue; ?><tr><td><?= $e(QualityContract::CATEGORIES[$key]??'Estructura GTmetrix') ?></td><td><?= $v ?> / 100</td></tr><?php endforeach; ?><?php foreach($r['metrics'] as $key=>$v): ?><tr><td><?= $e(QualityContract::METRICS[$key][0]) ?><?= $r['kind']==='field'?' · p75':'' ?></td><td><?= $v===null?'Sin datos':$e($v.' '.QualityContract::METRICS[$key][1]) ?></td></tr><?php endforeach; ?></tbody></table>
+<?php if($r['history']): ?><h3>Ventanas históricas · percentil 75</h3><table><thead><tr><th>Fin de ventana</th><th>LCP (ms)</th><th>INP (ms)</th><th>CLS</th></tr></thead><tbody><?php foreach($r['history'] as $period): ?><tr><td><?= $e($period['last_date']) ?></td><?php foreach(['lcp_ms','inp_ms','cls'] as $name): ?><td><?= $period['metrics'][$name]===null?'Sin datos':$e($period['metrics'][$name]) ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody></table><?php endif; ?>
+<?php $findings=array_values(array_filter($r['audits'],static fn($a)=>$a['score']===null||$a['score']<100));if($findings): ?><h3>Recomendaciones y comprobaciones pendientes</h3><?php foreach(array_slice($findings,0,100) as $audit): ?><div class="audit"><strong><?= $e($audit['title']) ?></strong><p><?= $e($audit['description']) ?></p><p class="muted"><?= $e($audit['display']) ?> · <?= $audit['score']===null?'Revisión manual / sin puntuación':$audit['score'].' / 100' ?></p></div><?php endforeach; ?><?php if(count($findings)>100): ?><p>Se incluyen las primeras 100 recomendaciones. La exportación JSON contiene todos los datos normalizados.</p><?php endif; endif; ?>
+<p class="notice">Resultados de una página, dispositivo y condiciones concretas. Laboratorio y usuarios reales son fuentes distintas. La ausencia de datos no significa un resultado favorable. Una auditoría automatizada no certifica accesibilidad completa ni funcionamiento de negocio. <?= $r['provider']==='lighthouse_import'?'Informe aportado por un operador, sin ejecución externa verificada por Central.':'' ?></p></section><?php endforeach; ?>
+<footer><?= nl2br($e($design['footer'])) ?><p>Generado con Nicode Web Monitor · Nicode Studio</p></footer></main></body></html>
+<?php $html=ob_get_clean();if(strlen($html)>4194304)throw new \RuntimeException('quality_export_limit');return $html;}catch(\Throwable $e){while(ob_get_level()>$level)ob_end_clean();throw $e;}
+    }
+}

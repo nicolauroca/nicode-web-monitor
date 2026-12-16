@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.10 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.11 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -54,7 +54,7 @@ php tests/operations_scheduler.php JOOMLA_ROOT --allow-disposable-writes
 php tests/lifecycle_native.php JOOMLA_ROOT PRIVATE_OUTPUT --allow-disposable-writes
 Cada suite tiene precondiciones de registro/tareas vacíos. security_native provoca
 un fallo con trigger temporal y retira sus contadores; ese privilegio SQL solo lo
-necesita el fixture. Verifica ocho ámbitos de credenciales separados, rollback y revocación.
+necesita el fixture. Verifica nueve ámbitos de credenciales separados, rollback y revocación.
 lifecycle usa los paquetes actuales, no un contrato de compatibilidad dev antigua;
 comprueba propietarios independientes y pausa de las dos tareas al retirar Central.
 
@@ -280,3 +280,20 @@ retirada reales están en el fixture nativo separado.
 Integridad: php tests/core_integrity.php (contrato aislado); php tests/integrity_native.php JOOMLA NUEVA_CARPETA_PRIVADA --allow-disposable-writes (solo lab marcado/puerto3308; consulta referencia oficial real y restaura dos archivos sintéticos alterados); tests/integrity_http.py usa los argumentos de update_http.py, con referencia sintética y TLS/CLI reales. onboarding_http.py --integrity-tests añade el recorrido UI con referencia sintética/CLI real, sin instalar ni alterar archivos del sitio; también --without-js. No atribuir el fixture de referencia de UI/HTTPS a una descarga oficial. Evidencia en verification.txt.
 
 integrity_coordinator.php JOOMLA --allow-disposable-writes recibe por stdin el resultado de setup de backup_roles_fixture.php. DB/ACL reales; proveedor simulado, ACK perdido y recibos inválidos sin repetición. integrity_native.php admite como cuarto argumento una referencia privada generada previamente por el propio ensayo: distingue cache de download, sin atribuir otra descarga oficial a esa ejecución.
+
+Calidad web (dev.11)
+- php tests/web_quality_contract.php [ruta_privada_lighthouse_json]
+  Contratos puros de las APIs, normalización, separación de fuentes y perfiles.
+- php tests/web_quality_native.php RUTA_JOOMLA --allow-disposable-writes [MOBILE_JSON DESKTOP_JSON]
+  Solo instalación marcada .nwm-disposable-core y tablas de calidad vacías. Prueba
+  auto-monitorización, permisos, cola, cuotas, incertidumbre, reconciliación y PDF.
+  Los JSON opcionales son informes reales de https://example.com/ producidos fuera
+  de Joomla; no guardar artefactos generados en Git.
+- tests/web_quality_acl.php usa el JSON privado de backup_roles_fixture.php por
+  stdin; comprobar permiso de componente y de sitio, revocación y ausencia en CSV/PDF.
+- tests/onboarding_http.py --quality-tests añade los recorridos Atum, CSRF, permisos,
+  formularios, importación, revisión idempotente, descargas y 1440/390/320 px. Repetir
+  con --without-js; fixture privado, ningún POST a cuentas de proveedor reales.
+Lighthouse real de laboratorio: Node compatible y Chrome aislado, Lighthouse 13.8.0
+en .local; no se añade como dependencia del paquete PHP. Los fixtures comerciales
+no sustituyen pruebas con claves/planes reales ni validan su facturación.

@@ -1,6 +1,6 @@
 # Cierre de producto — Nicode Web Monitor
 
-**1.2.0-dev.10 · desarrollo previo a beta · 14 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
+**1.2.0-dev.11 · desarrollo previo a beta · 17 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
 
 | Bloque | Implementado en esta línea | Condición de cierre pendiente |
 | --- | --- | --- |
@@ -10,16 +10,17 @@
 | Copias y recuperación | Integración Akeeba v3 con cuenta API restringida y perfiles aprobados; copias recurrentes por perfil, aviso de atraso y cola sin solapar inciertos; destino/conservación delegados en el perfil; captura nativa experimental y recuperación aislada de Joomla demostrada localmente. | Akeeba Professional real, destino externo y restauración de su archivo; más casos funcionales de recuperación. La cuenta usa ACL Joomla reales y el protocolo se prueba con proveedor simulado; no se atribuye la recuperación nativa al producto comercial. |
 | Disponibilidad y avisos | Sonda pública separada y consentida, HTTP/TLS/tiempos, cobertura y huecos desconocidos, umbrales, incidentes, recuperación, silencios, SMTP y webhooks firmados; observador externo. | Cron, observador en otra máquina y recepción real en buzón/canal externo del propietario. |
 | Carteras y equipos | Clientes, etiquetas, grupos de servidor, directorio ordenado/paginado, búsqueda entre sitios, cambios entre inventarios con revisión exacta y ACL nativa por sitio aplicada en servidor. | Ensayos de carga con una cartera grande y revisión de administración delegada con equipos reales. |
-| Seguridad operativa | Ocho ámbitos de acceso Nicode separados, renovación/revocación guiadas, registro de actividad, incertidumbre duradera y consulta exacta de avisos Joomla en OSV con consentimiento. | Auditoría independiente y cobertura mantenida de vulnerabilidades de terceros. OSV para Joomla tiene cobertura limitada; no sustituye un feed completo de extensiones. |
+| Seguridad operativa | Nueve ámbitos de acceso Nicode separados, renovación/revocación guiadas, registro de actividad, incertidumbre duradera y consulta exacta de avisos Joomla en OSV con consentimiento. | Auditoría independiente y cobertura mantenida de vulnerabilidades de terceros. OSV para Joomla tiene cobertura limitada; no sustituye un feed completo de extensiones. |
 | Informes e integraciones | PDF de servidor, HTML/CSV, diseñador por bloques, marca/logotipo, plantillas privadas, snapshot aprobado por programación, edición/pausa/revisión manual y retirada; SMTP TLS nativo y webhooks HMAC. | SMTP probado con receptor TLS local, PDF recibido y rechazo de CA no fiable. Falta validar la recepción en el proveedor/buzón externo del usuario; eso no sustituye la función ya implementada. |
 | Ciclo de extensiones | Activar/desactivar/retirar con permiso local independiente, selección fija entre hasta veinte sitios, un objetivo por sitio/lote, propiedad de paquetes, dependencias declaradas, protecciones, Jobs y CLI/verificación fresca. | Validación comercial/hosting y dependencias no declaradas. No admite núcleo, acceso/autenticación ni retirada de Central/Conector; ver [contrato](extension-lifecycle.md). |
 | Integridad del núcleo | Referencia oficial exacta, SHA-256, lectura CLI por lotes, permiso propio, cobertura y diferencias; consulta desde Central incluido self-monitoring. | Hosting/carga, aceptación de cambios legítimos, alertas recurrentes e integridad de terceros. No escanea malware ni archivos añadidos. |
 | Mantenimiento ampliado | Cachés y opciones operativas permitidas localmente; revisión de valores y detección de concurrencia; cola, programación, lotes, exclusión por servidor, pausa/cancelación y revalidación de permisos. | Ensayos prolongados y operativa de recuperación con fallos de hosting. No hay consola remota genérica. |
+| Calidad web | Lighthouse/PageSpeed, CrUX actual/histórico, WPT/GTmetrix, móvil/escritorio, perfiles, páginas, cola CLI, programación, alertas, historial, importación y documentos propios. Permisos locales y claves cifradas; incertidumbre sin replay. | Lighthouse real y pruebas nativas/UI locales; validar cuentas reales CrUX/WPT/GTmetrix y PSI con cuota propia, así como hosting/carga. No equivale a auditoría manual WCAG, seguridad o pruebas funcionales. |
 | Distribución y calidad | Paquetes independientes, ZIP reproducibles, versión centralizada, feeds Joomla con hashes y canales separados; UI nativa y documentación actualizada. | Matriz real PHP/servidores/DB, accesibilidad y carga ampliadas, congelación de contrato beta y política de soporte definitivo. |
 
 ## Diferencias funcionales que siguen abiertas
 
-No están implementados: escáner profundo de malware y archivos añadidos, feed mantenido de vulnerabilidades de terceros, SSO, Lighthouse, API pública de gestión. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
+No están implementados: escáner profundo de malware y archivos añadidos, feed mantenido de vulnerabilidades de terceros, SSO, API pública de gestión. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
 
 La comparativa ampliada registra además gestión remota de usuarios, alertas de
 archivos/accesos, análisis estático de código de paquetes, editor de archivos,
@@ -40,8 +41,7 @@ auditoría independiente son condiciones de calidad separadas.
 2. Ampliar integridad de core implementada con aceptación local de modificaciones
    legítimas, alertas recurrentes y escaneo de archivos añadidos/terceros. El ciclo
    remoto de extensiones ya está implementado.
-3. Cobertura mantenida de vulnerabilidades de extensiones; después SSO/API y
-   Lighthouse, con contratos y consentimientos propios.
+3. Cobertura mantenida de vulnerabilidades de extensiones; después SSO/API con contratos y consentimientos propios. Calidad web está implementada; completar validación real de cuentas CrUX/WPT/GTmetrix, cuotas, hosting y carga.
 4. Decidir alcance Joomla 5 frente al actual Joomla 6 y fijar matriz soportada.
 
 La [comparativa revisada](competitive-analysis.md) separa Free/Premium y prestaciones

@@ -8,8 +8,8 @@ final class Incidents
 {
     public function __construct(private DatabaseInterface $db,private User $user){}
     public function observe(int $site,string $code,?bool $fault,string $severity='warning'):void{
-        SiteAccess::permit($this->user,$site,'nwm.monitor');
-        if(!in_array($code,['public_http','tls_expiry','slow_response','inventory','php_support','joomla_support','updates','storage','backup_stale','page_checks'],true)||!in_array($severity,['warning','critical'],true))throw new \InvalidArgumentException();
+        SiteAccess::permit($this->user,$site,$code==='quality'?'nwm.quality':'nwm.monitor');
+        if(!in_array($code,['public_http','tls_expiry','slow_response','inventory','php_support','joomla_support','updates','storage','backup_stale','page_checks','quality'],true)||!in_array($severity,['warning','critical'],true))throw new \InvalidArgumentException();
         if($fault===null)return;
         $this->db->transactionStart(true);try{
             // Serialize new and existing codes against their parent, including the first observation.

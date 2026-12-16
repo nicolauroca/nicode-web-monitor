@@ -1,0 +1,27 @@
+<?php
+defined('_JEXEC') or die;
+use Nicode\Component\NicodeWebMonitor\Administrator\Service\QualitySettings;
+use Nicode\Component\NicodeWebMonitor\Administrator\Service\QualityContract as QC;
+if(!$qRootUser)throw new \RuntimeException('Access denied',403);
+if($qStage==='providers'): ?>
+<p><a href="<?= $escape($qualityUrl('runner')) ?>">Preparar o revisar el ejecutor de calidad →</a></p>
+<p class="nwm-q-lead">Las claves se cifran en Central. No se envían a los Joomla conectados ni se muestran después de guardarlas.</p>
+<div class="nwm-section-links"><?php foreach(QualitySettings::PROVIDERS as $name): $config=$qualitySettings->public($name); ?><a href="<?= $escape($qualityUrl('provider',['provider'=>$name])) ?>"><strong><?= $escape(QC::PROVIDERS[$name]) ?></strong><span><?= $config['enabled']?'Activo':'Desactivado' ?> · <?= $config['has_key']?'Clave guardada':'Sin clave' ?> · Límite <?= (int)$config['options']['daily_limit'] ?> inicios/día UTC</span><?= $icon('arrow') ?></a><?php endforeach; ?></div>
+<?php else:
+    $config=$qualitySettings->public($provider);$commercial=in_array($provider,['webpagetest','gtmetrix'],true);$opts=$config['options'];$catalog=$config['catalog'];
+    $links=['pagespeed'=>'https://developers.google.com/speed/docs/insights/v5/get-started','crux'=>'https://developer.chrome.com/docs/crux/api','webpagetest'=>'https://docs.catchpoint.com/wpt/docs/webpagetest-faq','gtmetrix'=>'https://gtmetrix.com/api/docs/2.0/'];
+?>
+<section class="nwm-panel nwm-detail-panel"><h3><?= $escape(QC::PROVIDERS[$provider]) ?></h3><p><?= $commercial?'Guarda primero la clave con el proveedor desactivado; consulta la cuenta, elige sus perfiles y después actívalo.':'Configura el acceso y el límite de consultas que puede iniciar Central.' ?></p>
+<p><a href="<?= $escape($links[$provider]) ?>" target="_blank" rel="noopener noreferrer">Documentación y obtención de acceso ↗</a></p>
+<?php if($commercial): ?><div class="alert alert-warning">Las pruebas pueden consumir créditos de tu cuenta. El límite de Central cuenta solicitudes iniciadas; no es una cotización ni un límite de gasto del proveedor.</div><?php elseif($provider==='pagespeed'): ?><p class="nwm-q-note">PageSpeed permite algunas consultas sin clave. Para programación y cuotas propias, configura una clave con la API habilitada.</p><?php else: ?><p class="nwm-q-note">La misma clave habilita CrUX actual e histórico. CrUX necesita tráfico público suficiente; una URL puede no tener muestra.</p><?php endif; ?>
+<form method="post" action="<?= $escape($qualityUrl('provider',['provider'=>$provider])) ?>" class="nwm-q-form" data-nicode-dirty-form autocomplete="off">
+<?php $qForm('qualityProvider',['revision'=>$config['revision']]); ?>
+<label for="q-key">Clave API <?= $config['has_key']?'· guardada':'' ?></label><input id="q-key" type="password" name="api_key" value="" maxlength="256" autocomplete="new-password" spellcheck="false" aria-describedby="q-key-help"><p id="q-key-help" class="nwm-q-note">Déjala vacía para conservar la clave actual. Nunca se rellena con el secreto guardado.</p>
+<?php if($config['has_key']): ?><label class="nwm-q-check"><input type="checkbox" name="clear_key" value="1"> Eliminar la clave guardada</label><?php endif; ?>
+<label for="q-budget">Límite diario de inicios (UTC)</label><input id="q-budget" type="number" name="options[daily_limit]" min="1" max="1000" required value="<?= (int)$opts['daily_limit'] ?>">
+<?php if($commercial): foreach(['mobile'=>'Móvil','desktop'=>'Escritorio'] as $device=>$label): ?><fieldset><legend>Perfil <?= $label ?></legend><label for="q-location-<?= $device ?>">Ubicación disponible</label><select id="q-location-<?= $device ?>" name="options[<?= $device ?>_location]"><option value="">Sin configurar</option><?php foreach($catalog['locations']??[] as $l): ?><option value="<?= $escape($l['id']) ?>" <?= ($opts[$device.'_location']??'')===$l['id']?'selected':'' ?>><?= $escape($l['label']) ?></option><?php endforeach; ?></select>
+<?php if($provider==='gtmetrix'): ?><label for="q-browser-<?= $device ?>">Navegador</label><select id="q-browser-<?= $device ?>" name="options[<?= $device ?>_browser]"><option value="">Sin configurar</option><?php foreach($catalog['browsers']??[] as $b): if($b['device']!==$device||!$b['throttle'])continue; ?><option value="<?= $escape($b['id']) ?>" <?= ($opts[$device.'_browser']??'')===$b['id']?'selected':'' ?>><?= $escape($b['label']) ?></option><?php endforeach; ?></select><?php endif; ?><p class="nwm-q-note"><?= $device==='mobile'?'Red: 9.000 / 1.600 Kbps · 150 ms':'Red: 20.000 / 5.000 Kbps · 25 ms' ?><?= $provider==='webpagetest'?' · Chrome con emulación de dispositivo · una primera visita':'' ?>. Solo se aceptan combinaciones disponibles en tu cuenta.</p></fieldset><?php endforeach; endif; ?>
+<label class="nwm-q-check"><input type="checkbox" name="enabled" value="1" <?= $config['enabled']?'checked':'' ?>> Permitir nuevas consultas con este proveedor</label>
+<?php $qConfirm('Confirmo el acceso, los perfiles y el límite indicado'); ?><button class="nwm-button nwm-button--primary">Guardar proveedor</button></form>
+<?php if($commercial&&$config['has_key']): ?><hr><form method="post" action="<?= $escape($qualityUrl('provider',['provider'=>$provider])) ?>" class="nwm-q-form"><?php $qForm('qualityDiscover');$qConfirm('Consultar ubicaciones y navegadores de mi cuenta; no iniciar pruebas'); ?><button class="nwm-button">Consultar opciones de la cuenta</button></form><?php endif; ?></section>
+<?php endif; ?>

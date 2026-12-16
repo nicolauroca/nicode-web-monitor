@@ -5,7 +5,9 @@ namespace Nicode\Connection;
 /** HTTPS only, bounded bodies/headers/time, public DNS validation and per-hop pinning. */
 final class SafeHttp
 {
-    public function __construct(private ?string $caFile=null, private array $testAddresses=[], private ?\Closure $resolve=null) {}
+    public function __construct(private ?string $caFile=null, private array $testAddresses=[], private ?\Closure $resolve=null,private int $timeoutCeilingMs=30000) {
+        if(!in_array($timeoutCeilingMs,[30000,120000],true)||($timeoutCeilingMs>30000&&PHP_SAPI!=='cli'))throw new \InvalidArgumentException('invalid_limits');
+    }
 
     public static function url(string $url): string
     {
@@ -17,10 +19,10 @@ final class SafeHttp
     }
 
     /** A sink is a new application-owned private file; callers never accept remote paths. */
-    public function request(string $url, string $method='GET', array $headers=[], ?string $body=null,
+    public function request(#[\SensitiveParameter] string $url, string $method='GET', #[\SensitiveParameter] array $headers=[], #[\SensitiveParameter] ?string $body=null,
         int $maxBytes=1048576, int $timeoutMs=10000, int $redirects=0, ?string $sink=null, ?string $pinnedAddress=null): array
     {
-        if (!in_array($method,['GET','POST','HEAD'],true) || $maxBytes<1 || $maxBytes>134217728 || $timeoutMs<100 || $timeoutMs>30000
+        if (!in_array($method,['GET','POST','HEAD'],true) || $maxBytes<1 || $maxBytes>134217728 || $timeoutMs<100 || $timeoutMs>$this->timeoutCeilingMs
             || $redirects<0 || $redirects>3 || ($body!==null && strlen($body)>2097152)) { throw new \InvalidArgumentException('invalid_limits'); }
         foreach($headers as $name=>$value) {
             if (!is_string($name)||!preg_match('/^[A-Za-z0-9-]+$/D',$name)||!is_string($value)||strlen($value)>8192||preg_match('/[\r\n\x00]/',$value)

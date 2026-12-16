@@ -90,6 +90,7 @@ final class InventorySchema
         $capabilities['public_monitoring']=($input['capabilities']['public_monitoring']??false)===true;
         $capabilities['page_checks']=($input['capabilities']['page_checks']??false)===true;
         $capabilities['external_advisories']=($input['capabilities']['external_advisories']??false)===true;
+        foreach(['quality_lighthouse', 'quality_crux', 'quality_crux_origin', 'quality_webpagetest', 'quality_gtmetrix', 'quality_imports'] as $key)$capabilities[$key]=($input['capabilities'][$key]??false)===true;
         if($input['execution_context']==='remote_https' && !$capabilities['remote_inventory'])throw new \UnexpectedValueException('invalid_inventory');
         $sections=[];$fields=self::fields();$rows=self::rowFields();$hasError=false;
         foreach(self::categories() as $key=>$category){

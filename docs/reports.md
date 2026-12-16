@@ -1,6 +1,6 @@
 # Informes de Nicode Web Monitor
 
-**1.2.0-dev.10 · desarrollo previo a beta.** El generador PDF va incluido en Central;
+**1.2.0-dev.11 · desarrollo previo a beta.** El generador PDF va incluido en Central;
 el alojamiento no necesita Chrome, Python, Composer ni un servicio externo.
 
 ## Recorridos
@@ -18,8 +18,9 @@ a datos. El CSV protege frente a fórmulas de hoja de cálculo.
 
 Cada cuenta puede guardar hasta veinticinco plantillas privadas. Se configuran
 título, organización, cliente, introducción, nota final, presentación amplia o
-compacta, acento de la paleta y orden de hasta cuatro bloques sin repetir:
-versiones, disponibilidad, actividad/incidencias y actualizaciones pendientes.
+compacta, acento de la paleta y orden de hasta cinco bloques sin repetir:
+versiones, disponibilidad, actividad/incidencias, actualizaciones pendientes y
+última observación de calidad web. Los cuatro habituales son el diseño inicial.
 
 El logotipo se incluye en el documento: PNG/JPEG, máximo 256 KiB, 2048 × 1024 px
 y 1.048.576 píxeles. El logotipo necesita GD y se decodifica y vuelve a codificar, sin metadatos de la
@@ -74,7 +75,21 @@ datos se muestran separados. El periodo puede superar la retención de cien
 consultas. Ninguna ausencia o dato desconocido se convierte en éxito. No es una
 auditoría de seguridad ni una prueba de restauración o funcionamiento de negocio.
 
-Los nuevos diseños y programaciones pertenecen al modelo de dev.6. No se promete
+Los diseños y programaciones usan el contrato vigente de esta línea de desarrollo. No se promete
 reanudar programaciones de versiones de desarrollo anteriores ni se introduce
 una capa de migración. Los resultados ejecutados y límites de validación se
 mantienen en [verificación](verification.txt).
+
+## Calidad web
+
+El diseñador admite un quinto bloque optativo «Última observación de calidad web»;
+los cuatro bloques habituales siguen seleccionados por defecto. Identifica página,
+ámbito, fuente/dispositivo, fecha y estado, rendimiento de laboratorio y evaluación
+CrUX cuando corresponda. Sin nwm.quality en ese sitio, los campos quedan desconocidos.
+Es una última observación fechada, no un promedio del periodo ni de todo el sitio.
+
+Los informes detallados de Calidad web tienen exportaciones JSON normalizado, CSV,
+HTML y PDF propios. Elegir hasta veinte informes; PDF hasta cinco. Se pueden usar
+plantillas privadas del mismo autor para título, cliente, logotipo y colores.
+Máximo cien recomendaciones por informe en HTML/PDF; JSON conserva todas las
+normalizadas. Nunca se descarga HTML/PDF ejecutable del proveedor ni su PDF de pago.

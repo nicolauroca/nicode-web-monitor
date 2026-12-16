@@ -8,7 +8,7 @@ foreach($sites as &$row)$row['health']=\Nicode\Component\NicodeWebMonitor\Admini
 $priorityFilters=['all'=>'Todas las prioridades','critical'=>'Prioritarias','review'=>'Para revisar','updates'=>'Extensiones pendientes','php'=>'PHP requiere revisión','joomla'=>'Joomla requiere revisión','security'=>'Señales de configuración','storage'=>'Espacio escaso','unknown'=>'Datos insuficientes'];
 $priorityFilter=isset($priorityFilters[$priorityFilter??'all'])?($priorityFilter??'all'):'all';
 $canReferences=$user->authorise('nwm.monitor','com_nicodewebmonitor');
-$uiVersion='1.2.0-dev.10';
+$uiVersion='1.2.0-dev.11';
 $canCreate=$user->authorise('core.create','com_nicodewebmonitor');
 $canAdmin=$user->authorise('core.admin','com_nicodewebmonitor');
 $canDelete=$user->authorise('core.delete','com_nicodewebmonitor');
@@ -33,6 +33,7 @@ if($canAdmin)$siteLabels['organization']='Organización';
 $siteLabels['reports']='Informes';$siteLabels['alerts']='Incidencias';
 $siteLabels['advisories']='Avisos de seguridad';
 $siteLabels['tools']='Más herramientas';
+if($user->authorise('nwm.quality','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.quality')))$siteLabels['quality']='Calidad web';
 if($user->authorise('nwm.integrity','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.integrity')))$siteLabels['integrity']='Integridad del núcleo';
 if($user->authorise('nwm.monitor','com_nicodewebmonitor'))$siteLabels['pagechecks']='Páginas clave';
 if($user->authorise('nwm.monitor','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.monitor')))$siteLabels['changes']='Cambios detectados';
@@ -47,7 +48,7 @@ $base=(isset($this)&&isset($this->app)?\Joomla\CMS\Uri\Uri::root().'administrato
 if(isset($this)&&isset($this->app)){
     $document=$this->app->getDocument();
     $adminToolbar=['title'=>'Nicode Web Monitor — Central','links'=>[]];
-    $activePage=$selectedSiteId?'sites':($viewPage==='jobs'?'maintenance':($viewPage==='lifecycle'?'extensions':$viewPage));
+    $activePage=$selectedSiteId?($viewSection==='quality'?'quality':'sites'):($viewPage==='jobs'?'maintenance':($viewPage==='lifecycle'?'extensions':$viewPage));
     foreach(['sites'=>['Sitios','icon-globe'],'monitoring'=>['Comprobaciones','icon-clock']]+($canMaintain?['maintenance'=>['Mantenimiento','icon-tools']]:[]) as $key=>[$label,$toolbarIcon]){
         $adminToolbar['links'][]=['name'=>'nwm-'.$key,'label'=>$label,'url'=>$pageUrl($key),'icon'=>$toolbarIcon,'active'=>$activePage===$key];
     }
@@ -55,12 +56,14 @@ if(isset($this)&&isset($this->app)){
     if($user->authorise('nwm.update','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-updates','label'=>'Actualizaciones','url'=>$pageUrl('updates'),'icon'=>'icon-refresh','active'=>in_array($viewPage,['updates','automatic'],true)];
     if($user->authorise('nwm.deploy','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-packages','label'=>'Paquetes','url'=>$pageUrl('packages'),'icon'=>'icon-box','active'=>$viewPage==='packages'];
     if($viewPage==='packages'&&$user->authorise('core.admin'))$adminToolbar['links'][]=['name'=>'nwm-package-add','label'=>'Añadir paquete','url'=>$pageUrl('packages').'&stage=upload','icon'=>'icon-plus','active'=>false];
+    if($user->authorise('nwm.quality','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-quality','label'=>'Calidad web','url'=>$pageUrl('quality'),'icon'=>'icon-chart','active'=>$viewPage==='quality'];
     if($canCreate)$adminToolbar['links'][]=['name'=>'nwm-add','label'=>'Añadir sitio','url'=>$pageUrl('add'),'icon'=>'icon-plus','active'=>$activePage==='add'];
     if($canAdmin)$adminToolbar['links'][]=['name'=>'nwm-options','label'=>'Opciones','url'=>'index.php?option=com_config&view=component&component=com_nicodewebmonitor','icon'=>'icon-cog'];
     require __DIR__.'/brand/admin-toolbar.php';
     $assets=$this->app->getDocument()->getWebAssetManager();
     $assets->registerAndUseStyle('nwm.central.brand',$base.'brand/brand.css',['version'=>$uiVersion]);
     $assets->registerAndUseStyle('nwm.central',$base.'central.css',['version'=>$uiVersion]);
+    $assets->registerAndUseStyle('nwm.quality',$base.'quality.css',['version'=>$uiVersion],[],['nwm.central']);
     $assets->registerAndUseStyle('nwm.updates',$base.'updates.css',['version'=>$uiVersion],[],['nwm.central']);
     $assets->registerAndUseStyle('nwm.central.shell',$base.'brand/admin-shell.css',['version'=>$uiVersion],[],['nwm.central']);
     $assets->registerAndUseScript('nwm.central',$base.'central.js',['version'=>$uiVersion],['defer'=>true]);
@@ -81,6 +84,7 @@ require __DIR__.'/brand/admin-bar.php'; ?>
     <?php if(!$selectedSite||!isset($siteLabels[$viewSection])): ?><section class="nwm-panel nwm-detail-panel"><h2>Sitio o sección no disponible</h2><p>El registro puede haberse eliminado o la dirección no corresponde a una sección disponible.</p><a class="nwm-button nwm-button--primary" href="<?= $escape($pageUrl('sites')) ?>">Volver a sitios</a></section>
     <?php else: require __DIR__.'/site.php'; endif; ?>
 <?php elseif($viewPage==='sites'): require __DIR__.'/sites.php'; ?>
+<?php elseif($viewPage==='quality'): require __DIR__.'/quality.php'; ?>
 <?php elseif($viewPage==='jobs'): require __DIR__.'/jobs.php'; ?>
 <?php elseif($viewPage==='extensions'): require __DIR__.'/fleet-extensions.php'; ?>
 <?php elseif($viewPage==='lifecycle'&&$user->authorise('nwm.lifecycle','com_nicodewebmonitor')): require __DIR__.'/lifecycle.php'; ?>

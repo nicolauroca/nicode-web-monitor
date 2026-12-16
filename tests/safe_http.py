@@ -59,6 +59,10 @@ try:
     check(run('/final',headers={'Host':'evil.invalid'})['error']=='invalid_header','caller cannot replace Host')
     check(run('/large',max_bytes=1024)['error']=='response_too_large','body limit aborts the transfer')
     check(run('/slow',timeout=100)['error']=='timeout','timeout aborts slow response')
+    check(run('/final',timeout=120000)['error']=='invalid_limits','existing transports retain their default thirty-second ceiling')
+    check(run('/final',timeout=120000,ceiling=120000)['ok'],'trusted CLI audit client can use the bounded two-minute ceiling with verified TLS')
+    check(run('/final',timeout=120001,ceiling=120000)['error']=='invalid_limits','audit client cannot exceed its two-minute ceiling')
+    check(run('/final',ceiling=300000)['error']=='invalid_limits','arbitrary timeout ceilings are rejected')
     headers={'Authorization':'Bearer synthetic-only','X-Joomla-Token':'synthetic-only'}
     check(run('/same',redirects=1,headers=headers)['ok'] and seen[-1][2]=='Bearer synthetic-only','same-origin redirect preserves required credentials')
     check(run('/other',redirects=1,headers=headers)['ok'] and seen[-1][2:] == (None,None),'cross-origin redirect strips both credential headers')

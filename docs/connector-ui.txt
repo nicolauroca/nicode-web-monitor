@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.10 — interfaz de Conector
+Nicode Web Monitor 1.2.0-dev.11 — interfaz de Conector
 
 Toolbar nativo de Joomla: Conexión, Permisos de consulta, Accesos, Avanzado,
 Monitorización pública y Opciones según estado/ACL. Barra corporativa compacta,
@@ -70,3 +70,9 @@ Los pendientes permiten cancelar antes de efectos aun tras revocar el canal. No 
 ofrece cancelación de un diario iniciado ni de un resultado incierto del instalador.
 
 Avanzado → Preparar integridad del núcleo confirma privacidad y salida GitHub antes de guardar almacenamiento/runner independientes. No exige offline; ZIP y cron sí. El permiso de integridad se concede/revoca y acepta por el flujo de capacidades. Root cancela una lectura local aun revocada.
+
+Calidad web tiene entrada propia en el toolbar. Sus seis permisos locales son
+Google Lighthouse, CrUX por URL, CrUX del origen completo, WebPageTest, GTmetrix e
+importación. Todos denegados inicialmente, guardado con confirmación. No pide las
+claves de servicios: solo se configuran cifradas en Central. Revocar impide nuevos
+pasos autorizados; no detiene la prueba ya recibida por un proveedor externo.

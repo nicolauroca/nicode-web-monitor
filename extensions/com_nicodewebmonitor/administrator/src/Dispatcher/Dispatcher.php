@@ -16,6 +16,10 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
             throw new \RuntimeException('Access denied', 403);
         }
         $this->checkAccess();
+        if($this->input->get->getCmd('screen')==='quality'||$this->input->get->getCmd('section')==='quality'||str_starts_with($this->input->getCmd('task','display'),'quality')){
+            $this->app->setHeader('Cache-Control','no-store, private',true);$this->app->setHeader('Referrer-Policy','no-referrer',true);
+            (new \Nicode\Component\NicodeWebMonitor\Administrator\Service\QualityController($this->app,$this->input,Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$this->app->getIdentity()))->run();return;
+        }
         $this->app->setHeader('Cache-Control','no-store, private',true);
         $this->app->setHeader('Referrer-Policy','no-referrer',true);
         $user = $this->app->getIdentity();
@@ -336,7 +340,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                         $design=$current;
                         foreach(['title'=>160,'organization'=>120,'client'=>120,'intro'=>1200,'footer'=>300] as $key=>$maximum)$design[$key]=mb_substr($post->getString($key),0,$maximum);
                         $design['accent']=mb_substr($post->getString('accent'),0,8);$design['layout']=substr($post->getCmd('layout'),0,16);$design['sections']=[];
-                        for($slot=1;$slot<=4;$slot++)if(($section=substr($post->getCmd('section_'.$slot),0,24))!=='')$design['sections'][]=$section;
+                        for($slot=1;$slot<=count(\Nicode\Component\NicodeWebMonitor\Administrator\Service\ReportDesign::SECTIONS);$slot++)if(($section=substr($post->getCmd('section_'.$slot),0,24))!=='')$design['sections'][]=$section;
                         if($post->getString('clear_logo')==='1')$design['logo']='';
                         $draft=['id'=>$template,'label'=>mb_substr($post->getString('label'),0,120),'revision'=>substr($post->getString('revision'),0,64),'design'=>$design];
                         $this->app->setUserState('com_nicodewebmonitor.report_draft',$draft);

@@ -1,0 +1,18 @@
+<?php
+defined('_JEXEC') or die;
+use Nicode\Component\NicodeWebMonitor\Administrator\Service\QualityContract as QC;
+$definitions=$qualityPages->all($qSite);
+if($qStage==='pages'): ?>
+<p class="nwm-q-lead">Define hasta veinte páginas públicas de este Joomla. Las rutas no pueden incluir parámetros, credenciales ni zonas de administración.</p>
+<?php if($qCanEdit): ?><p><a class="nwm-button nwm-button--primary" href="<?= $escape($qualityUrl('page')) ?>">Añadir página</a></p><?php endif; ?>
+<div class="nwm-q-table" tabindex="0" role="region" aria-label="Datos de calidad web"><table><caption>Páginas de calidad web</caption><thead><tr><th>Página</th><th>Ruta</th><th>Estado</th><th>Acceso</th></tr></thead><tbody><?php foreach($definitions as $p): ?><tr><td><?= $escape($p['label']) ?></td><td><?= $escape($p['path']) ?></td><td><?= $p['enabled']?'Activa':'Desactivada' ?></td><td><?php if($qCanEdit): ?><a href="<?= $escape($qualityUrl('page',['page_id'=>$p['id'],'edit'=>1])) ?>">Editar</a><?php else: ?>Solo lectura<?php endif; ?></td></tr><?php endforeach; ?></tbody></table></div>
+<?php elseif($qStage==='page'):
+ if(!$qCanEdit)throw new \RuntimeException('Access denied',403);$id=$qGet->getInt('page_id');$p=['id'=>0,'label'=>'','path'=>'/','enabled'=>true];
+ if($qGet->getInt('edit')){$found=array_values(array_filter($definitions,static fn($r)=>$r['id']===$id));if(count($found)!==1)throw new \RuntimeException('quality_page_missing');$p=$found[0];}
+?>
+<form method="post" action="<?= $escape($qualityUrl('page',['page_id'=>$id])) ?>" class="nwm-q-form" data-nicode-dirty-form><?php $qForm('qualityPage',['page_id'=>$p['id']]); ?><label for="q-label">Nombre de la página</label><input id="q-label" name="label" maxlength="120" required value="<?= $escape($p['label']) ?>"><label for="q-path">Ruta pública dentro del sitio</label><input id="q-path" name="path" maxlength="512" required value="<?= $escape($p['path']) ?>" placeholder="/contacto"><p class="nwm-q-note">Ejemplos: /, /contacto, /servicios. Se utiliza el dominio autorizado del sitio. Sin sesión, cookies ni parámetros.</p><label class="nwm-q-check"><input type="checkbox" name="enabled" value="1" <?= $p['enabled']?'checked':'' ?>> Incluir en análisis</label><?php $qConfirm('Guardar esta página pública'); ?><button class="nwm-button nwm-button--primary">Guardar página</button></form>
+<?php else: ?>
+<p class="nwm-q-lead">Importa el JSON de Lighthouse generado con Chrome, Lighthouse CLI o un proceso de CI. Central guarda solo el informe normalizado, sin trazas, capturas ni contenido del DOM.</p>
+<div class="alert alert-info">Se identificará como informe aportado por un operador. Debe corresponder a una página activa de este sitio y requiere permiso de importación en el Conector.</div>
+<form method="post" enctype="multipart/form-data" action="<?= $escape($qualityUrl('import')) ?>" class="nwm-q-form"><?php $qForm('qualityImport'); ?><label for="q-import-page">Página del informe</label><select id="q-import-page" name="path"><?php foreach($definitions as $p): if(!$p['enabled'])continue; ?><option value="<?= $escape($p['path']) ?>"><?= $escape($p['label'].' · '.$p['path']) ?></option><?php endforeach; ?></select><label for="q-report-file">Informe JSON · máximo 8 MiB</label><input id="q-report-file" type="file" name="report" accept=".json,application/json" required><p class="nwm-q-note">Se reconocen el formato Lighthouse y la envoltura lighthouseResult de PageSpeed. El dispositivo se lee del propio informe.</p><?php $qConfirm('Confirmo el origen y la página de este informe'); ?><button class="nwm-button nwm-button--primary">Importar informe</button></form>
+<?php endif; ?>

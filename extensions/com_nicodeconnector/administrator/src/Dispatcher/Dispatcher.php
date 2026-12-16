@@ -59,6 +59,9 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     $this->app->enqueueMessage('Permisos de acciones guardados. Se aplican a cada petición.');
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=actions',303);return;
                 }
+                if($task==='saveQualitySharing'){
+                    $connection->saveQualitySharing($user,$this->input->post->get('quality_allowed',[],'array'),$this->input->post->getString('confirmed')==='1');$this->app->enqueueMessage('Permisos de calidad web guardados. Las pruebas externas ya enviadas pueden continuar en el proveedor.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=quality',303);return;
+                }
                 if($task==='savePublicMonitoring'){
                     $connection->savePublicMonitoring($user,$this->input->post->getString('allowed')==='1',$this->input->post->getString('advisories')==='1',$this->input->post->getString('page_checks')==='1');
                     $this->app->enqueueMessage('Permiso de monitorización pública guardado. Se aplica al renovar el inventario de Central.');

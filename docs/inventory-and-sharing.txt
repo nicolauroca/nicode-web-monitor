@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.10 — inventario y permisos de consulta
+Nicode Web Monitor 1.2.0-dev.11 — inventario y permisos de consulta
 
 Decisión del sitio supervisado
 En el Conector, Información que compartes > Elegir categorías de información.
@@ -144,3 +144,10 @@ anteriores. Al recibir denied elimina los detalles de esa categoría, revisados 
 pendientes, junto con la sustitución del inventario. Leer/revisar requiere permiso
 monitor por sitio. No afirma autor, hora exacta ni ausencia de cambios. Las listas
 incompletas no acreditan retiradas. Guía y límites: inventory-changes.md.
+
+Calidad web no amplía las trece categorías: añade seis capacidades booleanas,
+denegadas por defecto: quality_lighthouse, quality_crux, quality_crux_origin,
+quality_webpagetest, quality_gtmetrix y quality_imports. Son consentimientos de
+servicios, no acceso a datos de visitantes. La clave API nunca viaja en inventario.
+Central confirma el inventario actual antes de cada paso del ejecutor. El permiso
+de origen CrUX abarca todo el dominio y requiere además el permiso CrUX.

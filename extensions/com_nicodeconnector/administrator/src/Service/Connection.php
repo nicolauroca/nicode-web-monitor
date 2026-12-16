@@ -33,6 +33,15 @@ final class Connection
 
     public function publicMonitoring():bool{return (bool)$this->params('component','com_nicodeconnector')->get('public_monitoring',false);}
     public function pageChecks():bool{return (bool)$this->params('component','com_nicodeconnector')->get('page_checks',false);}
+    public function qualitySharing():array{
+        $p=$this->params('component','com_nicodeconnector');$r=[];foreach(['quality_lighthouse', 'quality_crux', 'quality_crux_origin', 'quality_webpagetest', 'quality_gtmetrix', 'quality_imports'] as $key)$r[$key]=$p->get($key,false)===true;return $r;
+    }
+    public function saveQualitySharing(User $user,array $selected,bool $confirmed):void{
+        if(!$confirmed||$user->guest||$user->block||!$user->authorise('core.admin','com_nicodeconnector'))throw new \RuntimeException('Access denied',403);
+        $known=['quality_lighthouse', 'quality_crux', 'quality_crux_origin', 'quality_webpagetest', 'quality_gtmetrix', 'quality_imports'];if(!array_is_list($selected)||array_diff($selected,$known))throw new \InvalidArgumentException('Invalid quality sharing');
+        $key=$this->db->quote('nwm-connector:'.substr(hash('sha256',$this->db->getPrefix().JPATH_ROOT),0,40));if(!(int)$this->db->setQuery('SELECT GET_LOCK('.$key.',0)')->loadResult())throw new \RuntimeException('Connection busy');
+        try{$p=$this->params('component','com_nicodeconnector');foreach($known as $flag)$p->set($flag,in_array($flag,$selected,true));$this->save('component','com_nicodeconnector',$p);}finally{$this->db->setQuery('SELECT RELEASE_LOCK('.$key.')')->loadResult();}
+    }
     public function externalAdvisories():bool{return (bool)$this->params('component','com_nicodeconnector')->get('external_advisories',false);}
     public function savePublicMonitoring(User $user,bool $allow,bool $advisories=false,bool $pageChecks=false):void{
         if($user->guest||$user->block||!$user->authorise('core.admin','com_nicodeconnector'))throw new \RuntimeException('Access denied',403);
@@ -126,7 +135,7 @@ final class Connection
                 $params=$this->params('component','com_nicodeconnector');
                 $retained=new Registry();
                 if(array_key_exists('inventory_sharing',$params->toArray()))$retained->set('inventory_sharing',$this->sharing());
-                foreach(['public_monitoring','external_advisories','page_checks','release_channel'] as $key)if(array_key_exists($key,$params->toArray()))$retained->set($key,$params->get($key));
+                foreach(['public_monitoring','external_advisories','page_checks','release_channel','quality_lighthouse','quality_crux','quality_crux_origin','quality_webpagetest','quality_gtmetrix','quality_imports'] as $key)if(array_key_exists($key,$params->toArray()))$retained->set($key,$params->get($key));
                 $this->save('component','com_nicodeconnector',$retained);
                 $this->db->transactionCommit();
             } catch (\Throwable $e) { $this->db->transactionRollback(); throw $e; }

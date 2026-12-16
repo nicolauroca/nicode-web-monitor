@@ -16,10 +16,17 @@ final class Reports
         $incidents=(int)$this->db->setQuery("SELECT COUNT(*) FROM #__nwm_incident_events WHERE site=".$site." AND state='open' AND created_at>=".$from)->loadResult();
         $p=$this->db->setQuery('SELECT interval_seconds FROM #__nwm_probe_settings WHERE site='.$site)->loadResult();
         $observations=$this->db->setQuery('SELECT observed_at,state FROM #__nwm_probes WHERE site='.$site.' AND observed_at>='.($from-2*(int)($p?:300)).' ORDER BY observed_at,id',0,10000)->loadAssocList();
+        $quality=array_fill_keys(['quality_observed_at','quality_page','quality_source','quality_performance','quality_cwv'],'unknown');
+        if(SiteAccess::allows($this->user,$site,'nwm.quality')){
+            $latest=$this->db->setQuery('SELECT r.data,r.page_label FROM #__nwm_quality_reports r JOIN #__nwm_sites s ON s.id=r.site AND s.site_id=r.site_identity WHERE r.site='.$site.' ORDER BY r.observed_at DESC,r.id DESC',0,1)->loadAssoc();
+            if($latest){$q=json_decode($latest['data'],true,64,JSON_THROW_ON_ERROR);$quality=['quality_observed_at'=>$q['observed_at'],'quality_page'=>$latest['page_label'].' · '.($q['context']['scope']??'url'),
+                'quality_source'=>QualityContract::PROVIDERS[$q['provider']].' · '.($q['device']==='mobile'?'Móvil':'Escritorio').' · '.($q['kind']==='lab'?'Laboratorio':'Usuarios reales').' · '.$q['status'],
+                'quality_performance'=>$q['scores']['performance']??'unknown','quality_cwv'=>['passed'=>'Cumple','not_passed'=>'Fuera del umbral bueno','insufficient_data'=>'Sin datos suficientes'][$q['field']['cwv']??'']??'unknown'];}
+        }
         return ['site'=>$row['label'],'url'=>$row['base_url'],'generated_at'=>gmdate('c'),'period_days'=>$days,'inventory_observed_at'=>$row['received_at']?gmdate('c',(int)$row['received_at']):'unknown',
             'joomla_current_observation'=>$summary['joomla']['version']??'unknown','php_current_observation'=>$summary['runtime']['php_version']??'unknown',
             'pending_current_observation'=>$summary['updates']['pending_extensions']??'unknown','inventory_checks'=>(int)$checks['observations'],'successful_inventory_checks'=>(int)$checks['successful'],
-            'incident_openings'=>$incidents]+PublicMonitor::coverage($observations,$from,time(),(int)($p?:300));
+            'incident_openings'=>$incidents]+PublicMonitor::coverage($observations,$from,time(),(int)($p?:300))+$quality;
     }
     public function csv(int $site,int $days):string{
         $report=$this->summary($site,$days);$file=fopen('php://temp','w+');fwrite($file,"\xEF\xBB\xBF");

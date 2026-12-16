@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension type="component" method="upgrade">
  <name>com_nicodewebmonitor</name><author>Nicolau Roca</author>
- <version>1.2.0-dev.10</version><description>Panel central de monitorización para sitios Joomla.</description>
+ <version>1.2.0-dev.11</version><description>Panel central de monitorización para sitios Joomla.</description>
  <license>GPL-2.0-or-later</license>
  <namespace path="src">Nicode\Component\NicodeWebMonitor</namespace>
  <scriptfile>script.php</scriptfile>
@@ -9,7 +9,7 @@
  <install><sql><file driver="mysql" charset="utf8">sql/install.mysql.utf8.sql</file></sql></install>
  <update><schemas><schemapath type="mysql">sql/updates/mysql</schemapath></schemas></update>
  <administration><menu>Nicode Web Monitor — Central</menu><files folder="administrator">
- <folder>services</folder><folder>src</folder><folder>tmpl</folder><folder>sql</folder><folder>pdf</folder>
+ <folder>cli</folder><folder>services</folder><folder>src</folder><folder>tmpl</folder><folder>sql</folder><folder>pdf</folder>
  <filename>access.xml</filename><filename>config.xml</filename>
  </files><languages folder="administrator/language">
  <language tag="en-GB">en-GB/com_nicodewebmonitor.sys.ini</language>

@@ -30,6 +30,7 @@ p.add_argument('--reports-tests',action='store_true')
 p.add_argument('--automatic-tests',action='store_true')
 p.add_argument('--lifecycle-tests',action='store_true')
 p.add_argument('--integrity-tests',action='store_true')
+p.add_argument('--quality-tests',action='store_true')
 p.add_argument('--campaign-tests',action='store_true')
 for name in ['site','php','certificate','private-key','output']:
     p.add_argument('--'+name,type=Path,required=True)
@@ -89,7 +90,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             'HTTPS':'on','CONTENT_TYPE':self.headers.get('Content-Type',''),'CONTENT_LENGTH':self.headers.get('Content-Length','0')})
         for header in ['Cookie','Authorization','User-Agent','X-Forwarded-Proto']:
             if header in self.headers: env['HTTP_'+header.upper().replace('-','_')]=self.headers[header]
-        raw=self.rfile.read(min(int(self.headers.get('Content-Length',0)),16384))
+        length=int(self.headers.get('Content-Length',0));limit=9*1024*1024 if a.quality_tests else 16384
+        if length>limit:self.send_error(413);return
+        raw=self.rfile.read(length)
         result=subprocess.run(cgi,env=env,cwd=site,input=raw,capture_output=True,timeout=40,creationflags=flags)
         headers,sep,body=result.stdout.partition(b'\r\n\r\n')
         if not sep: self.send_error(502); return
@@ -361,6 +364,9 @@ try:
         if a.operations_tests or a.automatic_tests:
             from browser_automatic import exercise_automatic
             exercise_automatic(page,context,central,connector,a.output,check,fixture)
+        if a.quality_tests:
+            from browser_quality import exercise_quality
+            exercise_quality(page,context,central,connector,a.output,check,fixture)
         if a.integrity_tests:
             from browser_integrity import exercise_integrity
             exercise_integrity(page,context,central,connector,a.output,check,fixture)
@@ -378,6 +384,9 @@ try:
             if width==390:
                 page.screenshot(path=str(a.output/'connector-mobile.png'),full_page=True)
                 (a.output/'connector.html').write_text(page.content(),encoding='utf-8')
+        # Mobile checks above are read-only. Continue the independent revocation flow
+        # on desktop; Atum's expanded mobile chrome requires its own JavaScript.
+        page.set_viewport_size({'width':1440,'height':1000})
         open_toolbar(page);page.locator('#toolbar-nwm-access').click();page.wait_for_load_state('networkidle')
         page.locator('.nwm-emergency-access > summary').focus()
         page.locator('.nwm-emergency-access > summary').press('Enter')

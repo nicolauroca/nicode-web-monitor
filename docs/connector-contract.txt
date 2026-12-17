@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.18 — protocolo de conexión
+Nicode Web Monitor 1.2.0-dev.19 — protocolo de conexión
 
 Seguridad de transporte
 HTTPS obligatorio según el entorno fiable de PHP. No se confía automáticamente

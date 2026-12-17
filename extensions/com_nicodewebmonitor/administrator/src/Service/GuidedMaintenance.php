@@ -31,6 +31,7 @@ final class GuidedMaintenance
             $plugin=$this->db->setQuery("SELECT enabled,params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadAssoc();
             $settings=json_decode($plugin['params']??'{}',true);
             if(!$plugin||!(int)$plugin['enabled']||($settings['site_id']??'')!==$row['site_id']||!CapabilityPolicy::authenticate($capability,$token,$settings))throw new \RuntimeException('action_not_permitted');
+            if(in_array($capability,['clonesource','clonetarget'],true))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeClone($this->db,\Joomla\CMS\Factory::getApplication()->get('secret'),$capability,hash('sha256',$token)))->handle($action,$fields);
             if($capability==='autoupdates')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\AutomaticUpdates($this->db,$settings,new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\ProviderUpdates($this->db,new \Nicode\Plugin\System\NicodeWebMonitor\Connection\SafeHttp(),JVERSION,$this->providerBudgetMs)))->handle($action,$fields);
             if($capability==='deployments')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\DeploymentProvider($this->db,$settings))->handle($action,$fields,$localArchive);
             if($capability==='updates'){

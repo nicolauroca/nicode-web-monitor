@@ -1,0 +1,11 @@
+<?php
+/** Actual Joomla file capture/extraction only in a new private disposable directory. */
+if(($argv[2]??'')!=='--allow-disposable-writes')exit(2);require __DIR__.'/../tools/CloneFiles.php';use Nicode\Maintenance\CloneFiles as F;
+$source=realpath($argv[1]);if(!$source||!is_file($source.'/.nwm-disposable-core'))exit(2);$base=sys_get_temp_dir().'/nwm-clone-files-native-'.bin2hex(random_bytes(7));mkdir($base,0700);$target=$base.'/copy';mkdir($target,0700);$archive=$base.'/files.zip';$checks=[];
+function check($ok,$label){global $checks;if(!$ok)throw new RuntimeException($label);$checks[]=$label;}
+function removeOwn(string $path,string $owner):void {if(!str_starts_with(str_replace('\\','/',realpath($path)),str_replace('\\','/',realpath($owner)).'/'))throw new RuntimeException('Cleanup outside fixture');foreach(new DirectoryIterator($path) as $entry){if($entry->isDot())continue;$p=$entry->getPathname();if($entry->isLink())unlink($p);elseif($entry->isDir())removeOwn($p,$owner);else unlink($p);}rmdir($path);}
+try{
+ $r=F::capture($source,$archive,true);check($r['files']>1000,'actual Joomla source files captured with explicit exclusions');$m=F::inspect($archive,$r['sha256']);$paths=array_column($m['manifest']['files'],'path');check(in_array('index.php',$paths,true)&&in_array('administrator/index.php',$paths,true)&&in_array('includes/defines.php',$paths,true),'native frontend, administrator and framework entry points are present');check(!in_array('configuration.php',$paths,true)&&!array_filter($paths,fn($p)=>str_starts_with($p,'administrator/components/com_nicode')),'source configuration and both monitor components are absent');
+ $out=F::extract($archive,$target,$r['sha256'],true);check($out['files']===$r['files'],'all selected Joomla files extracted without executing PHP');$verified=F::verify($archive,$target,$r['sha256']);check($verified['state']==='verified'&&$verified['files']===$r['files'],'independent complete entry/digest verification of native Joomla tree');
+ echo json_encode(['passed'=>count($checks),'files'=>$r['files'],'source_bytes'=>$r['source_bytes'],'archive_bytes'=>$r['bytes'],'excluded'=>$r['excluded'],'checks'=>$checks],JSON_PRETTY_PRINT),"\n";
+}finally{removeOwn($target,$base);if(is_file($archive))unlink($archive);rmdir($base);}

@@ -16,7 +16,7 @@ final class RequestBudget
         if (strlen($secret)<16) throw new \RuntimeException('security_unavailable');
         [$this->table,$this->limits]=match($owner){
             'central'=>['#__nwm_central_limits',['pairing'=>[30,240],'health'=>[60,240],'artifact'=>[30,240],'api'=>[120,600]]],
-            'connector'=>['#__nwm_connector_limits',['inventory'=>[120,600],'maintenance'=>[600,1200]]],
+            'connector'=>['#__nwm_connector_limits',['inventory'=>[120,600],'maintenance'=>[600,1200],'clone_transfer'=>[240,1200]]],
             default=>throw new \InvalidArgumentException('Invalid budget owner'),
         };
     }

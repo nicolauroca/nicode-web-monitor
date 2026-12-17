@@ -1,6 +1,6 @@
 # Acciones desde Central
 
-**1.2.0-dev.18, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
+**1.2.0-dev.19, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
 
 | Acción | Autorización en Central | Consentimiento en Conector | Confirmación y resultado |
 | --- | --- | --- | --- |
@@ -50,3 +50,8 @@ Seguridad de archivos y extensiones: ver [el contrato vigente](security-monitori
 API de gestión: [contrato y OpenAPI](management-api.md). Claves propias de Central, autoridad por scope/sitio y actor, caducidad, confirmación exacta e idempotencia; Jobs revalida la delegación antes de efectos nuevos. Credenciales solo por UI root/HTTPS; no se activa la API general de Joomla.
 
 Archivos y editor remoto: [contrato y recorrido](remote-files.md). Carpetas propias locales, lectura/escritura separadas, revisión exacta, copia AEAD, CLI/verificación y restauración. Cron común maintenance.php para actualizaciones, usuarios y archivos. API/MCP no obtienen estos permisos.
+
+Clonado privado: origen y receptor tienen ACL/grants propios. Dos revisiones y
+confirmaciones separadas, perfiles locales con DB/carpeta nuevas, captura cifrada
+y creación/verificación por el cron común. Central conserva metadatos y nunca
+recibe DB/password/acceso inicial; no publica ni sobrescribe sitios. [Recorrido](cloning.md).

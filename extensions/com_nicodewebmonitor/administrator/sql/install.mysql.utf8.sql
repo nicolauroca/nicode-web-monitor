@@ -324,6 +324,24 @@ CREATE TABLE IF NOT EXISTS `#__nwm_api_commands` (`id` char(32) NOT NULL,`key_id
 CREATE TABLE IF NOT EXISTS `#__nwm_api_jobs` (`job` int unsigned NOT NULL,`key_id` char(32) NOT NULL,`command_id` char(32) NOT NULL,`scope` varchar(40) NOT NULL,PRIMARY KEY (`job`),KEY `delegation` (`key_id`,`command_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS `#__nwm_api_audit` (`id` bigint unsigned NOT NULL AUTO_INCREMENT,`key_id` char(32) NOT NULL,`action` varchar(40) NOT NULL,`status` int NOT NULL,`actor` int unsigned NOT NULL,`created_at` bigint NOT NULL,PRIMARY KEY (`id`),KEY `history` (`key_id`,`id`),KEY `retention` (`created_at`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS `#__nwm_clone_source_credentials` (`site` int unsigned NOT NULL,`credential` text NOT NULL,PRIMARY KEY (`site`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_clone_target_credentials` (`site` int unsigned NOT NULL,`credential` text NOT NULL,PRIMARY KEY (`site`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_clone_operations` (
+ `operation` char(38) NOT NULL, `source` int unsigned NOT NULL, `target` int unsigned NOT NULL,
+ `source_identity` char(36) NOT NULL, `target_identity` char(36) NOT NULL, `actor` int unsigned NOT NULL,
+ `slot` char(32) NOT NULL, `profile_label` varchar(120) NOT NULL, `request_hash` char(64) NOT NULL,
+ `source_options` text NOT NULL, `binding_hash` char(64) NOT NULL DEFAULT '',
+ `source_review_hash` char(64) NOT NULL DEFAULT '', `target_review_hash` char(64) NOT NULL DEFAULT '',
+ `source_prepare_sent` tinyint NOT NULL DEFAULT 0, `capture_sent` tinyint NOT NULL DEFAULT 0,
+ `receive_sent` tinyint NOT NULL DEFAULT 0, `import_sent` tinyint NOT NULL DEFAULT 0,
+ `cancel_source_sent` tinyint NOT NULL DEFAULT 0, `cancel_target_sent` tinyint NOT NULL DEFAULT 0,
+ `cancel_source_ack` tinyint NOT NULL DEFAULT 0, `cancel_target_ack` tinyint NOT NULL DEFAULT 0,
+ `summary` text NOT NULL,
+ `phase` varchar(32) NOT NULL, `source_state` varchar(24) NOT NULL DEFAULT 'unknown', `target_state` varchar(24) NOT NULL DEFAULT 'unknown',
+ `reason` varchar(48) NOT NULL DEFAULT '', `expires_at` bigint NOT NULL DEFAULT 0,
+ `created_at` bigint NOT NULL, `updated_at` bigint NOT NULL,
+ PRIMARY KEY (`operation`), KEY `source_target` (`source`,`target`), KEY `pending` (`phase`,`updated_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS `#__nwm_file_read_credentials` (`site` int unsigned NOT NULL,`credential` text NOT NULL,PRIMARY KEY (`site`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS `#__nwm_file_write_credentials` (`site` int unsigned NOT NULL,`credential` text NOT NULL,PRIMARY KEY (`site`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS `#__nwm_file_operations` (

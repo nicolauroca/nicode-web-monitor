@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.18 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.19 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor y
@@ -108,7 +108,7 @@ después; solo CLI cambia offline y nunca sobrescribe cambios concurrentes.
 AutomaticUpdates valida proveedores antes de pedir la apertura local y prepara con
 una autoridad ligada a revisión/periodo/hashes. NativeExtensionUpdate y paquetes
 compuestos comprueban esa autoridad antes y dentro del gate. Los permisos automáticos
-solo se instalan por CLI, aunque todavía no exista queued.json. Los dieciséis ámbitos
+solo se instalan por CLI, aunque todavía no exista queued.json. Los dieciocho ámbitos
 usan hashes separados; revocación total y uninstall incluyen automatic_token_hash.
 
 Ciclo de extensiones
@@ -164,3 +164,12 @@ por CLI. Central guarda solo metadatos/huellas, consulta datos en vivo y no cons
 un directorio. Ver remote-users.md para privacidad, estados, límites y protección.
 
 Archivos y editor remoto: remote-files.md. Carpetas propias locales, lectura/escritura separadas, revisión exacta, copia AEAD, CLI/verificación y restauración. Cron común maintenance.php para actualizaciones, usuarios y archivos. API/MCP no obtienen estos permisos.
+
+Clonado privado
+CloneSource/CloneTarget usan diarios AEAD por rol/op en almacenamiento privado,
+reserva MaintenanceGate y cron común. NativeClone comprueba autoridad fresca y
+atesta/transfiere mediante HTTPS público fijado o self-dispatch con UUID+URL.
+CloneSourceConnection separa el mysqli de captura del driver de guards Joomla.
+CloneCoordinator persiste intención antes del envío y solo metadatos agregados,
+no contenido, claves ni concesiones temporales. Source/Target son independientes
+incluso con mismo Joomla/UUID/op. Ver cloning.md.

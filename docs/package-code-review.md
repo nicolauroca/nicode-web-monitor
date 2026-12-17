@@ -1,6 +1,6 @@
 # Revisar el código de un paquete antes de distribuirlo
 
-**Nicode Web Monitor 1.2.0-dev.18 · desarrollo previo a beta.** Central incorpora
+**Nicode Web Monitor 1.2.0-dev.19 · desarrollo previo a beta.** Central incorpora
 un analizador estático propio, léxico y acotado. Lee los archivos del ZIP como
 datos: no los extrae en Joomla ni carga PHP, autoloaders, configuración o scripts
 del proveedor. Tampoco envía el paquete a un servicio externo.
@@ -85,7 +85,7 @@ con autorización y cobertura propias.
 
 ## Pruebas
 
-`php tests/package_code_review.php dist/pkg_nicodemonitor-1.2.0-dev.18.zip`
+`php tests/package_code_review.php dist/pkg_nicodemonitor-1.2.0-dev.19.zip`
 comprueba reglas, falsos positivos básicos, límites, anidación y ausencia de
 ejecución. La cadena EICAR se prueba en memoria para que el antivirus del equipo
 no tenga que almacenar/quitar una muestra.

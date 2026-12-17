@@ -34,6 +34,7 @@ p.add_argument('--api-tests',action='store_true')
 p.add_argument('--mcp-tests',action='store_true')
 p.add_argument('--files-tests',action='store_true')
 p.add_argument('--users-tests',action='store_true')
+p.add_argument('--cloning-tests',action='store_true')
 p.add_argument('--identity-tests',action='store_true')
 p.add_argument('--security-tests',action='store_true')
 p.add_argument('--quality-tests',action='store_true')
@@ -62,7 +63,7 @@ snapshot=None
 
 def fixture(payload):
     result=subprocess.run(php+[str(Path(__file__).with_name('onboarding_fixture.php')),str(site),'--allow-disposable-writes'],
-        input=json.dumps(payload),text=True,capture_output=True,timeout=30,creationflags=flags)
+        input=json.dumps(payload),text=True,capture_output=True,timeout=900 if a.cloning_tests and payload['action']=='clone_ui_worker' else 30,creationflags=flags)
     if result.returncode or not result.stdout.startswith('{'):
         (a.output/'fixture-error.txt').write_text(result.stdout+'\n'+result.stderr,encoding='utf-8')
         raise RuntimeError('Disposable fixture setup/cleanup failed; see private fixture-error.txt')
@@ -197,12 +198,23 @@ try:
             '$records = $this->lookup ?', "if ($host === 'localhost') return '93.184.216.34';\n        $records = $this->lookup ?")
     ca=str(a.certificate.resolve()).replace('\\','/')
     if a.remote_transport:
-        for name in ['com_nicodewebmonitor','com_nicodeconnector']:
-            replace(f'administrator/components/{name}/src/Connection/SafeHttp.php',
+        connection_roots=[f'administrator/components/{name}/src/Connection' for name in ['com_nicodewebmonitor','com_nicodeconnector']]
+        if a.cloning_tests:
+            connection_roots.append('plugins/system/nicodewebmonitor/src/Connection')
+            replace('plugins/system/nicodewebmonitor/src/Connection/PublicAddress.php',
+                '$records = $this->lookup ?', "if ($host === 'localhost') return '93.184.216.34';\n        $records = $this->lookup ?")
+            replace('plugins/system/nicodewebmonitor/src/Maintenance/NativeClone.php',
+                "$attestation=$binding['target_url']===", "$attestation=false&&$binding['target_url']===")
+            replace('plugins/system/nicodewebmonitor/src/Maintenance/NativeClone.php',
+                "$attestation=$url===", "$attestation=false&&$url===")
+            replace('plugins/system/nicodewebmonitor/src/Maintenance/NativeClone.php',
+                "if($url===$this->url($p)", "if(false&&$url===$this->url($p)")
+        for connection_root in connection_roots:
+            replace(f'{connection_root}/SafeHttp.php',
                 'CURLOPT_SSL_VERIFYPEER=>true,',f"CURLOPT_CAINFO=>'{ca}', CURLOPT_SSL_VERIFYPEER=>true,")
-            replace(f'administrator/components/{name}/src/Connection/SafeHttp.php',
+            replace(f'{connection_root}/SafeHttp.php',
                 "CURLOPT_RESOLVE=>[$host.':'.$port.':'.", "CURLOPT_RESOLVE=>[$host.':'.$port.':'.($host==='localhost'?'127.0.0.1':" )
-            replace(f'administrator/components/{name}/src/Connection/SafeHttp.php',
+            replace(f'{connection_root}/SafeHttp.php',
                 "?'['.$address.']':$address)],", "?'['.$address.']':$address))],")
         replace('administrator/components/com_nicodewebmonitor/src/Service/InventoryClient.php',
         "CURLOPT_PROXY => '',",f"CURLOPT_CAINFO => '{ca}', CURLOPT_PROXY => '',")
@@ -383,6 +395,9 @@ try:
         if a.files_tests:
             from browser_remote_files import exercise_files
             exercise_files(page,context,base,central,connector,a.output,check,fixture)
+        if a.cloning_tests:
+            from browser_cloning import exercise_cloning
+            exercise_cloning(page,context,base,central,connector,a.output,check,fixture)
         if a.users_tests:
             from browser_remote_users import exercise_users
             exercise_users(page,context,base,central,connector,a.output,check,fixture)

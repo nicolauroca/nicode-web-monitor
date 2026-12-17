@@ -1,5 +1,5 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.18. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.19. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
@@ -8,11 +8,11 @@ lectura y preparación/confirmación de Jobs, revocación en ejecución. MCP imp
 MCP validado con SDK/stdio y API TLS reales, incluidos Jobs y self-monitoring.
 Análisis estático de ZIP implementado: carga pendiente, revisión paginada y
 aprobación root exacta; cobertura incompleta/firma crítica bloquean. Validado con
-25 contratos, campañas nativas y distribución CLI/UI real; ver verification.txt.
+24 contratos, campañas nativas y distribución CLI/UI real; ver verification.txt.
 Usuarios frontend implementados con consulta y modificación separadas, grupos/datos/
 acciones locales, revisión, CLI y verificación. Detalles en remote-users.md y verification.txt.
-Editor de archivos implementado y validado en dev.18: contrato 52, nativo 51,
-navegador JS 123 y HTTPS sin JS 109. Seguir después con clonado, con contrato propio.
+Editor de archivos implementado y validado: contrato 52, nativo 51,
+navegador JS 123 y HTTPS sin JS 109. Clonado tiene contrato propio en cloning.md.
 No detenerse tras publicar un incremento para esperar otro «sigue».
 Continuación autorizada. Acceso temporal al administrador con MFA y actividad/alertas
 administrativas están implementados en esta revisión; seguir los pendientes de
@@ -79,8 +79,8 @@ verificación al Conector. Central almacena un grant cifrado pendiente, sin acti
 hasta aceptación administrativa. Sujeto a ACL por capacidad y por sitio.
 Las solicitudes pendientes de Central caducan a las 24 horas. Reenviar un pendiente
 conserva su secreto; después de caducar, revocar y volver a permitir.
-Hay dieciséis ámbitos: inventario y quince capacidades independientes. El token de
-Akeeba es distinto y permanece local. Revocar todos retira los dieciséis hashes y bloquea la cuenta API de copias creada por
+Hay dieciocho ámbitos: inventario y diecisiete capacidades independientes. El token de
+Akeeba es distinto y permanece local. Revocar todos retira los dieciocho hashes y bloquea la cuenta API de copias creada por
 Nicode. Los diarios y gates se conservan; no interrumpir ni repetir efectos en curso.
 Desconectar solo retira inventario y conserva política local, canales y mantenimiento.
 Los escritores de parámetros de Conector comparten el lock nwm-connector para no
@@ -282,7 +282,7 @@ planes actuales no conceden autoridad futura; automatic-updates.md define la
 autorización recurrente independiente. No declarar paridad, exclusividad ni superioridad de seguridad
 sin evidencia. La revisión de documentación no cambia la versión de aplicación.
 La revisión ampliada recoge gestión de usuarios, alertas de archivos/accesos,
-análisis estático de ZIP, editor remoto, clonado de producto, PostgreSQL y MCP.
+análisis estático de ZIP, editor remoto y MCP están implementados. Clonado está integrado en dev.19; PostgreSQL queda fuera del contrato actual.
 No están implementados. Separar huecos de código de validaciones externas;
 restaurar un clon en laboratorio no implementa staging y las estadísticas de
 usuarios no autorizan edición remota de cuentas. Guía: competitive-analysis.md.
@@ -432,7 +432,7 @@ terceros. Alertas de archivos/indicadores/antivirus/VEL separadas; reducir alcan
 no recupera incidencias. Inicio/revisión se reservan antes del POST; perdida de
 respuesta se consulta sin reenviar. Cancelación duradera limita efectos tardíos.
 Programación diaria/semanal por autor y revisión exacta; reserva por periodo con
-DST. VEL tiene turno propio. Catorce ámbitos incluidos inventario; Akeeba sigue aparte.
+DST. VEL tiene turno propio. Dieciocho ámbitos incluidos inventario; Akeeba sigue aparte.
 VEL endpoints oficiales fijos, verify antes de feed, GPL y hash del mismo origen;
 no se envía información del sitio. extension_advisories opt-in comparte solo
 manifest_name/author/author_host. Identidades/rangos ambiguos quedan candidatos.
@@ -481,7 +481,7 @@ No automatizar reintentos de efectos inciertos ni convertir queued en complete.
 Conservación30d por ejecución/lectura; preservar referencias de trabajos no resueltos.
 API v1 no expone ZIP/core/usuarios/config libre/pases/gestión de credenciales.
 API, MCP y análisis previo de ZIP ya implementados. Continuar con gestión de
-usuarios/archivos/clonado mediante contratos propios. No detener el trabajo tras otro incremento para pedir «sigue».
+usuarios/archivos/clonado ya tienen contratos propios. No detener el trabajo tras otro incremento para pedir «sigue».
 
 MCP activo: SDK oficial instalado solo en .local/mcp-deps. Adaptador stdio local,
 lectura por defecto; no token/URL en argumentos de herramientas. HTTPS público
@@ -516,4 +516,36 @@ proceso; copia/restauración revisada y cierre local de incertidumbre. No amplia
 API/MCP ni permisos de inventario/seguridad. Manualwindow offline/writers/recovery
 obligatorio, gate files:op conservado hasta resultado conocido. El cron común
 maintenance.php procesa también usuarios/archivos sin exigir otros cron.
-Continuar clonado después de validar/publicar dev.18, sin esperar «sigue».
+Clonado continúa con contrato propio en cloning.md.
+
+Clonado privado (dev.19)
+Leer cloning.md. Integrado en paquetes, UI Central/Conector y cron común.
+18 ámbitos con inventario, 17 capacidades. clonesource/clonetarget y nwm.clonesource/
+nwm.clonetarget separados; API/MCP no amplían autoridad. Helpers canónicos tools/Clone*,
+NativeClone/CloneSetup/CloneCoordinator. Source/Target usan diarios AEAD por rol/op;
+Central solo conserva intención/huellas/cantidades, nunca contenido ni claves.
+Perfil Root con DB restringida y carpeta privada nuevas; atestación directa HTTPS,
+Sodium secretstream y lease por intento. Dos confirmaciones, ventana Source offline/
+writers/recovery y gate común. Nunca sobrescribir webs ni publicar clones.
+No ejecutar PHP de terceros en producto. Solo el Joomla desechable conocido se
+arranca en pruebas. Secretos de terceros requieren revisión local antes de servir.
+Mismo Joomla/UUID/op/URL ensayado para ambos roles; no pasar authenticatedHash del
+origen al receptor en self-dispatch ni a la inversa. Source captura con mysqli propio
+separado del driver de guards Joomla para consultas sin buffering.
+Paquetes instalados y Central completo:24 (9088 archivos,76 tablas,1009 filas,122
+bloques y Joomla6.2.1 copiado/arrancado). UI local con JS111 y HTTPS sin JS101.
+TLS directo18, fallo/reconciliación19, políticas locales/update/recovery/retención11.
+Contratos crypto34/DDL29/configuración15/plan24/store26/archivos31/endpoint14;
+DB nativa5/captura17/roundtrip17; coordinador28. Ver verification.txt para evidencia
+vigente, regresión y artefactos. No sumar pruebas repetidas como comprobaciones nuevas.
+Conector Dispatcher catch no repite mutaciones de consentimiento tras excepción.
+Retención elimina solo artefactos conocidos; recibos terminales30d con acceso inicial
+retirado, archivos7d/exportaciones expiradas. Nunca borra DB/carpeta clonada.
+Native.resolveLocal lee params(false) al liberar su gate: también con plugin apagado.
+Actualización propia bloqueada con intentos activos y export lease vigente.
+Mantener MariaDB3308 mientras continúa el encargo; no confundir con MySQL3306.
+No alterar instalaciones mientras su fixture corre; .local guarda evidencia privada.
+Continuar autónomamente con los huecos coherentes y validaciones realizables. No pedir
+«sigue» ni detenerse tras publicar un incremento. Pendientes externos reales: licencia
+Akeeba Pro, destinos/cuentas reales del propietario, hosting y auditoría independiente.
+Los huecos funcionales no se convierten en bloqueos externos por conveniencia.

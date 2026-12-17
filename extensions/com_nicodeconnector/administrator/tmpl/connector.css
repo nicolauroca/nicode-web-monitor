@@ -183,3 +183,8 @@
 .nicode-admin [data-identity-stage] select{min-height:44px;padding:10px 12px;border:1px solid var(--nwm-border,var(--nwm-line,#d4cbdc));border-radius:7px;background-color:var(--nwm-surface,#fff);color:var(--nwm-ink,#24182f);margin-top:7px}
 .nicode-admin [data-identity-stage] input[type=checkbox]{width:17px;height:17px;vertical-align:middle;margin-inline-end:7px;accent-color:var(--nwm-primary,#7023df)}
 .nicode-admin [data-identity-stage] :is(select,input,button,a):focus-visible{outline:2px solid var(--nwm-primary,#7023df);outline-offset:3px}
+
+.nicode-admin [data-clone-local] {min-width:0}
+.nicode-admin [data-clone-local] .nwm-clone-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.nicode-admin [data-clone-local] :is(dd,code) {overflow-wrap:anywhere}
+@media(max-width:640px){.nicode-admin [data-clone-local] .nwm-clone-fields {grid-template-columns:minmax(0,1fr)}}

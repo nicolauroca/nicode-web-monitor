@@ -1,6 +1,6 @@
 # Acceso temporal y actividad administrativa
 
-**Nicode Web Monitor 1.2.0-dev.18 · desarrollo previo a beta.** Central y Conector
+**Nicode Web Monitor 1.2.0-dev.19 · desarrollo previo a beta.** Central y Conector
 pueden coexistir en un mismo Joomla. No se transfieren contraseñas ni se crean
 cuentas para entrar al administrador. Este acceso delegado temporal no es una
 federación OIDC/SAML ni elimina el segundo factor del sitio.

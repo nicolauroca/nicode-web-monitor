@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.18 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.19 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -54,7 +54,7 @@ php tests/operations_scheduler.php JOOMLA_ROOT --allow-disposable-writes
 php tests/lifecycle_native.php JOOMLA_ROOT PRIVATE_OUTPUT --allow-disposable-writes
 Cada suite tiene precondiciones de registro/tareas vacíos. security_native provoca
 un fallo con trigger temporal y retira sus contadores; ese privilegio SQL solo lo
-necesita el fixture. Verifica dieciséis ámbitos de credenciales separados, rollback y revocación.
+necesita el fixture. Verifica dieciocho ámbitos de credenciales separados, rollback y revocación.
 lifecycle usa los paquetes actuales, no un contrato de compatibilidad dev antigua;
 comprueba propietarios independientes y pausa de las dos tareas al retirar Central.
 
@@ -354,7 +354,7 @@ Integración MCP (SDK oficial instalado con tools/mcp/requirements.txt):
   la marca desechable; no modifica el transporte público del puente.
 
 Análisis estático de paquetes:
-  php tests/package_code_review.php dist/pkg_nicodemonitor-1.2.0-dev.18.zip
+  php tests/package_code_review.php dist/pkg_nicodemonitor-1.2.0-dev.19.zip
   Reglas léxicas, comentarios/cadenas, cobertura, límites, rutas y ZIP hijos.
   EICAR exclusivamente en memoria, sin ejecutar ni guardar una muestra antivirus.
   deployment_campaigns.php prueba aprobación root separada, huella exacta, riesgo,
@@ -381,3 +381,28 @@ Editor remoto de archivos:
   común maintenance.php; confirma y verifica cambios/restauraciones, UTF-8 >8 KiB,
   copia local, cancelación, rutas cifradas y 1440/390/320 px. Puede combinarse con
   --remote-transport y --without-js; loopback/CA son exclusivos del laboratorio.
+
+Clonado privado (construir/instalar primero)
+php tests/clone_crypto.php
+php tests/clone_database_contract.php
+php tests/clone_configuration.php
+php tests/clone_plan.php
+php tests/clone_store.php
+php tests/clone_files.php
+php tests/clone_transfer_endpoint.php
+Para clone_database_native/capture/roundtrip, clone_files_native, clone_site_native,
+clone_failures_native y clone_coordinator_native: pasar ROOT --allow-disposable-writes.
+php tests/clone_pipeline_native.php ROOT --allow-disposable-writes --central-coordinator
+Este último ensaya ACL/perfiles/ambos roles y cron común instalado, clon y arranque.
+python tests/clone_transfer_http.py --php PHP --certificate CERT --private-key KEY
+CLI/browser: onboarding_http.py --cloning-tests; también --remote-transport
+--without-js. Las excepciones CA/loopback son solo de laboratorio y se restauran.
+No atribuir el ensayo del motor directo al adaptador instalado o al navegador.
+Las pruebas completas requieren MariaDB desechable3308 y Joomla marcado, crean
+DB/users/carpetas propios y los retiran; nunca ejecutar sobre instalaciones reales.
+
+php tests/clone_policy_native.php ROOT --allow-disposable-writes
+php tests/package_owners_native.php ROOT --allow-disposable-writes
+El segundo exige directorio de sitios vacío y retira/reinstala ambos paquetes;
+solo laboratorio. connector_clean_install incluye también al plugin authentication
+y comprueba realmente la ausencia de Sodium/cURL con perfiles PHP separados.

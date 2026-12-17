@@ -36,10 +36,10 @@ for mode,extensions in [('no-sodium',['Sodium']),('no-curl',['cURL']),('no-both'
     check(state['extensions']==[] and not state['central_installed'],mode+': rejected package installs no children')
     check(state['sodium']==(mode=='no-curl') and state['curl']==(mode=='no-sodium'),mode+': missing extension is real in the installer process')
 
-installed=step('install');check(installed['ok'] and len(installed['extensions'])==3,'complete package installs standalone on clean Joomla')
+installed=step('install');check(installed['ok'] and len(installed['extensions'])==4,'complete package installs standalone on clean Joomla')
 check(not installed['central_installed'],'connector never needs Central installed')
 owner=next(row['extension_id'] for row in installed['extensions'] if row['type']=='package')
-check(all(int(row['package_id'])==int(owner) for row in installed['extensions'] if row['type']!='package'),'both children belong to their connector package')
+check(all(int(row['package_id'])==int(owner) for row in installed['extensions'] if row['type']!='package'),'all three children belong to their connector package')
 step('seed');saved=step()['extensions'];reinstalled=step('install')
 check(reinstalled['ok'] and reinstalled['extensions']==saved,'reinstall preserves component policy, engine settings and package identity')
 for mode in ['no-sodium','no-curl']:
@@ -48,6 +48,6 @@ for mode in ['no-sodium','no-curl']:
 removed=step('uninstall','no-both');check(removed['ok'] and removed['extensions']==[],'uninstall remains possible without either PHP extension')
 for relative in ['administrator/components/com_nicodeconnector','plugins/system/nicodewebmonitor']:
     check(not (a.site/relative).exists(),'native uninstall removes '+relative)
-installed=step('install');check(installed['ok'] and len(installed['extensions'])==3,'clean reinstall after removal also succeeds')
+installed=step('install');check(installed['ok'] and len(installed['extensions'])==4,'clean reinstall after removal also succeeds')
 report={'passed':len(checks),'checks':checks,'joomla':installed['joomla'],'php':installed['php'],'central_required':False}
 (a.output/'report.json').write_text(json.dumps(report,indent=2),encoding='utf-8');print(json.dumps(report,indent=2))

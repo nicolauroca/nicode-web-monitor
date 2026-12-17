@@ -1,55 +1,62 @@
-Nicode Web Monitor 1.2.0-dev.18 — verificación de desarrollo
+Nicode Web Monitor 1.2.0-dev.19 — verificación de desarrollo
 17/12/2026. No es una beta final ni acredita seguridad absoluta.
 
-Editor remoto de archivos
-- 52 comprobaciones de contrato: rutas, tipos, UTF-8/tamaño, sintaxis sin ejecución,
-  XML sin entidades, recibos exactos, revisión de líneas, metadatos de lectura,
-  enlaces duros NTFS y nombres exactos. Núcleo/media oficiales protegidos y
-  plantillas hijas propias admitidas. La creación de symlinks no está disponible
-  en este Windows; ese caso necesita también ensayo en la matriz Linux/hosting.
-- 51 comprobaciones nativas en Joomla 6.2.1, PHP 8.5.8 y MariaDB desechables:
-  self-monitoring, credenciales/ACL separadas, copia AEAD, revisión, reemplazo CLI,
-  verificación independiente, restauración exacta, concurrencia, cancelación,
-  revocación, respuesta perdida, caída tras reservar efecto, reserva compartida,
-  cierre local y recuperación tras revocar Central. PHP editado nunca se ejecuta.
-  También límites HTTP, texto grande y diagnóstico explícito de ventana local.
-- Navegador con JavaScript: 123 comprobaciones, recorrido completo de permisos,
-  ventana, lectura, edición, revisión, cron común, verificación, restauración,
-  UTF-8 superior a 8 KiB, copia local y cancelación. Código mostrado como texto
-  inerte; cursores sin rutas en claro. Revisión visual a 1440/390/320 px.
-- Navegador sin JavaScript y transporte HTTPS real: 109 comprobaciones del mismo
-  recorrido, incluido texto grande y restauración. Certificado y nombre verificados.
-  CA/resolución loopback son sustituciones exclusivas del laboratorio sobre copias
-  instaladas, restauradas al finalizar; no se incluyen en los paquetes.
+Clonado privado
+- Contratos: cifrado 34, DDL 29, configuración 15, plan 24, diario 26, archivos 31,
+  endpoint 14. Alteración/truncado/receptor equivocado, límites, caducidad, rutas,
+  enlaces duros NTFS, colisiones, otro Joomla anidado, memoria y espacio acotados.
+- DB nativa 5 / captura 17 / restauración 17: esquemas Joomla reales, cuenta restringida,
+  datos sanitizados, acceso propio, verificación en otro proceso y no replay.
+- Coordinador Central 28: ACL, mismo sitio para ambos roles, intenciones antes de
+  envío, permisos frescos, respuestas perdidas, vínculo y resumen agregados exactos.
+- Flujo completo instalado 24: Central/credenciales aceptadas, perfiles y ventana
+  local, cron común en procesos nuevos, 9088 archivos, 76 tablas, 1009 filas y
+  122 bloques; Joomla 6.2.1 copiado y arrancado con identidad/configuración nuevas.
+- Fallos 19: cancelación antes de efectos, extracción parcial, pérdida de recibos
+  de extracción/importación, revocación después de importar y captura interrumpida.
+  Se conserva lo parcial; no se repiten ni borran efectos para aparentar éxito.
+- Políticas locales 11: instaladores bloquean actualización activa, export lease,
+  recuperación Root con motor desactivado, revisión exacta/liberación del gate
+  propio y retención mediante el tick instalado.
+- Transporte TLS 18: certificado/nombre verificados, rechazo de CA no fiable,
+  destino privado y redirecciones, concesiones separadas y descifrado exacto.
+- Navegador JS 111 y HTTPS sin JS 101: recorrido completo de preparación local,
+  dos permisos, dos confirmaciones, cron, copia arrancada, acceso local/retirada,
+  navegación por niveles y directorio compacto. Revisión visual 1440/390/320 px.
+  El modo local prohíbe DNS; el modo remoto evita el atajo self. CA/resolución
+  loopback son sustituciones exclusivas del laboratorio sobre copias instaladas,
+  restauradas al finalizar; no se incluyen en los paquetes.
 
 Regresión y artefactos
-- 37 suites, 1667 comprobaciones previas ejecutadas en esta entrega, incluidas
-  usuarios (39 contrato / 61 nativas), seguridad, calidad, actualización, campañas,
-  protección, informes, self-monitoring, scheduler y normativa corporativa.
-- Otras 12 comprobaciones de instalación/reinstalación y propietarios independientes:
-  retirar Central conserva Conector y viceversa. No se repiten cuentas ni se
-  atribuye a un paquete la propiedad de las piezas del otro.
-- Sintaxis: 660 PHP, 4 JavaScript, 66 Python y 14 XML. Ocho ZIP reproducibles entre
-  LF/CRLF, binarios conservados. Feeds de desarrollo con SHA-256/SHA-512 reales;
-  feeds estables vacíos. Normativa portátil Studio 1.0.0 sin modificaciones.
-- Revisión de 976 rutas públicas: UTF-8, enlaces locales, patrones de secretos y
-  diff sin incidencias. No sustituye una auditoría independiente de seguridad.
-- Solo instalaciones marcadas desechables, cuentas/carpetas propias y DB local
-  de laboratorio. No se versionan credenciales, inventarios, volcados ni entornos.
+- 43 suites/1906 comprobaciones funcionales: archivos 52/51, usuarios 39/61, API 27/57,
+  análisis de ZIP 24, coordinador de clonado 28, calidad, seguridad, actualizaciones,
+  campañas, protección, informes, self-monitoring, scheduler y normativa 87.
+  Algunas suites se detallan arriba; no sumar repeticiones como evidencia nueva.
+- Ciclo nativo de propietarios 10: retirar/reinstalar cada paquete conserva los
+  hijos/IDs del otro. Central tiene dos hijos; Conector tres, incluida autenticación.
+- Instalación limpia 24: Conector sin Central, reinstalación, diagnóstico con
+  Sodium/cURL realmente deshabilitados y retirada sin esas extensiones. Solo
+  Joomla marcado desechable y MariaDB 3308; se restaura la instalación del laboratorio.
+- Entorno nativo: Joomla 6.2.1, PHP 8.5.8, MariaDB 10.4.32 en Windows. No acredita
+  todas las combinaciones de PHP/DB/hosting ni reemplaza la matriz Linux.
+- Ocho ZIP reproducibles entre LF/CRLF, binarios conservados. Feeds de desarrollo
+  con SHA-256/SHA-512 reales; feeds estables vacíos. Normativa Studio 1.0.0 intacta.
+- Sintaxis: 705 PHP, 4 JavaScript, 68 Python y 14 XML y revisión de rutas públicas,
+  UTF-8, enlaces locales, patrones de secretos y diff. Ver comandos en testing.txt.
+  No se versionan credenciales, inventarios, volcados ni entornos generados.
 
 Paquetes de usuario (SHA-256)
-pkg_nicodemonitor-1.2.0-dev.18.zip
-6fac417f729e8cf96dac1267519b112fcc89934ec5aacf548803c1d630512f1f
-pkg_nicodeconnector-1.2.0-dev.18.zip
-1ee9bae5d6442597bb74cf8cc23131a241a4f4d790b9d58b6e9463c99d6a194b
+pkg_nicodemonitor-1.2.0-dev.19.zip
+f3313e2e3144a02c6cb394682cc4d2f8def81e227b63f493e968847563c0ad87
+pkg_nicodeconnector-1.2.0-dev.19.zip
+38db0a37cd98f7e49432208b363059682634dc4f1672791a6149e648d596f085
 
 Límites y pendientes
-Los ensayos del editor cubren texto existente de carpetas aprobadas, no un gestor
-irrestricto de archivos. No expone configuración, binarios ni permisos nuevos a
-API/MCP. La verificación comprueba disco; el operador revisa funcionamiento y
-caché PHP antes de publicar. Mantener los escritores externos detenidos sigue
-siendo una precondición local; offline no la sustituye.
-Pendientes: clonado de producto, matriz ampliada PHP/DB/hosting/sesiones y carga,
-copias/restauración comerciales reales, recepción externa de avisos y auditoría
-independiente. Proveedores externos conservan requisitos de claves/planes propios.
-Ver product-roadmap.md; esta entrega no declara cerrado el producto.
+Clonado crea una copia privada independiente; no sobrescribe/publica webs ni
+anonimiza universalmente datos/secretos de terceros. La verificación no ejecuta
+PHP clonado; el arranque de pruebas usa solo el Joomla desechable conocido.
+El propietario detiene otros escritores y revisa licencias/servicios antes de servir.
+Sigue pendiente ampliar PHP/DB/Linux/hosting/sesiones y carga, recuperación comercial
+real con Akeeba Pro, destinos/cuentas reales del propietario, recepción externa de
+avisos y auditoría independiente. Proveedores externos conservan requisitos de
+claves/planes propios. Ver product-roadmap.md; no se declara cerrado el producto.

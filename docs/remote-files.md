@@ -1,6 +1,6 @@
 # Archivos y editor remoto
 
-**1.2.0-dev.18 · desarrollo previo a beta.** Consulta, edición de archivos de texto
+**1.2.0-dev.19 · desarrollo previo a beta.** Consulta, edición de archivos de texto
 existentes y restauración revisada de su contenido anterior. El propietario del
 Joomla elige las carpetas y concede consulta y escritura por separado.
 

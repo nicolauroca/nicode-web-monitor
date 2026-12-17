@@ -124,3 +124,7 @@
 .nwm-central .nwm-file-added{background:var(--nwm-positive-soft);color:var(--nwm-positive)}
 .nwm-central .nwm-file-diff pre{margin:0;background:transparent;border:0;border-radius:0;padding:0;color:inherit}
 .nwm-central .nwm-file-diff strong{display:block;margin-bottom:.5rem}
+
+.nicode-admin [data-clone-stage] .nwm-clone-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem;margin-block:1.25rem}
+.nicode-admin [data-clone-stage] :is(dd,td){overflow-wrap:anywhere}
+.nicode-admin [data-clone-stage] select{max-width:100%}

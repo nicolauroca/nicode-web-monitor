@@ -1,6 +1,6 @@
 # Operación de Nicode Web Monitor
 
-Versión **1.2.0-dev.18**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+Versión **1.2.0-dev.19**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
 
 ## Conectar y compartir
 
@@ -143,3 +143,7 @@ Antes de distribuir un ZIP del catálogo, abre su [revisión de código](package
 [Usuarios frontend](remote-users.md): el propietario elige grupos, datos y acciones en Conector; Central consulta y prepara cambios con autoridad separada. Revisión antes/después, confirmación y CLI con verificación. Cuentas privilegiadas protegidas; resultados inciertos se revisan localmente, sin repetirlos.
 
 Archivos y editor remoto: [contrato y recorrido](remote-files.md). Carpetas propias locales, lectura/escritura separadas, revisión exacta, copia AEAD, CLI/verificación y restauración. Cron común maintenance.php para actualizaciones, usuarios y archivos. API/MCP no obtienen estos permisos.
+
+## Clonado privado
+
+Central → Clonado guía origen, ejecutor, perfil, captura y creación con revisiones separadas. El propietario prepara permisos, carpeta y DB vacías desde Conector → Clonado. La copia permanece privada/offline con acceso nuevo. [Recorrido, límites y recuperación](cloning.md).

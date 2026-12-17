@@ -8,7 +8,7 @@ foreach($sites as &$row)$row['health']=\Nicode\Component\NicodeWebMonitor\Admini
 $priorityFilters=['all'=>'Todas las prioridades','critical'=>'Prioritarias','review'=>'Para revisar','updates'=>'Extensiones pendientes','php'=>'PHP requiere revisión','joomla'=>'Joomla requiere revisión','security'=>'Señales de configuración','storage'=>'Espacio escaso','unknown'=>'Datos insuficientes'];
 $priorityFilter=isset($priorityFilters[$priorityFilter??'all'])?($priorityFilter??'all'):'all';
 $canReferences=$user->authorise('nwm.monitor','com_nicodewebmonitor');
-$uiVersion='1.2.0-dev.18';
+$uiVersion='1.2.0-dev.19';
 $canCreate=$user->authorise('core.create','com_nicodewebmonitor');
 $canAdmin=$user->authorise('core.admin','com_nicodewebmonitor');
 $canDelete=$user->authorise('core.delete','com_nicodewebmonitor');
@@ -27,12 +27,13 @@ $pageUrl=static fn($screen)=>$rootUrl.'&screen='.rawurlencode($screen).($screen=
 $siteUrl=static fn($id,$section='overview',$category='')=>$rootUrl.'&site='.(int)$id.'&section='.rawurlencode($section).($category!==''?'&category='.rawurlencode($category):'').($listContext!==''?'&list='.rawurlencode($listContext):'');
 $selectedSiteId=$selectedSiteId??($inspectedId??0);
 $viewPage=$viewPage??'sites';$viewSection=$viewSection??(isset($inspection)?'inventory':'overview');$viewCategory=$viewCategory??'';
-$pageLabels=['files'=>'Archivos por sitio','users'=>'Usuarios por sitio','api'=>'Integraciones API','adminaccess'=>'Acceso al administrador','adminactivity'=>'Actividad administrativa','security'=>'Seguridad','sites'=>'Sitios','add'=>'Añadir sitio','monitoring'=>'Comprobaciones','maintenance'=>'Mantenimiento','extensions'=>'Buscar extensiones','reports'=>'Informes'];
+$pageLabels=['cloning'=>'Clonado privado','files'=>'Archivos por sitio','users'=>'Usuarios por sitio','api'=>'Integraciones API','adminaccess'=>'Acceso al administrador','adminactivity'=>'Actividad administrativa','security'=>'Seguridad','sites'=>'Sitios','add'=>'Añadir sitio','monitoring'=>'Comprobaciones','maintenance'=>'Mantenimiento','extensions'=>'Buscar extensiones','reports'=>'Informes'];
 $siteLabels=['overview'=>'Resumen','health'=>'Diagnóstico','inventory'=>'Inventario','history'=>'Historial','connection'=>'Conexión'];
 if($canAdmin)$siteLabels['organization']='Organización';
 $siteLabels['reports']='Informes';$siteLabels['alerts']='Incidencias';
 $siteLabels['advisories']='Avisos de seguridad';
 $siteLabels['tools']='Más herramientas';
+if(($user->authorise('nwm.clonesource','com_nicodewebmonitor')||$user->authorise('nwm.clonetarget','com_nicodewebmonitor'))&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.clonesource')||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.clonetarget')))$siteLabels['cloning']='Clonado privado';
 if($user->authorise('nwm.files','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.files')))$siteLabels['files']='Archivos';
 if($user->authorise('nwm.users','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.users')))$siteLabels['users']='Usuarios';
 foreach(['adminaccess'=>['Acceso al administrador','nwm.access'],'adminactivity'=>['Actividad administrativa','nwm.adminactivity']] as $key=>[$title,$action])if($user->authorise($action,'com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,$action)))$siteLabels[$key]=$title;
@@ -52,7 +53,7 @@ $base=(isset($this)&&isset($this->app)?\Joomla\CMS\Uri\Uri::root().'administrato
 if(isset($this)&&isset($this->app)){
     $document=$this->app->getDocument();
     $adminToolbar=['title'=>'Nicode Web Monitor — Central','links'=>[]];
-    $activePage=$selectedSiteId?(in_array($viewSection,['files','users','quality','security','adminaccess','adminactivity'],true)?$viewSection:'sites'):($viewPage==='jobs'?'maintenance':($viewPage==='lifecycle'?'extensions':$viewPage));
+    $activePage=$selectedSiteId?(in_array($viewSection,['cloning','files','users','quality','security','adminaccess','adminactivity'],true)?$viewSection:'sites'):($viewPage==='jobs'?'maintenance':($viewPage==='lifecycle'?'extensions':$viewPage));
     foreach(['sites'=>['Sitios','icon-globe'],'monitoring'=>['Comprobaciones','icon-clock']]+($canMaintain?['maintenance'=>['Mantenimiento','icon-tools']]:[]) as $key=>[$label,$toolbarIcon]){
         $adminToolbar['links'][]=['name'=>'nwm-'.$key,'label'=>$label,'url'=>$pageUrl($key),'icon'=>$toolbarIcon,'active'=>$activePage===$key];
     }
@@ -60,6 +61,7 @@ if(isset($this)&&isset($this->app)){
     if($user->authorise('nwm.update','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-updates','label'=>'Actualizaciones','url'=>$pageUrl('updates'),'icon'=>'icon-refresh','active'=>in_array($viewPage,['updates','automatic'],true)];
     if($user->authorise('nwm.deploy','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-packages','label'=>'Paquetes','url'=>$pageUrl('packages'),'icon'=>'icon-box','active'=>$viewPage==='packages'];
     if($viewPage==='packages'&&$user->authorise('core.admin'))$adminToolbar['links'][]=['name'=>'nwm-package-add','label'=>'Añadir paquete','url'=>$pageUrl('packages').'&stage=upload','icon'=>'icon-plus','active'=>false];
+    if($user->authorise('nwm.clonesource','com_nicodewebmonitor')||$user->authorise('nwm.clonetarget','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-cloning','label'=>'Clonado','url'=>$pageUrl('cloning'),'icon'=>'icon-copy','active'=>$viewPage==='cloning'];
     if($user->authorise('nwm.files','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-files','label'=>'Archivos','url'=>$pageUrl('files'),'icon'=>'icon-file','active'=>$viewPage==='files'];
     if($user->authorise('nwm.users','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-users','label'=>'Usuarios','url'=>$pageUrl('users'),'icon'=>'icon-users','active'=>$viewPage==='users'];
     if($user->authorise('nwm.quality','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-quality','label'=>'Calidad web','url'=>$pageUrl('quality'),'icon'=>'icon-chart','active'=>$viewPage==='quality'];
@@ -93,6 +95,7 @@ require __DIR__.'/brand/admin-bar.php'; ?>
     <?php if(!$selectedSite||!isset($siteLabels[$viewSection])): ?><section class="nwm-panel nwm-detail-panel"><h2>Sitio o sección no disponible</h2><p>El registro puede haberse eliminado o la dirección no corresponde a una sección disponible.</p><a class="nwm-button nwm-button--primary" href="<?= $escape($pageUrl('sites')) ?>">Volver a sitios</a></section>
     <?php else: require __DIR__.'/site.php'; endif; ?>
 <?php elseif($viewPage==='sites'): require __DIR__.'/sites.php'; ?>
+<?php elseif($viewPage==='cloning'): require __DIR__.'/cloning.php'; ?>
 <?php elseif($viewPage==='files'): require __DIR__.'/remote-files.php'; ?>
 <?php elseif($viewPage==='users'): require __DIR__.'/remote-users.php'; ?>
 <?php elseif($viewPage==='api'): require __DIR__.'/api.php'; ?>

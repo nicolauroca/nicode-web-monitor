@@ -1,6 +1,6 @@
 <?php
 /** Native install probe for an explicitly disposable Joomla. Never run on a user's site. */
-if(($argv[2]??'')!=='--allow-disposable-writes')exit(2);
+if(($argv[2]??'')!=='--allow-disposable-writes'||!is_file(($argv[1]??'').'/.nwm-disposable-core'))exit(2);
 define('_JEXEC',1);define('JPATH_BASE',realpath($argv[1]));
 require JPATH_BASE.'/includes/defines.php';require JPATH_BASE.'/includes/framework.php';
 use Joomla\CMS\Factory;use Joomla\CMS\Installer\Installer;use Joomla\CMS\Installer\InstallerHelper;use Joomla\Database\DatabaseInterface;
@@ -19,8 +19,8 @@ if(isset($request['language'])){
     $c->get('config')->set('language',$request['language']);
 }
 Factory::$application=$c->get(Joomla\CMS\Application\ConsoleApplication::class);Factory::$application->createExtensionNamespaceMap();
-$db=$c->get(DatabaseInterface::class);$ok=true;
-$where="(type='package' AND element='pkg_nicodeconnector') OR (type='component' AND element='com_nicodeconnector') OR (type='plugin' AND folder='system' AND element='nicodewebmonitor')";
+$db=$c->get(DatabaseInterface::class);if((int)$db->setQuery('SELECT @@port')->loadResult()!==3308)exit(2);$ok=true;
+$where="(type='package' AND element='pkg_nicodeconnector') OR (type='component' AND element='com_nicodeconnector') OR (type='plugin' AND folder IN ('system','authentication') AND element='nicodewebmonitor')";
 if($request['action']==='install'){
     $package=InstallerHelper::unpack($request['zip'],true);if(!$package)throw new RuntimeException('Cannot unpack fixture');
     try{$installer=new Installer();$installer->setDatabase($db);$ok=$installer->install($package['extractdir']);}

@@ -147,6 +147,7 @@ final class SiteRegistry
     {
         $this->permit('core.delete');
         SiteAccess::permit($this->user,$id,'core.delete');
+        if((int)$this->db->setQuery('SELECT COUNT(*) FROM #__nwm_clone_operations WHERE (source='.$id.' OR target='.$id.") AND phase NOT IN ('complete','cancelled','reviewed')")->loadResult())throw new \RuntimeException('Revisa y cierra primero los intentos de clonado de este sitio.');
         $this->db->transactionStart(true);
         try {
             $this->db->setQuery('SELECT id FROM #__nwm_sites WHERE id=' . $id . ' FOR UPDATE')->loadResult();
@@ -155,6 +156,8 @@ final class SiteRegistry
             $this->db->setQuery('DELETE FROM #__nwm_inventory_changes WHERE site=' . $id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_notifications WHERE site=' . $id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_backup_credentials WHERE site=' . $id)->execute();
+            foreach(['clone_source_credentials','clone_target_credentials'] as $table)$this->db->setQuery('DELETE FROM #__nwm_'.$table.' WHERE site='.$id)->execute();
+            $this->db->setQuery('DELETE FROM #__nwm_clone_operations WHERE source='.$id.' OR target='.$id)->execute();
             foreach(['file_read_credentials','file_write_credentials','file_operations','user_directory_credentials','user_management_credentials','user_operations','access_credentials','access_requests','admin_activity_credentials','admin_activity_settings','admin_activity_events','security_alert_scopes','security_credentials','security_runs','security_policies','security_occurrences','security_vulnerabilities','security_vulnerability_reviews','quality_occurrences','quality_policies','quality_reports','quality_jobs','quality_pages','integrity_credentials','integrity_reports','automatic_update_credentials','lifecycle_credentials','lifecycle_catalog','lifecycle_operations','automatic_runs','automatic_policies'] as $table)$this->db->setQuery('DELETE FROM #__nwm_'.$table.' WHERE site='.$id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_backup_operations WHERE site=' . $id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_core_update_credentials WHERE site=' . $id)->execute();

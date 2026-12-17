@@ -11,6 +11,9 @@ try{
     $c=Factory::getContainer();$c->alias('session','session.cli')->alias(Joomla\Session\SessionInterface::class,'session.cli');$app=$c->get(Joomla\CMS\Application\ConsoleApplication::class);Factory::$application=$app;$app->createExtensionNamespaceMap();
     $db=$c->get(DatabaseInterface::class);$app->bootComponent('com_nicodeconnector');$app->bootPlugin('nicodewebmonitor','system');
     $raw=$db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor' AND enabled=1")->loadResult();$p=json_decode((string)$raw,true,32,JSON_THROW_ON_ERROR);
+    $cloneRunner=new M\NativeClone($db,$app->get('secret'));$cloneDeferred=intdiv(time(),60)%4===0;
+    if(!empty($p['maintenance_storage'])){$cloneOwner=(new M\MaintenanceGate($p['maintenance_storage'],JPATH_ROOT))->currentOwner()??'';if(str_starts_with($cloneOwner,'clone_'))$cloneDeferred=false;}
+    if(!$cloneDeferred){$clone=$cloneRunner->tick();if(!in_array($clone['state'],['idle','waiting'],true)){echo json_encode(['status'=>'complete','cloning'=>$clone],JSON_THROW_ON_ERROR),"\n";exit;}}
     // Account/file effects keep their own consent and durable reservations. The same cron serves all three lanes.
     $accountLanes=intdiv(time(),60)%2?['files','users']:['users','files'];
     if(!empty($p['maintenance_storage'])){$owner=(new M\MaintenanceGate($p['maintenance_storage'],JPATH_ROOT))->currentOwner()??'';foreach(['files','users'] as $lane)if(str_starts_with($owner,$lane.':'))$accountLanes=[$lane,...array_diff($accountLanes,[$lane])];}
@@ -21,6 +24,7 @@ try{
     }
     $user=new Joomla\CMS\User\User((int)($p['maintenance_runner']??0));
     if(!$user->id||$user->guest||$user->block||!$user->authorise('core.admin')||(empty($p['core_token_hash'])&&empty($p['deployment_token_hash'])&&empty($p['update_token_hash'])&&empty($p['lifecycle_token_hash'])&&!is_dir(($p['update_storage']??'').'/lifecycle'))){
+        if($cloneDeferred&&!empty($p['clone_storage'])){$clone=$cloneRunner->tick();echo json_encode(['status'=>'complete','cloning'=>$clone],JSON_THROW_ON_ERROR),"\n";exit;}
         if(isset($scan)){echo json_encode(['status'=>'complete','integrity'=>$scan],JSON_THROW_ON_ERROR),"\n";exit;}
         if(!empty($p['files_policy']['roots'])||!empty($p['users_policy']['groups'])){echo json_encode(['status'=>'complete','operations'=>[]],JSON_THROW_ON_ERROR),"\n";exit;}
         throw new RuntimeException('Worker not authorised');
@@ -84,5 +88,6 @@ try{
             break;
         }
     }
+    if(!$results&&$cloneDeferred&&!empty($p['clone_storage'])){$clone=$cloneRunner->tick();echo json_encode(['status'=>'complete','cloning'=>$clone,'integrity'=>$scan??null],JSON_THROW_ON_ERROR),"\n";exit;}
     echo json_encode(['status'=>'complete','operations'=>$results,'integrity'=>$scan??null],JSON_THROW_ON_ERROR),"\n";
 }catch(Throwable){fwrite(STDERR,"Nicode maintenance worker unavailable. Check local authorisation, private storage and prerequisites.\n");exit(2);}

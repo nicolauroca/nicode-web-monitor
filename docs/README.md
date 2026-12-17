@@ -1,8 +1,7 @@
 # Documentación vigente — Nicode Web Monitor
 
-Versión de desarrollo: **1.2.0-dev.18**. No es una beta final ni una versión de
-producción. La compatibilidad con anteriores versiones de desarrollo no forma
-parte del contrato actual.
+Entrega de desarrollo: **1.2.0-dev.19**. No es una beta final ni una versión de producción.
+La compatibilidad con anteriores versiones de desarrollo no forma parte del contrato actual.
 
 - [Guía de operación de todas las capacidades](operational-guide.md): recorridos, permisos, colas, proveedores y límites.
 - [Instalación y conexión](installation-from-zero.txt): los dos paquetes, el código
@@ -23,6 +22,7 @@ parte del contrato actual.
 - [API de gestión](management-api.md): claves delegadas, permisos/sitios, planes y confirmación, cola nativa, revocación y [OpenAPI](management-api.openapi.json).
 - [Integración MCP](mcp.md): puente local stdio, SDK oficial, lectura por defecto y mantenimiento con revisión separada.
 - [Archivos y editor remoto](remote-files.md): carpetas locales, lectura/escritura separadas, revisión, copia previa y restauración.
+- [Clonado privado](cloning.md): permisos de origen/receptor, perfiles locales, dos revisiones, cron, copia independiente y recuperación.
 - [Gestión remota de usuarios](remote-users.md): grupos/datos/acciones locales, consulta y cambios separados, revisión, CLI y recuperación.
 - [Acceso temporal y actividad administrativa](administrator-access.md): cuenta local con MFA, pases, revocación, privacidad, historial y avisos.
 - [Seguridad y revisión vigente](security.md): modelo de confianza, revocación, límites HTTP y pendientes antes de producción.

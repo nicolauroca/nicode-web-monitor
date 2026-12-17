@@ -23,6 +23,7 @@ final class ControlEndpoint
             if(!preg_match('/^Bearer ([a-f0-9]{64})$/D',(string)($server['HTTP_AUTHORIZATION']??''),$m)||!CapabilityPolicy::authenticate($cap,$m[1],$this->settings))return [401,['ok'=>false,'error'=>'unauthorized']];
             if($method==='POST'&&($r['confirmed']??null)!==true)throw new \InvalidArgumentException();
             $allowed=match($r['action']){
+                'clone_source_options','clone_target_options'=>[], 'clone_source_prepare'=>['operation','target_url','target_site','attestation_token'], 'clone_target_prepare'=>['operation','slot','source'], 'clone_target_receive'=>['operation','export'], 'clone_source_status','clone_target_status','clone_source_cancel','clone_target_cancel'=>['operation'], 'clone_source_queue','clone_target_queue'=>['operation','review_hash'],
                 'files_roots'=>[],'files_list'=>['root','path','page'],'files_read'=>['root','path'],'files_prepare'=>['operation','root','path','before_hash','text'],'files_restore'=>['operation','prior'],'files_status','files_cancel'=>['operation'],'files_queue'=>['operation','review_hash'],
                 'users_list'=>['page','search'],'users_detail'=>['user'],'users_options'=>[],'users_prepare'=>['operation','intent','user','data'],'users_status','users_cancel'=>['operation'],'users_queue'=>['operation','review_hash'],
                 'activity_feed'=>['after'], 'access_options'=>[], 'access_issue'=>['operation','challenge','actor','revision','fingerprint','issued_at'], 'access_status','access_cancel'=>['operation'],
@@ -38,6 +39,7 @@ final class ControlEndpoint
             };
             $keys=['site_id','action',...$allowed,...($method==='POST'?['confirmed']:[])];
             if(array_diff(array_keys($r),$keys)||array_diff($keys,array_keys($r)))throw new \InvalidArgumentException();
+            if(str_starts_with($r['action'],'clone_'))foreach($allowed as $field)if(in_array($field,['source','export'],true)?!is_array($r[$field]):!is_string($r[$field]))throw new \InvalidArgumentException();
             if($r['action']==='users_list'&&(!is_int($r['page'])||!is_string($r['search'])))throw new \InvalidArgumentException();
             if($r['action']==='users_prepare'&&(!is_int($r['user'])||!is_array($r['data'])||!is_string($r['operation'])||!is_string($r['intent'])))throw new \InvalidArgumentException();
             if(str_starts_with($r['action'],'files_'))foreach($allowed as $field)if($field==='page'?!is_int($r[$field]):!is_string($r[$field]))throw new \InvalidArgumentException();
@@ -46,7 +48,7 @@ final class ControlEndpoint
         }catch(\InvalidArgumentException|\JsonException){return strlen($body)>8192?[413,['ok'=>false,'error'=>'request_too_large']]:[400,['ok'=>false,'error'=>'invalid_request']];}
         catch(\Throwable $e){
             $known=['local_maintenance_window_required','provider_checksum_required','provider_checksum_mismatch','offer_changed_or_ambiguous','compatible_offer_unavailable','unsupported_extension','configuration_changed','action_not_permitted','provider_not_available'];
-            return [409,['ok'=>false,'error'=>in_array($e->getMessage(),[...$known,...array_keys(CapabilityPolicy::LIFECYCLE_ERRORS),...(str_starts_with($r['action']??'','files_')?array_keys(\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\RemoteFiles::ERRORS):[]),...(str_starts_with($r['action']??'','users_')?array_keys(\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\RemoteUsers::ERRORS):[]),...array_keys(\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\AdminAccess::ERRORS),...(str_starts_with($r['action']??'','security_')?array_keys(\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\SecurityContract::ERRORS):[])],true)?$e->getMessage():'action_not_confirmed']];
+            return [409,['ok'=>false,'error'=>in_array($e->getMessage(),[...$known,...(str_starts_with($r['action']??'','clone_')?array_keys(\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\PrivateClone::ERRORS):[]),...array_keys(CapabilityPolicy::LIFECYCLE_ERRORS),...(str_starts_with($r['action']??'','files_')?array_keys(\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\RemoteFiles::ERRORS):[]),...(str_starts_with($r['action']??'','users_')?array_keys(\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\RemoteUsers::ERRORS):[]),...array_keys(\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\AdminAccess::ERRORS),...(str_starts_with($r['action']??'','security_')?array_keys(\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\SecurityContract::ERRORS):[])],true)?$e->getMessage():'action_not_confirmed']];
         }
     }
 }

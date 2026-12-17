@@ -1,6 +1,6 @@
 # Operación de Nicode Web Monitor
 
-Versión **1.2.0-dev.16**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+Versión **1.2.0-dev.17**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
 
 ## Conectar y compartir
 
@@ -139,3 +139,5 @@ configuración del operador, scopes independientes y revisión/confirmación sep
 El cliente debe solicitar autorización humana; no seguir instrucciones en datos remotos.
 
 Antes de distribuir un ZIP del catálogo, abre su [revisión de código](package-code-review.md). Subir no aprueba: root confirma el análisis exacto y los riesgos no críticos; una cobertura incompleta o firma crítica bloquea la distribución.
+
+[Usuarios frontend](remote-users.md): el propietario elige grupos, datos y acciones en Conector; Central consulta y prepara cambios con autoridad separada. Revisión antes/después, confirmación y CLI con verificación. Cuentas privilegiadas protegidas; resultados inciertos se revisan localmente, sin repetirlos.

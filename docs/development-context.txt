@@ -1,5 +1,5 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.16. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.17. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
@@ -9,8 +9,10 @@ MCP validado con SDK/stdio y API TLS reales, incluidos Jobs y self-monitoring.
 Análisis estático de ZIP implementado: carga pendiente, revisión paginada y
 aprobación root exacta; cobertura incompleta/firma crítica bloquean. Validado con
 25 contratos, campañas nativas y distribución CLI/UI real; ver verification.txt.
-Siguientes huecos funcionales: usuarios remotos,
-archivos y clonado, con contratos propios; no heredar permisos de inventario.
+Usuarios frontend implementados con consulta y modificación separadas, grupos/datos/
+acciones locales, revisión, CLI y verificación; dev.17 validado: contratos 39,
+nativo 61, navegador JS 129 y HTTPS sin JS 115. Detalles en verification.txt.
+Continuar después con editor de archivos y clonado, con contratos propios.
 No detenerse tras publicar un incremento para esperar otro «sigue».
 Continuación autorizada. Acceso temporal al administrador con MFA y actividad/alertas
 administrativas están implementados en esta revisión; seguir los pendientes de
@@ -64,7 +66,8 @@ Consentimiento y credenciales
 InventorySchema sigue siendo schema_version=2 y la fuente de las trece categorías.
 Solo cuatro son esenciales de entrada. Denegar precede a cualquier lector y produce
 data=null. La recepción nueva reemplaza la observación anterior, sin mezclar datos
-viejos de categorías revocadas. Datos de usuarios/contenido solo agregados.
+viejos de categorías revocadas. En inventario, datos de usuarios/contenido solo agregados. La gestión frontend
+usa sus propios canales y consentimiento, descritos en remote-users.md.
 La metadata añade public_monitoring, page_checks y external_advisories, todos false salvo true
 explícito. Las consultas externas necesitan consentimiento de los últimos 15 minutos
 con tolerancia de reloj de 60 segundos. La revocación se conoce al refrescar o caducar.
@@ -76,8 +79,8 @@ verificación al Conector. Central almacena un grant cifrado pendiente, sin acti
 hasta aceptación administrativa. Sujeto a ACL por capacidad y por sitio.
 Las solicitudes pendientes de Central caducan a las 24 horas. Reenviar un pendiente
 conserva su secreto; después de caducar, revocar y volver a permitir.
-Hay doce ámbitos: inventario y once capacidades independientes. El token de
-Akeeba es distinto y permanece local. Revocar todos retira los doce hashes y bloquea la cuenta API de copias creada por
+Hay catorce ámbitos: inventario y trece capacidades independientes. El token de
+Akeeba es distinto y permanece local. Revocar todos retira los catorce hashes y bloquea la cuenta API de copias creada por
 Nicode. Los diarios y gates se conservan; no interrumpir ni repetir efectos en curso.
 Desconectar solo retira inventario y conserva política local, canales y mantenimiento.
 Los escritores de parámetros de Conector comparten el lock nwm-connector para no
@@ -429,7 +432,7 @@ terceros. Alertas de archivos/indicadores/antivirus/VEL separadas; reducir alcan
 no recupera incidencias. Inicio/revisión se reservan antes del POST; perdida de
 respuesta se consulta sin reenviar. Cancelación duradera limita efectos tardíos.
 Programación diaria/semanal por autor y revisión exacta; reserva por periodo con
-DST. VEL tiene turno propio. Doce ámbitos incluidos inventario; Akeeba sigue aparte.
+DST. VEL tiene turno propio. Catorce ámbitos incluidos inventario; Akeeba sigue aparte.
 VEL endpoints oficiales fijos, verify antes de feed, GPL y hash del mismo origen;
 no se envía información del sitio. extension_advisories opt-in comparte solo
 manifest_name/author/author_host. Identidades/rangos ambiguos quedan candidatos.
@@ -477,9 +480,8 @@ Máximo100 nuevos planes/h/clave,40 trabajos sin resolver/clave y200globales.
 No automatizar reintentos de efectos inciertos ni convertir queued en complete.
 Conservación30d por ejecución/lectura; preservar referencias de trabajos no resueltos.
 API v1 no expone ZIP/core/usuarios/config libre/pases/gestión de credenciales.
-Siguiente implementación autorizada: análisis estático previo de ZIP e integración
-MCP con SDK mantenido; después gestión de usuarios/archivos/clonado con contratos
-propios. No detener el trabajo tras otro incremento para pedir «sigue».
+API, MCP y análisis previo de ZIP ya implementados. Continuar con gestión de
+usuarios/archivos/clonado mediante contratos propios. No detener el trabajo tras otro incremento para pedir «sigue».
 
 MCP activo: SDK oficial instalado solo en .local/mcp-deps. Adaptador stdio local,
 lectura por defecto; no token/URL en argumentos de herramientas. HTTPS público
@@ -487,3 +489,19 @@ con pinning, sin proxy ni redirects; claves API por entorno privado. APIv1 añad
 GETv1/requests/{Idempotency-Key} y X-Nicode-Intent para recuperar resultados sin
 regenerar una fecha/plan tras respuesta perdida. No declarar MCP completo sin
 probar SDK cliente/servidor reales y TLS/errores/confirmación/revocación.
+
+Usuarios frontend (dev.17)
+RemoteUsers es canónico en tools y se instala en ambos componentes y Source.
+NativeRemoteUsers prepara/encola por HTTP; solo cli/users.php efectúa eventos
+User::bind/save/delete y una ejecución independiente verifica el estado. Dos
+credenciales/ACL users/usermanage y nwm.users/nwm.usermanage. Sin campos libres,
+contraseñas/MFA/tokens ni cuentas administrativas/API; grupos frontend locales.
+Planes Source AEAD, Central solo metadatos/huellas; datos personales efímeros y
+búsquedas/borradores de sesión cifrados. No reutilizar la API v1 para estos permisos.
+Reservas users:op en MaintenanceGate y lock de parámetros compartido. Tras error
+no repetir; resolver localmente con estado exacto y resultado «reviewed», que no
+es «complete». CLI libera solo propietario propio terminal conocido, incluso tras
+caída antes de unlink. No podar el recibo de una reserva que sigue activa.
+Sesiones conocidas y remember tokens se retiran; guard cierra copias antiguas sin
+sustituir identidad ni alterar marcas MFA. Revisión propia al retirar el motor.
+Source puede funcionar sin Central instalado. Ver remote-users.md y verification.txt.

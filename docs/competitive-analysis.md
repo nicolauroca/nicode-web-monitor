@@ -1,6 +1,6 @@
 # Comparativa de gestión Joomla y pendientes de Nicode
 
-**Nicode Web Monitor 1.2.0-dev.16 · desarrollo previo a beta · estado propio: 17/12/2026; fuentes externas contrastadas: 13/12/2026; integridad de mySites.guru revalidada: 15/12/2026.**
+**Nicode Web Monitor 1.2.0-dev.17 · desarrollo previo a beta · estado propio: 17/12/2026; fuentes externas contrastadas: 13/12/2026; integridad de mySites.guru revalidada: 15/12/2026.**
 
 Comparación con las funciones publicadas por sus fabricantes. No hemos contratado
 ni ensayado estos servicios. En Nicode se distingue código implementado de validación
@@ -16,14 +16,14 @@ validación distingue pruebas locales, proveedor simulado y ensayos externos
 pendientes. No convertir una validación pendiente en «No implementado», ni
 presentar «Sí» como garantía de madurez o compatibilidad universal.
 
-| Capacidad de Nicode dev.16 | Implementación | Alcance y validación |
+| Capacidad de Nicode dev.17 | Implementación | Alcance y validación |
 | --- | --- | --- |
 | Central autoalojado y conexión guiada | Sí | Dos paquetes independientes; URL/código temporal, sin copiar secretos. Alta y revocación ensayadas en Joomla real. |
 | Supervisar el mismo Joomla que aloja Central | Sí | Ambos paquetes coexisten; inventario en proceso y mantenimiento local autorizado. Ensayos de self-monitoring y ciclo de paquetes. |
 | Inventario con consentimiento por categoría | Sí | Trece categorías, incluidas Joomla, PHP, DB, extensiones y configuración; denegación local y purga al recibirla. Usuarios/contenidos solo agregados. |
 | Resumen de salud y versiones | Sí | Semáforos de Joomla/PHP, soporte, actualizaciones, señales de configuración y almacenamiento; fechas, cobertura y desconocidos explícitos. No es un escaneo de malware. |
 | Organización y búsqueda de la cartera | Sí | Clientes, etiquetas, grupos de servidor, filtros/ordenación/paginación y búsqueda de extensiones entre sitios autorizados. Falta carga real grande. |
-| Permisos de equipo y acceso por sitio | Sí | ACL Joomla en servidor y doce ámbitos de credenciales separados, autorización/renovación/revocación guiadas. El acceso temporal con MFA tiene otro permiso propio. |
+| Permisos de equipo y acceso por sitio | Sí | ACL Joomla en servidor y catorce ámbitos de credenciales separados, autorización/renovación/revocación guiadas. El acceso temporal con MFA tiene otro permiso propio. |
 | Historial de cambios entre inventarios | Sí | Diferencias Antes/Después, revisión exacta y categorías revocadas purgadas. No genera avisos de archivos ni identifica autores remotos. |
 | Actualizar extensiones desde Central | Sí | Ofertas de proveedores registrados, selección de varias extensiones/sitios, preparación por turnos, aprobación de planes exactos y piloto. El propio Central usa cola/CLI. Pendientes ensayos comerciales y de hosting. |
 | Actualizar Joomla desde Central | Sí | Preparar/encolar, ejecutor CLI instalado, cancelación previa y verificación en otro proceso. Actualizaciones reales a 6.2.1 y 6.2.2 ensayadas. Requiere cron del sitio. |
@@ -44,6 +44,7 @@ presentar «Sí» como garantía de madurez o compatibilidad universal.
 | Actividad administrativa y alertas | Sí | Eventos nativos consentidos, permisos de nombres/origen, historial paginado, límites/huecos y avisos sin duplicados. No es auditoría completa ni autoría de archivos. [Contrato](administrator-access.md). |
 | API pública de gestión | Sí | Credenciales propias, scopes/sitios/caducidad, lectura y operaciones fijadas sobre Jobs; preparación, confirmación exacta e idempotencia. No expone toda la administración de Joomla. [Contrato](management-api.md). |
 | Integración MCP | Sí | SDK oficial, stdio local y lectura por defecto; planes/confirmación separada con scopes y revisión nativa. Contratos y protocolos oficiales probados; cada cliente debe exigir aprobación. [Contrato](mcp.md). |
+| Usuarios de los sitios | Sí | Consulta y CRUD frontend por grupos/datos/acciones locales; credenciales de lectura y gestión, revisión exacta, CLI y verificación, sesiones y recuperación sin replay. No administra cuentas privilegiadas ni contraseñas conocidas. [Contrato](remote-users.md). |
 | Análisis estático de ZIP antes de distribuir | Sí | Motor propio sin ejecución, señales PHP/JS/SQL, revisión paginada, cobertura, bloqueo crítico/incompleto y aprobación root de bytes exactos. No equivale a PHPStan ni a ausencia de malware. [Contrato](package-code-review.md). |
 | Consulta de avisos de seguridad de Joomla | Sí, alcance limitado | OSV por versión exacta con consentimiento. No cubre un feed completo de vulnerabilidades de extensiones. |
 | Supervisión del programador de Central | Sí, herramienta implementada | Credencial de lectura y script de observador externo; falta despliegue/recepción real desde otra máquina. |
@@ -73,7 +74,7 @@ arriba. **Parcial** indica límites de alcance, no la mera falta de un ensayo ex
 Las columnas de terceros enlazan sus fuentes; no se presupone que una prestación
 publicitada para WordPress también esté disponible para Joomla.
 
-| Función | Nicode dev.16 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
+| Función | Nicode dev.17 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
 | --- | --- | --- | --- | --- | --- |
 | Consultar versiones y gestionar actualizaciones | Sí, guiadas | Sí | Sí | Sí | Sí |
 | Instalar/actualizar ZIP en sitios seleccionados | Sí, con piloto | Sí | Sí | Sí | Sí |
@@ -95,7 +96,7 @@ publicitada para WordPress también esté disponible para Joomla.
 | Central como componente dentro de Joomla | Sí | No, servicio alojado | No, servicio alojado | No, servicio alojado | Sí |
 | Gestionar Joomla y WordPress | Solo Joomla 6 | Ambos | Ambos | Ambos | Ambos; también ClassicPress |
 | Alertas de cambios de archivos y accesos administrativos | Sí: archivos y eventos administrativos consentidos | NC para equivalente exacto | NC para equivalente exacto | Sí | NC |
-| Buscar/gestionar usuarios de los sitios | No; solo estadísticas agregadas | NC | NC | Sí | NC |
+| Buscar/gestionar usuarios de los sitios | Sí: cuentas frontend autorizadas; administradores protegidos | NC | NC | Sí | NC |
 | Analizar código de un ZIP antes de instalar | Sí: motor léxico propio, cobertura y revisión; no PHPStan/PHPCS | NC | NC | Sí, Preflight | NC |
 | Editor remoto de archivos | No | NC | NC | Sí | NC |
 | Clonar sitios como función del producto | No; restauración aislada ensayada en laboratorio | NC | NC | NC | Sí, clonado documentado |
@@ -145,7 +146,7 @@ Precisiones que cambian la lectura:
 
 ## Qué aporta Nicode y qué no es exclusivo
 
-Tenemos trece categorías elegidas localmente, doce ámbitos de credenciales separados,
+Tenemos trece categorías elegidas localmente, catorce ámbitos de credenciales separados,
 ACL por sitio, piloto ligado al plan, requisitos e integridad antes de efectos,
 reconciliación duradera de incertidumbre y revisión exacta de cambios con purga al
 recibir categorías denegadas. Son decisiones verificables de nuestro diseño.
@@ -182,7 +183,7 @@ pendiente validar Akeeba Pro real, su archivo en destino externo y restauración
 la entrega externa de avisos, hosting, carga y revisión independiente son pruebas
 distintas de implementar funciones. No son un porcentaje de avance.
 
-La comparativa ampliada incluye gestión de usuarios,
+La comparativa ampliada mantiene abiertos
 editor de archivos, clones y PostgreSQL. Siguen sin
 implementarse en Nicode. MCP tiene un [puente propio](mcp.md) y el ZIP ya incorpora
 [análisis estático propio](package-code-review.md). Para adoptarlas hacen falta contratos y consentimientos

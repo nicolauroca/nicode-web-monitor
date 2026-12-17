@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.16 — interfaz de Central
+Nicode Web Monitor 1.2.0-dev.17 — interfaz de Central
 
 El toolbar nativo Joomla contiene Sitios, Comprobaciones, Mantenimiento, Extensiones,
 Paquetes, Informes, Añadir sitio y Opciones según ACL. No duplicar ese menú en el cuerpo.
@@ -135,3 +135,8 @@ Consultar docs/administrator-access.md: consentimiento, cuenta con MFA nativo, p
 retirada de sesiones, registro opcional y ámbitos access/adminactivity independientes.
 
 API de gestión: docs/management-api.md. Claves propias de Central, autoridad por scope/sitio y actor, caducidad, confirmación exacta e idempotencia; Jobs revalida la delegación antes de efectos nuevos. Credenciales solo por UI root/HTTPS; no se activa la API general de Joomla.
+
+Usuarios usa toolbar nativa como entrada general y Más herramientas en la ficha.
+Lista breve -> cuenta -> cambio -> revisión -> resultado, con retorno al listado.
+Búsqueda/draft personales cifrados en sesión; no nombres/correos en la URL de búsqueda.
+Historial de metadatos independiente, sin directorio persistido en Central.

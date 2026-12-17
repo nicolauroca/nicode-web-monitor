@@ -1,0 +1,19 @@
+<?php
+declare(strict_types=1);
+namespace Nicode\Component\NicodeConnector\Administrator\Service;
+use Joomla\CMS\User\User;use Joomla\Database\DatabaseInterface;use Nicode\Plugin\System\NicodeWebMonitor\Maintenance as M;
+final class UserConsent
+{
+ public function __construct(private DatabaseInterface $db,private User $user,private string $secret){}
+ private function permit():void{$u=new User((int)$this->user->id);if($u->guest||$u->block||$u->requireReset||!$u->authorise('core.admin'))throw new \RuntimeException('Access denied',403);}
+ private function locked(\Closure $f):mixed{$k=$this->db->quote('nwm-connector:'.substr(hash('sha256',$this->db->getPrefix().JPATH_ROOT),0,40));if(!(int)$this->db->setQuery('SELECT GET_LOCK('.$k.',0)')->loadResult())throw new \RuntimeException('users_busy');try{return $f();}finally{$this->db->setQuery('SELECT RELEASE_LOCK('.$k.')')->loadResult();}}
+ public function state():array{$this->permit();$p=json_decode($this->db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadResult()??'{}',true,32,JSON_THROW_ON_ERROR);$service=new M\NativeRemoteUsers($this->db,$this->secret);$groups=[];foreach($this->db->setQuery('SELECT id,title FROM #__usergroups ORDER BY lft',0,501)->loadAssocList() as $g)if($service->groupAllowed((int)$g['id']))$groups[]=$g;return ['policy'=>$p['users_policy']??[],'groups'=>$groups,'pending'=>$this->db->setQuery("SELECT operation,target,state,updated_at FROM #__nwm_connector_user_operations WHERE state NOT IN ('complete','cancelled','revoked','reviewed') ORDER BY updated_at DESC",0,100)->loadAssocList()];}
+ public function save(bool $share,bool $names,bool $emails,array $groups,array $actions,string $revision,bool $confirmed):void{
+  $this->permit();if(!$confirmed||!array_is_list($groups)||!array_is_list($actions)||array_diff($actions,M\RemoteUsers::ACTIONS))throw new \RuntimeException('users_confirmation_required');$ids=[];foreach($groups as $g){if(!is_scalar($g)||!ctype_digit((string)$g)||(int)$g<1)throw new \InvalidArgumentException('users_invalid');$ids[]=(int)$g;}if($share)$ids=M\RemoteUsers::ids($ids);else{$ids=[];$actions=[];}
+  if((in_array('create',$actions,true)||in_array('edit',$actions,true))&&(!$names||!$emails))throw new \RuntimeException('users_not_allowed');
+  $this->locked(function()use($share,$names,$emails,$ids,$actions,$revision){$p=json_decode($this->db->setQuery("SELECT params FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadResult()??'{}',true,32,JSON_THROW_ON_ERROR);if(($p['users_policy']['revision']??'')!==$revision)throw new \RuntimeException('users_changed');$service=new M\NativeRemoteUsers($this->db,$this->secret);foreach($ids as $id)if(!$service->groupAllowed($id))throw new \RuntimeException('users_protected');$p['users_policy']=['actor'=>(int)$this->user->id,'revision'=>bin2hex(random_bytes(16)),'share'=>$share,'names'=>$names,'emails'=>$emails,'groups'=>$ids,'actions'=>array_values(array_unique($actions))];$this->db->setQuery('UPDATE #__extensions SET params='.$this->db->quote(json_encode($p,JSON_THROW_ON_ERROR))." WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->execute();});
+ }
+ public function cancel(string $op,bool $confirmed):void{$this->permit();if(!$confirmed)throw new \RuntimeException('users_confirmation_required');(new M\NativeRemoteUsers($this->db,$this->secret))->cancel($op);}
+ public function review(string $op):array{$this->permit();return (new M\NativeRemoteUsers($this->db,$this->secret))->localReview($op);}
+ public function resolve(string $op,string $hash,bool $confirmed):void{$this->permit();if(!$confirmed)throw new \RuntimeException('users_confirmation_required');(new M\NativeRemoteUsers($this->db,$this->secret))->resolveLocal($op,$hash);}
+}

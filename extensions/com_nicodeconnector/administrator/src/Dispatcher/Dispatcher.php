@@ -24,6 +24,11 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task!=='display') {
             if ($this->input->getMethod()!=='POST' || !Session::checkToken('post') || !$user->authorise('core.admin','com_nicodeconnector') || $user->guest || $user->block) throw new \RuntimeException('Access denied',403);
             try {
+                if(in_array($task,['saveUserConsent','cancelUserLocal','resolveUserLocal'],true)){
+                    $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\UserConsent(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;
+                    if($task==='saveUserConsent')$setup->save($post->getString('share')==='1',$post->getString('names')==='1',$post->getString('emails')==='1',$post->get('groups',[],'array'),$post->get('actions',[],'array'),$post->getString('revision'),$post->getString('confirmed')==='1');elseif($task==='resolveUserLocal')$setup->resolve($post->getString('operation'),$post->getString('review_hash'),$post->getString('confirmed')==='1');else $setup->cancel($post->getString('operation'),$post->getString('confirmed')==='1');
+                    $this->app->enqueueMessage('Permisos o intento de usuarios registrados.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=users',303);return;
+                }
                 if(in_array($task,['saveAdminAccess','revokeAdminAccess','saveAdminActivity','clearAdminActivity'],true)){
                     $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\AdminIdentitySetup(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;$yes=$post->getString('confirmed')==='1';
                     if($task==='saveAdminAccess')$setup->access($post->getString('enabled')==='1',$post->getInt('account'),$post->getInt('seconds'),rtrim(Uri::root(),'/'),$post->getString('revision'),$yes);
@@ -40,7 +45,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 }
                 if(in_array($task,['prepareIntegrity','cancelIntegrityLocal'],true)){
                     $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\IntegritySetup(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;
-                    if($task==='prepareIntegrity')$setup->prepare($post->getString('storage',''),$post->getString('confirmed')==='1');else $setup->cancel($post->getString('operation'),$post->getString('confirmed')==='1');
+                    if($task==='prepareIntegrity')$setup->prepare($post->getString('storage',''),$post->getString('confirmed')==='1');elseif($task==='resolveUserLocal')$setup->resolve($post->getString('operation'),$post->getString('review_hash'),$post->getString('confirmed')==='1');else $setup->cancel($post->getString('operation'),$post->getString('confirmed')==='1');
                     $this->app->enqueueMessage('Configuración de integridad confirmada.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=integrity',303);return;
                 }
                 if(in_array($task,['saveLifecycleConsent','cancelLifecycleLocal'],true)){
@@ -107,6 +112,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     $connection->disconnect(); $this->app->enqueueMessage('Acceso de inventario revocado. Puedes eliminar el registro del panel central.');
                 } else { throw new \RuntimeException('Invalid request'); }
             } catch (\Throwable $e) {
+                if(in_array($task,['saveUserConsent','cancelUserLocal','resolveUserLocal'],true)){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage(\Nicode\Component\NicodeConnector\Administrator\Service\RemoteUsers::ERRORS[$e->getMessage()]??'No se ha confirmado el cambio de permisos de usuarios.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen=users',303);return;}
                 if(in_array($task,['saveAdminAccess','revokeAdminAccess','saveAdminActivity','clearAdminActivity'],true)){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage(\Nicode\Component\NicodeConnector\Administrator\Service\AdminAccess::ERRORS[$e->getMessage()]??'No se ha confirmado el cambio. Revisa la autorización local y las sesiones pendientes.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen='.(in_array($task,['saveAdminActivity','clearAdminActivity'],true)?'adminactivity':'adminaccess'),303);return;}
 
                 if(in_array($task,['saveSecurity','startSecurityLocal','cancelSecurityLocal','reviewSecurityLocal'],true)){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage(\Nicode\Component\NicodeConnector\Administrator\Service\SecurityContract::ERRORS[$e->getMessage()]??'No se ha confirmado el paso de seguridad. Revisa permisos y el resultado vigente.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen=security',303);return;}

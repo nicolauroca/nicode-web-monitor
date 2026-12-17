@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.16 — prioridades y diagnóstico
+Nicode Web Monitor 1.2.0-dev.17 — prioridades y diagnóstico
 
 Objetivo
 El directorio conserva una fila por sitio y permite decidir qué revisar. Inventario

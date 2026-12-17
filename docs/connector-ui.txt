@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.16 — interfaz de Conector
+Nicode Web Monitor 1.2.0-dev.17 — interfaz de Conector
 
 Toolbar nativo de Joomla: Conexión, Permisos de consulta, Accesos, Avanzado, Accesos temporales, Actividad,
 Monitorización pública y Opciones según estado/ACL. Barra corporativa compacta,
@@ -12,9 +12,9 @@ Permisos de consulta guarda las trece categorías como una decisión coherente, 
 mezclar desconexión ni mantenimiento. Los perfiles necesitan Guardar.
 Accesos separa desconexión y revocación completa, con sus consecuencias, checkbox,
 POST/CSRF y comprobación en servidor. La ordinaria solo retira inventario; la completa
-retira doce ámbitos y bloquea la cuenta API de copias creada por Nicode.
+retira catorce ámbitos y bloquea la cuenta API de copias creada por Nicode.
 
-Avanzado lista las once capacidades independientes: permitir/renovar/reenviar
+Avanzado lista las trece capacidades independientes: permitir/renovar/reenviar
 y revocar. Concederlas exige superusuario local. El intercambio genera/verifica
 credenciales sin copiarlas; Central aún debe aceptarlas. ZIP es necesario para
 preparar actualizaciones y distribuir paquetes, sin convertirlo en requisito del inventario.
@@ -83,3 +83,7 @@ Seguridad de archivos y extensiones: ver security-monitoring.md. Permiso securit
 Accesos temporales y Actividad
 Consultar docs/administrator-access.md: consentimiento, cuenta con MFA nativo, pases de un uso,
 retirada de sesiones, registro opcional y ámbitos access/adminactivity independientes.
+
+Usuarios: pantalla de estado y entradas independientes a alcance (grupos/datos/acciones),
+credenciales en Avanzado, ejecución CLI y pendientes. El cierre de una incertidumbre
+se hace en otra página con revisión de la cuenta local y confirmación de su estado.

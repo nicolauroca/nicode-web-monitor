@@ -32,6 +32,7 @@ p.add_argument('--lifecycle-tests',action='store_true')
 p.add_argument('--integrity-tests',action='store_true')
 p.add_argument('--api-tests',action='store_true')
 p.add_argument('--mcp-tests',action='store_true')
+p.add_argument('--users-tests',action='store_true')
 p.add_argument('--identity-tests',action='store_true')
 p.add_argument('--security-tests',action='store_true')
 p.add_argument('--quality-tests',action='store_true')
@@ -195,6 +196,13 @@ try:
             '$records = $this->lookup ?', "if ($host === 'localhost') return '93.184.216.34';\n        $records = $this->lookup ?")
     ca=str(a.certificate.resolve()).replace('\\','/')
     if a.remote_transport:
+        for name in ['com_nicodewebmonitor','com_nicodeconnector']:
+            replace(f'administrator/components/{name}/src/Connection/SafeHttp.php',
+                'CURLOPT_SSL_VERIFYPEER=>true,',f"CURLOPT_CAINFO=>'{ca}', CURLOPT_SSL_VERIFYPEER=>true,")
+            replace(f'administrator/components/{name}/src/Connection/SafeHttp.php',
+                "CURLOPT_RESOLVE=>[$host.':'.$port.':'.", "CURLOPT_RESOLVE=>[$host.':'.$port.':'.($host==='localhost'?'127.0.0.1':" )
+            replace(f'administrator/components/{name}/src/Connection/SafeHttp.php',
+                "?'['.$address.']':$address)],", "?'['.$address.']':$address))],")
         replace('administrator/components/com_nicodewebmonitor/src/Service/InventoryClient.php',
         "CURLOPT_PROXY => '',",f"CURLOPT_CAINFO => '{ca}', CURLOPT_PROXY => '',")
         replace('administrator/components/com_nicodewebmonitor/src/Service/InventoryClient.php',
@@ -371,6 +379,9 @@ try:
         if a.api_tests:
             from browser_management_api import exercise_api
             exercise_api(page,context,central,a.output,check,fixture,a.without_js,request)
+        if a.users_tests:
+            from browser_remote_users import exercise_users
+            exercise_users(page,context,base,central,connector,a.output,check,fixture)
         if a.mcp_tests:
             data=fixture({'action':'mcp_ui_create'})
             try:

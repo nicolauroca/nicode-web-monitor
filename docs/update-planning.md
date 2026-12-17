@@ -1,6 +1,6 @@
 # Actualizaciones guiadas
 
-**1.2.0-dev.16, desarrollo previo a beta.** [Operación](operational-guide.md) y [mantenimiento](maintenance.txt).
+**1.2.0-dev.17, desarrollo previo a beta.** [Operación](operational-guide.md) y [mantenimiento](maintenance.txt).
 
 ## Recorrido
 

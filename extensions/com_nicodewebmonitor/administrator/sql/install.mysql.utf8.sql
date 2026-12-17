@@ -323,3 +323,13 @@ CREATE TABLE IF NOT EXISTS `#__nwm_api_keys` (`id` char(32) NOT NULL,`actor` int
 CREATE TABLE IF NOT EXISTS `#__nwm_api_commands` (`id` char(32) NOT NULL,`key_id` char(32) NOT NULL,`actor` int unsigned NOT NULL,`request_key` varchar(80) NOT NULL,`request_hash` char(64) NOT NULL,`plan` text NOT NULL,`review_hash` char(64) NOT NULL,`issued_at` bigint NOT NULL,`expires_at` bigint NOT NULL,`state` varchar(24) NOT NULL,`jobs` text NOT NULL,`updated_at` bigint NOT NULL,PRIMARY KEY (`id`),UNIQUE KEY `once_only` (`key_id`,`request_key`),KEY `quota` (`key_id`,`issued_at`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS `#__nwm_api_jobs` (`job` int unsigned NOT NULL,`key_id` char(32) NOT NULL,`command_id` char(32) NOT NULL,`scope` varchar(40) NOT NULL,PRIMARY KEY (`job`),KEY `delegation` (`key_id`,`command_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS `#__nwm_api_audit` (`id` bigint unsigned NOT NULL AUTO_INCREMENT,`key_id` char(32) NOT NULL,`action` varchar(40) NOT NULL,`status` int NOT NULL,`actor` int unsigned NOT NULL,`created_at` bigint NOT NULL,PRIMARY KEY (`id`),KEY `history` (`key_id`,`id`),KEY `retention` (`created_at`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `#__nwm_user_directory_credentials` (`site` int unsigned NOT NULL,`credential` text NOT NULL,PRIMARY KEY (`site`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_user_management_credentials` (`site` int unsigned NOT NULL,`credential` text NOT NULL,PRIMARY KEY (`site`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_user_operations` (
+ `operation` varchar(48) NOT NULL, `site` int unsigned NOT NULL, `site_identity` char(36) NOT NULL,
+ `actor` int unsigned NOT NULL, `intent` varchar(24) NOT NULL, `request_hash` char(64) NOT NULL,
+ `state` varchar(24) NOT NULL, `review_hash` char(64) NOT NULL DEFAULT '', `expires_at` bigint NOT NULL DEFAULT 0,
+ `result_id` int unsigned NOT NULL DEFAULT 0, `created_at` bigint NOT NULL, `updated_at` bigint NOT NULL,
+ PRIMARY KEY (`operation`), KEY `site_state` (`site`,`state`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

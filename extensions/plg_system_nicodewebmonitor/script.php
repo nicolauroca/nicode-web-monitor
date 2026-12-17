@@ -11,6 +11,8 @@ class PlgSystemNicodewebmonitorInstallerScript
     public function preflight(string $type, $parent): bool
     {
         if($type==='uninstall'){
+            $db=\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);if(in_array($db->replacePrefix('#__nwm_connector_user_operations'),$db->getTableList(),true)&&(int)$db->setQuery("SELECT COUNT(*) FROM #__nwm_connector_user_operations WHERE state IN ('executing','verifying','uncertain')")->loadResult()){\Joomla\CMS\Factory::getApplication()->enqueueMessage('Revisa y cierra primero los cambios de usuarios en Conector → Usuarios.','error');return false;}
+
             try{if(class_exists(\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminAccess::class))(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminAccess(\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class),\Joomla\CMS\Factory::getApplication()->get('secret')))->revokeAll();}
             catch(\Throwable){\Joomla\CMS\Factory::getApplication()->enqueueMessage('No se puede retirar el motor sin confirmar el cierre de sus sesiones temporales.','error');return false;}return true;
         }

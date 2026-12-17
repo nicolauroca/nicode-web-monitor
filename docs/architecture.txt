@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.16 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.17 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor y
@@ -106,7 +106,7 @@ después; solo CLI cambia offline y nunca sobrescribe cambios concurrentes.
 AutomaticUpdates valida proveedores antes de pedir la apertura local y prepara con
 una autoridad ligada a revisión/periodo/hashes. NativeExtensionUpdate y paquetes
 compuestos comprueban esa autoridad antes y dentro del gate. Los permisos automáticos
-solo se instalan por CLI, aunque todavía no exista queued.json. Los doce ámbitos
+solo se instalan por CLI, aunque todavía no exista queued.json. Los catorce ámbitos
 usan hashes separados; revocación total y uninstall incluyen automatic_token_hash.
 
 Ciclo de extensiones
@@ -154,3 +154,9 @@ PackageCodeReview se instala solo en Central: análisis léxico acotado de los Z
 privados del catálogo, sin ejecutar ni enviar código. ArtifactStore conserva el
 informe y la aprobación exacta; get/descarga bloquean paquetes sin revisión válida.
 La aprobación no reemplaza los planes/CLI ni los permisos locales de los destinos.
+
+Usuarios remotos: RemoteUsers define el contrato compartido. Dos canales nuevos,
+users/usermanage, y ACL nwm.users/nwm.usermanage; el inventario no cambia. NativeRemoteUsers
+conserva planes AEAD en tablas del Conector, prepara/encola por HTTP y ejecuta/verifica
+por CLI. Central guarda solo metadatos/huellas, consulta datos en vivo y no conserva
+un directorio. Ver remote-users.md para privacidad, estados, límites y protección.

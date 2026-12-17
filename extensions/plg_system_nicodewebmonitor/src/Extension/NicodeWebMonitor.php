@@ -29,6 +29,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
     public function serve(AfterInitialiseEvent $event): void
     {
         $app = $event->getApplication();
+        if($app->isClient('site')||$app->isClient('administrator'))(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeRemoteUsers($this->database,$app->get('secret')))->refreshSession($app);
         if($app->isClient('administrator')){
             $this->guardAdministrativeSession($app);
             if($app->getInput()->get->getCmd('option')==='com_nicodeconnector'&&$app->getInput()->get->getString('task')==='access.entry'){
@@ -76,6 +77,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
                 if($action==='activity_feed')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminActivity($this->database,$app->get('secret'),(string)$this->params->get('activity_token_hash','')))->feed(filter_var($input['after'],FILTER_VALIDATE_INT)===false?-1:(int)$input['after']);
                 if(str_starts_with($action,'security_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeSecurity($this->database,$this->params->toArray()))->handle($action,$input);
                 if(str_starts_with($action,'integrity_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeIntegrity($this->database,$this->params->toArray()))->handle($action,$input);
+                if(str_starts_with($action,'users_')){$cap=\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CapabilityPolicy::ACTIONS[$action][0];$field=\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CapabilityPolicy::get($cap)['hash'];return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeRemoteUsers($this->database,$app->get('secret'),$cap,(string)$this->params->get($field,'')))->handle($action,$input);}
                 if(str_starts_with($action,'lifecycle_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeLifecycle($this->database,$this->params->toArray()))->handle($action,$input);
                 if(str_starts_with($action,'automatic_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\AutomaticUpdates($this->database,$this->params->toArray()))->handle($action,$input);
                 if(str_starts_with($action,'deploy_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\DeploymentProvider($this->database,$this->params->toArray()))->handle($action,$input);
@@ -97,7 +99,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $endpoint = new \Nicode\Plugin\System\NicodeWebMonitor\Transport\UpdateEndpoint(
                 (string)$this->params->get('site_id',''), (string)$this->params->get('core_token_hash',''),
                 [(string)$this->params->get('token_hash',''), (string)$this->params->get('backup_token_hash',''),
-                    (string)$this->params->get('update_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('access_token_hash',''),(string)$this->params->get('activity_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')], 'core_update');
+                    (string)$this->params->get('update_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('access_token_hash',''),(string)$this->params->get('activity_token_hash',''),(string)$this->params->get('users_token_hash',''),(string)$this->params->get('user_manage_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')], 'core_update');
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status,$body] = $endpoint->handle($_SERVER,$_GET,$body === false ? '' : $body,
                 fn (string $id, bool $execute,bool $review=false,?string $expectedPlan=null) => (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreDispatch(
@@ -108,7 +110,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $storage = (string)$this->params->get('update_storage', '');
             $endpoint = new \Nicode\Plugin\System\NicodeWebMonitor\Transport\UpdateEndpoint(
                 (string)$this->params->get('site_id', ''), (string)$this->params->get('update_token_hash', ''),
-                [(string)$this->params->get('token_hash', ''), (string)$this->params->get('backup_token_hash', ''), (string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('access_token_hash',''),(string)$this->params->get('activity_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')]);
+                [(string)$this->params->get('token_hash', ''), (string)$this->params->get('backup_token_hash', ''), (string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('access_token_hash',''),(string)$this->params->get('activity_token_hash',''),(string)$this->params->get('users_token_hash',''),(string)$this->params->get('user_manage_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')]);
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status, $body] = $endpoint->handle($_SERVER, $_GET, $body === false ? '' : $body,
                 function (string $id, bool $execute, bool $review, ?string $expectedReview) use ($app, $storage): array {
@@ -121,7 +123,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $storage = (string) $this->params->get('backup_storage', '');
             $endpoint = new BackupEndpoint((string) $this->params->get('site_id', ''),
                 (string) $this->params->get('backup_token_hash', ''),
-                [(string)$this->params->get('token_hash',''),(string)$this->params->get('update_token_hash',''),(string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('access_token_hash',''),(string)$this->params->get('activity_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')], $storage, JPATH_ROOT, $task === 'backup_tree', $task === 'backup_database', $task === 'backup_site');
+                [(string)$this->params->get('token_hash',''),(string)$this->params->get('update_token_hash',''),(string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('access_token_hash',''),(string)$this->params->get('activity_token_hash',''),(string)$this->params->get('users_token_hash',''),(string)$this->params->get('user_manage_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')], $storage, JPATH_ROOT, $task === 'backup_tree', $task === 'backup_database', $task === 'backup_site');
             // Bound the read even when Content-Length is missing or false.
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status, $body] = $endpoint->handle($_SERVER, $_GET, $body === false ? '' : $body,
@@ -204,6 +206,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
     }
     public function beforeExtensionSave($event):void{
         $item=$event->getItem();if(($item->type??'')!=='plugin'||($item->element??'')!=='nicodewebmonitor'||!in_array($item->folder??'',['system','authentication'],true)||(int)($item->enabled??1)!==0)return;
+        if(($item->folder??'')==='system'&&(int)$this->database->setQuery("SELECT COUNT(*) FROM #__nwm_connector_user_operations WHERE state IN ('executing','verifying','uncertain')")->loadResult()){$event->addResult(false);\Joomla\CMS\Factory::getApplication()->enqueueMessage('Revisa primero el cambio de usuarios pendiente en Conector → Usuarios.','error');return;}
         try{(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminAccess($this->database,\Joomla\CMS\Factory::getApplication()->get('secret')))->revokeAll();}catch(\Throwable){$event->addResult(false);\Joomla\CMS\Factory::getApplication()->enqueueMessage('No se puede desactivar el motor hasta confirmar la retirada de sus sesiones temporales.','error');}
     }
     public function administrativeRoute($event):void{

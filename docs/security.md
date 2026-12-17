@@ -1,10 +1,10 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.16, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.17, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
-El administrador local conserva la autoridad sobre su Joomla. Solo un superusuario puede conceder mantenimiento o preparar cuentas/proveedores. Inventario y las once capacidades independientes tienen credenciales Nicode separadas; aceptar una no concede las demás. El token API de Akeeba es distinto y permanece cifrado localmente.
+El administrador local conserva la autoridad sobre su Joomla. Solo un superusuario puede conceder mantenimiento o preparar cuentas/proveedores. Inventario y las trece capacidades independientes tienen credenciales Nicode separadas; aceptar una no concede las demás. El token API de Akeeba es distinto y permanece cifrado localmente.
 
 Las cuentas ordinarias de Central necesitan acceso al componente y pertenencia explícita al asset del sitio, además de la acción correspondiente. Se comprueba en servidor para directorio, consultas, historiales, acciones, tareas y exportaciones. Las denegaciones heredadas Joomla tienen prioridad. Los superusuarios conservan autoridad global; administrar el componente no se presenta como un rol aislado de cliente.
 
@@ -38,7 +38,7 @@ La cuenta API de Akeeba requiere 10.5+ y permisos restringidos: iniciar/consulta
 
 ## Revocación
 
-Revocar todos retira los doce hashes Nicode y el estado de conexión/grants pendientes, bloquea la cuenta API creada por Nicode y conserva diarios/gates. Se mantiene la política de categorías y el canal de distribución. Desinstalar Conector bloquea también esa cuenta y retira credenciales; no reutilizar una credencial sospechosa.
+Revocar todos retira los catorce hashes Nicode y el estado de conexión/grants pendientes, bloquea la cuenta API creada por Nicode y conserva diarios/gates. Se mantiene la política de categorías y el canal de distribución. Desinstalar Conector bloquea también esa cuenta y retira credenciales; no reutilizar una credencial sospechosa.
 
 La desconexión ordinaria retira solo inventario y conserva las políticas locales y mantenimiento. Revocar impide nuevas autenticaciones; no cancela una petición ya autorizada, no deshace efectos y no borra una reserva incierta. Los ejecutores de core y distribución vuelven a exigir autorización local vigente.
 
@@ -214,3 +214,7 @@ El [puente stdio](mcp.md) usa la API delegada, fija origen/credencial por config
 ## Análisis de ZIP
 
 El [analizador de código](package-code-review.md) trabaja sobre bytes privados sin incluir PHP ni autoloaders de terceros. La carga queda pendiente; aprobación root separada y ligada a hash/motor/bytes, con aceptación adicional de avisos y bloqueo de cobertura incompleta o firma crítica. No es antivirus universal ni prueba de seguridad. Las comprobaciones de requisitos, permisos, copias, piloto y ejecución CLI se mantienen.
+
+## Usuarios remotos
+
+[Contrato](remote-users.md): consultas y modificaciones con credenciales distintas y opt-in por datos, grupos y acciones locales. Sin contraseñas/MFA/tokens en la API. Cuentas administrativas/API y grupos fuera de alcance protegidos. Plan Source AEAD, Central solo metadatos, HTTP no ejecuta eventos; CLI revalida actor/política/credencial/baseline y respeta el gate. Sesiones/tokens recordarme se retiran; copias de sesión obsoletas se cierran sin fabricar marcas MFA. Excepción de plugin deja incertidumbre sin replay y cierre local revisado; no se promete atomicidad de efectos externos.

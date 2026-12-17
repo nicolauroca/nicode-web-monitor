@@ -21,6 +21,7 @@ final class LocalMaintenance
         $this->locked(fn()=>$this->prepareUnlocked($user,$path,$privateConfirmed,$writersStopped,$recoveryVerified,$setOffline,$deploymentMinutes));
     }
     private function prepareUnlocked(User $user,string $path,bool $privateConfirmed,bool $writersStopped,bool $recoveryVerified,bool $setOffline,int $deploymentMinutes):void{
+        if((int)$this->db->setQuery("SELECT COUNT(*) FROM #__nwm_connector_user_operations WHERE state IN ('executing','verifying','uncertain')")->loadResult())throw new \RuntimeException('Revisa primero el cambio de usuarios pendiente en Conector → Usuarios.');
         if($user->guest||$user->block||!$user->authorise('core.admin')||!$privateConfirmed||!$writersStopped||!$recoveryVerified)throw new \RuntimeException('Local confirmation required',403);
         $existing=$this->params()->toArray();
         if(!empty($existing['maintenance_storage'])&&is_dir($existing['maintenance_storage'])){

@@ -110,3 +110,5 @@
 .nwm-api-options{max-height:22rem;overflow:auto}.nicode-admin [data-api-stage] input.nwm-input{max-width:100%;width:min(100%,40rem);box-sizing:border-box}
 
 .nicode-admin [data-api-stage] label:has(input.nwm-input){display:block}.nicode-admin [data-api-stage] input.nwm-input{display:block;min-height:44px;padding:10px 12px;border:1px solid #817687;border-radius:7px;background:var(--nwm-surface,#fff);color:var(--nwm-ink,#201429);margin-top:7px}
+
+.nwm-central .nwm-user-review:not(.nwm-user-review--single){min-width:580px}.nwm-central .nwm-user-review td:first-child{min-width:130px;overflow-wrap:normal;word-break:normal}.nwm-central .nwm-user-review--single td:first-child{width:42%}.nwm-central .nwm-user-review--single td:last-child{width:58%}

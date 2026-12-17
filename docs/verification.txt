@@ -1,68 +1,47 @@
-Nicode Web Monitor 1.2.0-dev.16 — verificación ejecutada el 17/12/2026
-Desarrollo previo a beta. No acredita auditoría independiente ni soporte universal.
+Nicode Web Monitor 1.2.0-dev.17 — verificación de desarrollo
+17/12/2026. No es una beta final ni acredita seguridad absoluta.
 
-Instalación real
-- Ambos pkg_ instalados correctamente en dos Joomla 6.2.1 desechables independientes.
-- PHP web/CLI 8.5.8, MariaDB de laboratorio aislada en 3308, Chrome/Atum sobre TLS.
-- Central y Conector coexisten; la distribución se ejercita sobre el mismo Joomla.
-- No se utilizan instalaciones del propietario como fixtures de escritura.
+Gestión remota de usuarios
+- 39 comprobaciones del contrato puro: entradas cerradas, identidad del intento,
+  datos prohibidos y recibos cuyo resultado coincide exactamente con el cambio.
+- 61 comprobaciones nativas en Joomla 6.2.1, PHP 8.5.8 y MariaDB desechables:
+  vinculación del mismo Joomla, credenciales/ACL separadas, consentimiento local,
+  creación, edición, grupos, bloqueo/habilitación, contraseña obligatoria y borrado.
+  Se ejercitan cancelación, caducidad, rotación/revocación, cuenta protegida,
+  respuesta perdida, excepción de plugin, verificación sin repetir efectos,
+  reserva compartida y cierre local de incertidumbre. Se impide retirar el motor
+  mientras existe un efecto sin resolver. Las sesiones obsoletas se cierran sin
+  alterar el estado MFA de sesiones vigentes.
+- 129 comprobaciones de navegador con JavaScript y transporte local, incluidas
+  alta, consulta, revisión sin confirmar por defecto, CLI, verificación, cambios,
+  búsqueda privada, cancelación y ausencia de errores JavaScript.
+- 115 comprobaciones de navegador sin JavaScript y transporte HTTPS real entre
+  los dos extremos del laboratorio, con verificación de certificado y nombre.
+  CA y resolución loopback son sustituciones exclusivas del ensayo, restauradas
+  al finalizar; no se incluyen en los paquetes. Diseño revisado a 1440/390/320 px.
 
-Análisis de código y distribución
-- tests/package_code_review.php: 25 comprobaciones, incluido el pkg_ real final.
-  Indicadores PHP/JS/SQL, comentarios/cadenas/métodos, huella determinista, informe
-  alterado, PHP en imagen, EICAR en memoria y bloqueo crítico, límites de archivos,
-  tokens, rutas y avisos, etiquetas PHP cortas, ZIP hijo, PHAR opaco, rutas inseguras,
-  hash incorrecto y ausencia de ejecución de los scripts de la muestra.
-- deployment_campaigns.php: 64 comprobaciones con DB/ACL Joomla reales. Incluidas
-  en el total de regresiones, no se suman dos veces. Carga pendiente, aprobación
-  root separada, confirmación y huella exactas, recibo idempotente, aceptación
-  adicional del riesgo, cobertura incompleta bloqueada, bytes revalidados;
-  requisitos por destino, piloto, leases y descarga del archivo aprobado,
-  protecciones/copias, incertidumbre, permisos, cancelación y seguimiento.
-- Navegador: 107 comprobaciones con JavaScript y 93 sin él. Carga -> ficha de
-  análisis sin autorizar -> aprobación root -> selección independiente -> plan
-  por destino -> confirmación -> instalación real CLI del plugin sintético ->
-  verificación en otro proceso -> revisión del piloto -> cierre y retirada.
-  El destino es el mismo Joomla que aloja Central; no se ejecuta PHP del ZIP
-  durante la revisión. Los formularios de aprobación empiezan desmarcados.
-- Presentación de revisión/lotes a 1440/390/320 px sin overflow de página; regiones
-  de tabla desplazables. Capturas locales, fuera de Git.
-- Límite observado: Atum necesita JavaScript para recoger la toolbar en móvil;
-  sin él puede ocupar/interceptar la pantalla. Las interacciones no-JS se prueban
-  en escritorio, los estados visuales también en móvil. No se modifica la cabecera
-  de Joomla ni se declara operativa completa de su administrador sin JavaScript.
+Regresión y artefactos
+- 35 suites previas, 1567 comprobaciones, ejecutadas en esta entrega. Las suites
+  nuevas de usuarios se detallan arriba con su resultado final; no se suman
+  ejecuciones repetidas ni se atribuyen ensayos históricos a estos paquetes.
+- Sintaxis: 649 PHP, 4 JavaScript, 65 Python y 14 XML.
+- Ocho ZIP reproducibles con entradas LF/CRLF; feeds de desarrollo coincidentes
+  con los paquetes y sus SHA-256/SHA-512. Feeds estables vacíos.
+- Auditoría de 963 rutas públicas: UTF-8, enlaces locales, búsqueda de secretos y
+  diff sin incidencias. Normativa/kit corporativo 1.0.0 sin modificaciones.
+- Los ensayos solo modifican instalaciones marcadas desechables. No se incorporan
+  cuentas, credenciales, inventarios, volcados ni entornos generados al repositorio.
 
-Regresiones ejecutadas en esta revisión
-- 35 suites, 1.567 comprobaciones: calidad móvil/escritorio (Lighthouse real capturado
-  previamente), seguridad, integridad, transporte, inventario, actualizaciones,
-  paquetes, requisitos, ofertas/lotes, políticas, ciclo, protección de despliegue,
-  informes, Jobs, aprobación de artefactos y self-monitoring.
-- Incluyen 87 comprobaciones de la normativa portátil y las 64 de campañas.
-- Ocho ZIP idénticos entre fuentes LF/CRLF, conservando bytes binarios; repetido
-  con los archivos finales del producto.
-- Sintaxis pública final: 638 PHP, 4 JavaScript, 64 Python y 14 XML.
-- Auditoría local de publicación: 950 rutas, UTF-8/enlaces locales, diff --check,
-  patrones de secretos y ausencia de entornos generados; cero incidencias.
-- Normativa corporativa 1.0.0 y sus fuentes congeladas sin cambios.
-- Feeds de desarrollo ligados a hashes de los dos pkg_; stable permanece vacío.
+Paquetes de usuario (SHA-256)
+pkg_nicodemonitor-1.2.0-dev.17.zip
+478c127fa81e343c4cbc24a4fb7c1e19842df6ce3c1e5f29c52cc45e70b328b6
+pkg_nicodeconnector-1.2.0-dev.17.zip
+033a8be91da2ad0f9906baa17210999bbc77bf73f06afe940ac14fd4d737850c
 
-SHA-256 de los instalables de usuario
-pkg_nicodemonitor-1.2.0-dev.16.zip
-  95667293d7e443bb1a188f9ed50163dd1908ea1793bad93bbc095698c0c5d0aa
-pkg_nicodeconnector-1.2.0-dev.16.zip
-  e996b9ad86f59a6a09063c4479a2a71ad3a8400956831358668e59c57c0988f6
-
-Límites de la evidencia
-- El motor es léxico/acotado. No es PHPStan/PHPCS, antivirus universal, prueba de
-  compatibilidad de todo el código ni garantía de ausencia de malware. Un análisis
-  completo expresa su contrato, no una auditoría semántica de binarios/terceros.
-- EICAR se prueba en memoria y como condición de bloqueo del informe; no se guarda
-  una muestra antivirus en disco. No se atribuye una detección universal al motor.
-- API/MCP, MFA y funciones anteriores siguen incluidas; no se atribuyen aquí sus
-  recorridos históricos no repetidos. Ver contratos actuales e historial Git.
-- Akeeba Professional real, destino externo/restauración de su archivo, recepción
-  en proveedores externos, cuentas/cuotas CrUX/PSI/WPT/GTmetrix, hosting/carga,
-  accesibilidad completa y auditoría independiente siguen pendientes.
-- Los huecos funcionales están registrados en product-roadmap.md y
-  competitive-analysis.md. Esta entrega no cierra el producto ni lo convierte en beta.
-- Entornos, claves, capturas e inventarios de prueba quedan fuera de Git.
+Límites y pendientes
+Los ensayos de usuarios cubren cuentas frontend admitidas por el propietario;
+no gestión de administradores ni autoridad adicional para claves API/MCP.
+Pendientes: editor de archivos, clonado y demás criterios de product-roadmap.md,
+matriz ampliada de alojamientos/versiones, copias/recuperación comercial real e
+inspección independiente de seguridad. Las integraciones con proveedores externos
+conservan sus requisitos de claves/planes; un ensayo local no los sustituye.

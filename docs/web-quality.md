@@ -1,6 +1,6 @@
 # Calidad web: Lighthouse y proveedores equivalentes
 
-**1.2.0-dev.11 · desarrollo previo a beta, no definitiva.**
+**1.2.0-dev.12 · desarrollo previo a beta, no definitiva.**
 Incluye PageSpeed/Lighthouse, CrUX y CrUX History, WebPageTest y GTmetrix.
 La [verificación vigente](verification.txt) distingue motor real, respuestas
 controladas y cuentas externas pendientes.

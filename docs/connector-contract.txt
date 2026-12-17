@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.11 — protocolo de conexión
+Nicode Web Monitor 1.2.0-dev.12 — protocolo de conexión
 
 Seguridad de transporte
 HTTPS obligatorio según el entorno fiable de PHP. No se confía automáticamente
@@ -82,7 +82,7 @@ El cliente limita cuerpo a 2 MiB, cabeceras a 32 KiB y tiempos; rechaza identida
 estructura, redirecciones o TLS incorrectos. No reintenta automáticamente.
 
 Mantenimiento y grants
-CapabilityPolicy fija updates/core/backups/actions/deployments y acciones/métodos permitidos.
+CapabilityPolicy fija updates/core/backups/actions/deployments/autoupdates/lifecycle/integrity/security y acciones/métodos permitidos.
 Conector genera credenciales, publica sus hashes localmente y envía a capability.claim
 un grant ligado a la prueba cifrada de vinculación. Central verifica mediante
 capability.verify en el destino matriculado; el modo local solo se invoca desde
@@ -124,3 +124,6 @@ quality_crux_origin, quality_webpagetest, quality_gtmetrix y quality_imports. Au
 se normaliza a false. No son ámbitos nuevos de mantenimiento ni transportan claves
 API. El mismo Collector/InventorySchema se instala en los dueños independientes;
 la autorización vale también en self-monitoring mediante LocalInventory.
+
+
+Seguridad de archivos y extensiones: ver security-monitoring.md. Permiso security y ACL nwm.security independientes; reconocimiento con autorización local y nwm.securityreview. CLI de lectura propio, recurrencia, referencias revisadas, añadidos/terceros, indicadores, ClamAV opcional y feed oficial VEL. No reparar ni borrar archivos, no tratar cobertura desconocida como limpia.

@@ -1,6 +1,6 @@
 # Copias previas y páginas clave
 
-**Nicode Web Monitor 1.2.0-dev.11 · desarrollo previo a beta.** La misma política se aplica a **Paquetes, ofertas de extensiones y Joomla core gestionados por Nicode**. Las herramientas nativas de Joomla que se abren fuera de Nicode conservan sus propios controles; no quedan interceptadas por esta política.
+**Nicode Web Monitor 1.2.0-dev.12 · desarrollo previo a beta.** La misma política se aplica a **Paquetes, ofertas de extensiones y Joomla core gestionados por Nicode**. Las herramientas nativas de Joomla que se abren fuera de Nicode conservan sus propios controles; no quedan interceptadas por esta política.
 
 ## Preparar páginas clave
 

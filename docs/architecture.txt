@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.11 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.12 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor,
@@ -105,7 +105,7 @@ después; solo CLI cambia offline y nunca sobrescribe cambios concurrentes.
 AutomaticUpdates valida proveedores antes de pedir la apertura local y prepara con
 una autoridad ligada a revisión/periodo/hashes. NativeExtensionUpdate y paquetes
 compuestos comprueban esa autoridad antes y dentro del gate. Los permisos automáticos
-solo se instalan por CLI, aunque todavía no exista queued.json. Los nueve ámbitos
+solo se instalan por CLI, aunque todavía no exista queued.json. Los diez ámbitos
 usan hashes separados; revocación total y uninstall incluyen automatic_token_hash.
 
 Ciclo de extensiones
@@ -134,3 +134,6 @@ Tablas quality_* pertenecen solo a Central. El Conector conserva seis flags loca
 en sus parámetros; inventario los transporta como capacidades, sin décimo ámbito de
 credenciales ni dependencia de propietario entre los dos paquetes. El CLI solo
 envía frontend público a endpoints de proveedor fijos. Ver docs/web-quality.md.
+
+
+Seguridad de archivos y extensiones: ver security-monitoring.md. Permiso security y ACL nwm.security independientes; reconocimiento con autorización local y nwm.securityreview. CLI de lectura propio, recurrencia, referencias revisadas, añadidos/terceros, indicadores, ClamAV opcional y feed oficial VEL. No reparar ni borrar archivos, no tratar cobertura desconocida como limpia.

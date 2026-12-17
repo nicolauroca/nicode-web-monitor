@@ -65,6 +65,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $endpoint=new \Nicode\Plugin\System\NicodeWebMonitor\Transport\ControlEndpoint($this->params->toArray());
             $raw=file_get_contents('php://input',false,null,0,8193);
             [$status,$body]=$endpoint->handle($_SERVER,$_GET,$raw===false?'':$raw,function(string $action,array $input)use($app):array{
+                if(str_starts_with($action,'security_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeSecurity($this->database,$this->params->toArray()))->handle($action,$input);
                 if(str_starts_with($action,'integrity_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeIntegrity($this->database,$this->params->toArray()))->handle($action,$input);
                 if(str_starts_with($action,'lifecycle_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeLifecycle($this->database,$this->params->toArray()))->handle($action,$input);
                 if(str_starts_with($action,'automatic_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\AutomaticUpdates($this->database,$this->params->toArray()))->handle($action,$input);
@@ -87,7 +88,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $endpoint = new \Nicode\Plugin\System\NicodeWebMonitor\Transport\UpdateEndpoint(
                 (string)$this->params->get('site_id',''), (string)$this->params->get('core_token_hash',''),
                 [(string)$this->params->get('token_hash',''), (string)$this->params->get('backup_token_hash',''),
-                    (string)$this->params->get('update_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('integrity_token_hash','')], 'core_update');
+                    (string)$this->params->get('update_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')], 'core_update');
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status,$body] = $endpoint->handle($_SERVER,$_GET,$body === false ? '' : $body,
                 fn (string $id, bool $execute,bool $review=false,?string $expectedPlan=null) => (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreDispatch(
@@ -98,7 +99,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $storage = (string)$this->params->get('update_storage', '');
             $endpoint = new \Nicode\Plugin\System\NicodeWebMonitor\Transport\UpdateEndpoint(
                 (string)$this->params->get('site_id', ''), (string)$this->params->get('update_token_hash', ''),
-                [(string)$this->params->get('token_hash', ''), (string)$this->params->get('backup_token_hash', ''), (string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('integrity_token_hash','')]);
+                [(string)$this->params->get('token_hash', ''), (string)$this->params->get('backup_token_hash', ''), (string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')]);
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status, $body] = $endpoint->handle($_SERVER, $_GET, $body === false ? '' : $body,
                 function (string $id, bool $execute, bool $review, ?string $expectedReview) use ($app, $storage): array {
@@ -111,7 +112,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $storage = (string) $this->params->get('backup_storage', '');
             $endpoint = new BackupEndpoint((string) $this->params->get('site_id', ''),
                 (string) $this->params->get('backup_token_hash', ''),
-                [(string)$this->params->get('token_hash',''),(string)$this->params->get('update_token_hash',''),(string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('integrity_token_hash','')], $storage, JPATH_ROOT, $task === 'backup_tree', $task === 'backup_database', $task === 'backup_site');
+                [(string)$this->params->get('token_hash',''),(string)$this->params->get('update_token_hash',''),(string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')], $storage, JPATH_ROOT, $task === 'backup_tree', $task === 'backup_database', $task === 'backup_site');
             // Bound the read even when Content-Length is missing or false.
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status, $body] = $endpoint->handle($_SERVER, $_GET, $body === false ? '' : $body,

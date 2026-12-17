@@ -1,82 +1,93 @@
-Nicode Web Monitor 1.2.0-dev.11 — verificación vigente
-17 de diciembre de 2026. Desarrollo previo a beta; no es una versión final.
+Nicode Web Monitor 1.2.0-dev.12 — verificación vigente
+17 de diciembre de 2026. Desarrollo previo a beta, no versión final.
 
-Entorno ejecutado
-Windows, PHP 8.5.8, MariaDB 10.4.28 en puerto desechable 3308, dos instalaciones
-Joomla 6.2.1 con ambos paquetes. Chrome aislado y Node 24.15.0 solo en laboratorio;
-no se distribuyen ni se necesitan en el alojamiento Joomla. Ningún ensayo mutante
-se ha dirigido a un sitio del propietario. No se guardan claves, inventarios
-reales, entornos, capturas ni informes generados en Git.
+Entorno y aislamiento
+- PHP CLI 8.5.8, MariaDB desechable en puerto 3308, dos Joomla 6.2.1 locales con
+  ambos paquetes. Nunca se han usado instalaciones de clientes para escrituras.
+- Los dos pkg_ se instalan correctamente. Las pruebas restauran configuración,
+  archivos, permisos y fixtures; los entornos/datos/credenciales siguen fuera de Git.
+- HTTPS real de laboratorio con CA privada y validación activa. Las excepciones
+  loopback del harness solo se aplican a copias instaladas de ensayo y se restauran.
 
-Calidad web
-- web_quality_contract: 68 controles con informe Lighthouse real. Normalización,
-  privacidad, categorías, perfiles, fechas, ausencia de muestra, catálogos y
-  contratos de peticiones. El catálogo WPT se contrastó también con el formato
-  documentado Browsers/location y descarta agentes offline y Chrome solo beta.
-- web_quality_native: 54 controles en Joomla/DB reales. Self-monitoring y permisos
-  locales frescos, claves cifradas, catálogos, páginas, aprobación idempotente,
-  bloqueo de solapamiento, presupuestos, revocación concurrente, POST perdido sin
-  replay, reconciliación incluso después de 24 horas, pausa de recurrencia, horarios
-  diario/semanal y salto DST, alertas, PDF y dos importaciones de motor real.
-  Las 23 peticiones de proveedor y seis POST de prueba de pago son respuestas
-  inyectadas de laboratorio: no son consumos ni cuentas externas reales.
-- web_quality_acl: 15 controles de cuentas ordinarias, permiso de componente y de
-  sitio, administración de claves, revocación y campos de informe desconocidos sin
-  acceso a calidad. Los diseños privados no conceden acceso a datos de otros sitios.
-- safe_http: 19 controles con HTTPS real local, CA, hostname, pinning, límites,
-  timeout CLI ampliado, rechazo de TLS no fiable, retirada de credenciales en cambio
-  de origen y ausencia de redirección/replay de POST.
-- Atum/HTTPS: 145 controles con JS y 129 sin JS. Incluyen recorrido de conexión y
-  revocación, seis permisos locales, proveedor, ejecutor real y su señal, páginas,
-  selección/revisión, doble envío, cola, categorías paginadas, XSS, programación,
-  importación multipart y descargas JSON/CSV/HTML/PDF con texto PDF extraído.
-  Vistas de informe, cartera, permisos e historial a 1440/390/320 px sin desbordar
-  la página; scroll local de tablas. La interfaz propia funciona con formularios
-  nativos sin JS; la interacción móvil del chrome Atum requiere su JavaScript y
-  el flujo independiente de revocación se comprueba en escritorio en ese modo.
-- El CLI instalado devuelve idle con cola vacía y genera su heartbeat; HTTP no
-  puede invocarlo. Abrir la pantalla de estado no crea una señal ficticia.
+Seguridad de archivos, referencias y permisos
+- security_monitoring_contract.php: 46 comprobaciones. Exclusiones y rutas,
+  lecturas/hash, indicadores sin ejecución, comentarios, identidad/rangos VEL,
+  variantes ambiguas, revisión ligada a versión/aviso, expiración, hash del feed,
+  DST y privacidad del fabricante tanto en recogida como en recepción.
+- security_monitoring_native.php: 36 comprobaciones con Joomla y referencia
+  oficial exacta real, no un árbol simulado: 10.019 archivos por observación.
+  Modificación legítima y archivo añadido reales, terceros sin referencia,
+  permiso nuevo independiente, transporte local, CLI instalado, reconocimiento
+  con relectura y auditoría, mutación concurrente rechazada sin cambiar referencia,
+  nueva observación que reconoce los bytes revisados, revocación y cancelación
+  anterior a un inicio tardío. No se modifican configuración ni modo offline.
+- Correlación VEL con inventario real: identidad/fabricante autorizados sobreviven
+  la normalización; una versión afectada abre incidencia y una versión corregida
+  la recupera. Los intercambios del proveedor de estos casos son controlados;
+  retirar consentimiento impide consultar y oculta los resultados almacenados.
+- security_recurrence.php: 15 comprobaciones de reserva duradera única, lectura
+  del mismo intento incierto, ausencia de replay, pausa por cambio de alcance y
+  alertas separadas. Menor alcance, modo heurístico o firmas antiguas no recuperan
+  una incidencia que requiere mayor cobertura.
+- security_setup_native.php: 12 comprobaciones de preparación root, confirmación,
+  carpeta pública rechazada antes de crearla, concurrencia de formulario, alcances
+  inicialmente denegados y recuperación de pantalla ante almacenamiento/JSON no
+  disponible. Ejecutado con proc_open deshabilitado: configurar ClamAV no ejecuta
+  procesos web ni exige que el PHP web tenga esa función; el ejecutor sí la necesita.
+- security_native.php: 73 comprobaciones de límites HTTP, fallos de DB, concurrencia,
+  separación de secretos y revocación/eliminación del Conector, incluyendo los diez
+  hashes actuales. inventory_permissions.php: 72 comprobaciones de inventario y
+  decisiones de divulgación en Joomla real.
 
-Motor y servicios externos
-Lighthouse 13.8.0 se ejecutó realmente en Chrome aislado sobre https://example.com/
-en móvil y escritorio, cuatro categorías y sin runtimeError. Ambas observaciones:
-rendimiento 100, accesibilidad 96, buenas prácticas 100, SEO 80. Sus JSON se
-normalizaron e importaron por separado en Joomla. Son observaciones de una página
-pública de ejemplo, no una evaluación del sitio del usuario ni del producto entero.
+Motores y proveedores reales
+- Feed oficial VEL descargado por HTTPS, parseado y contrastado con su hash de
+  vel-verify: 463 avisos, fecha de publicación declarada 31/07/2026. No descartar
+  entradas incompletas ni presentar la fecha de consulta como publicación reciente.
+- ClamAV oficial portable 1.5.5 del fabricante, descarga verificada con digest
+  oficial SHA-256, freshclam real y bases oficiales actualizadas en el laboratorio.
+  El adaptador real confirma una muestra inocua legible. La protección del equipo
+  bloquea la lectura de EICAR inocuo (error de sistema 225); se ha verificado que
+  eso devuelve fallo y nunca limpio. NO se atribuye una detección positiva de
+  ClamAV a ese ensayo bloqueado ni se desactivaron protecciones del equipo.
+- Indicadores estáticos sí ensayados con código sintético de ejecución/decodificación,
+  sin ejecutarlo. No se ha usado malware real ni se acredita detección exhaustiva.
 
-PSI anónimo respondió HTTP 429: rechazo por cuota, no auditoría correcta. No hay
-claves comerciales del propietario ni se han comprado planes. CrUX/WPT/GTmetrix,
-sus perfiles, estados, informes y errores se ensayan con respuestas controladas.
-Falta validación de cuentas reales, restricciones de claves, créditos/facturación
-y sus infraestructuras. No se atribuye esa validación al motor Lighthouse local.
+Interfaz y navegación
+- onboarding_http.py --security-tests con Chrome/Atum y HTTPS nativos:
+  135 comprobaciones con JS y 121 sin JS, incluyendo las comunes de conexión.
+  Preparación, consentimiento local, cron, colas, consulta idempotente, cancelación,
+  estado persistido, paginación, reconocimiento en pantalla propia, escape de reglas,
+  JSON, programación/pausa, fuente opt-in y navegación por sitio/cartera.
+- Vistas propias a 1440, 390 y 320 px: sin desbordamiento de página; las tablas
+  extensas desplazan dentro de su contenedor. Confirmaciones inicialmente vacías.
+  La navegación móvil del propio Atum depende de JS; el fallback de formularios
+  nativos se valida en escritorio, sin afirmar soporte de todo el chrome móvil sin JS.
 
-Regresiones ejecutadas en esta revisión
-Contratos puros: core_integrity 36, public_address 25, transport 16, update_contract
-36, update_planning 29, update_planning_view 24, inventory_view 8, alerts 16,
-site_health 29, provider_feed 13, extension_identity 18, package_preflight 33,
-package_receipt 14, deployment_plan 29, page_check_contract 37, inventory_diff 34,
-automatic_policy 30 y report_design 351.
-Nativas: security_native 71, lifecycle_control_native 38, report_templates 43,
-lifecycle_central 44, protected_updates 43, protected_update_jobs 15,
-operations_native 61, update_campaigns 48, automatic_policies 36,
-update_coordinator_review 25, self_monitoring 13 y operations_scheduler 5.
-Integridad con referencia oficial 6.2.1: 19 controles; ventanas automáticas: 32;
-ciclo independiente de paquetes: 11. Esto no es una nueva actualización real de
-Joomla ni una copia/restauración comercial Akeeba.
+Regresiones de esta revisión
+- Contratos de calidad: 68 móvil + 68 escritorio, usando JSON Lighthouse real
+  guardado privado. Flujos nativos de calidad: 54; ACL delegada: 15.
+- Integridad: 36 contratos + 19 pruebas nativas con referencia oficial exacta.
+- Transporte/destinos públicos, ofertas y revisión, paquetes/requisitos/recibos,
+  protecciones, páginas posteriores, historial/cambios, salud, incidentes, políticas,
+  informes/diseños y plantillas: suites mantenidas ejecutadas sin fallos.
+- Ejemplos: diseñador de informes 351, plantillas 43, ciclo central 44, control de
+  ciclo 38, actualizaciones protegidas 43 y trabajos 15, operaciones 61, campañas
+  48, políticas automáticas 36 y ventana nativa 32, ciclo de paquetes 11,
+  automonitorización 13 y programador 5. No son prestaciones nuevas atribuidas
+  a respuestas simuladas ni resultados copiados de la prerelease anterior.
+- Sintaxis de fuentes públicas PHP/JS/Python/XML; comprobación UTF-8, enlaces,
+  secretos y whitespace. Ningún entorno, inventario, dump ni credencial en Git.
+- Siete ZIP reproducibles entre LF/CRLF, binarios conservados, CRC y SHA-256 de
+  instalables/feed coincidentes; canales estables vacíos. Normativa corporativa
+  portátil 1.0.0 intacta: 87 comprobaciones de su entrega congelada.
 
-Entrega
-Sintaxis pública: 584 PHP, 4 JavaScript, 56 Python y 13 XML; excluidas dependencias
-de construcción ignoradas. Kit corporativo: 87 controles, fuentes sin cambios.
-Los siete ZIP son idénticos entre LF y CRLF, con bytes binarios preservados.
-Instalación/reinstalación de ambos pkg_ en los dos Joomla desechables. SHA256SUMS
-contiene los dos paquetes; hashes SHA-256/SHA-512 de feeds coinciden con los ZIP.
-El canal estable sigue vacío. Auditoría de enlaces locales, UTF-8, patrones de
-secretos y git diff --check sin incidencias. La publicación se comprueba además
-descargando los tres assets públicos y comparando sus bytes con los locales.
-
-Límites de cierre
-Siguen pendientes cuentas externas anteriores, Akeeba Professional real con destino
-externo y restauración funcional de su archivo, recepción externa de avisos,
-observador en otra máquina, matriz PHP/hosting/DB y carga prolongada, accesibilidad
-ampliada y auditoría independiente. No se promete compatibilidad universal,
-madurez de producción, seguridad absoluta ni paridad completa de mercado.
+Límites de esta validación
+ClamAV sigue dependiendo del hosting y sus recursos/firmas; su muestra EICAR fue
+bloqueada por el host. VEL depende de lo que publica su editor, con identidades y
+rangos que pueden faltar. La lectura no es una instantánea atómica ni auditoría
+independiente del servidor. Cachés, temporales, secretos, copias, enlaces y demás
+exclusiones no se presentan como analizados. Ver security-monitoring.md.
+Siguen pendientes cuentas reales CrUX/WPT/GTmetrix y cuotas, Akeeba Pro comercial
+con destino externo/restauración, recepción externa de avisos, matriz de hosting,
+carga prolongada, accesibilidad ampliada y auditoría independiente. No se declara
+paridad universal ni cierre de beta por estos ensayos.

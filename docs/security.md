@@ -1,10 +1,10 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.11, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.12, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
-El administrador local conserva la autoridad sobre su Joomla. Solo un superusuario puede conceder mantenimiento o preparar cuentas/proveedores. Inventario y las ocho capacidades independientes tienen credenciales Nicode separadas; aceptar una no concede las demás. El token API de Akeeba es distinto y permanece cifrado localmente.
+El administrador local conserva la autoridad sobre su Joomla. Solo un superusuario puede conceder mantenimiento o preparar cuentas/proveedores. Inventario y las nueve capacidades independientes tienen credenciales Nicode separadas; aceptar una no concede las demás. El token API de Akeeba es distinto y permanece cifrado localmente.
 
 Las cuentas ordinarias de Central necesitan acceso al componente y pertenencia explícita al asset del sitio, además de la acción correspondiente. Se comprueba en servidor para directorio, consultas, historiales, acciones, tareas y exportaciones. Las denegaciones heredadas Joomla tienen prioridad. Los superusuarios conservan autoridad global; administrar el componente no se presenta como un rol aislado de cliente.
 
@@ -38,7 +38,7 @@ La cuenta API de Akeeba requiere 10.5+ y permisos restringidos: iniciar/consulta
 
 ## Revocación
 
-Revocar todos retira los nueve hashes Nicode y el estado de conexión/grants pendientes, bloquea la cuenta API creada por Nicode y conserva diarios/gates. Se mantiene la política de categorías y el canal de distribución. Desinstalar Conector bloquea también esa cuenta y retira credenciales; no reutilizar una credencial sospechosa.
+Revocar todos retira los diez hashes Nicode y el estado de conexión/grants pendientes, bloquea la cuenta API creada por Nicode y conserva diarios/gates. Se mantiene la política de categorías y el canal de distribución. Desinstalar Conector bloquea también esa cuenta y retira credenciales; no reutilizar una credencial sospechosa.
 
 La desconexión ordinaria retira solo inventario y conserva las políticas locales y mantenimiento. Revocar impide nuevas autenticaciones; no cancela una petición ya autorizada, no deshace efectos y no borra una reserva incierta. Los ejecutores de core y distribución vuelven a exigir autorización local vigente.
 
@@ -168,7 +168,7 @@ de nuestro plano de control, nunca identidades/versiones/estados ni la revalidac
 anterior a efectos. Root local puede cancelar no iniciados y leer pruebas propias
 sin restaurar acceso remoto. [Contrato y límites](extension-lifecycle.md).
 
-Integridad añade el noveno ámbito, independiente de inventario y de instalar código. Solo rutas del ZIP oficial exacto; SHA256 de asset oficial sobre HTTPS/pinning, sin URL/ruta elegible por usuario. El ZIP no se extrae/ejecuta. Resultados contienen rutas relativas y tipos, nunca contenidos. Fallos, revocación e interrupciones no acreditan coincidencia. No hay reparación ni garantía contra un PHP/servidor comprometidos; core-integrity.md fija límites y confianza.
+Integridad tiene un ámbito propio, independiente de inventario y de instalar código. Solo rutas del ZIP oficial exacto; SHA256 de asset oficial sobre HTTPS/pinning, sin URL/ruta elegible por usuario. El ZIP no se extrae/ejecuta. Resultados contienen rutas relativas y tipos, nunca contenidos. Fallos, revocación e interrupciones no acreditan coincidencia. No hay reparación ni garantía contra un PHP/servidor comprometidos; core-integrity.md fija límites y confianza.
 
 ## Análisis de calidad y servicios externos
 
@@ -197,3 +197,6 @@ La API comercial y su facturación deben validarse con la cuenta del operador.
 La validación y el pinning descritos protegen las conexiones que realiza Central.
 El navegador del servicio externo utiliza su propia red, DNS y política de
 redirecciones; Central no controla esa infraestructura ni su conservación de datos.
+
+
+Seguridad de archivos y extensiones: ver [el contrato vigente](security-monitoring.md). Permiso security y ACL nwm.security independientes; reconocimiento con autorización local y nwm.securityreview. CLI de lectura propio, recurrencia, referencias revisadas, añadidos/terceros, indicadores, ClamAV opcional y feed oficial VEL. No reparar ni borrar archivos, no tratar cobertura desconocida como limpia.

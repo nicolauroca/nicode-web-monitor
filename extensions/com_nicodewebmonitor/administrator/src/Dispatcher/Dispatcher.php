@@ -16,6 +16,10 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
             throw new \RuntimeException('Access denied', 403);
         }
         $this->checkAccess();
+        if($this->input->get->getCmd('screen')==='security'||$this->input->get->getCmd('section')==='security'||str_starts_with($this->input->getCmd('task','display'),'security')){
+            $this->app->setHeader('Cache-Control','no-store, private',true);$this->app->setHeader('Referrer-Policy','no-referrer',true);
+            (new \Nicode\Component\NicodeWebMonitor\Administrator\Service\SecurityController($this->app,$this->input,Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$this->app->getIdentity()))->run();return;
+        }
         if($this->input->get->getCmd('screen')==='quality'||$this->input->get->getCmd('section')==='quality'||str_starts_with($this->input->getCmd('task','display'),'quality')){
             $this->app->setHeader('Cache-Control','no-store, private',true);$this->app->setHeader('Referrer-Policy','no-referrer',true);
             (new \Nicode\Component\NicodeWebMonitor\Administrator\Service\QualityController($this->app,$this->input,Factory::getContainer()->get(DatabaseInterface::class),new CredentialVault($this->app->get('secret')),$this->app->getIdentity()))->run();return;

@@ -1,6 +1,6 @@
 # Acciones desde Central
 
-**1.2.0-dev.11, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
+**1.2.0-dev.12, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
 
 | Acción | Autorización en Central | Consentimiento en Conector | Confirmación y resultado |
 | --- | --- | --- | --- |
@@ -39,3 +39,6 @@ Los avisos críticos se muestran junto a la confirmación. La explicación ampli
 En el propio Central se admiten inventario, permisos, opciones y preparación de ofertas en proceso. Joomla, extensiones locales y distribución de paquetes se instalan fuera de la petición, por CLI. No introducir llamadas HTTP a sí mismo para el inventario ni sustituir clases del componente durante la petición que las está ejecutando.
 
 Integridad del núcleo: solicitar lectura por lotes, consultar o cancelar bajo nwm.integrity y grant propio. No modifica archivos/offline ni concede instalar. Ruta y alcance: [Integridad](core-integrity.md).
+
+
+Seguridad de archivos y extensiones: ver [el contrato vigente](security-monitoring.md). Permiso security y ACL nwm.security independientes; reconocimiento con autorización local y nwm.securityreview. CLI de lectura propio, recurrencia, referencias revisadas, añadidos/terceros, indicadores, ClamAV opcional y feed oficial VEL. No reparar ni borrar archivos, no tratar cobertura desconocida como limpia.

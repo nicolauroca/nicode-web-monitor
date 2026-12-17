@@ -1,6 +1,6 @@
 # Integridad de archivos de Joomla
 
-**1.2.0-dev.11 · desarrollo previo a beta.** Consulta de los archivos oficiales del
+**1.2.0-dev.12 · desarrollo previo a beta.** Consulta de los archivos oficiales del
 núcleo, con consentimiento independiente. [Pruebas ejecutadas](verification.txt).
 
 ## Preparación y uso
@@ -91,6 +91,4 @@ de observar esa revocación. Central conserva lo que ya había recibido, con su 
 
 No se reparan ni eliminan archivos y no se cambia offline. La ejecución dentro
 del propio Joomla depende de la integridad del PHP y del sistema que la ejecutan;
-no certifica un servidor comprometido. Malware, integridad de terceros, aceptación
-de cambios legítimos, alertas recurrentes y un observador externo de archivos son
-capacidades separadas que siguen pendientes.
+no certifica un servidor comprometido. El bloque separado de [Seguridad](security-monitoring.md) añade terceros/archivos añadidos, reconocimiento de cambios legítimos, recurrencia, indicadores, ClamAV opcional y feed VEL con su propio permiso. Un observador externo de archivos sigue fuera del alcance.

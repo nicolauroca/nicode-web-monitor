@@ -66,7 +66,7 @@ final class InventorySchema
     public static function rowFields(): array
     {
         return [
-            'extensions'=>['id'=>['ID','int'],'name'=>['Nombre','string'],'type'=>['Tipo','string'],'element'=>['Elemento','string'],'folder'=>['Grupo','string'],'client_id'=>['Cliente (0 sitio / 1 admin)','int'],'package_id'=>['Paquete','int'],'enabled'=>['Activada','bool'],'version'=>['Versión','version']],
+            'extensions'=>['id'=>['ID','int'],'name'=>['Nombre','string'],'type'=>['Tipo','string'],'element'=>['Elemento','string'],'folder'=>['Grupo','string'],'client_id'=>['Cliente (0 sitio / 1 admin)','int'],'package_id'=>['Paquete','int'],'enabled'=>['Activada','bool'],'version'=>['Versión','version'],'manifest_name'=>['Identidad del manifiesto','string'],'author'=>['Fabricante','string'],'author_host'=>['Dominio del fabricante','string']],
             'updates'=>['name'=>['Nombre','string'],'type'=>['Tipo','string'],'element'=>['Elemento','string'],'version'=>['Versión ofrecida','release'],'current_version'=>['Versión instalada','release'],'extension_id'=>['ID extensión','int']],
             'languages'=>['title'=>['Idioma','string'],'lang_code'=>['Código','string'],'published'=>['Publicado','bool']],
             'templates'=>['title'=>['Estilo','string'],'template'=>['Plantilla','string'],'client_id'=>['Cliente (0 sitio / 1 admin)','int'],'home'=>['Predeterminado / idioma','string']],
@@ -89,6 +89,7 @@ final class InventorySchema
         }
         $capabilities['public_monitoring']=($input['capabilities']['public_monitoring']??false)===true;
         $capabilities['page_checks']=($input['capabilities']['page_checks']??false)===true;
+        $capabilities['extension_advisories']=($input['capabilities']['extension_advisories']??false)===true;
         $capabilities['external_advisories']=($input['capabilities']['external_advisories']??false)===true;
         foreach(['quality_lighthouse', 'quality_crux', 'quality_crux_origin', 'quality_webpagetest', 'quality_gtmetrix', 'quality_imports'] as $key)$capabilities[$key]=($input['capabilities'][$key]??false)===true;
         if($input['execution_context']==='remote_https' && !$capabilities['remote_inventory'])throw new \UnexpectedValueException('invalid_inventory');
@@ -112,6 +113,7 @@ final class InventorySchema
                 foreach($items as $item){
                     if(!is_array($item))throw new \UnexpectedValueException('invalid_inventory');
                     $clean=[];foreach($rows[$key] as $field=>[$label,$type])$clean[$field]=self::scalar($item[$field]??null,$type);
+                    if($key==='extensions'&&!$capabilities['extension_advisories'])foreach(['manifest_name','author','author_host'] as $field)$clean[$field]=null;
                     $data['items'][]=$clean;
                 }
                 $data['total']=self::scalar($section['data']['total']??null,'int');

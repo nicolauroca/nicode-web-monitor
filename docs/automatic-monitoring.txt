@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.11 — ejecución continua
+Nicode Web Monitor 1.2.0-dev.12 — ejecución continua
 
 Comprobaciones prepara idempotentemente la tarea nativa nicode.monitor. No crea
 tareas al instalar. Respeta pausas y personalizaciones existentes. Comprueba hasta
@@ -62,3 +62,6 @@ La tarea de trabajos/informes tiene también un carril de políticas recurrentes
 Procesa hasta 25 sitios en 15 segundos agregados; calcula el próximo horario sin
 I/O cuando no corresponde consultar. El CLI del Conector solo abre offline para
 una oferta autorizada. No confundir la sonda pública con esta capacidad de escritura.
+
+
+Seguridad de archivos y extensiones: ver security-monitoring.md. Permiso security y ACL nwm.security independientes; reconocimiento con autorización local y nwm.securityreview. CLI de lectura propio, recurrencia, referencias revisadas, añadidos/terceros, indicadores, ClamAV opcional y feed oficial VEL. No reparar ni borrar archivos, no tratar cobertura desconocida como limpia.

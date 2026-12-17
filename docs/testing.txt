@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.11 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.12 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -54,7 +54,7 @@ php tests/operations_scheduler.php JOOMLA_ROOT --allow-disposable-writes
 php tests/lifecycle_native.php JOOMLA_ROOT PRIVATE_OUTPUT --allow-disposable-writes
 Cada suite tiene precondiciones de registro/tareas vacíos. security_native provoca
 un fallo con trigger temporal y retira sus contadores; ese privilegio SQL solo lo
-necesita el fixture. Verifica nueve ámbitos de credenciales separados, rollback y revocación.
+necesita el fixture. Verifica diez ámbitos de credenciales separados, rollback y revocación.
 lifecycle usa los paquetes actuales, no un contrato de compatibilidad dev antigua;
 comprueba propietarios independientes y pausa de las dos tareas al retirar Central.
 
@@ -281,7 +281,7 @@ Integridad: php tests/core_integrity.php (contrato aislado); php tests/integrity
 
 integrity_coordinator.php JOOMLA --allow-disposable-writes recibe por stdin el resultado de setup de backup_roles_fixture.php. DB/ACL reales; proveedor simulado, ACK perdido y recibos inválidos sin repetición. integrity_native.php admite como cuarto argumento una referencia privada generada previamente por el propio ensayo: distingue cache de download, sin atribuir otra descarga oficial a esa ejecución.
 
-Calidad web (dev.11)
+Calidad web (contrato vigente)
 - php tests/web_quality_contract.php [ruta_privada_lighthouse_json]
   Contratos puros de las APIs, normalización, separación de fuentes y perfiles.
 - php tests/web_quality_native.php RUTA_JOOMLA --allow-disposable-writes [MOBILE_JSON DESKTOP_JSON]
@@ -297,3 +297,15 @@ Calidad web (dev.11)
 Lighthouse real de laboratorio: Node compatible y Chrome aislado, Lighthouse 13.8.0
 en .local; no se añade como dependencia del paquete PHP. Los fixtures comerciales
 no sustituyen pruebas con claves/planes reales ni validan su facturación.
+
+
+Seguridad de archivos/extensiones (CLI, fixtures desechables)
+php tests/security_monitoring_contract.php [feed-oficial-privado.json] [clamav-privado.json]
+php tests/security_monitoring_native.php /joomla-desechable /salida-privada-nueva --allow-disposable-writes /referencia-oficial-privada.json
+onboarding_http.py --security-tests añade navegación y formularios nativos, JSON,
+consentimiento, colas/cancelación y anchos 1440/390/320, también --without-js.
+El contrato opcional ClamAV usa muestras inocuas; si el antivirus del host bloquea
+EICAR, se informa como lectura no confirmada, sin desactivar protecciones.
+
+php tests/security_recurrence.php /joomla-desechable --allow-disposable-writes
+php tests/security_setup_native.php /joomla-desechable --allow-disposable-writes [clamav-privado.json]

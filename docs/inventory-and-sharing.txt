@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.11 — inventario y permisos de consulta
+Nicode Web Monitor 1.2.0-dev.12 — inventario y permisos de consulta
 
 Decisión del sitio supervisado
 En el Conector, Información que compartes > Elegir categorías de información.
@@ -151,3 +151,6 @@ quality_webpagetest, quality_gtmetrix y quality_imports. Son consentimientos de
 servicios, no acceso a datos de visitantes. La clave API nunca viaja en inventario.
 Central confirma el inventario actual antes de cada paso del ejecutor. El permiso
 de origen CrUX abarca todo el dominio y requiere además el permiso CrUX.
+
+
+Seguridad de archivos y extensiones: ver security-monitoring.md. Permiso security y ACL nwm.security independientes; reconocimiento con autorización local y nwm.securityreview. CLI de lectura propio, recurrencia, referencias revisadas, añadidos/terceros, indicadores, ClamAV opcional y feed oficial VEL. No reparar ni borrar archivos, no tratar cobertura desconocida como limpia.

@@ -31,6 +31,8 @@ class Com_NicodewebmonitorInstallerScript
         $db->setQuery('DELETE FROM #__nwm_pairing')->execute();
         $db->setQuery("UPDATE #__nwm_quality_policies SET enabled=0,state='paused',reason='quality_provider_disabled'")->execute();
         $db->setQuery('UPDATE #__nwm_quality_providers SET enabled=0')->execute();
+        $db->setQuery("UPDATE #__nwm_security_policies SET enabled=0,state='paused',reason='security_scope_changed'")->execute();
+        $db->setQuery('UPDATE #__nwm_security_feed SET enabled=0')->execute();
         $db->setQuery("UPDATE #__nwm_quality_jobs SET state='cancelled',stop_requested=1 WHERE state='queued'")->execute();
         $db->setQuery("UPDATE #__nwm_quality_jobs SET resume_state=state,state='paused',stop_requested=1 WHERE state IN ('polling','fetching')")->execute();
         $db->setQuery("UPDATE #__nwm_quality_jobs SET stop_requested=1 WHERE state='starting'")->execute();

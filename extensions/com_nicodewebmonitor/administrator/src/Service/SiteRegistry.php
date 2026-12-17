@@ -155,7 +155,7 @@ final class SiteRegistry
             $this->db->setQuery('DELETE FROM #__nwm_inventory_changes WHERE site=' . $id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_notifications WHERE site=' . $id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_backup_credentials WHERE site=' . $id)->execute();
-            foreach(['quality_occurrences','quality_policies','quality_reports','quality_jobs','quality_pages','integrity_credentials','integrity_reports','automatic_update_credentials','lifecycle_credentials','lifecycle_catalog','lifecycle_operations','automatic_runs','automatic_policies'] as $table)$this->db->setQuery('DELETE FROM #__nwm_'.$table.' WHERE site='.$id)->execute();
+            foreach(['security_alert_scopes','security_credentials','security_runs','security_policies','security_occurrences','security_vulnerabilities','security_vulnerability_reviews','quality_occurrences','quality_policies','quality_reports','quality_jobs','quality_pages','integrity_credentials','integrity_reports','automatic_update_credentials','lifecycle_credentials','lifecycle_catalog','lifecycle_operations','automatic_runs','automatic_policies'] as $table)$this->db->setQuery('DELETE FROM #__nwm_'.$table.' WHERE site='.$id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_backup_operations WHERE site=' . $id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_core_update_credentials WHERE site=' . $id)->execute();
             $this->db->setQuery('DELETE FROM #__nwm_core_update_operations WHERE site=' . $id)->execute();

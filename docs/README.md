@@ -1,6 +1,6 @@
 # Documentación vigente — Nicode Web Monitor
 
-Versión de desarrollo: **1.2.0-dev.11**. No es una beta final ni una versión de
+Versión de desarrollo: **1.2.0-dev.12**. No es una beta final ni una versión de
 producción. La compatibilidad con anteriores versiones de desarrollo no forma
 parte del contrato actual.
 
@@ -28,6 +28,7 @@ parte del contrato actual.
 - [Planificación y revisión de actualizaciones](update-planning.md): ofertas, preparaciones, revisión y confirmación ligada al plan.
 - [Actualizaciones recurrentes](automatic-updates.md): consentimiento independiente, ventanas locales, versiones futuras y recuperación.
 - [Calidad web](web-quality.md): Lighthouse/PageSpeed, CrUX actual e histórico, WebPageTest, GTmetrix, permisos, ejecutor, informes y alertas.
+- [Seguridad de archivos y extensiones](security-monitoring.md): recurrencia, referencias legítimas, añadidos/terceros, indicadores, ClamAV opcional y feed VEL.
 - [Integridad del núcleo](core-integrity.md): referencia oficial exacta, lectura CLI, diferencias y cobertura.
 - [Ciclo remoto de extensiones](extension-lifecycle.md): activar, desactivar y desinstalar por selección, permisos locales, paquetes, CLI y recuperación.
 - [Actualizaciones por selección](update-campaigns.md): varias ofertas/sitios, preparación, revisión, piloto y cola local del propio Central.

@@ -9,6 +9,7 @@ $app=$c->get(Joomla\CMS\Application\ConsoleApplication::class); Joomla\CMS\Facto
 $app->createExtensionNamespaceMap(); $app->bootComponent('com_nicodeconnector'); $app->bootComponent('com_nicodewebmonitor');
 $db=$c->get(Joomla\Database\DatabaseInterface::class);
 $input=json_decode(stream_get_contents(STDIN),true,32,JSON_THROW_ON_ERROR);
+if(str_starts_with($input['action']??'','security_ui_')){require __DIR__.'/security_ui_fixture.php';exit;}
 if(str_starts_with($input['action']??'','quality_ui_')){require __DIR__.'/web_quality_ui_fixture.php';exit;}
 if(str_starts_with($input['action']??'','integrity_ui_')){require __DIR__.'/integrity_ui_fixture.php';exit;}
 if(str_starts_with($input['action']??'','lifecycle_ui_')){require __DIR__.'/lifecycle_ui_fixture.php';exit;}

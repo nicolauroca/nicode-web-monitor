@@ -2,14 +2,14 @@
 
 Monitorización y mantenimiento de varios Joomla desde un Joomla central. Software libre, GPL-2.0-or-later, desarrollo público.
 
-**1.2.0-dev.11 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
+**1.2.0-dev.12 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
 
 ## Instalar y conectar
 
-Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.11). Los archivos «Source code» de GitHub no son instaladores Joomla.
+Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.12). Los archivos «Source code» de GitHub no son instaladores Joomla.
 
-1. Instala `pkg_nicodemonitor-1.2.0-dev.11.zip` en Central.
-2. Instala `pkg_nicodeconnector-1.2.0-dev.11.zip` en cada sitio.
+1. Instala `pkg_nicodemonitor-1.2.0-dev.12.zip` en Central.
+2. Instala `pkg_nicodeconnector-1.2.0-dev.12.zip` en cada sitio.
 3. En Central → Añadir sitio, genera un código.
 4. En Conector, introduce URL HTTPS de Central y código; conecta.
 
@@ -51,5 +51,7 @@ Leer [AGENTS.md](AGENTS.md), [contexto vigente](docs/development-context.txt) y 
 Solo instalaciones desechables para fixtures de escritura. Nunca versionar credenciales, inventarios, dumps ni entornos generados. No presentar resultados históricos como verificación del código actual.
 
 La [normativa transversal Nicode Studio](docs/nicode-studio/NICODE-STUDIO-NORMA.md) conserva su [entrega portátil 1.0.0](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/nicode-studio-normativa-v1.0.0): es documentación independiente, no una dependencia instalable en Joomla.
+
+Seguridad de archivos y extensiones: comprobaciones recurrentes, referencias legítimas revisadas, archivos añadidos y terceros, indicadores estáticos y ClamAV opcional, alertas y feed oficial VEL. [Preparación, permisos y cobertura](docs/security-monitoring.md).
 
 Integridad del núcleo desde Central: referencia oficial SHA-256 de la versión exacta, lectura CLI por lotes y permiso independiente en Conector. [Uso, cobertura y límites](docs/core-integrity.md).

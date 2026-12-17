@@ -22,6 +22,7 @@ final class ControlEndpoint
             if(!preg_match('/^Bearer ([a-f0-9]{64})$/D',(string)($server['HTTP_AUTHORIZATION']??''),$m)||!CapabilityPolicy::authenticate($cap,$m[1],$this->settings))return [401,['ok'=>false,'error'=>'unauthorized']];
             if($method==='POST'&&($r['confirmed']??null)!==true)throw new \InvalidArgumentException();
             $allowed=match($r['action']){
+                'security_options'=>[], 'security_start'=>['operation','issued_at','scope_revision'], 'security_status','security_cancel'=>['operation'], 'security_review'=>['operation','review_id','review_hash','groups','reason'],
                 'integrity_start','integrity_status','integrity_cancel'=>['operation'],
                 'lifecycle_catalog'=>[], 'lifecycle_prepare'=>['operation','extension_id','intent'], 'lifecycle_status'=>['operation'], 'lifecycle_queue','lifecycle_cancel'=>['operation','review_hash'],
                 'automatic_status'=>[], 'automatic_offers'=>['revision','extension_id'], 'automatic_begin','automatic_prepare'=>['revision','period','extension_id','from','to'], 'automatic_queue'=>['revision','operation','review_hash'],
@@ -38,7 +39,7 @@ final class ControlEndpoint
         }catch(\InvalidArgumentException|\JsonException){return [400,['ok'=>false,'error'=>'invalid_request']];}
         catch(\Throwable $e){
             $known=['local_maintenance_window_required','provider_checksum_required','provider_checksum_mismatch','offer_changed_or_ambiguous','compatible_offer_unavailable','unsupported_extension','configuration_changed','action_not_permitted','provider_not_available'];
-            return [409,['ok'=>false,'error'=>in_array($e->getMessage(),[...$known,...array_keys(CapabilityPolicy::LIFECYCLE_ERRORS)],true)?$e->getMessage():'action_not_confirmed']];
+            return [409,['ok'=>false,'error'=>in_array($e->getMessage(),[...$known,...array_keys(CapabilityPolicy::LIFECYCLE_ERRORS),...(str_starts_with($r['action']??'','security_')?array_keys(\Nicode\Plugin\System\NicodeWebMonitor\Maintenance\SecurityContract::ERRORS):[])],true)?$e->getMessage():'action_not_confirmed']];
         }
     }
 }

@@ -1,8 +1,12 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.11. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.12. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
+Bloque solicitado el 17/12/2026 implementado: seguridad recurrente, reconocimiento de
+cambios legítimos, archivos añadidos y terceros, malware y feed mantenido VEL.
+Permiso nuevo independiente, cero reparación/borrado automático y cobertura explícita.
+No declarar terminado ni Sí sin ejecutar contratos, CLI, interfaz y errores.
 La línea actual incluye calidad web completa: Lighthouse/PageSpeed, CrUX actual e
 histórico, WPT/GTmetrix, perfiles, páginas, cola CLI con señal real, programación,
 alertas, historial, importación y documentos. Leer web-quality.md y verification.txt
@@ -12,8 +16,7 @@ Integridad del núcleo permanece incluida: referencia oficial exacta, SHA-256,
 permiso/credencial/ACL propios, preparación root privada y lectura CLI por lotes.
 No se extrae ni ejecuta el ZIP ni se reparan archivos. Leer core-integrity.md.
 Las capacidades anteriores siguen implementadas; no se atribuyen ensayos históricos
-a los paquetes nuevos. Malware, integridad de terceros, alertas recurrentes de
-archivos, feed mantenido de vulnerabilidades de terceros y SSO/API siguen pendientes.
+a los paquetes nuevos. Seguridad amplía integridad con referencias legítimas, terceros/añadidos, recurrencia, indicadores, ClamAV opcional y VEL. Leer security-monitoring.md. SSO/API siguen pendientes.
 Los ensayos comerciales de copias/recuperación y la matriz real siguen pendientes.
 Los lotes de ofertas, informes y demás capacidades anteriores siguen incluidos.
 El encargo exige recorridos completos dentro del soporte declarado: no cambiar un
@@ -53,15 +56,15 @@ La metadata añade public_monitoring, page_checks y external_advisories, todos f
 explícito. Las consultas externas necesitan consentimiento de los últimos 15 minutos
 con tolerancia de reloj de 60 segundos. La revocación se conoce al refrescar o caducar.
 
-CapabilityPolicy fija updates/core/backups/actions/deployments/autoupdates/lifecycle/integrity y sus secretos separados del
+CapabilityPolicy fija updates/core/backups/actions/deployments/autoupdates/lifecycle/integrity/security y sus secretos separados del
 inventario. Conector permite/renueva/revoca con confirmación; permitir requiere
 superusuario local. El intercambio usa la prueba de vinculación y un callback de
 verificación al Conector. Central almacena un grant cifrado pendiente, sin activarlo
 hasta aceptación administrativa. Sujeto a ACL por capacidad y por sitio.
 Las solicitudes pendientes de Central caducan a las 24 horas. Reenviar un pendiente
 conserva su secreto; después de caducar, revocar y volver a permitir.
-Hay nueve ámbitos: inventario y ocho capacidades independientes. El token de
-Akeeba es distinto y permanece local. Revocar todos retira los nueve hashes y bloquea la cuenta API de copias creada por
+Hay diez ámbitos: inventario y nueve capacidades independientes. El token de
+Akeeba es distinto y permanece local. Revocar todos retira los diez hashes y bloquea la cuenta API de copias creada por
 Nicode. Los diarios y gates se conservan; no interrumpir ni repetir efectos en curso.
 Desconectar solo retira inventario y conserva política local, canales y mantenimiento.
 Los escritores de parámetros de Conector comparten el lock nwm-connector para no
@@ -212,8 +215,7 @@ necesitan contrato, UI, permisos, fallos y recuperación. Solo instalaciones des
 para escritura; no ejecutar suites mutantes simultáneas sobre el mismo Joomla.
 Quedan validaciones externas de hosting/cron/SMTP/observador, Akeeba Pro real,
 restauración comercial y más casos funcionales, cartera grande, accesibilidad ampliada y auditoría independiente.
-El PDF de servidor y el diseñador están implementados. Feed completo de vulnerabilidades de terceros,
-escáner profundo de malware y SSO no están implementados. Calidad web sí está implementada en su contrato propio. Mantener estos límites
+El PDF de servidor y el diseñador están implementados. Seguridad integra VEL para terceros y ClamAV opcional con límites explícitos; no afirmar cobertura completa de vulnerabilidades o malware. SSO no está implementado. Calidad web sí está implementada en su contrato propio. Mantener estos límites
 visibles y no llamar final o totalmente seguro a la prerelease.
 
 Protecciones de mantenimiento
@@ -259,7 +261,7 @@ NC no significa No.
 Panopticon está archivado y su fabricante anunció EOL el 08/12/2026; solo benchmark
 funcional, no alternativa mantenida. Akeeba Backup Pro es un producto distinto.
 Prioridades: recuperación/operación real,
-integridad/avisos de extensiones, ciclo remoto de extensiones, SSO/API y matriz soportada; calidad web implementada, pendiente validación de cuentas externas. Los lotes de
+SSO/API y matriz soportada; Seguridad e integridad/avisos de terceros y ciclo remoto están implementados con su contrato; calidad web implementada, pendiente validación de cuentas externas. Los lotes de
 planes actuales no conceden autoridad futura; automatic-updates.md define la
 autorización recurrente independiente. No declarar paridad, exclusividad ni superioridad de seguridad
 sin evidencia. La revisión de documentación no cambia la versión de aplicación.
@@ -385,9 +387,9 @@ IntegrityCoordinator reserva antes de POST, persiste incertidumbre, consulta mis
 no repite inicio. Tarea operaciones refresca uno pendiente con autoridad original.
 Tablas integrity_credentials e integrity_reports pertenecen solo a Central; quitar
 sitio limpia ambas. Conector guarda su configuración en el plugin; quitarlo revoca
-también el noveno hash. No añadir compatibilidad de planes de versiones dev.
+también los hashes independientes de integridad y Seguridad. No añadir compatibilidad de planes de versiones dev.
 
-Calidad web implementada en dev.11 (solicitud 16/12/2026, revisión 17/12/2026)
+Calidad web vigente (solicitud 16/12/2026, revisión 17/12/2026)
 Incluye Lighthouse/PageSpeed + CrUX actual/histórico, móvil/escritorio, páginas,
 cola CLI separada, historial/comparaciones, programación, alertas y exportación.
 El propietario ha confirmado incluir WebPageTest y GTmetrix con sus claves/planes.
@@ -400,3 +402,27 @@ importado; ensayar motor real en laboratorio Node/Chrome privado. No renderizar
 HTML del proveedor ni mezclar métricas de campo/laboratorio o perfiles distintos.
 WPT API clásica sigue documentada por Catchpoint durante su transición de UI;
 validación con cuentas comerciales reales requiere claves del propietario.
+
+
+Seguridad de archivos y extensiones (17/12/2026)
+SecurityCoordinator/NativeSecurity usan credencial security, ACL nwm.security y
+CLI security.php independiente, sin instalador ni reparación/borrado. Local root
+configura alcances, runner, carpeta privada y ClamAV opcional. Remote_review false
+de entrada, requiere también nwm.securityreview y administración en Central.
+Scopes core/extensions/added/uploads/malware/remote_review, limitados localmente.
+Hashes revisados por grupo+versión, motivo/auditoría, relectura y CAS de baseline;
+señales o cobertura incompleta impiden reconocer. No certificar autenticidad de
+terceros. Alertas de archivos/indicadores/antivirus/VEL separadas; reducir alcance
+no recupera incidencias. Inicio/revisión se reservan antes del POST; perdida de
+respuesta se consulta sin reenviar. Cancelación duradera limita efectos tardíos.
+Programación diaria/semanal por autor y revisión exacta; reserva por periodo con
+DST. VEL tiene turno propio. Diez ámbitos incluidos inventario; Akeeba sigue aparte.
+VEL endpoints oficiales fijos, verify antes de feed, GPL y hash del mismo origen;
+no se envía información del sitio. extension_advisories opt-in comparte solo
+manifest_name/author/author_host. Identidades/rangos ambiguos quedan candidatos.
+Revisión manual exacta al aviso+versión, 30 días. No recuperar alertas por ausencia
+de coincidencias/permiso/feed. Fecha del editor visible separada de última consulta.
+ClamAV oficial opcional, firmas vía freshclam del hosting; subprocess array sin
+shell, solo temporales privados y argumentos fijos. Sin archivos comprimidos ni
+bytecode. Indicadores estáticos no son antivirus y su muestra máxima es 1 MiB.
+Contrato, límites y preparación en security-monitoring.md; pruebas en verification.txt.

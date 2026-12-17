@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.17 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.18 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor y
@@ -43,7 +43,9 @@ nativa y las herramientas de recuperación aislada continúan separadas.
 
 NativeActions solo admite grupos de caché y cinco opciones operativas. SafeConfiguration
 muestra valores permitidos, exige revisión vigente y reemplaza atómicamente el archivo.
-No hay consola remota, acceso arbitrario al filesystem ni edición de secretos.
+No hay consola remota ni acceso arbitrario al filesystem. La configuración y las
+credenciales del producto no son editables. El editor tiene otro contrato y puede
+exponer datos sensibles presentes en las carpetas que su propietario comparta.
 
 PublicMonitor registra observaciones públicas; Incidents deduplica transiciones;
 EventDelivery reserva envíos antes de SMTP/webhook. Advisories usa OSV con consentimiento
@@ -106,7 +108,7 @@ después; solo CLI cambia offline y nunca sobrescribe cambios concurrentes.
 AutomaticUpdates valida proveedores antes de pedir la apertura local y prepara con
 una autoridad ligada a revisión/periodo/hashes. NativeExtensionUpdate y paquetes
 compuestos comprueban esa autoridad antes y dentro del gate. Los permisos automáticos
-solo se instalan por CLI, aunque todavía no exista queued.json. Los catorce ámbitos
+solo se instalan por CLI, aunque todavía no exista queued.json. Los dieciséis ámbitos
 usan hashes separados; revocación total y uninstall incluyen automatic_token_hash.
 
 Ciclo de extensiones
@@ -160,3 +162,5 @@ users/usermanage, y ACL nwm.users/nwm.usermanage; el inventario no cambia. Nativ
 conserva planes AEAD en tablas del Conector, prepara/encola por HTTP y ejecuta/verifica
 por CLI. Central guarda solo metadatos/huellas, consulta datos en vivo y no conserva
 un directorio. Ver remote-users.md para privacidad, estados, límites y protección.
+
+Archivos y editor remoto: remote-files.md. Carpetas propias locales, lectura/escritura separadas, revisión exacta, copia AEAD, CLI/verificación y restauración. Cron común maintenance.php para actualizaciones, usuarios y archivos. API/MCP no obtienen estos permisos.

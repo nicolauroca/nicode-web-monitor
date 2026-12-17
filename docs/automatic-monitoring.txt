@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.17 — ejecución continua
+Nicode Web Monitor 1.2.0-dev.18 — ejecución continua
 
 Comprobaciones prepara idempotentemente la tarea nativa nicode.monitor. No crea
 tareas al instalar. Respeta pausas y personalizaciones existentes. Comprueba hasta

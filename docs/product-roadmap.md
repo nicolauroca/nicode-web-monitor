@@ -1,6 +1,6 @@
 # Cierre de producto — Nicode Web Monitor
 
-**1.2.0-dev.17 · desarrollo previo a beta · 17 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
+**1.2.0-dev.18 · desarrollo previo a beta · 17 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
 
 | Bloque | Implementado en esta línea | Condición de cierre pendiente |
 | --- | --- | --- |
@@ -19,6 +19,7 @@
 | Calidad web | Lighthouse/PageSpeed, CrUX actual/histórico, WPT/GTmetrix, móvil/escritorio, perfiles, páginas, cola CLI, programación, alertas, historial, importación y documentos propios. Permisos locales y claves cifradas; incertidumbre sin replay. | Lighthouse real y pruebas nativas/UI locales; validar cuentas reales CrUX/WPT/GTmetrix y PSI con cuota propia, así como hosting/carga. No equivale a auditoría manual WCAG, seguridad o pruebas funcionales. |
 | Acceso y actividad administrativa | Cuenta local no-superusuario con MFA nativo, pases de un uso, sesión corta, revocación y mismo Joomla; actividad consentida, privacidad, historial, recogida recurrente y avisos. | Ampliar matriz de manejadores de sesión/hosting, eventos nativos y auditoría independiente. No es OIDC/SAML ni auditoría completa. [Contrato](administrator-access.md). |
 | Usuarios de los sitios | Consulta y CRUD frontend autorizados localmente, scopes/datos/grupos separados, revisión exacta, CLI y verificación independiente; bloquea cuentas privilegiadas y elimina solo cuentas bloqueadas sin autoría Joomla. | Ampliar hosting/sesiones y plugins de usuarios reales; no es directorio externo ni gestión de superusuarios. [Contrato](remote-users.md). |
+| Archivos y editor remoto | Carpetas propias elegidas localmente; lectura/escritura separadas, revisión, copia AEAD, CLI/verificación y restauración exacta. Recuperación local tras retirar Central, incertidumbre sin replay y cron común. | Ampliar Linux/hosting, tipos de sistema de archivos y carga. Texto existente de hasta 128 KiB; núcleo/configuración, enlaces y binarios excluidos. [Contrato](remote-files.md). |
 | API de gestión | Claves independientes y caducables, selección fija de sitios/scopes, recursos fechados, planes idempotentes, confirmación exacta, admisión transaccional a Jobs y revocación antes de efectos. | Matriz de proxies/hosting, carga y auditoría independiente; ampliar endpoints solo mediante nuevos contratos. No es administración genérica de Joomla. [Contrato](management-api.md). |
 | Análisis de código de paquetes | Motor léxico propio sin ejecutar PHP, señales PHP/JS/SQL, cobertura acotada, ZIP hijos, avisos paginados y aprobación root separada del archivo exacto. | Ampliar corpus/proveedores y revisión independiente; no es PHPStan/PHPCS ni detección universal de malware. [Contrato](package-code-review.md). |
 | Integración MCP | Puente local stdio con SDK oficial, URL/clave fijadas por el operador, lectura por defecto, planes/confirmación/cancelación y recuperación de identidades. | Compatibilidad y aprobación en clientes concretos, carga y revisión independiente. No abre un endpoint MCP público. [Contrato](mcp.md). |
@@ -28,8 +29,7 @@
 
 No está implementada la federación OIDC/SAML. La API v1 de gestión tiene contrato propio de lectura y cola autorizada; ver [API](management-api.md). El acceso temporal al administrador con MFA y la actividad/alertas administrativas ya tienen recorrido propio; ver [contrato](administrator-access.md). Seguridad incluye archivos añadidos/terceros, referencia legítima, alertas recurrentes, indicadores y ClamAV opcional, y el feed oficial VEL; no equivale a auditoría de intrusión, antivirus universal ni cobertura completa de amenazas. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
 
-La comparativa ampliada registra además editor de archivos,
-clonado de sitios como función del producto, ausentes en Nicode. MCP tiene ahora un puente local con contrato propio. El inventario
+La comparativa ampliada registra el clonado de sitios como función del producto, ausente en Nicode. El [editor de archivos](remote-files.md) tiene contrato propio de consulta, edición y restauración. MCP tiene ahora un puente local con contrato propio. El inventario
 de usuarios sigue siendo agregado; su gestión frontend tiene canal propio. La
 recuperación nativa está ensayada en laboratorio; no equivale al clonado de producto. PostgreSQL y otros CMS
 quedan fuera del soporte actual y requieren definir alcance. No introducir esas

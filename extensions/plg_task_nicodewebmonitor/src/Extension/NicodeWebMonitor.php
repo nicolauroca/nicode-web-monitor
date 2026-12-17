@@ -27,12 +27,13 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface {
             $vault=new CredentialVault($this->getApplication()->get('secret'));
             $deadline=hrtime(true)+20000000000;
             $result=['backups'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\BackupSchedules($this->db,$vault,$runner))->run()];
-            $lanes=['users','adminaccess','adminactivity','security','vulnerabilities','deployments','jobs','reports','update_campaigns','automatic_policies','lifecycle','integrity','quality'];$offset=intdiv(time(),60)%count($lanes);$lanes=[...array_slice($lanes,$offset),...array_slice($lanes,0,$offset)];
+            $lanes=['files','users','adminaccess','adminactivity','security','vulnerabilities','deployments','jobs','reports','update_campaigns','automatic_policies','lifecycle','integrity','quality'];$offset=intdiv(time(),60)%count($lanes);$lanes=[...array_slice($lanes,$offset),...array_slice($lanes,0,$offset)];
             $client=new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ControlClient(timeoutMs:15000);
             foreach($lanes as $lane){
                 $remaining=(int)(($deadline-hrtime(true))/1000000);if($remaining<($lane==='reports'?6000:16000))continue;
                 try{
                     $result[$lane]=match($lane){
+                        'files'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\FileEditorCoordinator($this->db,$vault,$runner))->tick(),
                         'users'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\RemoteUserCoordinator($this->db,$vault,$runner))->tick(),
                         'adminaccess'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\AdminAccessCoordinator($this->db,$vault,$runner))->tick(),
                         'adminactivity'=>(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\AdminActivity($this->db,$vault,$runner))->tick(),

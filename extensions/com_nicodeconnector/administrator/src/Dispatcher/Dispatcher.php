@@ -24,6 +24,11 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task!=='display') {
             if ($this->input->getMethod()!=='POST' || !Session::checkToken('post') || !$user->authorise('core.admin','com_nicodeconnector') || $user->guest || $user->block) throw new \RuntimeException('Access denied',403);
             try {
+                if(in_array($task,['saveFileConsent','cancelFileLocal','resolveFileLocal'],true)){
+                    $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\FileConsent(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;
+                    if($task==='saveFileConsent')$setup->save($post->get('roots',[],'array'),$post->getString('write')==='1',$post->getString('php')==='1',$post->getString('revision'),$post->getString('confirmed')==='1');elseif($task==='resolveFileLocal')$setup->resolve($post->getString('operation'),$post->getString('review_hash'),$post->getString('confirmed')==='1');else $setup->cancel($post->getString('operation'),$post->getString('confirmed')==='1');
+                    $this->app->enqueueMessage('Permisos o intento de archivos registrados.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=files',303);return;
+                }
                 if(in_array($task,['saveUserConsent','cancelUserLocal','resolveUserLocal'],true)){
                     $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\UserConsent(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;
                     if($task==='saveUserConsent')$setup->save($post->getString('share')==='1',$post->getString('names')==='1',$post->getString('emails')==='1',$post->get('groups',[],'array'),$post->get('actions',[],'array'),$post->getString('revision'),$post->getString('confirmed')==='1');elseif($task==='resolveUserLocal')$setup->resolve($post->getString('operation'),$post->getString('review_hash'),$post->getString('confirmed')==='1');else $setup->cancel($post->getString('operation'),$post->getString('confirmed')==='1');
@@ -45,7 +50,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 }
                 if(in_array($task,['prepareIntegrity','cancelIntegrityLocal'],true)){
                     $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\IntegritySetup(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;
-                    if($task==='prepareIntegrity')$setup->prepare($post->getString('storage',''),$post->getString('confirmed')==='1');elseif($task==='resolveUserLocal')$setup->resolve($post->getString('operation'),$post->getString('review_hash'),$post->getString('confirmed')==='1');else $setup->cancel($post->getString('operation'),$post->getString('confirmed')==='1');
+                    if($task==='prepareIntegrity')$setup->prepare($post->getString('storage',''),$post->getString('confirmed')==='1');else $setup->cancel($post->getString('operation'),$post->getString('confirmed')==='1');
                     $this->app->enqueueMessage('Configuración de integridad confirmada.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=integrity',303);return;
                 }
                 if(in_array($task,['saveLifecycleConsent','cancelLifecycleLocal'],true)){
@@ -112,6 +117,11 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     $connection->disconnect(); $this->app->enqueueMessage('Acceso de inventario revocado. Puedes eliminar el registro del panel central.');
                 } else { throw new \RuntimeException('Invalid request'); }
             } catch (\Throwable $e) {
+                if(in_array($task,['saveFileConsent','cancelFileLocal','resolveFileLocal'],true)){
+                    $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\FileConsent(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;
+                    if($task==='saveFileConsent')$setup->save($post->get('roots',[],'array'),$post->getString('write')==='1',$post->getString('php')==='1',$post->getString('revision'),$post->getString('confirmed')==='1');elseif($task==='resolveFileLocal')$setup->resolve($post->getString('operation'),$post->getString('review_hash'),$post->getString('confirmed')==='1');else $setup->cancel($post->getString('operation'),$post->getString('confirmed')==='1');
+                    $this->app->enqueueMessage('Permisos o intento de archivos registrados.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=files',303);return;
+                }
                 if(in_array($task,['saveUserConsent','cancelUserLocal','resolveUserLocal'],true)){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage(\Nicode\Component\NicodeConnector\Administrator\Service\RemoteUsers::ERRORS[$e->getMessage()]??'No se ha confirmado el cambio de permisos de usuarios.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen=users',303);return;}
                 if(in_array($task,['saveAdminAccess','revokeAdminAccess','saveAdminActivity','clearAdminActivity'],true)){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage(\Nicode\Component\NicodeConnector\Administrator\Service\AdminAccess::ERRORS[$e->getMessage()]??'No se ha confirmado el cambio. Revisa la autorización local y las sesiones pendientes.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen='.(in_array($task,['saveAdminActivity','clearAdminActivity'],true)?'adminactivity':'adminaccess'),303);return;}
 
@@ -135,6 +145,10 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 if($task==='disconnect'||$task==='revokeAll'){
                     $this->app->enqueueMessage('No se ha confirmado la revocación. Revisa el estado de los accesos antes de repetir la acción.','error');
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=access',303);return;
+                }
+                if(in_array($task,['saveFileConsent','cancelFileLocal','resolveFileLocal','saveUserConsent','cancelUserLocal','resolveUserLocal'],true)){
+                    if((int)$e->getCode()===403)throw $e;$files=in_array($task,['saveFileConsent','cancelFileLocal','resolveFileLocal'],true);$messages=$files?\Nicode\Component\NicodeConnector\Administrator\Service\RemoteFiles::ERRORS:\Nicode\Component\NicodeConnector\Administrator\Service\RemoteUsers::ERRORS;
+                    $this->app->enqueueMessage($messages[$e->getMessage()]??'No se ha confirmado el paso. Revisa los permisos y pendientes locales antes de repetir.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen='.($files?'files':'users'),303);return;
                 }
                 $messages=['code_unavailable'=>'El código no es válido, ha caducado o ya se ha utilizado. Cancela el intento y genera otro en el central.',
                     'central_rate_limited'=>'El central ha alcanzado su límite de peticiones. Espera un minuto y repite el mismo intento, mientras el código siga vigente.',
@@ -171,6 +185,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         $sharing=$connection->sharing();
         $sharingCategories=\Nicode\Component\NicodeConnector\Administrator\Service\InventorySchema::categories();
         $this->app->setHeader('Cache-Control','no-store, private',true);
+        $this->app->setHeader('Referrer-Policy','no-referrer',true);
         require JPATH_ADMINISTRATOR.'/components/com_nicodeconnector/tmpl/connection.php';
     }
 }

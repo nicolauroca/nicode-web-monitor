@@ -19,6 +19,7 @@ final class GuidedMaintenance
         [$expected,$verb]=CapabilityPolicy::ACTIONS[$action]??throw new \InvalidArgumentException('Invalid action');
         if($capability!==$expected||$write!==($verb==='POST'))throw new \InvalidArgumentException('Invalid action capability or method');
         SiteAccess::permit($this->user,$site,$spec['acl']);
+        if($capability==='filemanage')SiteAccess::permit($this->user,$site,'nwm.files');
         if($capability==='usermanage')SiteAccess::permit($this->user,$site,'nwm.users');
         if($this->user->guest||$this->user->block||!$this->user->authorise('core.manage','com_nicodewebmonitor')||!$this->user->authorise($spec['acl'],'com_nicodewebmonitor')||($write&&!$confirmed))throw new \RuntimeException('Access denied',403);
         $row=$this->db->setQuery('SELECT * FROM #__nwm_sites WHERE id='.$site)->loadAssoc();
@@ -46,6 +47,7 @@ final class GuidedMaintenance
                 throw new \RuntimeException('action_not_permitted');
             }
             if($capability==='backups'&&in_array($action,['backup_profiles','backup_start','backup_step','backup_status'],true))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\BackupProvider($this->db,$settings))->handle($action,$fields);
+            if(in_array($capability,['files','filemanage'],true))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeRemoteFiles($this->db,\Joomla\CMS\Factory::getApplication()->get('secret'),$capability,hash('sha256',$token)))->handle($action,$fields);
             if(in_array($capability,['users','usermanage'],true))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeRemoteUsers($this->db,\Joomla\CMS\Factory::getApplication()->get('secret'),$capability,hash('sha256',$token)))->handle($action,$fields);
             if($capability==='access')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminAccess($this->db,\Joomla\CMS\Factory::getApplication()->get('secret'),$settings['access_token_hash']??''))->handle($action,$fields);
             if($capability==='adminactivity')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminActivity($this->db,\Joomla\CMS\Factory::getApplication()->get('secret'),$settings['activity_token_hash']??''))->feed(filter_var($fields['after'],FILTER_VALIDATE_INT)===false?-1:(int)$fields['after']);

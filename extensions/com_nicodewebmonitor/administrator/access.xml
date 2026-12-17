@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <access component="com_nicodewebmonitor"><section name="component">
         <action name="nwm.api" title="Usar API de gestión" description="Permite usar claves delegadas de API, además de los permisos de cada función y sitio." />
-        <action name="nwm.users" title="Consultar usuarios frontend autorizados" /><action name="nwm.usermanage" title="Gestionar usuarios frontend autorizados" />
+        <action name="nwm.files" title="Consultar archivos permitidos" description="Consulta de archivos y carpetas autorizados por el Conector." /><action name="nwm.filemanage" title="Editar archivos permitidos" description="Preparar, confirmar y restaurar archivos autorizados; requiere consulta." /><action name="nwm.users" title="Consultar usuarios frontend autorizados" /><action name="nwm.usermanage" title="Gestionar usuarios frontend autorizados" />
         <action name="nwm.access" title="Acceso temporal al administrador" description="Solicitar pases de un uso con MFA para la cuenta autorizada localmente." />
     <action name="nwm.adminactivity" title="Actividad administrativa" description="Consultar eventos compartidos y configurar sus avisos por sitio." />
     <action name="nwm.security" title="Consultar seguridad y archivos" />
@@ -21,7 +21,7 @@
  <action name="core.create" title="JACTION_CREATE" />
  <action name="core.delete" title="JACTION_DELETE" />
 </section><section name="site">
-        <action name="nwm.users" title="Consultar usuarios frontend autorizados" /><action name="nwm.usermanage" title="Gestionar usuarios frontend autorizados" />
+        <action name="nwm.files" title="Consultar archivos permitidos" description="Consulta de archivos y carpetas autorizados por el Conector." /><action name="nwm.filemanage" title="Editar archivos permitidos" description="Preparar, confirmar y restaurar archivos autorizados; requiere consulta." /><action name="nwm.users" title="Consultar usuarios frontend autorizados" /><action name="nwm.usermanage" title="Gestionar usuarios frontend autorizados" />
         <action name="nwm.access" title="Acceso temporal al administrador" description="Solicitar pases de un uso con MFA para la cuenta autorizada localmente." />
     <action name="nwm.adminactivity" title="Actividad administrativa" description="Consultar eventos compartidos y configurar sus avisos por sitio." />
     <action name="nwm.security" title="Consultar seguridad y archivos" />

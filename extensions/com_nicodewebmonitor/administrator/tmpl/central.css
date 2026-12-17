@@ -112,3 +112,15 @@
 .nicode-admin [data-api-stage] label:has(input.nwm-input){display:block}.nicode-admin [data-api-stage] input.nwm-input{display:block;min-height:44px;padding:10px 12px;border:1px solid #817687;border-radius:7px;background:var(--nwm-surface,#fff);color:var(--nwm-ink,#201429);margin-top:7px}
 
 .nwm-central .nwm-user-review:not(.nwm-user-review--single){min-width:580px}.nwm-central .nwm-user-review td:first-child{min-width:130px;overflow-wrap:normal;word-break:normal}.nwm-central .nwm-user-review--single td:first-child{width:42%}.nwm-central .nwm-user-review--single td:last-child{width:58%}
+
+/* File editor uses the same Studio variables in light and dark administrator themes. */
+.nwm-central :is(.nwm-file-code,.nwm-file-editor,.nwm-file-diff pre){font:13px/1.65 Consolas,monospace;tab-size:4;white-space:pre;overflow:auto;overflow-wrap:normal;max-width:100%}
+.nwm-central .nwm-file-code{max-height:34rem;padding:1rem;background:var(--nwm-soft);border:1px solid var(--nwm-line);border-radius:6px;color:var(--nwm-ink)}
+.nwm-central .nwm-file-editor{display:block;width:100%;height:clamp(16rem,48vh,30rem);min-height:16rem;resize:vertical;padding:1rem;border:1px solid var(--nwm-control-border);border-radius:6px;background:var(--nwm-surface);color:var(--nwm-ink)}
+.nwm-central .nwm-file-editor:focus{outline:3px solid var(--nwm-focus);outline-offset:2px}
+.nwm-central .nwm-file-diff{overflow:auto;max-height:36rem;border:1px solid var(--nwm-line);border-radius:6px}
+.nwm-central .nwm-file-diff>div{padding:.75rem;min-width:0}
+.nwm-central .nwm-file-removed{background:var(--nwm-danger-soft);color:var(--nwm-danger)}
+.nwm-central .nwm-file-added{background:var(--nwm-positive-soft);color:var(--nwm-positive)}
+.nwm-central .nwm-file-diff pre{margin:0;background:transparent;border:0;border-radius:0;padding:0;color:inherit}
+.nwm-central .nwm-file-diff strong{display:block;margin-bottom:.5rem}

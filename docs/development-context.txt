@@ -1,5 +1,5 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.17. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.18. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
@@ -10,9 +10,9 @@ Análisis estático de ZIP implementado: carga pendiente, revisión paginada y
 aprobación root exacta; cobertura incompleta/firma crítica bloquean. Validado con
 25 contratos, campañas nativas y distribución CLI/UI real; ver verification.txt.
 Usuarios frontend implementados con consulta y modificación separadas, grupos/datos/
-acciones locales, revisión, CLI y verificación; dev.17 validado: contratos 39,
-nativo 61, navegador JS 129 y HTTPS sin JS 115. Detalles en verification.txt.
-Continuar después con editor de archivos y clonado, con contratos propios.
+acciones locales, revisión, CLI y verificación. Detalles en remote-users.md y verification.txt.
+Editor de archivos implementado y validado en dev.18: contrato 52, nativo 51,
+navegador JS 123 y HTTPS sin JS 109. Seguir después con clonado, con contrato propio.
 No detenerse tras publicar un incremento para esperar otro «sigue».
 Continuación autorizada. Acceso temporal al administrador con MFA y actividad/alertas
 administrativas están implementados en esta revisión; seguir los pendientes de
@@ -79,8 +79,8 @@ verificación al Conector. Central almacena un grant cifrado pendiente, sin acti
 hasta aceptación administrativa. Sujeto a ACL por capacidad y por sitio.
 Las solicitudes pendientes de Central caducan a las 24 horas. Reenviar un pendiente
 conserva su secreto; después de caducar, revocar y volver a permitir.
-Hay catorce ámbitos: inventario y trece capacidades independientes. El token de
-Akeeba es distinto y permanece local. Revocar todos retira los catorce hashes y bloquea la cuenta API de copias creada por
+Hay dieciséis ámbitos: inventario y quince capacidades independientes. El token de
+Akeeba es distinto y permanece local. Revocar todos retira los dieciséis hashes y bloquea la cuenta API de copias creada por
 Nicode. Los diarios y gates se conservan; no interrumpir ni repetir efectos en curso.
 Desconectar solo retira inventario y conserva política local, canales y mantenimiento.
 Los escritores de parámetros de Conector comparten el lock nwm-connector para no
@@ -490,9 +490,9 @@ GETv1/requests/{Idempotency-Key} y X-Nicode-Intent para recuperar resultados sin
 regenerar una fecha/plan tras respuesta perdida. No declarar MCP completo sin
 probar SDK cliente/servidor reales y TLS/errores/confirmación/revocación.
 
-Usuarios frontend (dev.17)
+Usuarios frontend
 RemoteUsers es canónico en tools y se instala en ambos componentes y Source.
-NativeRemoteUsers prepara/encola por HTTP; solo cli/users.php efectúa eventos
+NativeRemoteUsers prepara/encola por HTTP; el cron común cli/maintenance.php o cli/users.php efectúan eventos
 User::bind/save/delete y una ejecución independiente verifica el estado. Dos
 credenciales/ACL users/usermanage y nwm.users/nwm.usermanage. Sin campos libres,
 contraseñas/MFA/tokens ni cuentas administrativas/API; grupos frontend locales.
@@ -505,3 +505,15 @@ caída antes de unlink. No podar el recibo de una reserva que sigue activa.
 Sesiones conocidas y remember tokens se retiran; guard cierra copias antiguas sin
 sustituir identidad ni alterar marcas MFA. Revisión propia al retirar el motor.
 Source puede funcionar sin Central instalado. Ver remote-users.md y verification.txt.
+
+Editor remoto de archivos (dev.18)
+RemoteFiles canónico en tools y ambos componentes/Source. NativeRemoteFiles usa
+files/filemanage y nwm.files/nwm.filemanage propios, política Root de carpetas
+propias templates/media y PHP opcional. Textos UTF-8 de 128 KiB, sin crear/borrar.
+Lectura y navegación privada; plan AEAD Source, Central solo metadatos. Escritura
+CLI una vez, staging privado en mismo volumen, fsync/rename, verificación en otro
+proceso; copia/restauración revisada y cierre local de incertidumbre. No ampliar
+API/MCP ni permisos de inventario/seguridad. Manualwindow offline/writers/recovery
+obligatorio, gate files:op conservado hasta resultado conocido. El cron común
+maintenance.php procesa también usuarios/archivos sin exigir otros cron.
+Continuar clonado después de validar/publicar dev.18, sin esperar «sigue».

@@ -1,0 +1,5 @@
+<?php
+if(PHP_SAPI!=='cli'){http_response_code(403);exit;}
+$_SERVER['HTTP_HOST']='localhost';$_SERVER['SCRIPT_NAME']='/cli/joomla.php';$_SERVER['REQUEST_URI']='/cli/joomla.php';
+define('_JEXEC',1);define('JPATH_BASE',dirname(__DIR__,4));require JPATH_BASE.'/includes/defines.php';require JPATH_BASE.'/includes/framework.php';
+try{$c=\Joomla\CMS\Factory::getContainer();$c->alias('session','session.cli')->alias(\Joomla\Session\SessionInterface::class,'session.cli');$app=$c->get(\Joomla\CMS\Application\ConsoleApplication::class);\Joomla\CMS\Factory::$application=$app;$app->createExtensionNamespaceMap();$app->bootComponent('com_nicodeconnector');$app->bootPlugin('nicodewebmonitor','system');$result=(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeRemoteFiles($c->get(\Joomla\Database\DatabaseInterface::class),$app->get('secret')))->run();echo json_encode($result,JSON_THROW_ON_ERROR).PHP_EOL;}catch(\Throwable){fwrite(STDERR,"No se ha confirmado el turno de archivos. Consulta el mismo intento en el Conector.\n");exit(1);}

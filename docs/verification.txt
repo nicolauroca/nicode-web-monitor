@@ -1,47 +1,55 @@
-Nicode Web Monitor 1.2.0-dev.17 — verificación de desarrollo
+Nicode Web Monitor 1.2.0-dev.18 — verificación de desarrollo
 17/12/2026. No es una beta final ni acredita seguridad absoluta.
 
-Gestión remota de usuarios
-- 39 comprobaciones del contrato puro: entradas cerradas, identidad del intento,
-  datos prohibidos y recibos cuyo resultado coincide exactamente con el cambio.
-- 61 comprobaciones nativas en Joomla 6.2.1, PHP 8.5.8 y MariaDB desechables:
-  vinculación del mismo Joomla, credenciales/ACL separadas, consentimiento local,
-  creación, edición, grupos, bloqueo/habilitación, contraseña obligatoria y borrado.
-  Se ejercitan cancelación, caducidad, rotación/revocación, cuenta protegida,
-  respuesta perdida, excepción de plugin, verificación sin repetir efectos,
-  reserva compartida y cierre local de incertidumbre. Se impide retirar el motor
-  mientras existe un efecto sin resolver. Las sesiones obsoletas se cierran sin
-  alterar el estado MFA de sesiones vigentes.
-- 129 comprobaciones de navegador con JavaScript y transporte local, incluidas
-  alta, consulta, revisión sin confirmar por defecto, CLI, verificación, cambios,
-  búsqueda privada, cancelación y ausencia de errores JavaScript.
-- 115 comprobaciones de navegador sin JavaScript y transporte HTTPS real entre
-  los dos extremos del laboratorio, con verificación de certificado y nombre.
-  CA y resolución loopback son sustituciones exclusivas del ensayo, restauradas
-  al finalizar; no se incluyen en los paquetes. Diseño revisado a 1440/390/320 px.
+Editor remoto de archivos
+- 52 comprobaciones de contrato: rutas, tipos, UTF-8/tamaño, sintaxis sin ejecución,
+  XML sin entidades, recibos exactos, revisión de líneas, metadatos de lectura,
+  enlaces duros NTFS y nombres exactos. Núcleo/media oficiales protegidos y
+  plantillas hijas propias admitidas. La creación de symlinks no está disponible
+  en este Windows; ese caso necesita también ensayo en la matriz Linux/hosting.
+- 51 comprobaciones nativas en Joomla 6.2.1, PHP 8.5.8 y MariaDB desechables:
+  self-monitoring, credenciales/ACL separadas, copia AEAD, revisión, reemplazo CLI,
+  verificación independiente, restauración exacta, concurrencia, cancelación,
+  revocación, respuesta perdida, caída tras reservar efecto, reserva compartida,
+  cierre local y recuperación tras revocar Central. PHP editado nunca se ejecuta.
+  También límites HTTP, texto grande y diagnóstico explícito de ventana local.
+- Navegador con JavaScript: 123 comprobaciones, recorrido completo de permisos,
+  ventana, lectura, edición, revisión, cron común, verificación, restauración,
+  UTF-8 superior a 8 KiB, copia local y cancelación. Código mostrado como texto
+  inerte; cursores sin rutas en claro. Revisión visual a 1440/390/320 px.
+- Navegador sin JavaScript y transporte HTTPS real: 109 comprobaciones del mismo
+  recorrido, incluido texto grande y restauración. Certificado y nombre verificados.
+  CA/resolución loopback son sustituciones exclusivas del laboratorio sobre copias
+  instaladas, restauradas al finalizar; no se incluyen en los paquetes.
 
 Regresión y artefactos
-- 35 suites previas, 1567 comprobaciones, ejecutadas en esta entrega. Las suites
-  nuevas de usuarios se detallan arriba con su resultado final; no se suman
-  ejecuciones repetidas ni se atribuyen ensayos históricos a estos paquetes.
-- Sintaxis: 649 PHP, 4 JavaScript, 65 Python y 14 XML.
-- Ocho ZIP reproducibles con entradas LF/CRLF; feeds de desarrollo coincidentes
-  con los paquetes y sus SHA-256/SHA-512. Feeds estables vacíos.
-- Auditoría de 963 rutas públicas: UTF-8, enlaces locales, búsqueda de secretos y
-  diff sin incidencias. Normativa/kit corporativo 1.0.0 sin modificaciones.
-- Los ensayos solo modifican instalaciones marcadas desechables. No se incorporan
-  cuentas, credenciales, inventarios, volcados ni entornos generados al repositorio.
+- 37 suites, 1667 comprobaciones previas ejecutadas en esta entrega, incluidas
+  usuarios (39 contrato / 61 nativas), seguridad, calidad, actualización, campañas,
+  protección, informes, self-monitoring, scheduler y normativa corporativa.
+- Otras 12 comprobaciones de instalación/reinstalación y propietarios independientes:
+  retirar Central conserva Conector y viceversa. No se repiten cuentas ni se
+  atribuye a un paquete la propiedad de las piezas del otro.
+- Sintaxis: 660 PHP, 4 JavaScript, 66 Python y 14 XML. Ocho ZIP reproducibles entre
+  LF/CRLF, binarios conservados. Feeds de desarrollo con SHA-256/SHA-512 reales;
+  feeds estables vacíos. Normativa portátil Studio 1.0.0 sin modificaciones.
+- Revisión de 976 rutas públicas: UTF-8, enlaces locales, patrones de secretos y
+  diff sin incidencias. No sustituye una auditoría independiente de seguridad.
+- Solo instalaciones marcadas desechables, cuentas/carpetas propias y DB local
+  de laboratorio. No se versionan credenciales, inventarios, volcados ni entornos.
 
 Paquetes de usuario (SHA-256)
-pkg_nicodemonitor-1.2.0-dev.17.zip
-478c127fa81e343c4cbc24a4fb7c1e19842df6ce3c1e5f29c52cc45e70b328b6
-pkg_nicodeconnector-1.2.0-dev.17.zip
-033a8be91da2ad0f9906baa17210999bbc77bf73f06afe940ac14fd4d737850c
+pkg_nicodemonitor-1.2.0-dev.18.zip
+6fac417f729e8cf96dac1267519b112fcc89934ec5aacf548803c1d630512f1f
+pkg_nicodeconnector-1.2.0-dev.18.zip
+1ee9bae5d6442597bb74cf8cc23131a241a4f4d790b9d58b6e9463c99d6a194b
 
 Límites y pendientes
-Los ensayos de usuarios cubren cuentas frontend admitidas por el propietario;
-no gestión de administradores ni autoridad adicional para claves API/MCP.
-Pendientes: editor de archivos, clonado y demás criterios de product-roadmap.md,
-matriz ampliada de alojamientos/versiones, copias/recuperación comercial real e
-inspección independiente de seguridad. Las integraciones con proveedores externos
-conservan sus requisitos de claves/planes; un ensayo local no los sustituye.
+Los ensayos del editor cubren texto existente de carpetas aprobadas, no un gestor
+irrestricto de archivos. No expone configuración, binarios ni permisos nuevos a
+API/MCP. La verificación comprueba disco; el operador revisa funcionamiento y
+caché PHP antes de publicar. Mantener los escritores externos detenidos sigue
+siendo una precondición local; offline no la sustituye.
+Pendientes: clonado de producto, matriz ampliada PHP/DB/hosting/sesiones y carga,
+copias/restauración comerciales reales, recepción externa de avisos y auditoría
+independiente. Proveedores externos conservan requisitos de claves/planes propios.
+Ver product-roadmap.md; esta entrega no declara cerrado el producto.

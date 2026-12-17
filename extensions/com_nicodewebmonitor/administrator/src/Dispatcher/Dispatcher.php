@@ -20,6 +20,9 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
             $this->app->setHeader('Cache-Control','no-store, private',true);$this->app->setHeader('Referrer-Policy','no-referrer',true);
             (new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ApiController($this->app,$this->input,Factory::getContainer()->get(DatabaseInterface::class)))->run();return;
         }
+        if($this->input->get->getCmd('screen')==='files'||$this->input->get->getCmd('section')==='files'||str_starts_with($this->input->getCmd('task','display'),'files')){
+            $this->app->setHeader('Cache-Control','no-store, private',true);$this->app->setHeader('Referrer-Policy','no-referrer',true);(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\FileEditorController($this->app,$this->input,Factory::getContainer()->get(DatabaseInterface::class)))->run();return;
+        }
         if($this->input->get->getCmd('screen')==='users'||$this->input->get->getCmd('section')==='users'||str_starts_with($this->input->getCmd('task','display'),'users')){
             $this->app->setHeader('Cache-Control','no-store, private',true);$this->app->setHeader('Referrer-Policy','no-referrer',true);(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\RemoteUserController($this->app,$this->input,Factory::getContainer()->get(DatabaseInterface::class)))->run();return;
         }

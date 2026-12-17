@@ -32,6 +32,7 @@ p.add_argument('--lifecycle-tests',action='store_true')
 p.add_argument('--integrity-tests',action='store_true')
 p.add_argument('--api-tests',action='store_true')
 p.add_argument('--mcp-tests',action='store_true')
+p.add_argument('--files-tests',action='store_true')
 p.add_argument('--users-tests',action='store_true')
 p.add_argument('--identity-tests',action='store_true')
 p.add_argument('--security-tests',action='store_true')
@@ -95,7 +96,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             'HTTPS':'on','HTTP_ORIGIN':self.headers.get('Origin',''),'CONTENT_TYPE':self.headers.get('Content-Type',''),'CONTENT_LENGTH':self.headers.get('Content-Length','0')})
         for header in ['Cookie','Authorization','User-Agent','X-Forwarded-Proto','Idempotency-Key','X-Nicode-Intent']:
             if header in self.headers: env['HTTP_'+header.upper().replace('-','_')]=self.headers[header]
-        length=int(self.headers.get('Content-Length',0));limit=9*1024*1024 if a.quality_tests else 16384
+        length=int(self.headers.get('Content-Length',0));limit=9*1024*1024 if a.quality_tests else (2097152 if a.files_tests else 16384)
         if length>limit:self.send_error(413);return
         raw=self.rfile.read(length)
         result=subprocess.run(cgi,env=env,cwd=site,input=raw,capture_output=True,timeout=40,creationflags=flags)
@@ -379,6 +380,9 @@ try:
         if a.api_tests:
             from browser_management_api import exercise_api
             exercise_api(page,context,central,a.output,check,fixture,a.without_js,request)
+        if a.files_tests:
+            from browser_remote_files import exercise_files
+            exercise_files(page,context,base,central,connector,a.output,check,fixture)
         if a.users_tests:
             from browser_remote_users import exercise_users
             exercise_users(page,context,base,central,connector,a.output,check,fixture)

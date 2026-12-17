@@ -16,6 +16,21 @@ CREATE TABLE IF NOT EXISTS `#__nwm_connector_user_operations` (
  `result_id` int unsigned NOT NULL DEFAULT 0, `created_at` bigint NOT NULL, `updated_at` bigint NOT NULL,
  PRIMARY KEY (`operation`), KEY `state_time` (`state`,`updated_at`), KEY `target_state` (`target`,`state`), KEY `result_state` (`result_id`,`state`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS `#__nwm_connector_file_operations` (
+  `operation` varchar(48) NOT NULL,
+  `file_key` char(64) NOT NULL DEFAULT '',
+  `state` varchar(24) NOT NULL,
+  `request_hash` char(64) NOT NULL DEFAULT '',
+  `review_hash` char(64) NOT NULL DEFAULT '',
+  `sealed_plan` mediumtext NOT NULL,
+  `expires_at` bigint NOT NULL DEFAULT 0,
+  `created_at` bigint NOT NULL,
+  `updated_at` bigint NOT NULL,
+  PRIMARY KEY (`operation`),
+  KEY `file_state` (`file_key`,`state`),
+  KEY `state_time` (`state`,`updated_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `#__nwm_connector_user_guards` (
  `user_id` int unsigned NOT NULL, `updated_at` bigint NOT NULL, PRIMARY KEY (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

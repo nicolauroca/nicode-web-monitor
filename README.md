@@ -2,14 +2,14 @@
 
 Monitorización y mantenimiento de varios Joomla desde un Joomla central. Software libre, GPL-2.0-or-later, desarrollo público.
 
-**1.2.0-dev.17 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
+**1.2.0-dev.18 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
 
 ## Instalar y conectar
 
-Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.17). Los archivos «Source code» de GitHub no son instaladores Joomla.
+Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.18). Los archivos «Source code» de GitHub no son instaladores Joomla.
 
-1. Instala `pkg_nicodemonitor-1.2.0-dev.17.zip` en Central.
-2. Instala `pkg_nicodeconnector-1.2.0-dev.17.zip` en cada sitio.
+1. Instala `pkg_nicodemonitor-1.2.0-dev.18.zip` en Central.
+2. Instala `pkg_nicodeconnector-1.2.0-dev.18.zip` en cada sitio.
 3. En Central → Añadir sitio, genera un código.
 4. En Conector, introduce URL HTTPS de Central y código; conecta.
 
@@ -20,6 +20,7 @@ Joomla 6, PHP 8.3+, MySQL/MariaDB, Sodium, cURL y HTTPS válido. Preparar actual
 ## Capacidades
 
 - Trece categorías con permiso local, inventario fechado y prioridades Joomla/PHP/actualizaciones.
+- Editor de archivos con carpetas propias, consulta/escritura separadas, revisión, copia cifrada y restauración confirmada. [Recorrido](docs/remote-files.md).
 - Cambios de versiones, extensiones y ajustes entre inventarios, con detalle Antes/Después y revisión por sitio.
 - Directorio de ancho completo, clientes, etiquetas, grupos de servidor, filtros y paginación.
 - Permisos Joomla por sitio, búsqueda de extensiones entre sitios y registro de actividad.

@@ -1,10 +1,10 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.17, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.18, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
-El administrador local conserva la autoridad sobre su Joomla. Solo un superusuario puede conceder mantenimiento o preparar cuentas/proveedores. Inventario y las trece capacidades independientes tienen credenciales Nicode separadas; aceptar una no concede las demás. El token API de Akeeba es distinto y permanece cifrado localmente.
+El administrador local conserva la autoridad sobre su Joomla. Solo un superusuario puede conceder mantenimiento o preparar cuentas/proveedores. Inventario y las quince capacidades independientes tienen credenciales Nicode separadas; aceptar una no concede las demás. El token API de Akeeba es distinto y permanece cifrado localmente.
 
 Las cuentas ordinarias de Central necesitan acceso al componente y pertenencia explícita al asset del sitio, además de la acción correspondiente. Se comprueba en servidor para directorio, consultas, historiales, acciones, tareas y exportaciones. Las denegaciones heredadas Joomla tienen prioridad. Los superusuarios conservan autoridad global; administrar el componente no se presenta como un rol aislado de cliente.
 
@@ -32,13 +32,13 @@ La revisión de extensiones queda ligada al permiso exacto; el plan de Joomla, a
 
 Joomla se instala mediante un ejecutor local independiente y se verifica en otro proceso. Una cancelación solo procede antes de reservar instalación y se registra de forma duradera. No hay rollback automático. El snapshot de DB del adaptador de core no sustituye una copia recuperable completa.
 
-SafeConfiguration solo permite caching, cachetime, gzip, debug y offline. Exige revisión vigente y reemplazo atómico. No hay shell, edición libre de archivos ni consulta/modificación de claves o DB. Las acciones operativas respetan la exclusión frente a otro mantenimiento.
+SafeConfiguration solo permite caching, cachetime, gzip, debug y offline. Exige revisión vigente y reemplazo atómico; esta acción no consulta ni modifica claves o DB. No hay shell. El editor de archivos tiene contrato, carpetas y permisos independientes; los textos compartidos pueden contener secretos, por lo que su propietario debe revisar el alcance. Ver [Archivos](remote-files.md). Las acciones operativas respetan la exclusión frente a otro mantenimiento.
 
 La cuenta API de Akeeba requiere 10.5+ y permisos restringidos: iniciar/consultar, perfiles aprobados, sin descarga/configuración ni login interactivo. Joomla exige `core.api` además de `core.manage`: se concede solo en `com_akeebabackup`, nunca globalmente ni para otros componentes. La renovación explícita comprueba que la cuenta sigue siendo exclusiva y repone ese permiso acotado. Se evita el Secret Word y las API antiguas de permiso global. La provisión usa usuarios/ACL Joomla reales; el protocolo utiliza proveedor simulado y falta runtime comercial real.
 
 ## Revocación
 
-Revocar todos retira los catorce hashes Nicode y el estado de conexión/grants pendientes, bloquea la cuenta API creada por Nicode y conserva diarios/gates. Se mantiene la política de categorías y el canal de distribución. Desinstalar Conector bloquea también esa cuenta y retira credenciales; no reutilizar una credencial sospechosa.
+Revocar todos retira los dieciséis hashes Nicode y el estado de conexión/grants pendientes, bloquea la cuenta API creada por Nicode y conserva diarios/gates. Se mantiene la política de categorías y el canal de distribución. Desinstalar Conector bloquea también esa cuenta y retira credenciales; no reutilizar una credencial sospechosa.
 
 La desconexión ordinaria retira solo inventario y conserva las políticas locales y mantenimiento. Revocar impide nuevas autenticaciones; no cancela una petición ya autorizada, no deshace efectos y no borra una reserva incierta. Los ejecutores de core y distribución vuelven a exigir autorización local vigente.
 
@@ -218,3 +218,5 @@ El [analizador de código](package-code-review.md) trabaja sobre bytes privados 
 ## Usuarios remotos
 
 [Contrato](remote-users.md): consultas y modificaciones con credenciales distintas y opt-in por datos, grupos y acciones locales. Sin contraseñas/MFA/tokens en la API. Cuentas administrativas/API y grupos fuera de alcance protegidos. Plan Source AEAD, Central solo metadatos, HTTP no ejecuta eventos; CLI revalida actor/política/credencial/baseline y respeta el gate. Sesiones/tokens recordarme se retiran; copias de sesión obsoletas se cierran sin fabricar marcas MFA. Excepción de plugin deja incertidumbre sin replay y cierre local revisado; no se promete atomicidad de efectos externos.
+
+Archivos y editor remoto: [contrato y recorrido](remote-files.md). Carpetas propias locales, lectura/escritura separadas, revisión exacta, copia AEAD, CLI/verificación y restauración. Cron común maintenance.php para actualizaciones, usuarios y archivos. API/MCP no obtienen estos permisos.

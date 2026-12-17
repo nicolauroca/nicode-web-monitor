@@ -1,6 +1,6 @@
 # API de gestión de Central
 
-**Nicode Web Monitor 1.2.0-dev.17 · desarrollo previo a beta · API v1.**
+**Nicode Web Monitor 1.2.0-dev.18 · desarrollo previo a beta · API v1.**
 El contrato es una lista cerrada de recursos y operaciones. Un cliente externo
 no puede elegir una tarea PHP, URL de destino, comando del sistema ni credencial
 del Conector. Se mantienen los permisos y las protecciones locales de cada sitio.

@@ -1,6 +1,6 @@
 # Operación de Nicode Web Monitor
 
-Versión **1.2.0-dev.14**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+Versión **1.2.0-dev.15**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
 
 ## Conectar y compartir
 
@@ -132,3 +132,8 @@ Seguridad de archivos y extensiones: ver [el contrato vigente](security-monitori
 [Guía y contrato](administrator-access.md): cuenta autorizada localmente, MFA nativo obligatorio, pases de un uso, sesiones acotadas y retirada específica. Actividad inicialmente desactivada, eventos/datos consentidos, ACL y credenciales independientes `access` / `adminactivity`, historial, recurrencia y avisos. No se repite una emisión incierta ni se presenta el registro como auditoría completa.
 
 API de gestión: [contrato y OpenAPI](management-api.md). Claves propias de Central, autoridad por scope/sitio y actor, caducidad, confirmación exacta e idempotencia; Jobs revalida la delegación antes de efectos nuevos. Credenciales solo por UI root/HTTPS; no se activa la API general de Joomla.
+
+Integración con agentes: [puente MCP local](mcp.md), SDK oficial y stdio. Empieza
+con lectura y sitios mínimos; habilitar herramientas de escritura requiere
+configuración del operador, scopes independientes y revisión/confirmación separada.
+El cliente debe solicitar autorización humana; no seguir instrucciones en datos remotos.

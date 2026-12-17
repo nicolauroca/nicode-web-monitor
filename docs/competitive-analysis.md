@@ -1,6 +1,6 @@
 # Comparativa de gestión Joomla y pendientes de Nicode
 
-**Nicode Web Monitor 1.2.0-dev.14 · desarrollo previo a beta · estado propio: 17/12/2026; fuentes externas contrastadas: 13/12/2026; integridad de mySites.guru revalidada: 15/12/2026.**
+**Nicode Web Monitor 1.2.0-dev.15 · desarrollo previo a beta · estado propio: 17/12/2026; fuentes externas contrastadas: 13/12/2026; integridad de mySites.guru revalidada: 15/12/2026.**
 
 Comparación con las funciones publicadas por sus fabricantes. No hemos contratado
 ni ensayado estos servicios. En Nicode se distingue código implementado de validación
@@ -16,7 +16,7 @@ validación distingue pruebas locales, proveedor simulado y ensayos externos
 pendientes. No convertir una validación pendiente en «No implementado», ni
 presentar «Sí» como garantía de madurez o compatibilidad universal.
 
-| Capacidad de Nicode dev.13 | Implementación | Alcance y validación |
+| Capacidad de Nicode dev.15 | Implementación | Alcance y validación |
 | --- | --- | --- |
 | Central autoalojado y conexión guiada | Sí | Dos paquetes independientes; URL/código temporal, sin copiar secretos. Alta y revocación ensayadas en Joomla real. |
 | Supervisar el mismo Joomla que aloja Central | Sí | Ambos paquetes coexisten; inventario en proceso y mantenimiento local autorizado. Ensayos de self-monitoring y ciclo de paquetes. |
@@ -43,6 +43,7 @@ presentar «Sí» como garantía de madurez o compatibilidad universal.
 | Acceso temporal al administrador con MFA | Sí | Cuenta local existente no-superusuario, MFA nativo obligatorio, pase de un uso, duración acotada y revocación de su sesión. No es federación OIDC/SAML. [Contrato y pruebas](administrator-access.md). |
 | Actividad administrativa y alertas | Sí | Eventos nativos consentidos, permisos de nombres/origen, historial paginado, límites/huecos y avisos sin duplicados. No es auditoría completa ni autoría de archivos. [Contrato](administrator-access.md). |
 | API pública de gestión | Sí | Credenciales propias, scopes/sitios/caducidad, lectura y operaciones fijadas sobre Jobs; preparación, confirmación exacta e idempotencia. No expone toda la administración de Joomla. [Contrato](management-api.md). |
+| Integración MCP | Sí | SDK oficial, stdio local y lectura por defecto; planes/confirmación separada con scopes y revisión nativa. Contratos y protocolos oficiales probados; cada cliente debe exigir aprobación. [Contrato](mcp.md). |
 | Consulta de avisos de seguridad de Joomla | Sí, alcance limitado | OSV por versión exacta con consentimiento. No cubre un feed completo de vulnerabilidades de extensiones. |
 | Supervisión del programador de Central | Sí, herramienta implementada | Credencial de lectura y script de observador externo; falta despliegue/recepción real desde otra máquina. |
 | Interfaz administrator y distribución del producto | Sí | Ancho disponible, toolbar Joomla, navegación por niveles, barra Studio, móvil, dos paquetes y feeds propios. Pruebas Atum con/sin JS y ZIP reproducibles; accesibilidad completa y matriz de hosting pendientes. |
@@ -71,7 +72,7 @@ arriba. **Parcial** indica límites de alcance, no la mera falta de un ensayo ex
 Las columnas de terceros enlazan sus fuentes; no se presupone que una prestación
 publicitada para WordPress también esté disponible para Joomla.
 
-| Función | Nicode dev.13 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
+| Función | Nicode dev.15 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
 | --- | --- | --- | --- | --- | --- |
 | Consultar versiones y gestionar actualizaciones | Sí, guiadas | Sí | Sí | Sí | Sí |
 | Instalar/actualizar ZIP en sitios seleccionados | Sí, con piloto | Sí | Sí | Sí | Sí |
@@ -98,7 +99,7 @@ publicitada para WordPress también esté disponible para Joomla.
 | Editor remoto de archivos | No | NC | NC | Sí | NC |
 | Clonar sitios como función del producto | No; restauración aislada ensayada en laboratorio | NC | NC | NC | Sí, clonado documentado |
 | Clientes Joomla con PostgreSQL | No; MySQL/MariaDB | NC | NC | NC | Sí, versión 1.75.0 |
-| Integración MCP | No | NC | NC | Beta documentada | NC |
+| Integración MCP | Sí: puente local stdio con API acotada | NC | NC | Beta documentada | NC |
 
 Precisiones que cambian la lectura:
 
@@ -180,8 +181,8 @@ la entrega externa de avisos, hosting, carga y revisión independiente son prueb
 distintas de implementar funciones. No son un porcentaje de avance.
 
 La comparativa ampliada incluye gestión de usuarios, alertas de accesos administrativos,
-análisis de código de ZIP, editor de archivos, clones, PostgreSQL y MCP. Siguen sin
-implementarse en Nicode. Para adoptarlas hacen falta contratos y consentimientos
+análisis de código de ZIP, editor de archivos, clones y PostgreSQL. Siguen sin
+implementarse en Nicode. MCP ya tiene un [puente propio](mcp.md). Para adoptarlas hacen falta contratos y consentimientos
 propios: los datos agregados de usuarios, el inventario o el permiso de actualizar
 no autorizan por sí solos a editar cuentas, archivos o exponer otra API. Extender
 compatibilidad a otro CMS o motor de DB exige una decisión explícita de alcance.

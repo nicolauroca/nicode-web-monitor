@@ -2,14 +2,14 @@
 
 Monitorización y mantenimiento de varios Joomla desde un Joomla central. Software libre, GPL-2.0-or-later, desarrollo público.
 
-**1.2.0-dev.14 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
+**1.2.0-dev.15 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
 
 ## Instalar y conectar
 
-Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.14). Los archivos «Source code» de GitHub no son instaladores Joomla.
+Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.15). Los archivos «Source code» de GitHub no son instaladores Joomla.
 
-1. Instala `pkg_nicodemonitor-1.2.0-dev.14.zip` en Central.
-2. Instala `pkg_nicodeconnector-1.2.0-dev.14.zip` en cada sitio.
+1. Instala `pkg_nicodemonitor-1.2.0-dev.15.zip` en Central.
+2. Instala `pkg_nicodeconnector-1.2.0-dev.15.zip` en cada sitio.
 3. En Central → Añadir sitio, genera un código.
 4. En Conector, introduce URL HTTPS de Central y código; conecta.
 
@@ -58,3 +58,5 @@ La [normativa transversal Nicode Studio](docs/nicode-studio/NICODE-STUDIO-NORMA.
 Seguridad de archivos y extensiones: comprobaciones recurrentes, referencias legítimas revisadas, archivos añadidos y terceros, indicadores estáticos y ClamAV opcional, alertas y feed oficial VEL. [Preparación, permisos y cobertura](docs/security-monitoring.md).
 
 Integridad del núcleo desde Central: referencia oficial SHA-256 de la versión exacta, lectura CLI por lotes y permiso independiente en Conector. [Uso, cobertura y límites](docs/core-integrity.md).
+
+La [integración MCP](docs/mcp.md) usa un puente local stdio con el SDK oficial y la API acotada de Central. Lectura por defecto; mantenimiento con habilitación y revisión separadas.

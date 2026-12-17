@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.14 — interfaz de Central
+Nicode Web Monitor 1.2.0-dev.15 — interfaz de Central
 
 El toolbar nativo Joomla contiene Sitios, Comprobaciones, Mantenimiento, Extensiones,
 Paquetes, Informes, Añadir sitio y Opciones según ACL. No duplicar ese menú en el cuerpo.

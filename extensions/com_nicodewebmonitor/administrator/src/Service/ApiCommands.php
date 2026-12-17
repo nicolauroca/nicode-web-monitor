@@ -21,9 +21,9 @@ final class ApiCommands
             $s=new LifecycleCoordinator($this->db,$this->vault,$key['user']);if((int)$s->view($plan['payload']['operation'])['operation']['site']!==$plan['sites'][0])throw new \RuntimeException('api_not_found',404);$s->preflight($plan['payload']['operation'],$plan['payload']['review_hash']);if($plan['scheduled_at']>=(int)$s->view($plan['payload']['operation'])['operation']['receipt']['until'])throw new \RuntimeException('api_plan_expired',409);
         }
     }
-    public function create(array $key,string $nonce,array $value):array
+    public function create(array $key,string $nonce,array $value,string $intent=''):array
     {
-        if(!preg_match('/^[A-Za-z0-9_-]{16,80}$/D',$nonce))throw new \InvalidArgumentException('api_invalid_request');$plan=ManagementApi::command($value);$request=ManagementApi::fingerprint($plan);
+        if(!preg_match('/^[A-Za-z0-9_-]{16,80}$/D',$nonce))throw new \InvalidArgumentException('api_invalid_request');if($intent!==''&&!preg_match('/^[a-f0-9]{64}$/D',$intent))throw new \InvalidArgumentException('api_invalid_request');$plan=ManagementApi::command($value);$plan['intent_hash']=$intent;$request=ManagementApi::fingerprint($plan);
         return $this->keys->locked(function()use($key,$nonce,$plan,$request){
             $old=$this->db->setQuery('SELECT id,request_hash FROM #__nwm_api_commands WHERE key_id='.$this->db->quote($key['id']).' AND request_key='.$this->db->quote($nonce))->loadAssoc();
             if($old){if(!hash_equals($old['request_hash'],$request))throw new \RuntimeException('api_request_changed',409);return $this->view($key,$old['id']);}
@@ -39,6 +39,7 @@ final class ApiCommands
         ManagementApi::id($id);$this->keys->grant($key['id']);$r=$this->db->setQuery('SELECT * FROM #__nwm_api_commands WHERE id='.$this->db->quote($id).' AND key_id='.$this->db->quote($key['id']))->loadAssoc();if(!$r)throw new \RuntimeException('api_not_found',404);
         $r['plan']=json_decode($r['plan'],true,16,JSON_THROW_ON_ERROR);$r['jobs']=json_decode($r['jobs'],true,16,JSON_THROW_ON_ERROR);foreach($r['plan']['sites'] as $site)$this->keys->permit($key,$site,$r['plan']['scope']);return $r;
     }
+    public function lookup(array $key,string $nonce):array{if(!preg_match('/^[A-Za-z0-9_-]{16,80}$/D',$nonce))throw new \InvalidArgumentException('api_invalid_request');$this->keys->grant($key['id']);$id=$this->db->setQuery('SELECT id FROM #__nwm_api_commands WHERE key_id='.$this->db->quote($key['id']).' AND request_key='.$this->db->quote($nonce))->loadResult();if(!$id)throw new \RuntimeException('api_not_found',404);return $this->view($key,$id);}
     public function view(array $key,string $id):array
     {
         $r=$this->row($key,$id);$jobs=$r['jobs']?$this->db->setQuery('SELECT id,site,kind,state,scheduled_at,updated_at FROM #__nwm_jobs WHERE id IN ('.implode(',',array_map('intval',$r['jobs'])).') ORDER BY id')->loadAssocList():[];

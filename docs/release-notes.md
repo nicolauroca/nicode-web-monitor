@@ -1,16 +1,16 @@
-# Nicode Web Monitor 1.2.0-dev.14
+# Nicode Web Monitor 1.2.0-dev.15
 
 **Desarrollo previo a beta · 17 de diciembre de 2026. No es una versión final.**
 
-[Descargas](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.14): `pkg_nicodemonitor-1.2.0-dev.14.zip` y `pkg_nicodeconnector-1.2.0-dev.14.zip`, con `SHA256SUMS.txt`.
+[Descargas](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.15): `pkg_nicodemonitor-1.2.0-dev.15.zip` y `pkg_nicodeconnector-1.2.0-dev.15.zip`, con `SHA256SUMS.txt`.
 
-- **API de gestión:** claves independientes, permisos por función y sitio, caducidad, cuenta responsable y revelación privada una sola vez. Administración root desde la toolbar nativa de Central.
-- **Recursos y privacidad:** sitios, inventario consentido, cambios, incidencias, calidad, seguridad, actividad autorizada y planes nativos; sin compartir credenciales ni claves de proveedores.
-- **Operaciones guiadas:** preparar, revisar y confirmar un plan exacto; inventario, cachés, copias aprobadas y preparaciones existentes de actualización/ciclo. Admisión transaccional a la cola nativa, sin instalar dentro de HTTP.
-- **Revocación e incertidumbre:** las claves retiradas/caducadas y las cuentas sin autoridad no inician nuevos efectos. Idempotencia, consulta del mismo intento, límites de cola, conservación y seguimiento de sus trabajos.
-- **Documentación de integración:** contrato, ejemplos, OpenAPI y alcance explícito. Central y Conector siguen funcionando en el mismo Joomla.
+- **MCP:** puente local stdio con el SDK oficial Python; cinco herramientas de lectura por defecto y tres de mantenimiento cuando el operador lo habilita expresamente. No abre otro servicio público en Joomla.
+- **Permisos y seguridad:** usa las claves independientes de Central, sus sitios/scopes/caducidad y los permisos locales de cada Conector. URL fijada, DNS público validado y TLS verificado; sin URLs arbitrarias, shell, proxies o redirecciones.
+- **Planes y aprobación:** preparación sin efectos, confirmación exacta separada, cancelación y resultados de la cola nativa. El cliente debe solicitar autorización del operador; una anotación MCP no acredita por sí sola consentimiento humano.
+- **Respuestas perdidas:** consulta API por identidad y huella de intención. Un reintento de «ahora» recupera la fecha original; no repite automáticamente POST ni duplica trabajos.
+- **Documentación:** guía MCP, OpenAPI ampliado y comparativa actualizados. Central y Conector siguen funcionando en el mismo Joomla.
 
-[Preparación y límites](management-api.md), [verificación ejecutada](verification.txt) y [comparativa](competitive-analysis.md). Esta API no es una administración general sin límites ni una integración MCP.
+[Preparación de MCP](mcp.md), [API](management-api.md), [verificación ejecutada](verification.txt) y [comparativa](competitive-analysis.md). El puente se ejecuta desde el código de esta etiqueta en un entorno Python privado; no requiere un tercer instalable Joomla.
 
 Las funciones anteriores siguen incluidas. Copia/restauración comercial Akeeba Pro, servicios externos reales, matriz de hosting/carga y auditoría independiente siguen pendientes según la [hoja de cierre](product-roadmap.md). Las restantes funcionalidades tienen trabajo propio; no se declara cerrado el producto.
 

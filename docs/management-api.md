@@ -1,6 +1,6 @@
 # API de gestión de Central
 
-**Nicode Web Monitor 1.2.0-dev.14 · desarrollo previo a beta · API v1.**
+**Nicode Web Monitor 1.2.0-dev.15 · desarrollo previo a beta · API v1.**
 El contrato es una lista cerrada de recursos y operaciones. Un cliente externo
 no puede elegir una tarea PHP, URL de destino, comando del sistema ni credencial
 del Conector. Se mantienen los permisos y las protecciones locales de cada sitio.
@@ -178,3 +178,17 @@ Esta versión no expone carga de ZIP, Joomla core, creación de usuarios, cambio
 arbitrarios de configuración, generación de pases de administrador ni gestión de
 credenciales mediante API. No equivale a una API de administración general sin
 límites. [Evidencia vigente](verification.txt) y [seguridad](security.md).
+
+## Recuperación de preparaciones e integración MCP
+
+`GET v1` incluye `server_time` (Unix, reloj de Central) y las capacidades
+`request_lookup` e `intent_hash`. `GET v1/requests/{Idempotency-Key}` recupera el
+mismo plan solo para la clave que lo creó, con las mismas comprobaciones actuales
+de cuenta, scopes y sitios. Una identidad ausente o inválida no revela datos.
+
+La preparación puede incluir la cabecera opcional `X-Nicode-Intent`: SHA-256
+hexadecimal de una intención lógica del cliente. Se liga al hash del plan y se
+devuelve en `plan.intent_hash`; vacío si no se aportó. Reutilizar la misma identidad
+con otra intención devuelve `409`. No es firma, permiso ni sustituto de la revisión
+exacta. Permite recuperar la misma preparación de «ahora» sin generar otra fecha.
+El [puente MCP](mcp.md) usa este contrato y conserva todos los límites de la API.

@@ -55,7 +55,7 @@ final class ManagementApi
         else{
             self::fields($p,['operation','review_hash']);if(count($sites)!==1||!is_string($p['operation'])||!preg_match($value['kind']==='lifecycle'?'/^lifecycle-[a-f0-9]{32}$/D':'/^[a-z0-9-]{8,64}$/D',$p['operation'])||!is_string($p['review_hash'])||!preg_match('/^[a-f0-9]{64}$/D',$p['review_hash']))throw new \InvalidArgumentException('api_invalid_request');$p=['operation'=>$p['operation'],'review_hash'=>$p['review_hash']];
         }
-        return ['kind'=>$value['kind'],'scope'=>$scope,'sites'=>$sites,'payload'=>$p,'scheduled_at'=>$value['scheduled_at']];
+        return ['kind'=>$value['kind'],'scope'=>$scope,'sites'=>$sites,'payload'=>$p,'scheduled_at'=>$value['scheduled_at'],'intent_hash'=>''];
     }
     public static function fingerprint(array $value):string{return hash('sha256',json_encode($value,JSON_THROW_ON_ERROR));}
 }

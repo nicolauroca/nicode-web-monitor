@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Nicode Web Monitor — Management API",
-    "version": "1.2.0-dev.14",
+    "version": "1.2.0-dev.15",
     "description": "API v1. Read-only resources and fixed native Jobs. JSON query routing; no SEF dependency. See management-api.md for scopes, retention and lifecycle."
   },
   "servers": [
@@ -20,7 +20,7 @@
     "/index.php": {
       "get": {
         "operationId": "readNicodeResource",
-        "description": "route: v1; v1/sites; v1/sites/{site}[/inventory|changes|incidents|quality|security|activity|updates|lifecycle|backups]; v1/commands/{id}. Resources enforce key scopes, current account and site ACL. See management-api.md.",
+        "description": "route: v1; v1/sites; v1/sites/{site}[/inventory|changes|incidents|quality|security|activity|updates|lifecycle|backups]; v1/commands/{id}; v1/requests/{Idempotency-Key}. Discovery includes server_time and capabilities. Resources enforce key scopes, current account and site ACL. See management-api.md.",
         "parameters": [
           {
             "name": "option",
@@ -44,7 +44,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "pattern": "^v1(?:/[a-z0-9-]+)*$"
+              "pattern": "^v1(?:/[A-Za-z0-9_-]+)*$"
             },
             "examples": {
               "sites": {
@@ -198,7 +198,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "pattern": "^v1(?:/[a-z0-9-]+)*$"
+              "pattern": "^v1(?:/[A-Za-z0-9_-]+)*$"
             },
             "examples": {
               "sites": {
@@ -223,6 +223,16 @@
             "schema": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{16,80}$"
+            }
+          },
+          {
+            "name": "X-Nicode-Intent",
+            "in": "header",
+            "required": false,
+            "description": "Optional SHA-256 of logical intent, bound immutably to this request. Echoed in plan.intent_hash; does not grant authorization.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
             }
           }
         ],

@@ -16,7 +16,7 @@ final class ApiEndpoint
             $key=$keys->authenticate((string)($server['HTTP_AUTHORIZATION']??''));$keys->prune();
             if(($server['HTTP_ORIGIN']??'')!==''||strlen($body)>16384)throw new \RuntimeException('api_invalid_request',400);
             if(array_diff(array_keys($query),['option','task','route','page']))throw new \InvalidArgumentException('api_invalid_request');
-            $route=$query['route']??'v1';if(!is_string($route)||strlen($route)>200||!preg_match('/^v1(?:\/[a-z0-9-]+)*$/D',$route))throw new \InvalidArgumentException('api_invalid_request');
+            $route=$query['route']??'v1';if(!is_string($route)||strlen($route)>200||!preg_match('/^v1(?:\/[A-Za-z0-9_-]+)*$/D',$route))throw new \InvalidArgumentException('api_invalid_request');
             $method=$server['REQUEST_METHOD']??'';if(!in_array($method,['GET','POST'],true)){$status=405;return [405,['ok'=>false,'error'=>'method_not_allowed']];}
             $page=filter_var($query['page']??1,FILTER_VALIDATE_INT);if($page===false||$page<1||$page>100000)throw new \InvalidArgumentException('api_invalid_request');
             if($method==='GET'&&$body!=='')throw new \InvalidArgumentException('api_invalid_request');
@@ -25,7 +25,7 @@ final class ApiEndpoint
                 $input=json_decode($body,true,16,JSON_THROW_ON_ERROR);if(!is_array($input)||array_is_list($input))throw new \InvalidArgumentException('api_invalid_request');
             }
             $vault=new CredentialVault($this->secret);$commands=new ApiCommands($this->db,$vault,$keys);
-            if($method==='GET'&&$route==='v1'){$action='discovery';$result=['version'=>1,'scopes'=>$key['scopes'],'expires_at'=>(int)$key['expires_at'],'commands'=>array_keys(ManagementApi::KINDS)];}
+            if($method==='GET'&&$route==='v1'){$action='discovery';$result=['version'=>1,'server_time'=>time(),'capabilities'=>['request_lookup','intent_hash'],'scopes'=>$key['scopes'],'expires_at'=>(int)$key['expires_at'],'commands'=>array_keys(ManagementApi::KINDS)];}
             elseif($method==='GET'&&$route==='v1/sites'){$action='sites';$keys->grant($key['id']);if(!in_array('sites.read',$key['scopes'],true))throw new \RuntimeException('api_forbidden',403);$rows=[];foreach($key['sites'] as $site){try{$keys->permit($key,$site,'sites.read');$r=$this->db->setQuery('SELECT id,label,base_url,connection_type FROM #__nwm_sites WHERE id='.$site)->loadAssoc();if($r)$rows[]=$this->summary($r,$key['user'],$vault);}catch(\Throwable $e){if(!in_array((int)$e->getCode(),[403,404],true))throw $e;}}$result=['items'=>array_slice($rows,($page-1)*25,25),'page'=>$page,'pages'=>max(1,(int)ceil(count($rows)/25)),'total'=>count($rows)];}
             elseif($method==='GET'&&preg_match('/^v1\/sites\/([1-9][0-9]*)(?:\/(inventory|changes|incidents|quality|security|activity|updates|lifecycle|backups))?$/D',$route,$m)){
                 $site=(int)$m[1];$resource=$m[2]??'sites';$action=$resource;$keys->permit($key,$site,['updates'=>'updates.queue','lifecycle'=>'lifecycle.queue','backups'=>'backups.create'][$resource]??$resource.'.read');$u=$key['user'];
@@ -42,7 +42,8 @@ final class ApiEndpoint
                     'incidents'=>['items'=>array_values(array_filter((new Incidents($this->db,$u))->recent($site),fn($e)=>$this->incident($key,$site,$e['code'],$keys)))],
                 };
             }
-            elseif($method==='POST'&&$route==='v1/commands'){$action='command_prepare';$result=$commands->create($key,(string)($server['HTTP_IDEMPOTENCY_KEY']??''),$input);}
+            elseif($method==='POST'&&$route==='v1/commands'){$action='command_prepare';$result=$commands->create($key,(string)($server['HTTP_IDEMPOTENCY_KEY']??''),$input,(string)($server['HTTP_X_NICODE_INTENT']??''));}
+            elseif($method==='GET'&&preg_match('/^v1\/requests\/([A-Za-z0-9_-]{16,80})$/D',$route,$m)){$action='request_lookup';$result=$commands->lookup($key,$m[1]);}
             elseif(preg_match('/^v1\/commands\/([a-f0-9]{32})(?:\/(confirm|cancel))?$/D',$route,$m)){
                 $action='command_'.($m[2]??'read');$result=match(true){$method==='GET'&&!isset($m[2])=>$commands->view($key,$m[1]),$method==='POST'&&($m[2]??'')==='confirm'=>$commands->confirm($key,$m[1],$input),$method==='POST'&&($m[2]??'')==='cancel'=>$commands->cancel($key,$m[1],$input),default=>throw new \RuntimeException('api_not_found',404)};
             }else throw new \RuntimeException('api_not_found',404);

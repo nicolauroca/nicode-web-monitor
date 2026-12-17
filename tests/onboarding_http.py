@@ -31,6 +31,7 @@ p.add_argument('--automatic-tests',action='store_true')
 p.add_argument('--lifecycle-tests',action='store_true')
 p.add_argument('--integrity-tests',action='store_true')
 p.add_argument('--api-tests',action='store_true')
+p.add_argument('--mcp-tests',action='store_true')
 p.add_argument('--identity-tests',action='store_true')
 p.add_argument('--security-tests',action='store_true')
 p.add_argument('--quality-tests',action='store_true')
@@ -91,7 +92,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             'REQUEST_METHOD':self.command,'SERVER_PROTOCOL':'HTTP/1.1','SERVER_NAME':'localhost',
             'SERVER_PORT':str(self.server.server_port),'REMOTE_ADDR':'127.0.0.1','HTTP_HOST':self.headers['Host'],
             'HTTPS':'on','HTTP_ORIGIN':self.headers.get('Origin',''),'CONTENT_TYPE':self.headers.get('Content-Type',''),'CONTENT_LENGTH':self.headers.get('Content-Length','0')})
-        for header in ['Cookie','Authorization','User-Agent','X-Forwarded-Proto','Idempotency-Key']:
+        for header in ['Cookie','Authorization','User-Agent','X-Forwarded-Proto','Idempotency-Key','X-Nicode-Intent']:
             if header in self.headers: env['HTTP_'+header.upper().replace('-','_')]=self.headers[header]
         length=int(self.headers.get('Content-Length',0));limit=9*1024*1024 if a.quality_tests else 16384
         if length>limit:self.send_error(413);return
@@ -370,6 +371,15 @@ try:
         if a.api_tests:
             from browser_management_api import exercise_api
             exercise_api(page,context,central,a.output,check,fixture,a.without_js,request)
+        if a.mcp_tests:
+            data=fixture({'action':'mcp_ui_create'})
+            try:
+                result=subprocess.run([sys.executable,str(Path(__file__).with_name('mcp_native.py'))],input=json.dumps({**data,'root':str(site),'url':base,'ca':str(a.certificate.resolve()),'php':str(a.php)}),text=True,encoding='utf-8',capture_output=True,timeout=140,creationflags=flags)
+                if result.returncode:
+                    (a.output/'mcp-private-error.txt').write_text(result.stdout+'\n'+result.stderr,encoding='utf-8')
+                    raise RuntimeError('MCP native checks failed; see private diagnostic')
+                for name in json.loads(result.stdout)['checks']:check(True,'MCP: '+name)
+            finally:fixture({'action':'mcp_ui_cleanup'})
         if a.identity_tests:
             from browser_admin_identity import exercise_admin_identity
             exercise_admin_identity(page,context,central,connector,a.output,check,fixture,a.without_js,request)

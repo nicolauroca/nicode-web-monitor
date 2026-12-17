@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.14 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.15 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -342,3 +342,13 @@ Recorre UI root, clave una vez, HTTP con CA verificada, plan/confirmación/repet
 ejecutor real de inventario del mismo Joomla, límites y revocación. HTML/capturas
 pueden contener claves de fixture: solo almacenamiento privado, nunca Git.
 python tools/build_api_spec.py regenera el contrato OpenAPI; no habilita endpoints.
+
+Integración MCP (SDK oficial instalado con tools/mcp/requirements.txt):
+  python tests/mcp_contract.py
+  onboarding_http.py --mcp-tests añade procesos SDK/stdio reales, protocolos legacy
+  y 2026-07-28, TLS con CA verificada, consulta/plan/confirmación/cancelación,
+  ejecución de Jobs sobre el mismo Joomla y revocación. Comparte las opciones de
+  instalación desechable y aislamiento del recorrido --api-tests; secretos por
+  stdin/env, nunca en argumentos ni repositorio. Requiere dependencias de navegador
+  del harness. El pinning de loopback es exclusivo de tests/mcp_native.py y exige
+  la marca desechable; no modifica el transporte público del puente.

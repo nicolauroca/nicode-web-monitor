@@ -1,6 +1,6 @@
 # Actualizaciones recurrentes de extensiones
 
-**1.2.0-dev.13 · desarrollo previo a beta.** Los ensayos ejecutados y sus límites
+**1.2.0-dev.14 · desarrollo previo a beta.** Los ensayos ejecutados y sus límites
 están en [verificación vigente](verification.txt); no equivalen a validación comercial
 ni a una auditoría independiente.
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <access component="com_nicodewebmonitor"><section name="component">
+        <action name="nwm.api" title="Usar API de gestión" description="Permite usar claves delegadas de API, además de los permisos de cada función y sitio." />
         <action name="nwm.access" title="Acceso temporal al administrador" description="Solicitar pases de un uso con MFA para la cuenta autorizada localmente." />
     <action name="nwm.adminactivity" title="Actividad administrativa" description="Consultar eventos compartidos y configurar sus avisos por sitio." />
     <action name="nwm.security" title="Consultar seguridad y archivos" />

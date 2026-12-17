@@ -1,6 +1,6 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.13, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.14, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
@@ -204,3 +204,5 @@ Seguridad de archivos y extensiones: ver [el contrato vigente](security-monitori
 ## Acceso temporal y actividad administrativa
 
 [Guía y contrato](administrator-access.md): cuenta autorizada localmente, MFA nativo obligatorio, pases de un uso, sesiones acotadas y retirada específica. Actividad inicialmente desactivada, eventos/datos consentidos, ACL y credenciales independientes `access` / `adminactivity`, historial, recurrencia y avisos. No se repite una emisión incierta ni se presenta el registro como auditoría completa.
+
+API de gestión: [contrato y OpenAPI](management-api.md). Claves propias de Central, autoridad por scope/sitio y actor, caducidad, confirmación exacta e idempotencia; Jobs revalida la delegación antes de efectos nuevos. Credenciales solo por UI root/HTTPS; no se activa la API general de Joomla.

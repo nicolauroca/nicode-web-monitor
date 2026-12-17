@@ -29,6 +29,8 @@ class Com_NicodewebmonitorInstallerScript
         $db=\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
         $db->setQuery("UPDATE #__scheduler_tasks SET state=0 WHERE type IN ('nicode.monitor','nicode.operations')")->execute();
         $db->setQuery('DELETE FROM #__nwm_pairing')->execute();
+        $db->setQuery('UPDATE #__nwm_api_keys SET revoked_at='.time().' WHERE revoked_at=0')->execute();
+        $db->setQuery("UPDATE #__nwm_jobs j JOIN #__nwm_api_jobs a ON a.job=j.id SET j.state='revoked' WHERE j.state IN ('pending','paused')")->execute();
         $db->setQuery("UPDATE #__nwm_quality_policies SET enabled=0,state='paused',reason='quality_provider_disabled'")->execute();
         $db->setQuery('UPDATE #__nwm_quality_providers SET enabled=0')->execute();
         $db->setQuery("UPDATE #__nwm_security_policies SET enabled=0,state='paused',reason='security_scope_changed'")->execute();

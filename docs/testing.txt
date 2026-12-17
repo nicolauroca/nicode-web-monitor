@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.13 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.14 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -328,3 +328,17 @@ Browser: onboarding_http.py --identity-tests con los argumentos TLS/Chrome habit
 con/sin JavaScript. Recorre autenticación nativa, TOTP incorrecto/correcto, rechazo
 CSRF/Origin, preservación de sesión previa y revocación de sesión real. Capturas y
 HTML de laboratorio son privados y pueden contener el pase efímero; no versionar.
+
+API de gestión: docs/management-api.md. Claves propias de Central, autoridad por scope/sitio y actor, caducidad, confirmación exacta e idempotencia; Jobs revalida la delegación antes de efectos nuevos. Credenciales solo por UI root/HTTPS; no se activa la API general de Joomla.
+
+API de gestión:
+php tests/management_api_contract.php
+php tests/management_api_native.php /ruta/joomla --allow-disposable-writes
+El segundo exige .nwm-disposable-core, MariaDB3308 y tablas de ensayo vacías.
+Usa fixtures ACL/cola reales, respuestas preparadas controladas para updates y
+un trigger desechable para comprobar rollback de la admisión. Nunca en producción.
+onboarding_http.py --api-tests con los argumentos TLS/Chrome habituales, con/sinJS.
+Recorre UI root, clave una vez, HTTP con CA verificada, plan/confirmación/repetición,
+ejecutor real de inventario del mismo Joomla, límites y revocación. HTML/capturas
+pueden contener claves de fixture: solo almacenamiento privado, nunca Git.
+python tools/build_api_spec.py regenera el contrato OpenAPI; no habilita endpoints.

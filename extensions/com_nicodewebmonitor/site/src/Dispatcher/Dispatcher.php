@@ -14,6 +14,13 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
     {
         $status=400; $response=['ok'=>false,'error'=>'connection_failed'];$retryAfter=0;
         $task=$this->input->getCmd('task');
+        if($task==='api'){
+            $raw=file_get_contents('php://input',false,null,0,16385);
+            [$status,$response]=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ApiEndpoint(Factory::getContainer()->get(DatabaseInterface::class),$this->app->get('secret')))->handle($_SERVER,$_GET,$raw===false?'':$raw);
+            http_response_code($status);$this->app->setHeader('Content-Type','application/json; charset=utf-8',true);$this->app->setHeader('Cache-Control','no-store, private',true);$this->app->setHeader('Referrer-Policy','no-referrer',true);$this->app->setHeader('X-Content-Type-Options','nosniff',true);
+            if($status===401)$this->app->setHeader('WWW-Authenticate','Bearer realm="Nicode Web Monitor API"',true);if($status===405)$this->app->setHeader('Allow','GET, POST',true);if($status===429)$this->app->setHeader('Retry-After',(string)$response['retry_after'],true);
+            $this->app->sendHeaders();echo json_encode($response,JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);$this->app->close();return;
+        }
         if($task==='deployment.artifact'){
             $db=Factory::getContainer()->get(DatabaseInterface::class);$status=403;
             try{

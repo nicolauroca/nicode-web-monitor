@@ -106,3 +106,7 @@
 .nicode-admin [data-identity-stage] select{min-height:44px;padding:10px 12px;border:1px solid var(--nwm-border,var(--nwm-line,#d4cbdc));border-radius:7px;background-color:var(--nwm-surface,#fff);color:var(--nwm-ink,#24182f);margin-top:7px}
 .nicode-admin [data-identity-stage] input[type=checkbox]{width:17px;height:17px;vertical-align:middle;margin-inline-end:7px;accent-color:var(--nwm-primary,#7023df)}
 .nicode-admin [data-identity-stage] :is(select,input,button,a):focus-visible{outline:2px solid var(--nwm-primary,#7023df);outline-offset:3px}
+
+.nwm-api-options{max-height:22rem;overflow:auto}.nicode-admin [data-api-stage] input.nwm-input{max-width:100%;width:min(100%,40rem);box-sizing:border-box}
+
+.nicode-admin [data-api-stage] label:has(input.nwm-input){display:block}.nicode-admin [data-api-stage] input.nwm-input{display:block;min-height:44px;padding:10px 12px;border:1px solid #817687;border-radius:7px;background:var(--nwm-surface,#fff);color:var(--nwm-ink,#201429);margin-top:7px}

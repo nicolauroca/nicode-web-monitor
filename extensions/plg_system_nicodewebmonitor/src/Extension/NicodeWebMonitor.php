@@ -41,7 +41,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
         }
         $task = $app->getInput()->get->getString('task', '');
         // Central and connector may share the same Joomla.
-        if (in_array($task,['connection.claim','capability.claim','health','deployment.artifact'],true)) return;
+        if (in_array($task,['connection.claim','capability.claim','health','deployment.artifact','api'],true)) return;
         if(!in_array(strtolower((string)($_SERVER['HTTPS']??'')),['on','1'],true)){
             $this->respond($app,$task,403,['protocol_version'=>1,'error'=>'https_required']);return;
         }

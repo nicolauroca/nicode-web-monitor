@@ -31,9 +31,10 @@ final class Jobs
         SiteAccess::permit($this->user,(int)$row['site'],self::MAP[$row['kind']]);if((int)$row['actor']!==(int)$this->user->id&&!$this->user->authorise('core.admin','com_nicodewebmonitor'))throw new \RuntimeException('Access denied',403);
         $this->db->setQuery('UPDATE #__nwm_jobs SET state='.$this->db->quote($state).',updated_at='.time().' WHERE id='.$job." AND state IN ('pending','paused')")->execute();if(!$this->db->getAffectedRows())throw new \RuntimeException('Job already started');
     }
-    public function recent():array{
+    public function recent(?string $apiKey=null):array{
         if($this->user->guest||!$this->user->authorise('core.manage','com_nicodewebmonitor'))throw new \RuntimeException('Access denied',403);
-        $rows=$this->db->setQuery('SELECT j.id,j.site,j.actor,j.kind,j.state,j.scheduled_at,j.updated_at,j.payload,s.label FROM #__nwm_jobs j JOIN #__nwm_sites s ON s.id=j.site ORDER BY j.id DESC')->loadAssocList();
+        $filter='';if($apiKey!==null){ManagementApi::id($apiKey);if(!$this->user->authorise('core.admin'))throw new \RuntimeException('Access denied',403);$filter=' JOIN #__nwm_api_jobs a ON a.job=j.id WHERE a.key_id='.$this->db->quote($apiKey);}
+        $rows=$this->db->setQuery('SELECT j.id,j.site,j.actor,j.kind,j.state,j.scheduled_at,j.updated_at,j.payload,s.label FROM #__nwm_jobs j JOIN #__nwm_sites s ON s.id=j.site'.$filter.' ORDER BY j.id DESC')->loadAssocList();
         $rows=array_slice(array_values(array_filter($rows,fn($r)=>SiteAccess::allows($this->user,(int)$r['site']))),0,100);
         foreach($rows as &$row){$payload=json_decode($row['payload'],true);unset($row['payload']);if(in_array($row['kind'],['update','automatic_update','lifecycle'],true)&&preg_match('/^[a-z0-9-]{8,64}$/D',$payload['operation']??''))$row['operation']=$payload['operation'];}unset($row);return $rows;
     }
@@ -65,6 +66,7 @@ final class Jobs
                 if($job['state']==='pending')$this->save((int)$job['id'],'revoked');
                 continue;
             }
+            if($job['state']!=='postchecking'&&!ApiKeys::queued($this->db,$job)){if($job['state']==='pending')$this->save((int)$job['id'],'revoked');continue;}
             $group=($job['server_group']??'')!==''?'server:'.$job['server_group']:'site:'.$site;$lock=$this->db->quote('nwm-job:'.substr(hash('sha256',$this->db->getPrefix().JPATH_ROOT.$group),0,40));
             if(!(int)$this->db->setQuery('SELECT GET_LOCK('.$lock.',0)')->loadResult())continue;
             try{

@@ -1,87 +1,72 @@
-Nicode Web Monitor 1.2.0-dev.13 — verificación vigente
+Nicode Web Monitor 1.2.0-dev.14 — verificación vigente
 17 de diciembre de 2026. Desarrollo previo a beta, no versión final.
 
-Entorno y límites
-Windows, PHP 8.5.8, MariaDB desechable local en 3308, Joomla 6.2.1 y Chrome.
-Dos instalaciones privadas marcadas como desechables. No se han usado sitios
-del cliente para escrituras. No se versionan entornos, pases, contraseñas,
-inventarios, capturas, dumps ni resultados privados de los fixtures.
-La evidencia corresponde al trabajo de esta revisión, no a una auditoría externa.
+Entorno y aislamiento
+PHP 8.5.8, Joomla 6.2.1, MariaDB desechable local en 3308 y Chrome sobre Windows.
+Dos Joomla privados marcados como desechables. No se han ejecutado fixtures de
+escritura en instalaciones del cliente. Entornos, claves, capturas, inventarios
+y resultados de laboratorio no se versionan.
 
-Acceso temporal y actividad administrativa
-- admin_identity_contract.php: 21 comprobaciones; identidad acotada, recibos sin
-  campos secretos, eventos/consentimiento, cursores y métodos HTTP.
-- admin_identity_native.php: 53 comprobaciones sobre Joomla real. Cuenta local
-  existente y MFA cifrado nativo, prohibición de superusuarios, ACL, confirmaciones,
-  self-monitoring con permiso propio, idempotencia, un uso, caducidad, cuenta
-  bloqueada, credencial rotada, contexto de autenticación efímero y respuesta
-  incierta sin replay. No se atribuye al fixture CLI un login de navegador.
-- Sesiones nativas: referencias cifradas, estado MFA pendiente/activo, revocación
-  en archivos y DB, directorios diferentes entre web y cron, conservación de
-  sesiones ordinarias, veto de desactivación al no poder confirmar retirada y
-  retirada acotada que exige comprobar todas las referencias antes de completarse.
-  La prueba de más de cien referencias usa metadata sintética desechable.
-- Actividad: nombres/origen denegados de entrada, HMAC, ausencia de IP completa,
-  contraseña o secreto TOTP, consentimiento explícito, revocación y purga,
-  límite 200/h, dos páginas de 100, cinco eventos limitados, referencia nueva y
-  conservación aplicada también a una lectura sin eventos recientes.
-- Avisos: importación única, reserva de entrega sin duplicados, payload sin
-  nombres/origen, historial y entrega bloqueados al caducar la observación de
-  consentimiento; reanudación tras consulta autorizada. El receptor de esta
-  prueba es una función controlada, no un buzón/webhook externo.
-- onboarding_http.py --identity-tests: 149 comprobaciones con JavaScript y 134
-  sin JavaScript en Chrome, incluidas las comprobaciones generales de alta/UI.
-  Alta de Central/Conector en el mismo Joomla, configuración y revisión aisladas,
-  entrega sin verificador en GET, sesión existente conservada, rechazo CSRF y
-  origen externo, autenticación nativa real, TOTP incorrecto y correcto, cautividad
-  para datos no HTML, actividad posterior a MFA, lectura del mismo pase y retirada
-  de la sesión real. Vistas 1440/390/320 sin desbordamiento de página.
-- El recorrido incluye llamadas reales al endpoint HTTPS de acceso/actividad,
-  con CA local verificada: opciones, credenciales cruzadas rechazadas, privacidad,
-  confirmación obligatoria, emitir/consultar/cancelar mediante el proveedor nativo.
-  No se ha desactivado la verificación TLS del transporte de esas comprobaciones.
-  El navegador de laboratorio admite su certificado local para inspeccionar UI.
-- Ejecutor access.php instalado: devuelve checked sin parámetros ni secretos.
-  Recorridos, preparación y cobertura: administrator-access.md.
+API de gestión
+- management_api_contract.php: 27 comprobaciones de vocabulario, tipos, límites,
+  identidades, selección normalizada, scopes y revisiones exactas.
+- management_api_native.php: 50 comprobaciones sobre Joomla y DB reales:
+  autoridad root para conceder, secreto solo como hash, credencial independiente,
+  scopes/sitios, aislamiento entre claves de una cuenta, HTTPS obligatorio,
+  rechazo de peticiones de navegador, confirmación separada y respuesta estable
+  al repetir creación/confirmación. La creación administrativa repetida tampoco
+  crea otra clave ni recupera el secreto anterior.
+- Transacción de admisión: un trigger desechable simula fallo al vincular Jobs a
+  la delegación; no queda trabajo ejecutable ni confirmación ficticia.
+- Revocación/caducidad impiden arrancar trabajos ya en cola; cuenta bloqueada,
+  restablecimiento pendiente o retirada de nwm.api bloquean el acceso. Un secreto
+  incorrecto no puede consultar el estado de autorización de una cuenta conocida.
+- Preparación de actualizaciones y política de protección: metadata y respuestas
+  preparadas controladas sobre las clases nativas. Cambio de política bloquea
+  la admisión; la huella exacta permite encolar. No equivale a actualizar una
+  extensión comercial mediante esta API. La postcomprobación de solo lectura
+  conserva su ACL tras revocar la delegación.
+- Cola acotada: cuarenta trabajos sin resolver por clave, cancelación que libera
+  su capacidad, fecha limitada por la clave/revisión nativa; repetición tardía de
+  una identidad anterior conserva el recibo sin tratarla como programación nueva.
+- Historial sin secretos/IP completa y limpieza de planes terminales antiguos.
+- onboarding_http.py --api-tests: 125 comprobaciones con JavaScript y 110 sin él
+  en Chrome. Clave creada desde la
+  interfaz root, recuperación una vez, permisos sin seleccionar inicialmente,
+  consultas API por HTTPS con CA local verificada, separación entre resumen e
+  inventario, preparación/confirmación/repetición, límites y revocación desde UI.
+  El ejecutor instalado realiza inventario real del mismo Joomla, sin DNS a sí
+  mismo. Vistas 1440/390/320 sin desbordamiento de página.
+  El navegador permite su certificado local para inspección; las comprobaciones
+  HTTP de API verifican su CA. No se debilita TLS en los instaladores.
+- OpenAPI 3.1 generado desde tools/build_api_spec.py; contrato operativo en
+  management-api.md. La API general de Joomla no se activa para este recorrido.
 
-Regresiones ejecutadas en esta revisión
-34 suites: 1.503 comprobaciones en total, con contratos, funciones nativas y norma.
-El número no representa pruebas únicas de negocio ni una certificación.
-- Calidad: contrato móvil 68 y escritorio 68 sobre informes reales guardados;
-  Joomla nativo 54; ACL 15. No se han repetido aquí Lighthouse o APIs comerciales.
-- Integridad: contrato 36 y lectura nativa con referencia oficial 19.
-- Direcciones públicas 25, transporte 16, ofertas 36, planes 29, vista de planes 24,
-  inventario 8, avisos 16, salud 29, feeds 13, identidades 18, paquetes/requisitos 33,
-  recibos 14, despliegues 29, páginas 37, diferencias 34 y políticas 30.
-- Diseñador 351; plantillas nativas 43. No prueba recepción SMTP externa.
-- Credenciales/consentimiento y presupuesto nativos 77: los doce ámbitos actuales.
-- Ciclo remoto nativo 38, Central 44; actualizaciones protegidas 43 y trabajos 15;
-  operaciones 61, campañas 48, políticas 36, revisión de actualizaciones 25,
-  self-monitoring 13 y programador 5.
-- Ventana automática nativa 32. Ciclo de paquetes nativo 12: propietarios
-  independientes, reinstalación actual, retirada de un paquete conservando el
-  otro, pausa de tareas y retirada de los dos motores del Conector.
-- Preparación de Seguridad sin proc_open 12; categorías/privacidad de inventario
-  72; recurrencia de Seguridad 15. No se atribuye una nueva ejecución de ClamAV
-  ni una nueva descarga VEL a estos contratos/configuraciones.
-- Ejecutor de calidad instalado sin trabajo: salida normal, sin análisis ficticio.
+Regresiones actuales
+34 suites, 1.503 comprobaciones de contratos, Joomla nativo y normativa:
+calidad móvil/escritorio 68+68, calidad nativa54, integridad36, destinos25,
+transporte16, actualizaciones36, planes29/vistas24, inventario8, avisos16,
+salud29, feeds13, identidades18, requisitos33, recibos14, despliegues29,
+páginas37, diferencias34, políticas30, diseñador351, privacidad/credenciales77,
+ciclo remoto38/44, plantillas43, actualizaciones protegidas43/trabajos15,
+operaciones61, campañas48, políticas nativas36, revisión25, self-monitoring13,
+programador5 y kit normativo87. No sumar esto como pruebas únicas de negocio.
+Los informes de calidad reales guardados se validan de nuevo; no se atribuye una
+nueva ejecución comercial de Lighthouse, CrUX, WPT o GTmetrix a esos contratos.
 
-Distribución y revisión pública
-- Ocho ZIP reproducibles entre LF/CRLF, binarios conservados, dos pkg_ para usuarios.
-- Norma portátil Studio 1.0.0: 87 comprobaciones; fuentes corporativas congeladas
-  sin cambios. No se publica otra versión del kit como parte de esta aplicación.
-- Sintaxis de fuentes públicas PHP/JS/Python y XML; diff sin errores de espacios;
-  UTF-8, enlaces locales y patrones de secretos revisados. Sin .local/dist en Git.
-- Feeds de desarrollo generados desde los ZIP reales, SHA-256/SHA-512 y sumas;
-  feeds estables vacíos. Los instaladores se entregan como prerelease de desarrollo.
+Distribución
+Ocho ZIP reproducibles entre LF/CRLF, binarios conservados, dos pkg_ para usuarios.
+Normativa portátil Studio 1.0.0 y sus fuentes congeladas sin cambios.
+Fuentes PHP/JS/Python y XML revisadas; UTF-8, enlaces locales, patrones de secretos
+y diff sin errores. Feeds de desarrollo y sumas derivados de los ZIP reales;
+ninguna versión estable publicada.
 
-Pendientes separados de la implementación
-Matriz real de PHP/hosting/cron/manejadores de sesión y carga prolongada;
-accesibilidad ampliada; auditoría independiente; Akeeba Professional real con
-destino externo y restauración funcional; cuentas reales PSI/CrUX/WPT/GTmetrix,
-cuotas y facturación; recepción externa SMTP/webhooks/observador de Central.
-Las pruebas locales no acreditan compatibilidad universal ni ausencia de fallos.
-API pública de gestión, usuarios remotos, análisis estático de ZIP, editor de
-archivos, clonado como producto y MCP siguen sin implementar. La federación
-OIDC/SAML no se presenta como equivalente al acceso temporal con MFA.
-Hoja vigente: product-roadmap.md; comparación completa: competitive-analysis.md.
+Pendientes
+Matriz real de PHP/hosting/proxies/cron/DB y carga, accesibilidad ampliada y
+revisión independiente de seguridad. Akeeba Professional real con copia externa
+y restauración, proveedores comerciales/licencias, recepción externa de avisos,
+observador externo y cuentas reales PSI/CrUX/WPT/GTmetrix siguen pendientes.
+MCP, gestión remota de usuarios, análisis estático de ZIP, editor de archivos y
+clonado como producto tienen implementación propia pendiente. API v1 ya está
+implementada dentro de su contrato; no expone todas las acciones de Joomla.
+La hoja vigente es product-roadmap.md; comparación completa competitive-analysis.md.

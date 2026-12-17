@@ -1,8 +1,12 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.13. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.14. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
+API v1 implementada y validada: claves propias, scopes/sitios/caducidad, UI root,
+lectura y preparación/confirmación de Jobs, revocación en ejecución. Siguiente
+trabajo activo: MCP con SDK oficial y esos mismos límites; análisis de ZIP después.
+No detenerse tras publicar un incremento para esperar otro «sigue».
 Continuación autorizada. Acceso temporal al administrador con MFA y actividad/alertas
 administrativas están implementados en esta revisión; seguir los pendientes de
 product-roadmap.md con contratos propios. Ver administrator-access.md y verification.txt.
@@ -20,7 +24,7 @@ Integridad del núcleo permanece incluida: referencia oficial exacta, SHA-256,
 permiso/credencial/ACL propios, preparación root privada y lectura CLI por lotes.
 No se extrae ni ejecuta el ZIP ni se reparan archivos. Leer core-integrity.md.
 Las capacidades anteriores siguen implementadas; no se atribuyen ensayos históricos
-a los paquetes nuevos. Seguridad amplía integridad con referencias legítimas, terceros/añadidos, recurrencia, indicadores, ClamAV opcional y VEL. Leer security-monitoring.md. Acceso temporal con MFA y actividad/alertas administrativas implementados; leer administrator-access.md. API pública sigue pendiente.
+a los paquetes nuevos. Seguridad amplía integridad con referencias legítimas, terceros/añadidos, recurrencia, indicadores, ClamAV opcional y VEL. Leer security-monitoring.md. Acceso temporal con MFA y actividad/alertas administrativas implementados; leer administrator-access.md. API v1 implementada con contrato en management-api.md.
 Los ensayos comerciales de copias/recuperación y la matriz real siguen pendientes.
 Los lotes de ofertas, informes y demás capacidades anteriores siguen incluidos.
 El encargo exige recorridos completos dentro del soporte declarado: no cambiar un
@@ -265,7 +269,7 @@ NC no significa No.
 Panopticon está archivado y su fabricante anunció EOL el 08/12/2026; solo benchmark
 funcional, no alternativa mantenida. Akeeba Backup Pro es un producto distinto.
 Prioridades: recuperación/operación real,
-API pública y matriz soportada; Seguridad e integridad/avisos de terceros y ciclo remoto están implementados con su contrato; calidad web implementada, pendiente validación de cuentas externas. Los lotes de
+Ampliaciones API y matriz soportada; Seguridad e integridad/avisos de terceros y ciclo remoto están implementados con su contrato; calidad web implementada, pendiente validación de cuentas externas. Los lotes de
 planes actuales no conceden autoridad futura; automatic-updates.md define la
 autorización recurrente independiente. No declarar paridad, exclusividad ni superioridad de seguridad
 sin evidencia. La revisión de documentación no cambia la versión de aplicación.
@@ -293,7 +297,7 @@ Jobs usa aprobación combinada; un 202 uncertain no significa complete. Faltas p
 conocidas pausan antes de efecto; postchecking solo lee la operación y espera páginas
 actuales de monitor/manual. No repite instalación ni inicia copias nuevas por sí solo.
 Las ofertas locales, core y distribución gestionados por Nicode comparten la protección;
-la instalación local de extensiones utiliza el CLI independiente. No atribuir API pública ni malware a la protección de planes; acceso con MFA y Seguridad tienen contratos propios.
+la instalación local de extensiones utiliza el CLI independiente. API v1 y malware tienen sus contratos; no atribuirlos a la protección de planes; acceso con MFA y Seguridad tienen contratos propios.
 La recurrencia de extensiones tiene un contrato propio en automatic-updates.md. La recuperación
 nativa local está documentada en recovery.txt; no acredita el proveedor comercial.
 
@@ -451,3 +455,23 @@ validado, importación transaccional y deduplicación. Fuente/revisión nueva pu
 copia anterior; denegación purga, permiso >900 s oculta historial/avisos. Tarea
 Operaciones consulta cada5 min; avisos solo desde configuración, sin nombres/origen.
 No equivale a auditoría total, autoría de archivos, gestión de usuarios ni OIDC/SAML.
+
+API de gestión
+Contrato: docs/management-api.md y OpenAPI generado con tools/build_api_spec.py.
+Claves exclusivas de Central (no un ámbito del Conector): scopes/sitios fijos,
+actor Joomla, caducidad <=90d, solo hash, revelación una vez y revocación root.
+Native API general Joomla no se activa ni se comparte su token. nwm.api es propio.
+Frontend task=api usa ApiEndpoint, JSON/HTTPS obligatorio, Bearer exclusivo, no CORS.
+Conector debe dejar pasar solo esta ruta hacia Central cuando ambos coexisten.
+ManagementApi es el vocabulario canónico copiado a Central. No despachar tareas PHP.
+Planes tienen Idempotency-Key estable y segunda aprobación con huella exacta.
+Atomicidad Jobs+api_jobs+resultado en transacción; no instalar dentro del HTTP.
+Jobs vuelve a comprobar APIkey/actor/sitios/scopes antes de cada nuevo efecto.
+Revocar impide pendientes; postchecking de solo lectura conserva ACL nativo.
+Máximo100 nuevos planes/h/clave,40 trabajos sin resolver/clave y200globales.
+No automatizar reintentos de efectos inciertos ni convertir queued en complete.
+Conservación30d por ejecución/lectura; preservar referencias de trabajos no resueltos.
+API v1 no expone ZIP/core/usuarios/config libre/pases/gestión de credenciales.
+Siguiente implementación autorizada: análisis estático previo de ZIP e integración
+MCP con SDK mantenido; después gestión de usuarios/archivos/clonado con contratos
+propios. No detener el trabajo tras otro incremento para pedir «sigue».

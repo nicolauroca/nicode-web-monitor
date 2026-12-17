@@ -1,6 +1,6 @@
 # Actualizaciones por selección
 
-**1.2.0-dev.13 · desarrollo previo a beta.** Las ofertas se obtienen del inventario
+**1.2.0-dev.14 · desarrollo previo a beta.** Las ofertas se obtienen del inventario
 compartido; cada paquete se comprueba después con el proveedor registrado del sitio.
 
 ## Recorrido

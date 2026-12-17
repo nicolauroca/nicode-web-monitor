@@ -1,6 +1,6 @@
 # Cierre de producto — Nicode Web Monitor
 
-**1.2.0-dev.13 · desarrollo previo a beta · 17 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
+**1.2.0-dev.14 · desarrollo previo a beta · 17 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
 
 | Bloque | Implementado en esta línea | Condición de cierre pendiente |
 | --- | --- | --- |
@@ -18,11 +18,12 @@
 | Mantenimiento ampliado | Cachés y opciones operativas permitidas localmente; revisión de valores y detección de concurrencia; cola, programación, lotes, exclusión por servidor, pausa/cancelación y revalidación de permisos. | Ensayos prolongados y operativa de recuperación con fallos de hosting. No hay consola remota genérica. |
 | Calidad web | Lighthouse/PageSpeed, CrUX actual/histórico, WPT/GTmetrix, móvil/escritorio, perfiles, páginas, cola CLI, programación, alertas, historial, importación y documentos propios. Permisos locales y claves cifradas; incertidumbre sin replay. | Lighthouse real y pruebas nativas/UI locales; validar cuentas reales CrUX/WPT/GTmetrix y PSI con cuota propia, así como hosting/carga. No equivale a auditoría manual WCAG, seguridad o pruebas funcionales. |
 | Acceso y actividad administrativa | Cuenta local no-superusuario con MFA nativo, pases de un uso, sesión corta, revocación y mismo Joomla; actividad consentida, privacidad, historial, recogida recurrente y avisos. | Ampliar matriz de manejadores de sesión/hosting, eventos nativos y auditoría independiente. No es OIDC/SAML ni auditoría completa. [Contrato](administrator-access.md). |
+| API de gestión | Claves independientes y caducables, selección fija de sitios/scopes, recursos fechados, planes idempotentes, confirmación exacta, admisión transaccional a Jobs y revocación antes de efectos. | Matriz de proxies/hosting, carga y auditoría independiente; ampliar endpoints solo mediante nuevos contratos. No es administración genérica de Joomla ni MCP. [Contrato](management-api.md). |
 | Distribución y calidad | Paquetes independientes, ZIP reproducibles, versión centralizada, feeds Joomla con hashes y canales separados; UI nativa y documentación actualizada. | Matriz real PHP/servidores/DB, accesibilidad y carga ampliadas, congelación de contrato beta y política de soporte definitivo. |
 
 ## Diferencias funcionales que siguen abiertas
 
-No están implementados: federación OIDC/SAML y API pública de gestión. El acceso temporal al administrador con MFA y la actividad/alertas administrativas ya tienen recorrido propio; ver [contrato](administrator-access.md). Seguridad incluye archivos añadidos/terceros, referencia legítima, alertas recurrentes, indicadores y ClamAV opcional, y el feed oficial VEL; no equivale a auditoría de intrusión, antivirus universal ni cobertura completa de amenazas. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
+No está implementada la federación OIDC/SAML. La API v1 de gestión tiene contrato propio de lectura y cola autorizada; ver [API](management-api.md). El acceso temporal al administrador con MFA y la actividad/alertas administrativas ya tienen recorrido propio; ver [contrato](administrator-access.md). Seguridad incluye archivos añadidos/terceros, referencia legítima, alertas recurrentes, indicadores y ClamAV opcional, y el feed oficial VEL; no equivale a auditoría de intrusión, antivirus universal ni cobertura completa de amenazas. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
 
 La comparativa ampliada registra además gestión remota de usuarios, análisis estático de código de paquetes, editor de archivos,
 clonado de sitios como función del producto y MCP, ausentes en Nicode. Los datos
@@ -40,7 +41,7 @@ auditoría independiente son condiciones de calidad separadas.
 1. Demostrar copia externa/restauración real con Akeeba Pro, entrega de avisos y
    observador externo; completar matriz de hosting/carga y auditoría independiente.
 2. Completar ensayos de hosting/carga de Seguridad: reconocimiento legítimo, añadidos/terceros, recurrencia, ClamAV y VEL ya están implementados dentro del contrato de [Seguridad](security-monitoring.md).
-3. API pública con contrato y consentimiento propios; acceso temporal con MFA ya implementado. Calidad web está implementada; completar validación real de cuentas CrUX/WPT/GTmetrix, cuotas, hosting y carga.
+3. API v1 con contrato y consentimiento propios, y acceso temporal con MFA, ya implementados. Completar las capacidades adicionales descritas en la comparativa; no ampliar la autoridad de claves existentes. Calidad web está implementada; completar validación real de cuentas CrUX/WPT/GTmetrix, cuotas, hosting y carga.
 4. Decidir alcance Joomla 5 frente al actual Joomla 6 y fijar matriz soportada.
 
 La [comparativa revisada](competitive-analysis.md) separa Free/Premium y prestaciones

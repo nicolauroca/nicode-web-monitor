@@ -9,6 +9,7 @@ $app=$c->get(Joomla\CMS\Application\ConsoleApplication::class); Joomla\CMS\Facto
 $app->createExtensionNamespaceMap(); $app->bootComponent('com_nicodeconnector'); $app->bootComponent('com_nicodewebmonitor');
 $db=$c->get(Joomla\Database\DatabaseInterface::class);
 $input=json_decode(stream_get_contents(STDIN),true,32,JSON_THROW_ON_ERROR);
+if(str_starts_with($input['action']??'','api_ui_')){require __DIR__.'/management_api_ui_fixture.php';exit;}
 if(str_starts_with($input['action']??'','identity_ui_')){require __DIR__.'/admin_identity_ui_fixture.php';exit;}
 if(str_starts_with($input['action']??'','security_ui_')){require __DIR__.'/security_ui_fixture.php';exit;}
 if(str_starts_with($input['action']??'','quality_ui_')){require __DIR__.'/web_quality_ui_fixture.php';exit;}
@@ -42,7 +43,7 @@ if ($input['action']==='begin') {
     foreach(['central','connector'] as $owner)$db->setQuery('DELETE FROM #__nwm_'.$owner.'_limits')->execute();
     echo '{"ok":true}';
 } elseif ($input['action']==='budget_exhaust') {
-    $owner=$input['scope']==='pairing'?'central':'connector';
+    $owner=in_array($input['scope'],['pairing','health','artifact','api'],true)?'central':'connector';
     $budget=new Nicode\Component\NicodeWebMonitor\Administrator\Service\RequestBudget($db,$owner,$app->get('secret'));
     // Keep HTTP assertions deterministic across a real minute boundary. This clock
     // is private fixture input to the DB service, never a production HTTP parameter.

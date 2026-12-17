@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.13 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.14 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor y
@@ -142,3 +142,5 @@ Seguridad de archivos y extensiones: ver security-monitoring.md. Permiso securit
 Acceso y actividad
 Consultar docs/administrator-access.md: consentimiento, cuenta con MFA nativo, pases de un uso,
 retirada de sesiones, registro opcional y ámbitos access/adminactivity independientes.
+
+API de gestión: docs/management-api.md. Claves propias de Central, autoridad por scope/sitio y actor, caducidad, confirmación exacta e idempotencia; Jobs revalida la delegación antes de efectos nuevos. Credenciales solo por UI root/HTTPS; no se activa la API general de Joomla.

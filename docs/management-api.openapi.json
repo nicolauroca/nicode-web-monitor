@@ -1,0 +1,622 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Nicode Web Monitor — Management API",
+    "version": "1.2.0-dev.14",
+    "description": "API v1. Read-only resources and fixed native Jobs. JSON query routing; no SEF dependency. See management-api.md for scopes, retention and lifecycle."
+  },
+  "servers": [
+    {
+      "url": "https://central.example",
+      "description": "Replace with the public HTTPS Joomla root, including any installation subdirectory."
+    }
+  ],
+  "security": [
+    {
+      "NicodeApiKey": []
+    }
+  ],
+  "paths": {
+    "/index.php": {
+      "get": {
+        "operationId": "readNicodeResource",
+        "description": "route: v1; v1/sites; v1/sites/{site}[/inventory|changes|incidents|quality|security|activity|updates|lifecycle|backups]; v1/commands/{id}. Resources enforce key scopes, current account and site ACL. See management-api.md.",
+        "parameters": [
+          {
+            "name": "option",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "com_nicodewebmonitor"
+            }
+          },
+          {
+            "name": "task",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "api"
+            }
+          },
+          {
+            "name": "route",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^v1(?:/[a-z0-9-]+)*$"
+            },
+            "examples": {
+              "sites": {
+                "value": "v1/sites"
+              },
+              "inventory": {
+                "value": "v1/sites/12/inventory"
+              },
+              "prepare": {
+                "value": "v1/commands"
+              },
+              "confirm": {
+                "value": "v1/commands/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/confirm"
+              }
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful scoped observation or durable plan/queue outcome. queued does not mean completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "api_version": {
+                      "const": 1
+                    },
+                    "result": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "api_version",
+                    "result"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or missing confirmation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid, expired or revoked credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account or ACL denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not available to this key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Changed/expired plan or blocked/unconfirmed operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request budget exceeded; observe Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "prepareConfirmOrCancelNicodeCommand",
+        "description": "route=v1/commands prepares only. /{id}/confirm needs confirmed=true and the exact API review hash; /{id}/cancel needs confirmed=true. Creation requires Idempotency-Key. Native prepared update/lifecycle operations retain all local protections.",
+        "parameters": [
+          {
+            "name": "option",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "com_nicodewebmonitor"
+            }
+          },
+          {
+            "name": "task",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "api"
+            }
+          },
+          {
+            "name": "route",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^v1(?:/[a-z0-9-]+)*$"
+            },
+            "examples": {
+              "sites": {
+                "value": "v1/sites"
+              },
+              "inventory": {
+                "value": "v1/sites/12/inventory"
+              },
+              "prepare": {
+                "value": "v1/commands"
+              },
+              "confirm": {
+                "value": "v1/commands/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/confirm"
+              }
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Required when creating a plan; keep it unchanged after response loss. Confirm/cancel are idempotent on their existing command id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16,80}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Plan"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "confirmed": {
+                        "const": true
+                      },
+                      "review_hash": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      }
+                    },
+                    "required": [
+                      "confirmed",
+                      "review_hash"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "confirmed": {
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "confirmed"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful scoped observation or durable plan/queue outcome. queued does not mean completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "api_version": {
+                      "const": 1
+                    },
+                    "result": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "api_version",
+                    "result"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid fields or missing confirmation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid, expired or revoked credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account or ACL denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not available to this key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported method",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Changed/expired plan or blocked/unconfirmed operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request budget exceeded; observe Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "NicodeApiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "nwm_<32hex-id>.<64hex-secret>",
+        "description": "Independent expiring key created by a local superuser. Never a Joomla user password or connector token."
+      }
+    },
+    "schemas": {
+      "Plan": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "inventory"
+              },
+              "sites": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              },
+              "scheduled_at": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Current Unix seconds through seven days ahead on first preparation."
+              }
+            },
+            "required": [
+              "kind",
+              "sites",
+              "payload",
+              "scheduled_at"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "cache"
+              },
+              "sites": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              },
+              "scheduled_at": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Current Unix seconds through seven days ahead on first preparation."
+              }
+            },
+            "required": [
+              "kind",
+              "sites",
+              "payload",
+              "scheduled_at"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "backup"
+              },
+              "sites": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "profile": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "profile"
+                ]
+              },
+              "scheduled_at": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Current Unix seconds through seven days ahead on first preparation."
+              }
+            },
+            "required": [
+              "kind",
+              "sites",
+              "payload",
+              "scheduled_at"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "update"
+              },
+              "sites": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]{8,64}$"
+                  },
+                  "review_hash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "review_hash"
+                ]
+              },
+              "scheduled_at": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Current Unix seconds through seven days ahead on first preparation."
+              }
+            },
+            "required": [
+              "kind",
+              "sites",
+              "payload",
+              "scheduled_at"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "lifecycle"
+              },
+              "sites": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "pattern": "^lifecycle-[a-f0-9]{32}$"
+                  },
+                  "review_hash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "review_hash"
+                ]
+              },
+              "scheduled_at": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Current Unix seconds through seven days ahead on first preparation."
+              }
+            },
+            "required": [
+              "kind",
+              "sites",
+              "payload",
+              "scheduled_at"
+            ]
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": false
+          },
+          "error": {
+            "type": "string"
+          },
+          "retry_after": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "ok",
+          "error"
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Comparativa de gestión Joomla y pendientes de Nicode
 
-**Nicode Web Monitor 1.2.0-dev.13 · desarrollo previo a beta · estado propio: 17/12/2026; fuentes externas contrastadas: 13/12/2026; integridad de mySites.guru revalidada: 15/12/2026.**
+**Nicode Web Monitor 1.2.0-dev.14 · desarrollo previo a beta · estado propio: 17/12/2026; fuentes externas contrastadas: 13/12/2026; integridad de mySites.guru revalidada: 15/12/2026.**
 
 Comparación con las funciones publicadas por sus fabricantes. No hemos contratado
 ni ensayado estos servicios. En Nicode se distingue código implementado de validación
@@ -42,6 +42,7 @@ presentar «Sí» como garantía de madurez o compatibilidad universal.
 | Seguridad recurrente de archivos y terceros | Sí | Lectura CLI, referencia legítima revisada, añadidos/terceros, alertas separadas, ClamAV opcional y VEL oficial. Antivirus depende del alojamiento y de sus firmas; el feed no cubre todas las extensiones. [Contrato y evidencia](security-monitoring.md). |
 | Acceso temporal al administrador con MFA | Sí | Cuenta local existente no-superusuario, MFA nativo obligatorio, pase de un uso, duración acotada y revocación de su sesión. No es federación OIDC/SAML. [Contrato y pruebas](administrator-access.md). |
 | Actividad administrativa y alertas | Sí | Eventos nativos consentidos, permisos de nombres/origen, historial paginado, límites/huecos y avisos sin duplicados. No es auditoría completa ni autoría de archivos. [Contrato](administrator-access.md). |
+| API pública de gestión | Sí | Credenciales propias, scopes/sitios/caducidad, lectura y operaciones fijadas sobre Jobs; preparación, confirmación exacta e idempotencia. No expone toda la administración de Joomla. [Contrato](management-api.md). |
 | Consulta de avisos de seguridad de Joomla | Sí, alcance limitado | OSV por versión exacta con consentimiento. No cubre un feed completo de vulnerabilidades de extensiones. |
 | Supervisión del programador de Central | Sí, herramienta implementada | Credencial de lectura y script de observador externo; falta despliegue/recepción real desde otra máquina. |
 | Interfaz administrator y distribución del producto | Sí | Ancho disponible, toolbar Joomla, navegación por niveles, barra Studio, móvil, dos paquetes y feeds propios. Pruebas Atum con/sin JS y ZIP reproducibles; accesibilidad completa y matriz de hosting pendientes. |
@@ -86,7 +87,7 @@ publicitada para WordPress también esté disponible para Joomla.
 | Diseñador PDF con marca del cliente | Sí, por bloques y con PDF de servidor | Sí | Sí | Marca sí; PDF NC | NC |
 | Envío programado de informes | Sí, pendiente recepción externa | No | Sí | NC para programación equivalente | NC |
 | Acceso directo al administrador / SSO | Sí: temporal y con MFA nativo; no federación | No | Sí | Sí | Sí |
-| API pública de gestión | No | No | Sí | Sí | NC |
+| API pública de gestión | Sí: recursos y cola autorizada v1 | No | Sí | Sí | NC |
 | Activar/desactivar plugins desde Central | Sí | No | Sí | NC | NC |
 | Desinstalar extensiones en varios sitios | Sí | NC | NC | NC | Sí |
 | Central como componente dentro de Joomla | Sí | No, servicio alojado | No, servicio alojado | No, servicio alojado | Sí |
@@ -161,7 +162,7 @@ no equivale a alertas de cambios de archivos, auditoría de autores o malware.
    propietarios, dependencias declaradas, CLI y recuperación. Quedan ensayos de
    scripts comerciales y de hosting; no declarar detección universal de dependencias.
 3. **Seguridad de archivos y avisos:** implementada con referencias locales revisadas, recurrencia, añadidos/terceros, indicadores, ClamAV opcional y VEL. Completar hosting/carga y la revisión independiente; respetar los límites del motor y del feed.
-4. **Producto para agencias:** API pública; acceso temporal con MFA implementado. Lighthouse y los conectores de calidad ya están implementados; faltan cuentas externas reales y carga prolongada. El diseñador de
+4. **Producto para agencias:** API v1 y acceso temporal con MFA implementados. Lighthouse y los conectores de calidad ya están implementados; faltan cuentas externas reales y carga prolongada. El diseñador de
    informes PDF/HTML/CSV con marca del cliente está implementado.
 5. **Cobertura soportada:** decidir si ampliamos a Joomla 5 y fijar una matriz real
    Joomla/PHP/DB/hosting. No prometer compatibilidad universal ni con ramas abandonadas.
@@ -169,7 +170,7 @@ no equivale a alertas de cambios de archivos, auditoría de autores o malware.
 ## Separar implementación de validación
 
 Hay trabajo de código pendiente que se puede continuar sin una licencia comercial:
-API pública y las capacidades adicionales acordadas. Seguridad de archivos/terceros, recurrencia, malware y VEL están implementadas dentro de su contrato. No presentar todo
+las capacidades adicionales acordadas; API v1 ya implementada. Seguridad de archivos/terceros, recurrencia, malware y VEL están implementadas dentro de su contrato. No presentar todo
 el retraso como dependencia de Akeeba, hosting o auditoría externa.
 
 La recuperación nativa de Joomla se ha demostrado localmente; su evidencia

@@ -2,14 +2,14 @@
 
 Monitorización y mantenimiento de varios Joomla desde un Joomla central. Software libre, GPL-2.0-or-later, desarrollo público.
 
-**1.2.0-dev.13 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
+**1.2.0-dev.14 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
 
 ## Instalar y conectar
 
-Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.13). Los archivos «Source code» de GitHub no son instaladores Joomla.
+Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.14). Los archivos «Source code» de GitHub no son instaladores Joomla.
 
-1. Instala `pkg_nicodemonitor-1.2.0-dev.13.zip` en Central.
-2. Instala `pkg_nicodeconnector-1.2.0-dev.13.zip` en cada sitio.
+1. Instala `pkg_nicodemonitor-1.2.0-dev.14.zip` en Central.
+2. Instala `pkg_nicodeconnector-1.2.0-dev.14.zip` en cada sitio.
 3. En Central → Añadir sitio, genera un código.
 4. En Conector, introduce URL HTTPS de Central y código; conecta.
 
@@ -25,6 +25,7 @@ Joomla 6, PHP 8.3+, MySQL/MariaDB, Sodium, cURL y HTTPS válido. Preparar actual
 - Permisos Joomla por sitio, búsqueda de extensiones entre sitios y registro de actividad.
 - Acceso temporal al administrador con cuenta local autorizada, pase de un uso, MFA nativo y revocación específica de su sesión. [Preparación](docs/administrator-access.md).
 - Actividad administrativa opcional: eventos/datos consentidos por cada sitio, historial, recogida recurrente y alertas sin duplicados.
+- API de gestión con claves propias, scopes/sitios/caducidad, lectura y planes confirmados sobre la cola nativa. [Contrato y OpenAPI](docs/management-api.md).
 - Autorización guiada por capacidad; proveedores registrados, integridad, revisión y confirmación de actualizaciones.
 - Selección de varias ofertas/sitios, preparación por turnos y aprobación de planes exactos con piloto. Las extensiones del propio Central usan cola privada y CLI independiente.
 - Preparación y cola de Joomla, cancelación previa y ejecutor independiente con verificación en otro proceso.

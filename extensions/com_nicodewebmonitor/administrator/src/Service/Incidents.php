@@ -24,7 +24,7 @@ final class Incidents
             $this->db->transactionCommit(true);
         }catch(\Throwable $e){$this->db->transactionRollback(true);throw $e;}
     }
-    public function recent(int $site):array{SiteAccess::permit($this->user,$site);return $this->db->setQuery('SELECT id,code,state,severity,created_at FROM #__nwm_incident_events WHERE site='.$site.' ORDER BY id DESC',0,100)->loadAssocList();}
+    public function recent(int $site):array{SiteAccess::permit($this->user,$site);$activity=$this->db->setQuery('SELECT enabled,last_at,state FROM #__nwm_admin_activity_settings WHERE site='.$site)->loadAssoc();$hide=!SiteAccess::allows($this->user,$site,'nwm.adminactivity')||!$activity||!(int)$activity['enabled']||(int)$activity['last_at']<time()-900||!in_array($activity['state'],['observed','syncing'],true);return $this->db->setQuery('SELECT id,code,state,severity,created_at FROM #__nwm_incident_events WHERE site='.$site.($hide?" AND LEFT(code,6)<>'admin_'":'').' ORDER BY id DESC',0,100)->loadAssocList();}
     public function evaluate(int $site,array $siteRow):void{
         $this->observe($site,'inventory',in_array($siteRow['check_state'],['recent_complete'],true)?false:($siteRow['check_state']==='never_checked'?null:true));
         // Cached software/storage data cannot prove either a fault or recovery today.

@@ -8,7 +8,7 @@ foreach($sites as &$row)$row['health']=\Nicode\Component\NicodeWebMonitor\Admini
 $priorityFilters=['all'=>'Todas las prioridades','critical'=>'Prioritarias','review'=>'Para revisar','updates'=>'Extensiones pendientes','php'=>'PHP requiere revisión','joomla'=>'Joomla requiere revisión','security'=>'Señales de configuración','storage'=>'Espacio escaso','unknown'=>'Datos insuficientes'];
 $priorityFilter=isset($priorityFilters[$priorityFilter??'all'])?($priorityFilter??'all'):'all';
 $canReferences=$user->authorise('nwm.monitor','com_nicodewebmonitor');
-$uiVersion='1.2.0-dev.12';
+$uiVersion='1.2.0-dev.13';
 $canCreate=$user->authorise('core.create','com_nicodewebmonitor');
 $canAdmin=$user->authorise('core.admin','com_nicodewebmonitor');
 $canDelete=$user->authorise('core.delete','com_nicodewebmonitor');
@@ -27,12 +27,13 @@ $pageUrl=static fn($screen)=>$rootUrl.'&screen='.rawurlencode($screen).($screen=
 $siteUrl=static fn($id,$section='overview',$category='')=>$rootUrl.'&site='.(int)$id.'&section='.rawurlencode($section).($category!==''?'&category='.rawurlencode($category):'').($listContext!==''?'&list='.rawurlencode($listContext):'');
 $selectedSiteId=$selectedSiteId??($inspectedId??0);
 $viewPage=$viewPage??'sites';$viewSection=$viewSection??(isset($inspection)?'inventory':'overview');$viewCategory=$viewCategory??'';
-$pageLabels=['security'=>'Seguridad','sites'=>'Sitios','add'=>'Añadir sitio','monitoring'=>'Comprobaciones','maintenance'=>'Mantenimiento','extensions'=>'Buscar extensiones','reports'=>'Informes'];
+$pageLabels=['adminaccess'=>'Acceso al administrador','adminactivity'=>'Actividad administrativa','security'=>'Seguridad','sites'=>'Sitios','add'=>'Añadir sitio','monitoring'=>'Comprobaciones','maintenance'=>'Mantenimiento','extensions'=>'Buscar extensiones','reports'=>'Informes'];
 $siteLabels=['overview'=>'Resumen','health'=>'Diagnóstico','inventory'=>'Inventario','history'=>'Historial','connection'=>'Conexión'];
 if($canAdmin)$siteLabels['organization']='Organización';
 $siteLabels['reports']='Informes';$siteLabels['alerts']='Incidencias';
 $siteLabels['advisories']='Avisos de seguridad';
 $siteLabels['tools']='Más herramientas';
+foreach(['adminaccess'=>['Acceso al administrador','nwm.access'],'adminactivity'=>['Actividad administrativa','nwm.adminactivity']] as $key=>[$title,$action])if($user->authorise($action,'com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,$action)))$siteLabels[$key]=$title;
 if($user->authorise('nwm.security','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.security')))$siteLabels['security']='Seguridad';
 if($user->authorise('nwm.quality','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.quality')))$siteLabels['quality']='Calidad web';
 if($user->authorise('nwm.integrity','com_nicodewebmonitor')&&(!$selectedSiteId||\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::allows($user,$selectedSiteId,'nwm.integrity')))$siteLabels['integrity']='Integridad del núcleo';
@@ -49,7 +50,7 @@ $base=(isset($this)&&isset($this->app)?\Joomla\CMS\Uri\Uri::root().'administrato
 if(isset($this)&&isset($this->app)){
     $document=$this->app->getDocument();
     $adminToolbar=['title'=>'Nicode Web Monitor — Central','links'=>[]];
-    $activePage=$selectedSiteId?($viewSection==='quality'?'quality':'sites'):($viewPage==='jobs'?'maintenance':($viewPage==='lifecycle'?'extensions':$viewPage));
+    $activePage=$selectedSiteId?(in_array($viewSection,['quality','security','adminaccess','adminactivity'],true)?$viewSection:'sites'):($viewPage==='jobs'?'maintenance':($viewPage==='lifecycle'?'extensions':$viewPage));
     foreach(['sites'=>['Sitios','icon-globe'],'monitoring'=>['Comprobaciones','icon-clock']]+($canMaintain?['maintenance'=>['Mantenimiento','icon-tools']]:[]) as $key=>[$label,$toolbarIcon]){
         $adminToolbar['links'][]=['name'=>'nwm-'.$key,'label'=>$label,'url'=>$pageUrl($key),'icon'=>$toolbarIcon,'active'=>$activePage===$key];
     }
@@ -59,6 +60,7 @@ if(isset($this)&&isset($this->app)){
     if($viewPage==='packages'&&$user->authorise('core.admin'))$adminToolbar['links'][]=['name'=>'nwm-package-add','label'=>'Añadir paquete','url'=>$pageUrl('packages').'&stage=upload','icon'=>'icon-plus','active'=>false];
     if($user->authorise('nwm.quality','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-quality','label'=>'Calidad web','url'=>$pageUrl('quality'),'icon'=>'icon-chart','active'=>$viewPage==='quality'];
     if($user->authorise('nwm.security','com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-security','label'=>'Seguridad','url'=>$pageUrl('security'),'icon'=>'icon-shield','active'=>$viewPage==='security'];
+    foreach(['adminaccess'=>['Accesos','nwm.access','icon-key'],'adminactivity'=>['Actividad','nwm.adminactivity','icon-list']] as $key=>[$label,$action,$symbol])if($user->authorise($action,'com_nicodewebmonitor'))$adminToolbar['links'][]=['name'=>'nwm-'.$key,'label'=>$label,'url'=>$pageUrl($key),'icon'=>$symbol,'active'=>$viewPage===$key];
     if($canCreate)$adminToolbar['links'][]=['name'=>'nwm-add','label'=>'Añadir sitio','url'=>$pageUrl('add'),'icon'=>'icon-plus','active'=>$activePage==='add'];
     if($canAdmin)$adminToolbar['links'][]=['name'=>'nwm-options','label'=>'Opciones','url'=>'index.php?option=com_config&view=component&component=com_nicodewebmonitor','icon'=>'icon-cog'];
     require __DIR__.'/brand/admin-toolbar.php';
@@ -86,6 +88,7 @@ require __DIR__.'/brand/admin-bar.php'; ?>
     <?php if(!$selectedSite||!isset($siteLabels[$viewSection])): ?><section class="nwm-panel nwm-detail-panel"><h2>Sitio o sección no disponible</h2><p>El registro puede haberse eliminado o la dirección no corresponde a una sección disponible.</p><a class="nwm-button nwm-button--primary" href="<?= $escape($pageUrl('sites')) ?>">Volver a sitios</a></section>
     <?php else: require __DIR__.'/site.php'; endif; ?>
 <?php elseif($viewPage==='sites'): require __DIR__.'/sites.php'; ?>
+<?php elseif(in_array($viewPage,['adminaccess','adminactivity'],true)): require __DIR__.'/admin-identity.php'; ?>
 <?php elseif($viewPage==='security'): require __DIR__.'/security.php'; ?>
 <?php elseif($viewPage==='quality'): require __DIR__.'/quality.php'; ?>
 <?php elseif($viewPage==='jobs'): require __DIR__.'/jobs.php'; ?>

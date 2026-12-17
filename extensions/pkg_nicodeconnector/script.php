@@ -3,14 +3,17 @@
 defined('_JEXEC') or die;
 class Pkg_NicodeconnectorInstallerScript
 {
+    private bool $newAuthentication=false;
     public function preflight(string $type,$parent): bool
     {
+        if($type!=='uninstall')$this->newAuthentication=!(int)\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class)->setQuery("SELECT extension_id FROM #__extensions WHERE type='plugin' AND folder='authentication' AND element='nicodewebmonitor'")->loadResult();
         return $type==='uninstall' || $this->requirements();
     }
     public function postflight(string $type,$parent):void
     {
         if($type==='uninstall')return;
         $db=\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class);
+        if($this->newAuthentication)$db->setQuery("UPDATE #__extensions SET enabled=1 WHERE type='plugin' AND folder='authentication' AND element='nicodewebmonitor'")->execute();
         $raw=$db->setQuery("SELECT params FROM #__extensions WHERE type='component' AND element='com_nicodeconnector'")->loadResult();$p=new \Joomla\Registry\Registry($raw??'{}');
         if($p->get('release_channel','stable')!=='development')return;
         $url='https://raw.githubusercontent.com/nicolauroca/nicode-web-monitor/main/updates/connector-development.xml';

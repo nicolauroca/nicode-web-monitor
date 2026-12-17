@@ -33,7 +33,7 @@ final class Collector
             catch(\Throwable){$sections[$category]=['status'=>'error','reason'=>'collection_failed','data'=>null];}
         }
         return InventorySchema::normalise([
-            'schema_version'=>InventorySchema::VERSION,'collector_version'=>'1.2.0-dev.12',
+            'schema_version'=>InventorySchema::VERSION,'collector_version'=>'1.2.0-dev.13',
             'collected_at'=>gmdate('Y-m-d\TH:i:s\Z'),'execution_context'=>'local_cli',
             'status'=>in_array('error',array_column($sections,'status'),true)?'partial':'complete',
             'sections'=>$sections,'capabilities'=>['remote_inventory'=>false,'remote_updates'=>false,'remote_backups'=>false,'page_checks'=>$this->pageChecks,'public_monitoring'=>$this->publicMonitoring,'external_advisories'=>$this->advisories,'extension_advisories'=>$this->extensionAdvisories,...array_intersect_key($this->qualityConsents,array_flip(['quality_lighthouse', 'quality_crux', 'quality_crux_origin', 'quality_webpagetest', 'quality_gtmetrix', 'quality_imports']))],

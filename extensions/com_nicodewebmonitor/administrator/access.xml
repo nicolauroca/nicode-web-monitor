@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <access component="com_nicodewebmonitor"><section name="component">
-        <action name="nwm.security" title="Consultar seguridad y archivos" />
+        <action name="nwm.access" title="Acceso temporal al administrador" description="Solicitar pases de un uso con MFA para la cuenta autorizada localmente." />
+    <action name="nwm.adminactivity" title="Actividad administrativa" description="Consultar eventos compartidos y configurar sus avisos por sitio." />
+    <action name="nwm.security" title="Consultar seguridad y archivos" />
         <action name="nwm.securityreview" title="Reconocer referencias de archivos" />
  <action name="core.admin" title="JACTION_ADMIN" />
  <action name="core.manage" title="JACTION_MANAGE" />
@@ -17,7 +19,9 @@
  <action name="core.create" title="JACTION_CREATE" />
  <action name="core.delete" title="JACTION_DELETE" />
 </section><section name="site">
-        <action name="nwm.security" title="Consultar seguridad y archivos" />
+        <action name="nwm.access" title="Acceso temporal al administrador" description="Solicitar pases de un uso con MFA para la cuenta autorizada localmente." />
+    <action name="nwm.adminactivity" title="Actividad administrativa" description="Consultar eventos compartidos y configurar sus avisos por sitio." />
+    <action name="nwm.security" title="Consultar seguridad y archivos" />
         <action name="nwm.securityreview" title="Reconocer referencias de archivos" />
  <action name="nwm.siteview" title="Ver este sitio" />
  <action name="nwm.monitor" title="Comprobar este sitio" />

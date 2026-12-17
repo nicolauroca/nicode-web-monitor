@@ -45,6 +45,8 @@ final class GuidedMaintenance
                 throw new \RuntimeException('action_not_permitted');
             }
             if($capability==='backups'&&in_array($action,['backup_profiles','backup_start','backup_step','backup_status'],true))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\BackupProvider($this->db,$settings))->handle($action,$fields);
+            if($capability==='access')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminAccess($this->db,\Joomla\CMS\Factory::getApplication()->get('secret'),$settings['access_token_hash']??''))->handle($action,$fields);
+            if($capability==='adminactivity')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminActivity($this->db,\Joomla\CMS\Factory::getApplication()->get('secret'),$settings['activity_token_hash']??''))->feed(filter_var($fields['after'],FILTER_VALIDATE_INT)===false?-1:(int)$fields['after']);
             if($capability==='security')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeSecurity($this->db,$settings))->handle($action,$fields);
             if($capability==='integrity')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeIntegrity($this->db,$settings))->handle($action,$fields);
             if($capability==='lifecycle')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeLifecycle($this->db,$settings))->handle($action,$fields);

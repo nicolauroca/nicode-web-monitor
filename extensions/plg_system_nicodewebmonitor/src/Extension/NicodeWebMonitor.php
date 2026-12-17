@@ -23,12 +23,19 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
 
     public static function getSubscribedEvents(): array
     {
-        return ['onAfterInitialise' => 'serve'];
+        return ['onAfterInitialise'=>'serve','onAfterRoute'=>'administrativeRoute','onUserAfterLogin'=>'acceptedLogin','onUserLoginFailure'=>'failedLogin','onUserAfterLogout'=>'completedLogout','onUserAfterSave'=>'changedUser','onExtensionAfterSave'=>'changedExtension','onExtensionBeforeSave'=>'beforeExtensionSave'];
     }
 
     public function serve(AfterInitialiseEvent $event): void
     {
         $app = $event->getApplication();
+        if($app->isClient('administrator')){
+            $this->guardAdministrativeSession($app);
+            if($app->getInput()->get->getCmd('option')==='com_nicodeconnector'&&$app->getInput()->get->getString('task')==='access.entry'){
+                (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\AdminAccessBrowser($this->database,$app))->run();return;
+            }
+        }
+
         if (!$app->isClient('site') || $app->getInput()->get->getString('option') !== 'com_nicodewebmonitor') {
             return;
         }
@@ -65,6 +72,8 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $endpoint=new \Nicode\Plugin\System\NicodeWebMonitor\Transport\ControlEndpoint($this->params->toArray());
             $raw=file_get_contents('php://input',false,null,0,8193);
             [$status,$body]=$endpoint->handle($_SERVER,$_GET,$raw===false?'':$raw,function(string $action,array $input)use($app):array{
+                if(str_starts_with($action,'access_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminAccess($this->database,$app->get('secret'),(string)$this->params->get('access_token_hash','')))->handle($action,$input);
+                if($action==='activity_feed')return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminActivity($this->database,$app->get('secret'),(string)$this->params->get('activity_token_hash','')))->feed(filter_var($input['after'],FILTER_VALIDATE_INT)===false?-1:(int)$input['after']);
                 if(str_starts_with($action,'security_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeSecurity($this->database,$this->params->toArray()))->handle($action,$input);
                 if(str_starts_with($action,'integrity_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeIntegrity($this->database,$this->params->toArray()))->handle($action,$input);
                 if(str_starts_with($action,'lifecycle_'))return (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeLifecycle($this->database,$this->params->toArray()))->handle($action,$input);
@@ -88,7 +97,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $endpoint = new \Nicode\Plugin\System\NicodeWebMonitor\Transport\UpdateEndpoint(
                 (string)$this->params->get('site_id',''), (string)$this->params->get('core_token_hash',''),
                 [(string)$this->params->get('token_hash',''), (string)$this->params->get('backup_token_hash',''),
-                    (string)$this->params->get('update_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')], 'core_update');
+                    (string)$this->params->get('update_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('access_token_hash',''),(string)$this->params->get('activity_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')], 'core_update');
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status,$body] = $endpoint->handle($_SERVER,$_GET,$body === false ? '' : $body,
                 fn (string $id, bool $execute,bool $review=false,?string $expectedPlan=null) => (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\CoreDispatch(
@@ -99,7 +108,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $storage = (string)$this->params->get('update_storage', '');
             $endpoint = new \Nicode\Plugin\System\NicodeWebMonitor\Transport\UpdateEndpoint(
                 (string)$this->params->get('site_id', ''), (string)$this->params->get('update_token_hash', ''),
-                [(string)$this->params->get('token_hash', ''), (string)$this->params->get('backup_token_hash', ''), (string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')]);
+                [(string)$this->params->get('token_hash', ''), (string)$this->params->get('backup_token_hash', ''), (string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('access_token_hash',''),(string)$this->params->get('activity_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')]);
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status, $body] = $endpoint->handle($_SERVER, $_GET, $body === false ? '' : $body,
                 function (string $id, bool $execute, bool $review, ?string $expectedReview) use ($app, $storage): array {
@@ -112,7 +121,7 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             $storage = (string) $this->params->get('backup_storage', '');
             $endpoint = new BackupEndpoint((string) $this->params->get('site_id', ''),
                 (string) $this->params->get('backup_token_hash', ''),
-                [(string)$this->params->get('token_hash',''),(string)$this->params->get('update_token_hash',''),(string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')], $storage, JPATH_ROOT, $task === 'backup_tree', $task === 'backup_database', $task === 'backup_site');
+                [(string)$this->params->get('token_hash',''),(string)$this->params->get('update_token_hash',''),(string)$this->params->get('core_token_hash',''),(string)$this->params->get('action_token_hash',''),(string)$this->params->get('deployment_token_hash',''),(string)$this->params->get('automatic_token_hash',''),(string)$this->params->get('lifecycle_token_hash',''),(string)$this->params->get('access_token_hash',''),(string)$this->params->get('activity_token_hash',''),(string)$this->params->get('security_token_hash',''),(string)$this->params->get('integrity_token_hash','')], $storage, JPATH_ROOT, $task === 'backup_tree', $task === 'backup_database', $task === 'backup_site');
             // Bound the read even when Content-Length is missing or false.
             $body = file_get_contents('php://input', false, null, 0, 4097);
             [$status, $body] = $endpoint->handle($_SERVER, $_GET, $body === false ? '' : $body,
@@ -174,6 +183,36 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
             );
         }
         $this->respond($app,$task,$status,$body);
+    }
+
+
+    private function activity(string $type,int $user=0,string $detail=''):void{
+        try{$app=\Joomla\CMS\Factory::getApplication();if(!$app->isClient('administrator'))return;(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminActivity($this->database,$app->get('secret')))->record($type,$user,$detail,(string)($_SERVER['REMOTE_ADDR']??''));}catch(\Throwable){}
+    }
+    public function acceptedLogin(\Joomla\CMS\Event\User\AfterLoginEvent $event):void{
+        $app=\Joomla\CMS\Factory::getApplication();if(!$app->isClient('administrator'))return;$user=$app->getIdentity();if($user->guest)return;$this->activity('credentials_accepted',(int)$user->id);$app->getSession()->set('nwm.activity.login_pending',(int)$user->id);
+    }
+    public function failedLogin(\Joomla\CMS\Event\User\LoginFailureEvent $event):void{$this->activity('login_failed');}
+    public function completedLogout($event):void{
+        $subject=$event->getArgument('subject',[]);$this->activity('logout',(int)($subject['id']??0));
+    }
+    public function changedUser($event):void{
+        $app=\Joomla\CMS\Factory::getApplication();if(!$app->isClient('administrator')||$app->getIdentity()->guest)return;if(method_exists($event,'getSavingResult')&&!$event->getSavingResult())return;$subject=$event->getArgument('subject',[]);try{if((int)($subject['id']??0)>0)(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminAccess($this->database,$app->get('secret')))->revokeAll((int)$subject['id']);}catch(\Throwable){$app->enqueueMessage('La cuenta se ha guardado, pero no se ha confirmado la retirada de alguna sesión temporal. Revisa Acceso al administrador en el Conector.','warning');}$this->activity('user_changed',(int)$app->getIdentity()->id,'Se ha guardado una cuenta desde el administrador.');
+    }
+    public function changedExtension($event):void{
+        $app=\Joomla\CMS\Factory::getApplication();if(!$app->isClient('administrator')||$app->getIdentity()->guest)return;$this->activity('extension_changed',(int)$app->getIdentity()->id,'Se ha guardado una extensión desde el administrador.');
+    }
+    public function beforeExtensionSave($event):void{
+        $item=$event->getItem();if(($item->type??'')!=='plugin'||($item->element??'')!=='nicodewebmonitor'||!in_array($item->folder??'',['system','authentication'],true)||(int)($item->enabled??1)!==0)return;
+        try{(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminAccess($this->database,\Joomla\CMS\Factory::getApplication()->get('secret')))->revokeAll();}catch(\Throwable){$event->addResult(false);\Joomla\CMS\Factory::getApplication()->enqueueMessage('No se puede desactivar el motor hasta confirmar la retirada de sus sesiones temporales.','error');}
+    }
+    public function administrativeRoute($event):void{
+        $app=\Joomla\CMS\Factory::getApplication();if(!$app->isClient('administrator'))return;$this->guardAdministrativeSession($app);$session=$app->getSession();$user=$app->getIdentity();if(!$user->guest&&(int)$session->get('nwm.activity.login_pending',0)===(int)$user->id&&(int)$session->get('com_users.mfa_checked',0)===1){$this->activity('login_completed',(int)$user->id);$session->remove('nwm.activity.login_pending');}
+    }
+    private function guardAdministrativeSession(object $app):void{
+        $session=$app->getSession();$marker=$session->get('com_nicodeconnector.access_session');if(!is_array($marker))return;
+        try{(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminAccess($this->database,$app->get('secret')))->guard($marker,(int)$app->getIdentity()->id,$session->getId(),(int)$session->get('com_users.mfa_checked',0)===1);}
+        catch(\Throwable){$session->destroy();$app->loadIdentity(new \Joomla\CMS\User\User());$app->enqueueMessage('El acceso temporal ha terminado o se ha retirado. Inicia sesión con tu cuenta local para continuar.','warning');$app->redirect('index.php',303);}
     }
 
     /** Close before Joomla rendering/caching, including budget failure responses. */

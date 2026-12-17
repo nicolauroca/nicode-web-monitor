@@ -62,7 +62,7 @@ with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED, compressleve
     files['administrator/tmpl/release-channel.php']=source_bytes(root / 'tools/release-channel-view.php')
     files['administrator/src/Service/RequestBudget.php'] = source_bytes(root / 'tools/RequestBudget.php').replace(b'Nicode\\Security', b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service')
     files['administrator/src/Service/InventorySchema.php'] = source_bytes(root / 'extensions/plg_console_nicodewebmonitor/src/Inventory/InventorySchema.php').replace(b'Nicode\\Plugin\\Console\\NicodeWebMonitor\\Inventory', b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service')
-    for name in ['SecurityContract', 'SecuritySignatures', 'SecurityFiles', 'CoreIntegrity', 'AutomaticUpdatePolicy', 'PackageReceipt', 'PackageState', 'UpdateCancellation', 'UpdateReview', 'TransactionalAsset', 'CorePlan', 'ReleaseChannel', 'DeploymentPlan', 'DeploymentArchive']:
+    for name in ['AdminAccess', 'SecurityContract', 'SecuritySignatures', 'SecurityFiles', 'CoreIntegrity', 'AutomaticUpdatePolicy', 'PackageReceipt', 'PackageState', 'UpdateCancellation', 'UpdateReview', 'TransactionalAsset', 'CorePlan', 'ReleaseChannel', 'DeploymentPlan', 'DeploymentArchive']:
         files['administrator/src/Service/' + name + '.php'] = source_bytes(root / 'tools' / (name + '.php')).replace(
             b'Nicode\\Maintenance', b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service')
     files['administrator/src/Service/PackagePreflight.php'] = source_bytes(root / 'tools/PackagePreflight.php').replace(b'Nicode\\Maintenance', b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service').replace(b'Nicode\\Plugin\\System\\NicodeWebMonitor\\Maintenance\\ExtensionIdentity', b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service\\ExtensionIdentity')
@@ -91,7 +91,7 @@ for path in (root / 'tools/connection').glob('*.php'):
 files['src/Maintenance/CapabilityPolicy.php'] = source_bytes(root / 'tools/CapabilityPolicy.php').replace(b'Nicode\\Maintenance', b'Nicode\\Plugin\\System\\NicodeWebMonitor\\Maintenance')
 files['src/Maintenance/SafeConfiguration.php'] = source_bytes(root / 'tools/SafeConfiguration.php').replace(b'Nicode\\Maintenance', b'Nicode\\Plugin\\System\\NicodeWebMonitor\\Maintenance')
 files['src/Maintenance/CredentialVault.php'] = source_bytes(root / 'extensions/com_nicodewebmonitor/administrator/src/Service/CredentialVault.php').replace(b'Nicode\\Component\\NicodeWebMonitor\\Administrator\\Service', b'Nicode\\Plugin\\System\\NicodeWebMonitor\\Maintenance')
-for name in ['SecurityContract', 'SecuritySignatures', 'SecurityFiles', 'CoreIntegrity', 'AutomaticUpdatePolicy', 'BackupOperations', 'FileSnapshot', 'DatabaseSnapshot', 'SiteSnapshot', 'TreeOperations', 'TreeManifest', 'ResumableFile', 'ResumableTree', 'ResumableDatabase', 'ResumableSite', 'ExtensionUpdate', 'ExtensionEnvironment', 'UpdateCancellation', 'UpdateReview', 'MaintenanceGate', 'CoreDispatch', 'CorePlan', 'CoreOperation', 'CoreUpdatePreflight', 'InstalledCore', 'NativeCoreUpdate', 'PackageReceipt', 'PackageState', 'PackagePreflight', 'PackageOperation', 'NativePackageUpdate', 'DeploymentPlan', 'DeploymentArchive']:
+for name in ['AdminAccess', 'SecurityContract', 'SecuritySignatures', 'SecurityFiles', 'CoreIntegrity', 'AutomaticUpdatePolicy', 'BackupOperations', 'FileSnapshot', 'DatabaseSnapshot', 'SiteSnapshot', 'TreeOperations', 'TreeManifest', 'ResumableFile', 'ResumableTree', 'ResumableDatabase', 'ResumableSite', 'ExtensionUpdate', 'ExtensionEnvironment', 'UpdateCancellation', 'UpdateReview', 'MaintenanceGate', 'CoreDispatch', 'CorePlan', 'CoreOperation', 'CoreUpdatePreflight', 'InstalledCore', 'NativeCoreUpdate', 'PackageReceipt', 'PackageState', 'PackagePreflight', 'PackageOperation', 'NativePackageUpdate', 'DeploymentPlan', 'DeploymentArchive']:
     files['src/Maintenance/' + name + '.php'] = source_bytes(root / 'tools' / (name + '.php')).replace(
         b'Nicode\\Maintenance', b'Nicode\\Plugin\\System\\NicodeWebMonitor\\Maintenance')
 with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
@@ -115,6 +115,12 @@ with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED, compressleve
         archive.writestr(info, content)
 print(output.name, hashlib.sha256(output.read_bytes()).hexdigest())
 
+# Native authentication handler belongs only to the connector package.
+source = root / 'extensions/plg_authentication_nicodewebmonitor'
+files = {p.relative_to(source).as_posix(): source_bytes(p) for p in source.rglob('*') if p.is_file()}
+files['LICENSE.txt'] = source_bytes(root / 'LICENSE')
+write_zip(root / f'dist/plg_authentication_nicodewebmonitor-{version}.zip', files)
+
 # User-facing connector component and the two independent package owners.
 source = root / 'extensions/com_nicodeconnector'
 files = {p.relative_to(source).as_posix(): source_bytes(p) for p in source.rglob('*') if p.is_file()}
@@ -123,6 +129,7 @@ files.update(connection_files(b'Nicode\\Component\\NicodeConnector'))
 files.update(brand_files())
 files['administrator/tmpl/release-channel.php']=source_bytes(root / 'tools/release-channel-view.php')
 files['administrator/src/Service/CapabilityPolicy.php'] = source_bytes(root / 'tools/CapabilityPolicy.php').replace(b'Nicode\\Maintenance', b'Nicode\\Component\\NicodeConnector\\Administrator\\Service')
+files['administrator/src/Service/AdminAccess.php'] = source_bytes(root / 'tools/AdminAccess.php').replace(b'Nicode\\Maintenance', b'Nicode\\Component\\NicodeConnector\\Administrator\\Service')
 files['administrator/src/Service/SecurityContract.php'] = source_bytes(root / 'tools/SecurityContract.php').replace(b'Nicode\\Maintenance', b'Nicode\\Component\\NicodeConnector\\Administrator\\Service')
 files['administrator/src/Service/CoreIntegrity.php'] = source_bytes(root / 'tools/CoreIntegrity.php').replace(b'Nicode\\Maintenance', b'Nicode\\Component\\NicodeConnector\\Administrator\\Service')
 files['administrator/src/Service/ReleaseChannel.php'] = source_bytes(root / 'tools/ReleaseChannel.php').replace(b'Nicode\\Maintenance', b'Nicode\\Component\\NicodeConnector\\Administrator\\Service')
@@ -136,7 +143,7 @@ write_zip(root / f'dist/com_nicodeconnector-{version}.zip', files)
 
 for package, children in {
     'nicodemonitor': ['com_nicodewebmonitor', 'plg_task_nicodewebmonitor'],
-    'nicodeconnector': ['plg_system_nicodewebmonitor', 'com_nicodeconnector'],
+    'nicodeconnector': ['plg_system_nicodewebmonitor', 'plg_authentication_nicodewebmonitor', 'com_nicodeconnector'],
 }.items():
     manifest = 'pkg_' + package + '.xml'
     files = {manifest: source_bytes(root / 'extensions' / ('pkg_' + package) / manifest),

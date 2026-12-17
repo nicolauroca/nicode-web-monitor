@@ -1,8 +1,12 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.12. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.13. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
+Continuación autorizada. Acceso temporal al administrador con MFA y actividad/alertas
+administrativas están implementados en esta revisión; seguir los pendientes de
+product-roadmap.md con contratos propios. Ver administrator-access.md y verification.txt.
+No detenerse para solicitar autorización ya concedida. Validar y publicar desarrollo.
 Bloque solicitado el 17/12/2026 implementado: seguridad recurrente, reconocimiento de
 cambios legítimos, archivos añadidos y terceros, malware y feed mantenido VEL.
 Permiso nuevo independiente, cero reparación/borrado automático y cobertura explícita.
@@ -16,7 +20,7 @@ Integridad del núcleo permanece incluida: referencia oficial exacta, SHA-256,
 permiso/credencial/ACL propios, preparación root privada y lectura CLI por lotes.
 No se extrae ni ejecuta el ZIP ni se reparan archivos. Leer core-integrity.md.
 Las capacidades anteriores siguen implementadas; no se atribuyen ensayos históricos
-a los paquetes nuevos. Seguridad amplía integridad con referencias legítimas, terceros/añadidos, recurrencia, indicadores, ClamAV opcional y VEL. Leer security-monitoring.md. SSO/API siguen pendientes.
+a los paquetes nuevos. Seguridad amplía integridad con referencias legítimas, terceros/añadidos, recurrencia, indicadores, ClamAV opcional y VEL. Leer security-monitoring.md. Acceso temporal con MFA y actividad/alertas administrativas implementados; leer administrator-access.md. API pública sigue pendiente.
 Los ensayos comerciales de copias/recuperación y la matriz real siguen pendientes.
 Los lotes de ofertas, informes y demás capacidades anteriores siguen incluidos.
 El encargo exige recorridos completos dentro del soporte declarado: no cambiar un
@@ -30,8 +34,8 @@ Resultados actuales en verification.txt; criterios pendientes en product-roadmap
 
 Paquetes e identidades
 Dos instalables para usuarios: pkg_nicodemonitor (Central + plugin task) y
-pkg_nicodeconnector (Conector + plugin system + ejecutor CLI dentro del componente).
-Los siete ZIP generados incluyen piezas internas; no recomendar instalarlas sueltas.
+pkg_nicodeconnector (Conector + plugins system/authentication + ejecutor CLI dentro del componente).
+Los ocho ZIP generados incluyen piezas internas; no recomendar instalarlas sueltas.
 Cada propietario instala copias independientes. Un Joomla puede tener ambos paquetes
 y ser Central, supervisado o ambos. No introducir exclusión entre instalaciones.
 Instalar exige Joomla 6+, MySQL/MariaDB, Sodium, cURL y el PHP requerido por Joomla.
@@ -56,15 +60,15 @@ La metadata añade public_monitoring, page_checks y external_advisories, todos f
 explícito. Las consultas externas necesitan consentimiento de los últimos 15 minutos
 con tolerancia de reloj de 60 segundos. La revocación se conoce al refrescar o caducar.
 
-CapabilityPolicy fija updates/core/backups/actions/deployments/autoupdates/lifecycle/integrity/security y sus secretos separados del
+CapabilityPolicy fija updates/core/backups/actions/deployments/autoupdates/lifecycle/integrity/security/access/adminactivity y sus secretos separados del
 inventario. Conector permite/renueva/revoca con confirmación; permitir requiere
 superusuario local. El intercambio usa la prueba de vinculación y un callback de
 verificación al Conector. Central almacena un grant cifrado pendiente, sin activarlo
 hasta aceptación administrativa. Sujeto a ACL por capacidad y por sitio.
 Las solicitudes pendientes de Central caducan a las 24 horas. Reenviar un pendiente
 conserva su secreto; después de caducar, revocar y volver a permitir.
-Hay diez ámbitos: inventario y nueve capacidades independientes. El token de
-Akeeba es distinto y permanece local. Revocar todos retira los diez hashes y bloquea la cuenta API de copias creada por
+Hay doce ámbitos: inventario y once capacidades independientes. El token de
+Akeeba es distinto y permanece local. Revocar todos retira los doce hashes y bloquea la cuenta API de copias creada por
 Nicode. Los diarios y gates se conservan; no interrumpir ni repetir efectos en curso.
 Desconectar solo retira inventario y conserva política local, canales y mantenimiento.
 Los escritores de parámetros de Conector comparten el lock nwm-connector para no
@@ -215,7 +219,7 @@ necesitan contrato, UI, permisos, fallos y recuperación. Solo instalaciones des
 para escritura; no ejecutar suites mutantes simultáneas sobre el mismo Joomla.
 Quedan validaciones externas de hosting/cron/SMTP/observador, Akeeba Pro real,
 restauración comercial y más casos funcionales, cartera grande, accesibilidad ampliada y auditoría independiente.
-El PDF de servidor y el diseñador están implementados. Seguridad integra VEL para terceros y ClamAV opcional con límites explícitos; no afirmar cobertura completa de vulnerabilidades o malware. SSO no está implementado. Calidad web sí está implementada en su contrato propio. Mantener estos límites
+El PDF de servidor y el diseñador están implementados. Seguridad integra VEL para terceros y ClamAV opcional con límites explícitos; no afirmar cobertura completa de vulnerabilidades o malware. Acceso temporal con MFA está implementado; federación OIDC/SAML no. Calidad web sí está implementada en su contrato propio. Mantener estos límites
 visibles y no llamar final o totalmente seguro a la prerelease.
 
 Protecciones de mantenimiento
@@ -261,7 +265,7 @@ NC no significa No.
 Panopticon está archivado y su fabricante anunció EOL el 08/12/2026; solo benchmark
 funcional, no alternativa mantenida. Akeeba Backup Pro es un producto distinto.
 Prioridades: recuperación/operación real,
-SSO/API y matriz soportada; Seguridad e integridad/avisos de terceros y ciclo remoto están implementados con su contrato; calidad web implementada, pendiente validación de cuentas externas. Los lotes de
+API pública y matriz soportada; Seguridad e integridad/avisos de terceros y ciclo remoto están implementados con su contrato; calidad web implementada, pendiente validación de cuentas externas. Los lotes de
 planes actuales no conceden autoridad futura; automatic-updates.md define la
 autorización recurrente independiente. No declarar paridad, exclusividad ni superioridad de seguridad
 sin evidencia. La revisión de documentación no cambia la versión de aplicación.
@@ -289,7 +293,7 @@ Jobs usa aprobación combinada; un 202 uncertain no significa complete. Faltas p
 conocidas pausan antes de efecto; postchecking solo lee la operación y espera páginas
 actuales de monitor/manual. No repite instalación ni inicia copias nuevas por sí solo.
 Las ofertas locales, core y distribución gestionados por Nicode comparten la protección;
-la instalación local de extensiones utiliza el CLI independiente. No declarar SSO/API ni malware por completar la protección de planes.
+la instalación local de extensiones utiliza el CLI independiente. No atribuir API pública ni malware a la protección de planes; acceso con MFA y Seguridad tienen contratos propios.
 La recurrencia de extensiones tiene un contrato propio en automatic-updates.md. La recuperación
 nativa local está documentada en recovery.txt; no acredita el proveedor comercial.
 
@@ -416,7 +420,7 @@ terceros. Alertas de archivos/indicadores/antivirus/VEL separadas; reducir alcan
 no recupera incidencias. Inicio/revisión se reservan antes del POST; perdida de
 respuesta se consulta sin reenviar. Cancelación duradera limita efectos tardíos.
 Programación diaria/semanal por autor y revisión exacta; reserva por periodo con
-DST. VEL tiene turno propio. Diez ámbitos incluidos inventario; Akeeba sigue aparte.
+DST. VEL tiene turno propio. Doce ámbitos incluidos inventario; Akeeba sigue aparte.
 VEL endpoints oficiales fijos, verify antes de feed, GPL y hash del mismo origen;
 no se envía información del sitio. extension_advisories opt-in comparte solo
 manifest_name/author/author_host. Identidades/rangos ambiguos quedan candidatos.
@@ -426,3 +430,24 @@ ClamAV oficial opcional, firmas vía freshclam del hosting; subprocess array sin
 shell, solo temporales privados y argumentos fijos. Sin archivos comprimidos ni
 bytecode. Indicadores estáticos no son antivirus y su muestra máxima es 1 MiB.
 Contrato, límites y preparación en security-monitoring.md; pruebas en verification.txt.
+
+Acceso y actividad administrativa
+Leer docs/administrator-access.md. Dos credenciales y ACL independientes: access /
+nwm.access y adminactivity / nwm.adminactivity. Root local elige cuenta existente
+no-superusuario, con MFA nativo activo; shared_session no se admite. Pase 120 s,
+sesión 120–900 s, revisión 600 s. Reservar intento/verificador cifrado antes del
+POST. Respuesta incierta: nunca reenviar emisión; leer o cancelar el mismo intento.
+Auth plugin atiende solo AccessLoginContext efímero en el mismo proceso. No confiar
+en campos HTTP como prueba de autenticación. Resetear mfa_checked=0 tras login,
+nunca marcarlo completo desde Nicode; Joomla verifica MFA. AfterLogin indica solo
+credenciales aceptadas; completar acceso requiere ruta posterior con MFA nativo.
+Referencia de sesión/almacenamiento cifrada, guard por petición y limpieza CLI
+access.php. Revocación solo de leases Nicode; no sesiones ordinarias. Antes de
+retirar/desactivar motores, retirar leases. No prometer cortar peticiones en curso.
+Actividad desactivada de entrada; registro/share/nombres/origen/eventos locales.
+Sin contraseña/código MFA/IP completa/email/UA; actor HMAC y origen HMAC diario.
+Límite 200/h, 5000/30 días, feed100 y UI20. Bloqueos connector→activity, cursor
+validado, importación transaccional y deduplicación. Fuente/revisión nueva purga
+copia anterior; denegación purga, permiso >900 s oculta historial/avisos. Tarea
+Operaciones consulta cada5 min; avisos solo desde configuración, sin nombres/origen.
+No equivale a auditoría total, autoría de archivos, gestión de usuarios ni OIDC/SAML.

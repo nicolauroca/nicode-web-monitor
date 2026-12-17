@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+namespace Nicode\Component\NicodeWebMonitor\Administrator\Service;
+use Joomla\CMS\User\User;use Joomla\Database\DatabaseInterface;
+
+/** Durable, per-actor approvals. The browser only receives the secret after the remote receipt confirms issuance. */
+final class AdminAccessCoordinator
+{
+ public function __construct(private DatabaseInterface $db,private CredentialVault $vault,private User $user,private ?\Closure $request=null){}
+ public function site(int $site):array{SiteAccess::permit($this->user,$site,'nwm.access');return $this->db->setQuery('SELECT * FROM #__nwm_sites WHERE id='.$site)->loadAssoc()?:throw new \RuntimeException('Site missing');}
+ private function call(int $site,string $action,array $fields=[]):array{$write=CapabilityPolicy::ACTIONS[$action][1]==='POST';return $this->request?($this->request)($site,$action,$fields,$write):(new GuidedMaintenance($this->db,$this->vault,$this->user,new ControlClient(timeoutMs:5000)))->call($site,'access',$action,$fields,$write,true);}
+ private function lock(int $site,\Closure $f):mixed{if(!DurableDispatch::ready($this->db))throw new \RuntimeException('Autocommit required');$k=$this->db->quote('nwm-adminaccess:'.substr(hash('sha256',$this->db->getPrefix().JPATH_ROOT.':'.$site),0,40));if(!(int)$this->db->setQuery('SELECT GET_LOCK('.$k.',0)')->loadResult())throw new \RuntimeException('access_busy');try{return $f();}finally{$this->db->setQuery('SELECT RELEASE_LOCK('.$k.')')->loadResult();}}
+ public function options(int $site):array{
+  $s=$this->site($site);$o=$this->call($site,'access_options');AdminAccess::hex($o['revision']??'');AdminAccess::hex($o['fingerprint']??'');if(!is_string($o['account']??null)||strlen($o['account'])>640||!is_int($o['seconds']??null)||$o['seconds']<120||$o['seconds']>900||($o['ticket_seconds']??0)!==120||($o['mfa_required']??false)!==true)throw new \RuntimeException('access_request_changed');
+  return array_intersect_key($o,array_flip(['revision','fingerprint','account','seconds','ticket_seconds','mfa_required']));
+ }
+ public function history(int $site):array{$s=$this->site($site);return $this->db->setQuery('SELECT operation,actor,issued_at,state,updated_at,reason FROM #__nwm_access_requests WHERE site='.$site.' AND site_identity='.$this->db->quote($s['site_id']).' ORDER BY issued_at DESC,operation DESC',0,100)->loadAssocList();}
+ public function view(int $site,string $op):array{$s=$this->site($site);AdminAccess::operation($op);$r=$this->db->setQuery('SELECT * FROM #__nwm_access_requests WHERE operation='.$this->db->quote($op).' AND site='.$site.' AND site_identity='.$this->db->quote($s['site_id']))->loadAssoc();if(!$r)throw new \RuntimeException('access_ticket_unavailable');$r['result']=$r['receipt']!==''?AdminAccess::receipt(json_decode($r['receipt'],true,16,JSON_THROW_ON_ERROR),$op):null;unset($r['credential'],$r['options'],$r['receipt']);return $r;}
+ public function issue(int $site,array $options,string $op,bool $confirmed):string{
+  return $this->lock($site,function()use($site,$options,$op,$confirmed){$s=$this->site($site);AdminAccess::operation($op);if(!$confirmed)throw new \RuntimeException('access_confirmation_required');$old=$this->db->setQuery('SELECT actor FROM #__nwm_access_requests WHERE operation='.$this->db->quote($op).' AND site='.$site)->loadResult();if($old!==null){if((int)$old!==(int)$this->user->id)throw new \RuntimeException('Access denied',403);return $op;}
+   if($this->db->setQuery("SELECT operation FROM #__nwm_access_requests WHERE site=".$site.' AND actor='.(int)$this->user->id." AND state IN ('requesting','uncertain','issued')",0,1)->loadResult())throw new \RuntimeException('access_busy');$fresh=$this->options($site);if(AdminAccess::hash($fresh)!==AdminAccess::hash($options))throw new \RuntimeException('access_scope_changed');
+   $verifier=bin2hex(random_bytes(32));$at=time();$row=(object)['operation'=>$op,'site'=>$site,'site_identity'=>$s['site_id'],'actor'=>(int)$this->user->id,'issued_at'=>$at,'state'=>'requesting','options'=>json_encode($options,JSON_THROW_ON_ERROR),'credential'=>$this->vault->seal('admin-handoff:'.$op,$verifier),'receipt'=>'','reason'=>'','updated_at'=>$at];$this->db->insertObject('#__nwm_access_requests',$row);
+   (new Audit($this->db))->record($site,$this->user,'admin_access_requested','requested');
+   try{$reply=$this->call($site,'access_issue',['operation'=>$op,'challenge'=>hash('sha256',$verifier),'actor'=>hash('sha256',$s['site_id'].':'.$this->user->id),'revision'=>$options['revision'],'fingerprint'=>$options['fingerprint'],'issued_at'=>$at]);$this->save($site,$op,$reply);}catch(\Throwable){$this->db->setQuery("UPDATE #__nwm_access_requests SET state='uncertain',reason='access_read_same' WHERE operation=".$this->db->quote($op))->execute();}
+   return $op;
+  });
+ }
+ private function save(int $site,string $op,array $reply):void{$this->site($site);$r=AdminAccess::receipt($reply,$op);$this->db->setQuery('UPDATE #__nwm_access_requests SET state='.$this->db->quote($r['state']).',receipt='.$this->db->quote(json_encode($r,JSON_THROW_ON_ERROR)).',reason='.$this->db->quote($r['reason']).',updated_at='.time().($r['state']==='issued'?'':",credential=''").' WHERE site='.$site.' AND operation='.$this->db->quote($op))->execute();}
+ public function refresh(int $site,string $op,bool $confirmed,bool $cancel=false):void{$this->lock($site,function()use($site,$op,$confirmed,$cancel){if(!$confirmed)throw new \RuntimeException('access_confirmation_required');$this->view($site,$op);$this->save($site,$op,$this->call($site,$cancel?'access_cancel':'access_status',['operation'=>$op]));});}
+ public function handoff(int $site,string $op):array{
+  $s=$this->site($site);$r=$this->view($site,$op);if((int)$r['actor']!==(int)$this->user->id||$r['state']!=='issued'||!$r['result']||$r['result']['expires_at']<time())throw new \RuntimeException('access_ticket_unavailable');$sealed=$this->db->setQuery('SELECT credential FROM #__nwm_access_requests WHERE operation='.$this->db->quote($op))->loadResult();$code=$this->vault->open('admin-handoff:'.$op,$sealed);AdminAccess::hex($code);
+  return ['url'=>rtrim($s['base_url'],'/').'/administrator/index.php?option=com_nicodeconnector&task=access.entry&operation='.rawurlencode($op),'code'=>$code];
+ }
+ public function tick():array{$r=$this->db->setQuery("SELECT site,actor,operation FROM #__nwm_access_requests WHERE state IN ('requesting','uncertain','issued','mfa_pending','active') ORDER BY updated_at,operation",0,1)->loadAssoc();if(!$r)return ['state'=>'idle'];try{(new self($this->db,$this->vault,new User((int)$r['actor']),$this->request))->refresh((int)$r['site'],$r['operation'],true);}catch(\Throwable){$this->db->setQuery('UPDATE #__nwm_access_requests SET updated_at='.time().' WHERE operation='.$this->db->quote($r['operation']))->execute();return ['state'=>'attention_required'];}$this->db->setQuery("DELETE FROM #__nwm_access_requests WHERE credential='' AND state IN ('cancelled','revoked','failed','expired','existing_session') AND updated_at<".(time()-2592000))->execute();return ['state'=>'checked'];}
+}

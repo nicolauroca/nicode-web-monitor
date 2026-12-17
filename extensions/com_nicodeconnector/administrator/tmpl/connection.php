@@ -39,10 +39,10 @@ $icons=[
     'chevron'=>'<path d="m9 5 7 7-7 7"/>',
 ];
 $icon=static fn($name)=>'<svg class="nwm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'.$icons[$name].'</svg>';
-$uiVersion='1.2.0-dev.12';
+$uiVersion='1.2.0-dev.13';
 $document=$this->app->getDocument();
 $viewPage=$this->input->get->getCmd('screen','connection');
-$pageLabels=['security'=>'Seguridad','quality'=>'Permisos de calidad web','integrity'=>'Integridad del núcleo','connection'=>'Conexión','sharing'=>'Permisos de consulta','access'=>'Gestionar accesos','advanced'=>'Permisos de mantenimiento','lifecycle'=>'Ciclo de extensiones','automatic'=>'Actualizaciones recurrentes','window'=>'Ventanas manuales','extensionqueue'=>'Extensiones en cola local','actions'=>'Acciones permitidas','public'=>'Consultas externas','backup'=>'Proveedor de copias','distribution'=>'Canal de actualizaciones'];
+$pageLabels=['adminaccess'=>'Acceso al administrador','adminactivity'=>'Actividad administrativa','security'=>'Seguridad','quality'=>'Permisos de calidad web','integrity'=>'Integridad del núcleo','connection'=>'Conexión','sharing'=>'Permisos de consulta','access'=>'Gestionar accesos','advanced'=>'Permisos de mantenimiento','lifecycle'=>'Ciclo de extensiones','automatic'=>'Actualizaciones recurrentes','window'=>'Ventanas manuales','extensionqueue'=>'Extensiones en cola local','actions'=>'Acciones permitidas','public'=>'Consultas externas','backup'=>'Proveedor de copias','distribution'=>'Canal de actualizaciones'];
 $pageLabels['public']='Monitorización pública';
 $canAccess=$canAdmin&&($connected||$pending||($state['maintenance_credentials']??0)>0);
 $adminToolbar=['title'=>'Nicode Web Monitor — Conector','links'=>[
@@ -52,6 +52,7 @@ $adminToolbar=['title'=>'Nicode Web Monitor — Conector','links'=>[
 if($canAccess)$adminToolbar['links'][]=['name'=>'nwm-access','label'=>'Accesos','url'=>'index.php?option=com_nicodeconnector&screen=access','icon'=>'icon-key','active'=>$viewPage==='access'];
 if($canAdmin)$adminToolbar['links'][]=['name'=>'nwm-advanced','label'=>'Avanzado','url'=>'index.php?option=com_nicodeconnector&screen=advanced','icon'=>'icon-tools','active'=>$viewPage==='advanced'];
 if($canAdmin)$adminToolbar['links'][]=['name'=>'nwm-public','label'=>'Monitorización pública','url'=>'index.php?option=com_nicodeconnector&screen=public','icon'=>'icon-globe','active'=>$viewPage==='public'];
+if($canAdmin&&$user->authorise('core.admin'))foreach(['adminaccess'=>['Accesos temporales','icon-key'],'adminactivity'=>['Actividad','icon-list']] as $key=>[$label,$symbol])$adminToolbar['links'][]=['name'=>'nwm-'.$key,'label'=>$label,'url'=>'index.php?option=com_nicodeconnector&screen='.$key,'icon'=>$symbol,'active'=>$viewPage===$key];
 if($canAdmin&&$user->authorise('core.admin'))$adminToolbar['links'][]=['name'=>'nwm-security','label'=>'Seguridad','url'=>'index.php?option=com_nicodeconnector&screen=security','icon'=>'icon-shield','active'=>$viewPage==='security'];
 if($canAdmin)$adminToolbar['links'][]=['name'=>'nwm-quality','label'=>'Calidad web','url'=>'index.php?option=com_nicodeconnector&screen=quality','icon'=>'icon-chart','active'=>$viewPage==='quality'];
 if($canAdmin)$adminToolbar['links'][]=['name'=>'nwm-options','label'=>'Opciones','url'=>'index.php?option=com_config&view=component&component=com_nicodeconnector','icon'=>'icon-cog'];
@@ -91,6 +92,7 @@ $assets->registerAndUseScript('nicode.admin.navigation',$assetRoot.'brand/admin-
         <section class="nwm-panel nwm-section-intro"><h2>Gestionar accesos</h2><p>Elige qué acceso quieres retirar. Cada acción requiere su propia confirmación.</p></section>
         <div class="nwm-access-sections"><?php require __DIR__.'/access.php'; ?>
         <?php if(!$canAccess): ?><section class="nwm-panel nwm-section-intro"><p>No hay accesos vinculados ni credenciales de mantenimiento guardadas.</p></section><?php endif; ?></div>
+    <?php elseif(in_array($viewPage,['adminaccess','adminactivity'],true)&&$canAdmin&&$user->authorise('core.admin')): require __DIR__.'/admin-identity.php'; ?>
     <?php elseif($viewPage==='security'&&$canAdmin&&$user->authorise('core.admin')): require __DIR__.'/security.php'; ?>
     <?php elseif($viewPage==='quality'&&$canAdmin): require __DIR__.'/quality.php'; ?>
     <?php elseif($viewPage==='public'&&$canAdmin): ?>

@@ -1,0 +1,10 @@
+<?php
+if(PHP_SAPI!=='cli'||!is_file(JPATH_ROOT.'/.nwm-disposable-core')||(int)$db->setQuery('SELECT @@port')->loadResult()!==3308)exit(2);
+require __DIR__.'/admin_identity_support.php';
+$app->bootPlugin('nicodewebmonitor','system');$owned=$db->setQuery("SELECT id,base_url FROM #__nwm_sites WHERE label='Self monitored central' AND connection_type='local'")->loadAssoc();if(!$owned||(int)$db->setQuery('SELECT COUNT(*) FROM #__nwm_sites')->loadResult()!==1)throw new RuntimeException('Single disposable enrollment required');$site=(int)$owned['id'];
+if($input['action']==='identity_ui_setup'){$f=AdminIdentityFixture::create($db,$app,$site);$f['base_url']=$owned['base_url'];echo json_encode($f,JSON_THROW_ON_ERROR);}
+elseif($input['action']==='identity_ui_otp'){$f=$input['fixture'];if(!str_starts_with($f['username']??'','nwm_qa_access_')||!(int)$db->setQuery('SELECT id FROM #__users WHERE id='.(int)$f['user'].' AND username='.$db->quote($f['username']))->loadResult())throw new RuntimeException('Owned disposable account required');echo json_encode(['code'=>(new Joomla\CMS\Encrypt\Totp())->getCode($f['totp'])]);}
+elseif($input['action']==='identity_ui_counts'){echo json_encode(['requests'=>(int)$db->setQuery('SELECT COUNT(*) FROM #__nwm_access_requests WHERE site='.$site)->loadResult(),'leases'=>$db->setQuery('SELECT state,session_expires_at FROM #__nwm_connector_access ORDER BY updated_at DESC')->loadAssocList(),'events'=>$db->setQuery('SELECT type,subject,source FROM #__nwm_connector_activity ORDER BY id')->loadAssocList(),'imported'=>(int)$db->setQuery('SELECT COUNT(*) FROM #__nwm_admin_activity_events WHERE site='.$site)->loadResult()]);}
+elseif($input['action']==='identity_ui_expire'){$op=$input['operation'];Nicode\Component\NicodeWebMonitor\Administrator\Service\AdminAccess::operation($op);$db->setQuery('UPDATE #__nwm_connector_access SET session_expires_at='.(time()-1).' WHERE operation='.$db->quote($op))->execute();echo '{"ok":true}';}
+elseif($input['action']==='identity_ui_cleanup'){AdminIdentityFixture::cleanup($db,$app,$input['fixture']);echo '{"ok":true}';}
+else throw new RuntimeException('Unknown disposable identity action');

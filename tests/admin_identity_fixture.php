@@ -1,0 +1,5 @@
+<?php
+if(($argv[2]??'')!=='--allow-disposable-writes')exit(2);
+$_SERVER['HTTP_HOST']='localhost';$_SERVER['REQUEST_URI']='/cli';define('_JEXEC',1);define('JPATH_BASE',realpath($argv[1]));require JPATH_BASE.'/includes/defines.php';require JPATH_BASE.'/includes/framework.php';
+$c=\Joomla\CMS\Factory::getContainer();$c->alias('session','session.cli')->alias(\Joomla\Session\SessionInterface::class,'session.cli');$app=$c->get(\Joomla\CMS\Application\ConsoleApplication::class);\Joomla\CMS\Factory::$application=$app;$app->createExtensionNamespaceMap();$app->bootComponent('com_nicodeconnector');$app->bootComponent('com_nicodewebmonitor');$app->bootPlugin('nicodewebmonitor','system');$db=$c->get(\Joomla\Database\DatabaseInterface::class);require __DIR__.'/admin_identity_support.php';$d=json_decode(stream_get_contents(STDIN),true,32,JSON_THROW_ON_ERROR);
+if($d['action']==='setup')echo json_encode(AdminIdentityFixture::create($db,$app),JSON_THROW_ON_ERROR);elseif($d['action']==='cleanup'){AdminIdentityFixture::cleanup($db,$app,$d['fixture']);echo '{"ok":true}';}else throw new RuntimeException('Unknown disposable identity action');

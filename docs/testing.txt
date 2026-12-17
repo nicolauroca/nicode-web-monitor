@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.12 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.13 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -14,7 +14,7 @@ python tools/build_updates.py
 python tests/build_reproducible.py --output PRIVATE_RESULT.json
 python tests/standards_package.py
 Comprobar PHP con php -l, JavaScript con node --check y XML con un parser sin
-entidades externas. build_reproducible verifica siete ZIP LF/CRLF, binarios,
+entidades externas. build_reproducible verifica ocho ZIP LF/CRLF, binarios,
 recursos de marca y copias independientes. Solo los dos pkg_ son instalables
 recomendados al usuario. build.py genera también SHA256SUMS.txt para exactamente
 esos dos instaladores y su versión, sin reutilizar hashes de otros ZIP. standards_package verifica el kit corporativo 1.0.0,
@@ -54,7 +54,7 @@ php tests/operations_scheduler.php JOOMLA_ROOT --allow-disposable-writes
 php tests/lifecycle_native.php JOOMLA_ROOT PRIVATE_OUTPUT --allow-disposable-writes
 Cada suite tiene precondiciones de registro/tareas vacíos. security_native provoca
 un fallo con trigger temporal y retira sus contadores; ese privilegio SQL solo lo
-necesita el fixture. Verifica diez ámbitos de credenciales separados, rollback y revocación.
+necesita el fixture. Verifica doce ámbitos de credenciales separados, rollback y revocación.
 lifecycle usa los paquetes actuales, no un contrato de compatibilidad dev antigua;
 comprueba propietarios independientes y pausa de las dos tareas al retirar Central.
 
@@ -309,3 +309,22 @@ EICAR, se informa como lectura no confirmada, sin desactivar protecciones.
 
 php tests/security_recurrence.php /joomla-desechable --allow-disposable-writes
 php tests/security_setup_native.php /joomla-desechable --allow-disposable-writes [clamav-privado.json]
+
+Pruebas de acceso y actividad administrativa
+Consultar docs/administrator-access.md: consentimiento, cuenta con MFA nativo, pases de un uso,
+retirada de sesiones, registro opcional y ámbitos access/adminactivity independientes.
+
+php tests/admin_identity_contract.php
+php tests/admin_identity_fixture.php /ruta/joomla --allow-disposable-writes
+  stdin {"action":"setup"}; conservar su JSON en privado y pasarlo por stdin a:
+php tests/admin_identity_native.php /ruta/joomla --allow-disposable-writes /salida/privada-nueva
+  Finalizar siempre el fixture con stdin {"action":"cleanup","fixture":<JSON privado>}.
+Exige marca .nwm-disposable-core y MariaDB local 3308; nunca usar sitios del cliente.
+El fixture contiene credenciales efímeras: no imprimirlo ni subirlo a Git.
+Native: MFA real configurado, self-monitoring, ACL, cuentas inválidas, un uso,
+incertidumbre, credenciales revocadas, sesiones archivo/DB, privacidad, cursor,
+deduplicación, cuota, purga y retención. No atribuirle login de navegador.
+Browser: onboarding_http.py --identity-tests con los argumentos TLS/Chrome habituales,
+con/sin JavaScript. Recorre autenticación nativa, TOTP incorrecto/correcto, rechazo
+CSRF/Origin, preservación de sesión previa y revocación de sesión real. Capturas y
+HTML de laboratorio son privados y pueden contener el pase efímero; no versionar.

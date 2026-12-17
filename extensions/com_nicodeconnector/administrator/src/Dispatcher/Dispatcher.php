@@ -24,6 +24,13 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
         if ($task!=='display') {
             if ($this->input->getMethod()!=='POST' || !Session::checkToken('post') || !$user->authorise('core.admin','com_nicodeconnector') || $user->guest || $user->block) throw new \RuntimeException('Access denied',403);
             try {
+                if(in_array($task,['saveAdminAccess','revokeAdminAccess','saveAdminActivity','clearAdminActivity'],true)){
+                    $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\AdminIdentitySetup(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;$yes=$post->getString('confirmed')==='1';
+                    if($task==='saveAdminAccess')$setup->access($post->getString('enabled')==='1',$post->getInt('account'),$post->getInt('seconds'),rtrim(Uri::root(),'/'),$post->getString('revision'),$yes);
+                    elseif($task==='revokeAdminAccess')$setup->revokeSessions($yes);elseif($task==='clearAdminActivity')$setup->clearActivity($post->getString('revision'),$yes);
+                    else $setup->activity($post->getString('record')==='1',$post->getString('share')==='1',$post->getString('identities')==='1',$post->getString('sources')==='1',$post->get('events',[],'array'),$post->getString('revision'),$yes);
+                    $this->app->enqueueMessage('Permisos y estado registrados. Revisa su resultado.');$this->app->redirect('index.php?option=com_nicodeconnector&screen='.(in_array($task,['saveAdminActivity','clearAdminActivity'],true)?'adminactivity':'adminaccess'),303);return;
+                }
                 if(in_array($task,['saveSecurity','startSecurityLocal','cancelSecurityLocal','reviewSecurityLocal'],true)){
                     $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\SecuritySetup(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;$yes=$post->getString('confirmed')==='1';
                     if($task==='saveSecurity')$setup->save($post->getString('storage'),$post->get('scopes',[],'array'),$post->getString('clamav'),$post->getString('database'),$post->getString('revision'),$yes,$post->getString('advisories')==='1');
@@ -100,6 +107,8 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     $connection->disconnect(); $this->app->enqueueMessage('Acceso de inventario revocado. Puedes eliminar el registro del panel central.');
                 } else { throw new \RuntimeException('Invalid request'); }
             } catch (\Throwable $e) {
+                if(in_array($task,['saveAdminAccess','revokeAdminAccess','saveAdminActivity','clearAdminActivity'],true)){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage(\Nicode\Component\NicodeConnector\Administrator\Service\AdminAccess::ERRORS[$e->getMessage()]??'No se ha confirmado el cambio. Revisa la autorización local y las sesiones pendientes.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen='.(in_array($task,['saveAdminActivity','clearAdminActivity'],true)?'adminactivity':'adminaccess'),303);return;}
+
                 if(in_array($task,['saveSecurity','startSecurityLocal','cancelSecurityLocal','reviewSecurityLocal'],true)){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage(\Nicode\Component\NicodeConnector\Administrator\Service\SecurityContract::ERRORS[$e->getMessage()]??'No se ha confirmado el paso de seguridad. Revisa permisos y el resultado vigente.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen=security',303);return;}
 
                 if(in_array($task,['saveLifecycleConsent','cancelLifecycleLocal'],true)){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage('No se ha confirmado el cambio. Revisa permisos, selección y operación vigente. Una ejecución iniciada se consulta; no se cancela ni se repite.','warning');$this->app->redirect('index.php?option=com_nicodeconnector&screen=lifecycle',303);return;}

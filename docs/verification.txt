@@ -1,93 +1,87 @@
-Nicode Web Monitor 1.2.0-dev.12 — verificación vigente
+Nicode Web Monitor 1.2.0-dev.13 — verificación vigente
 17 de diciembre de 2026. Desarrollo previo a beta, no versión final.
 
-Entorno y aislamiento
-- PHP CLI 8.5.8, MariaDB desechable en puerto 3308, dos Joomla 6.2.1 locales con
-  ambos paquetes. Nunca se han usado instalaciones de clientes para escrituras.
-- Los dos pkg_ se instalan correctamente. Las pruebas restauran configuración,
-  archivos, permisos y fixtures; los entornos/datos/credenciales siguen fuera de Git.
-- HTTPS real de laboratorio con CA privada y validación activa. Las excepciones
-  loopback del harness solo se aplican a copias instaladas de ensayo y se restauran.
+Entorno y límites
+Windows, PHP 8.5.8, MariaDB desechable local en 3308, Joomla 6.2.1 y Chrome.
+Dos instalaciones privadas marcadas como desechables. No se han usado sitios
+del cliente para escrituras. No se versionan entornos, pases, contraseñas,
+inventarios, capturas, dumps ni resultados privados de los fixtures.
+La evidencia corresponde al trabajo de esta revisión, no a una auditoría externa.
 
-Seguridad de archivos, referencias y permisos
-- security_monitoring_contract.php: 46 comprobaciones. Exclusiones y rutas,
-  lecturas/hash, indicadores sin ejecución, comentarios, identidad/rangos VEL,
-  variantes ambiguas, revisión ligada a versión/aviso, expiración, hash del feed,
-  DST y privacidad del fabricante tanto en recogida como en recepción.
-- security_monitoring_native.php: 36 comprobaciones con Joomla y referencia
-  oficial exacta real, no un árbol simulado: 10.019 archivos por observación.
-  Modificación legítima y archivo añadido reales, terceros sin referencia,
-  permiso nuevo independiente, transporte local, CLI instalado, reconocimiento
-  con relectura y auditoría, mutación concurrente rechazada sin cambiar referencia,
-  nueva observación que reconoce los bytes revisados, revocación y cancelación
-  anterior a un inicio tardío. No se modifican configuración ni modo offline.
-- Correlación VEL con inventario real: identidad/fabricante autorizados sobreviven
-  la normalización; una versión afectada abre incidencia y una versión corregida
-  la recupera. Los intercambios del proveedor de estos casos son controlados;
-  retirar consentimiento impide consultar y oculta los resultados almacenados.
-- security_recurrence.php: 15 comprobaciones de reserva duradera única, lectura
-  del mismo intento incierto, ausencia de replay, pausa por cambio de alcance y
-  alertas separadas. Menor alcance, modo heurístico o firmas antiguas no recuperan
-  una incidencia que requiere mayor cobertura.
-- security_setup_native.php: 12 comprobaciones de preparación root, confirmación,
-  carpeta pública rechazada antes de crearla, concurrencia de formulario, alcances
-  inicialmente denegados y recuperación de pantalla ante almacenamiento/JSON no
-  disponible. Ejecutado con proc_open deshabilitado: configurar ClamAV no ejecuta
-  procesos web ni exige que el PHP web tenga esa función; el ejecutor sí la necesita.
-- security_native.php: 73 comprobaciones de límites HTTP, fallos de DB, concurrencia,
-  separación de secretos y revocación/eliminación del Conector, incluyendo los diez
-  hashes actuales. inventory_permissions.php: 72 comprobaciones de inventario y
-  decisiones de divulgación en Joomla real.
+Acceso temporal y actividad administrativa
+- admin_identity_contract.php: 21 comprobaciones; identidad acotada, recibos sin
+  campos secretos, eventos/consentimiento, cursores y métodos HTTP.
+- admin_identity_native.php: 53 comprobaciones sobre Joomla real. Cuenta local
+  existente y MFA cifrado nativo, prohibición de superusuarios, ACL, confirmaciones,
+  self-monitoring con permiso propio, idempotencia, un uso, caducidad, cuenta
+  bloqueada, credencial rotada, contexto de autenticación efímero y respuesta
+  incierta sin replay. No se atribuye al fixture CLI un login de navegador.
+- Sesiones nativas: referencias cifradas, estado MFA pendiente/activo, revocación
+  en archivos y DB, directorios diferentes entre web y cron, conservación de
+  sesiones ordinarias, veto de desactivación al no poder confirmar retirada y
+  retirada acotada que exige comprobar todas las referencias antes de completarse.
+  La prueba de más de cien referencias usa metadata sintética desechable.
+- Actividad: nombres/origen denegados de entrada, HMAC, ausencia de IP completa,
+  contraseña o secreto TOTP, consentimiento explícito, revocación y purga,
+  límite 200/h, dos páginas de 100, cinco eventos limitados, referencia nueva y
+  conservación aplicada también a una lectura sin eventos recientes.
+- Avisos: importación única, reserva de entrega sin duplicados, payload sin
+  nombres/origen, historial y entrega bloqueados al caducar la observación de
+  consentimiento; reanudación tras consulta autorizada. El receptor de esta
+  prueba es una función controlada, no un buzón/webhook externo.
+- onboarding_http.py --identity-tests: 149 comprobaciones con JavaScript y 134
+  sin JavaScript en Chrome, incluidas las comprobaciones generales de alta/UI.
+  Alta de Central/Conector en el mismo Joomla, configuración y revisión aisladas,
+  entrega sin verificador en GET, sesión existente conservada, rechazo CSRF y
+  origen externo, autenticación nativa real, TOTP incorrecto y correcto, cautividad
+  para datos no HTML, actividad posterior a MFA, lectura del mismo pase y retirada
+  de la sesión real. Vistas 1440/390/320 sin desbordamiento de página.
+- El recorrido incluye llamadas reales al endpoint HTTPS de acceso/actividad,
+  con CA local verificada: opciones, credenciales cruzadas rechazadas, privacidad,
+  confirmación obligatoria, emitir/consultar/cancelar mediante el proveedor nativo.
+  No se ha desactivado la verificación TLS del transporte de esas comprobaciones.
+  El navegador de laboratorio admite su certificado local para inspeccionar UI.
+- Ejecutor access.php instalado: devuelve checked sin parámetros ni secretos.
+  Recorridos, preparación y cobertura: administrator-access.md.
 
-Motores y proveedores reales
-- Feed oficial VEL descargado por HTTPS, parseado y contrastado con su hash de
-  vel-verify: 463 avisos, fecha de publicación declarada 31/07/2026. No descartar
-  entradas incompletas ni presentar la fecha de consulta como publicación reciente.
-- ClamAV oficial portable 1.5.5 del fabricante, descarga verificada con digest
-  oficial SHA-256, freshclam real y bases oficiales actualizadas en el laboratorio.
-  El adaptador real confirma una muestra inocua legible. La protección del equipo
-  bloquea la lectura de EICAR inocuo (error de sistema 225); se ha verificado que
-  eso devuelve fallo y nunca limpio. NO se atribuye una detección positiva de
-  ClamAV a ese ensayo bloqueado ni se desactivaron protecciones del equipo.
-- Indicadores estáticos sí ensayados con código sintético de ejecución/decodificación,
-  sin ejecutarlo. No se ha usado malware real ni se acredita detección exhaustiva.
+Regresiones ejecutadas en esta revisión
+34 suites: 1.503 comprobaciones en total, con contratos, funciones nativas y norma.
+El número no representa pruebas únicas de negocio ni una certificación.
+- Calidad: contrato móvil 68 y escritorio 68 sobre informes reales guardados;
+  Joomla nativo 54; ACL 15. No se han repetido aquí Lighthouse o APIs comerciales.
+- Integridad: contrato 36 y lectura nativa con referencia oficial 19.
+- Direcciones públicas 25, transporte 16, ofertas 36, planes 29, vista de planes 24,
+  inventario 8, avisos 16, salud 29, feeds 13, identidades 18, paquetes/requisitos 33,
+  recibos 14, despliegues 29, páginas 37, diferencias 34 y políticas 30.
+- Diseñador 351; plantillas nativas 43. No prueba recepción SMTP externa.
+- Credenciales/consentimiento y presupuesto nativos 77: los doce ámbitos actuales.
+- Ciclo remoto nativo 38, Central 44; actualizaciones protegidas 43 y trabajos 15;
+  operaciones 61, campañas 48, políticas 36, revisión de actualizaciones 25,
+  self-monitoring 13 y programador 5.
+- Ventana automática nativa 32. Ciclo de paquetes nativo 12: propietarios
+  independientes, reinstalación actual, retirada de un paquete conservando el
+  otro, pausa de tareas y retirada de los dos motores del Conector.
+- Preparación de Seguridad sin proc_open 12; categorías/privacidad de inventario
+  72; recurrencia de Seguridad 15. No se atribuye una nueva ejecución de ClamAV
+  ni una nueva descarga VEL a estos contratos/configuraciones.
+- Ejecutor de calidad instalado sin trabajo: salida normal, sin análisis ficticio.
 
-Interfaz y navegación
-- onboarding_http.py --security-tests con Chrome/Atum y HTTPS nativos:
-  135 comprobaciones con JS y 121 sin JS, incluyendo las comunes de conexión.
-  Preparación, consentimiento local, cron, colas, consulta idempotente, cancelación,
-  estado persistido, paginación, reconocimiento en pantalla propia, escape de reglas,
-  JSON, programación/pausa, fuente opt-in y navegación por sitio/cartera.
-- Vistas propias a 1440, 390 y 320 px: sin desbordamiento de página; las tablas
-  extensas desplazan dentro de su contenedor. Confirmaciones inicialmente vacías.
-  La navegación móvil del propio Atum depende de JS; el fallback de formularios
-  nativos se valida en escritorio, sin afirmar soporte de todo el chrome móvil sin JS.
+Distribución y revisión pública
+- Ocho ZIP reproducibles entre LF/CRLF, binarios conservados, dos pkg_ para usuarios.
+- Norma portátil Studio 1.0.0: 87 comprobaciones; fuentes corporativas congeladas
+  sin cambios. No se publica otra versión del kit como parte de esta aplicación.
+- Sintaxis de fuentes públicas PHP/JS/Python y XML; diff sin errores de espacios;
+  UTF-8, enlaces locales y patrones de secretos revisados. Sin .local/dist en Git.
+- Feeds de desarrollo generados desde los ZIP reales, SHA-256/SHA-512 y sumas;
+  feeds estables vacíos. Los instaladores se entregan como prerelease de desarrollo.
 
-Regresiones de esta revisión
-- Contratos de calidad: 68 móvil + 68 escritorio, usando JSON Lighthouse real
-  guardado privado. Flujos nativos de calidad: 54; ACL delegada: 15.
-- Integridad: 36 contratos + 19 pruebas nativas con referencia oficial exacta.
-- Transporte/destinos públicos, ofertas y revisión, paquetes/requisitos/recibos,
-  protecciones, páginas posteriores, historial/cambios, salud, incidentes, políticas,
-  informes/diseños y plantillas: suites mantenidas ejecutadas sin fallos.
-- Ejemplos: diseñador de informes 351, plantillas 43, ciclo central 44, control de
-  ciclo 38, actualizaciones protegidas 43 y trabajos 15, operaciones 61, campañas
-  48, políticas automáticas 36 y ventana nativa 32, ciclo de paquetes 11,
-  automonitorización 13 y programador 5. No son prestaciones nuevas atribuidas
-  a respuestas simuladas ni resultados copiados de la prerelease anterior.
-- Sintaxis de fuentes públicas PHP/JS/Python/XML; comprobación UTF-8, enlaces,
-  secretos y whitespace. Ningún entorno, inventario, dump ni credencial en Git.
-- Siete ZIP reproducibles entre LF/CRLF, binarios conservados, CRC y SHA-256 de
-  instalables/feed coincidentes; canales estables vacíos. Normativa corporativa
-  portátil 1.0.0 intacta: 87 comprobaciones de su entrega congelada.
-
-Límites de esta validación
-ClamAV sigue dependiendo del hosting y sus recursos/firmas; su muestra EICAR fue
-bloqueada por el host. VEL depende de lo que publica su editor, con identidades y
-rangos que pueden faltar. La lectura no es una instantánea atómica ni auditoría
-independiente del servidor. Cachés, temporales, secretos, copias, enlaces y demás
-exclusiones no se presentan como analizados. Ver security-monitoring.md.
-Siguen pendientes cuentas reales CrUX/WPT/GTmetrix y cuotas, Akeeba Pro comercial
-con destino externo/restauración, recepción externa de avisos, matriz de hosting,
-carga prolongada, accesibilidad ampliada y auditoría independiente. No se declara
-paridad universal ni cierre de beta por estos ensayos.
+Pendientes separados de la implementación
+Matriz real de PHP/hosting/cron/manejadores de sesión y carga prolongada;
+accesibilidad ampliada; auditoría independiente; Akeeba Professional real con
+destino externo y restauración funcional; cuentas reales PSI/CrUX/WPT/GTmetrix,
+cuotas y facturación; recepción externa SMTP/webhooks/observador de Central.
+Las pruebas locales no acreditan compatibilidad universal ni ausencia de fallos.
+API pública de gestión, usuarios remotos, análisis estático de ZIP, editor de
+archivos, clonado como producto y MCP siguen sin implementar. La federación
+OIDC/SAML no se presenta como equivalente al acceso temporal con MFA.
+Hoja vigente: product-roadmap.md; comparación completa: competitive-analysis.md.

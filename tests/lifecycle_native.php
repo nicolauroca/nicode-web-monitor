@@ -18,7 +18,7 @@ function step(array $request):void{
     fwrite($pipes[0],json_encode($request,JSON_THROW_ON_ERROR));fclose($pipes[0]);$out=stream_get_contents($pipes[1]);$err=stream_get_contents($pipes[2]);fclose($pipes[1]);fclose($pipes[2]);
     if(proc_close($p)!==0 || !str_contains($out,'"ok":true'))throw new RuntimeException('Native lifecycle step failed: '.substr($out.$err,0,300));
 }
-function installPackage(string $name):void { step(['action'=>'install','zip'=>realpath(__DIR__.'/../dist/pkg_'.$name.'-1.2.0-dev.12.zip')]); }
+function installPackage(string $name):void { step(['action'=>'install','zip'=>realpath(__DIR__.'/../dist/pkg_'.$name.'-1.2.0-dev.13.zip')]); }
 function removePackage(string $name):void{
     global $db;$id=(int)$db->setQuery("SELECT extension_id FROM #__extensions WHERE type='package' AND element=".$db->quote('pkg_'.$name))->loadResult();
     if(!$id)throw new RuntimeException('Missing package');step(['action'=>'uninstall','type'=>'package','id'=>$id]);
@@ -46,6 +46,7 @@ check((int)$db->setQuery('SELECT COUNT(*) FROM #__nwm_sites WHERE id='.(int)$sit
 removePackage('nicodeconnector');
 check((int)$db->setQuery("SELECT COUNT(*) FROM #__extensions WHERE element='com_nicodewebmonitor' AND type='component'")->loadResult()===1,'connector uninstall leaves central installed');
 check((int)$db->setQuery("SELECT COUNT(*) FROM #__extensions WHERE type='plugin' AND folder='system' AND element='nicodewebmonitor'")->loadResult()===0,'connector uninstall removes its endpoint engine');
+check((int)$db->setQuery("SELECT COUNT(*) FROM #__extensions WHERE type='plugin' AND folder='authentication' AND element='nicodewebmonitor'")->loadResult()===0,'connector uninstall removes its independent authentication engine');
 installPackage('nicodeconnector');
 $db->setQuery('DELETE FROM #__nwm_sites WHERE id='.(int)$site->id)->execute();
 $db->setQuery('DELETE FROM #__scheduler_tasks WHERE id='.(int)$task->id)->execute();

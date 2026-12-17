@@ -1,6 +1,6 @@
 # Cambios detectados entre inventarios
 
-**Nicode Web Monitor 1.2.0-dev.12 · desarrollo previo a beta.**
+**Nicode Web Monitor 1.2.0-dev.13 · desarrollo previo a beta.**
 
 En Central: **Sitios → Entrar → Más herramientas → Cambios detectados**. También
 hay un enlace desde el resumen del sitio. Entrar consulta los datos guardados;

@@ -80,17 +80,29 @@
 @media(max-width:600px){.nwm-central .nwm-integrity-table th:last-child{width:38%}.nwm-central .nwm-integrity-table th,.nwm-central .nwm-integrity-table td{padding:10px 8px;font-size:12px}.nwm-central .nwm-integrity-action .nwm-button{width:100%}}
 
 /* Security: bounded detail, native forms and responsive tables. */
-.nicode-admin [data-security-stage] .nwm-table-wrap:has(th:nth-child(3)) table{min-width:36rem}
-.nicode-admin [data-security-stage]{min-width:0;overflow-wrap:anywhere}
-.nicode-admin [data-security-stage] :is(input:not([type=checkbox]):not([type=hidden]),select,textarea){max-width:100%;min-width:0;box-sizing:border-box;font:inherit}
-.nicode-admin [data-security-stage] textarea{display:block;width:min(100%,48rem);min-height:6rem;margin-top:.5rem}
-.nicode-admin [data-security-stage] fieldset{padding:1rem;border:1px solid var(--nwm-border,#ccd2d8);border-radius:.5rem;margin-block:1rem}
-.nicode-admin [data-security-stage] legend{font-size:1rem;font-weight:600;float:none;width:auto;padding-inline:.35rem}
-.nicode-admin [data-security-stage] :is(form,details){margin-block:1.25rem}
-.nicode-admin [data-security-stage] summary{cursor:pointer;font-weight:600;padding-block:.5rem}
-.nicode-admin [data-security-stage] pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;border:1px solid var(--nwm-border,#ccd2d8);border-radius:.5rem}
-.nicode-admin [data-security-stage] .nwm-table-wrap{max-width:100%;overflow-x:auto;margin-block:1rem}
-.nicode-admin [data-security-stage] table{width:100%;border-collapse:collapse}
-.nicode-admin [data-security-stage] :is(th,td){padding:.75rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--nwm-border,#ccd2d8);white-space:normal;overflow-wrap:anywhere}
-.nicode-admin [data-security-stage] :is(code,th){font-size:.875rem}
-@media(max-width:600px){.nicode-admin [data-security-stage] :is(th,td){padding:.55rem .35rem}.nicode-admin [data-security-stage] input:not([type=checkbox]):not([type=hidden]){display:block;width:100%}.nicode-admin [data-security-stage] button{max-width:100%;white-space:normal}}
+.nicode-admin :is([data-security-stage],[data-identity-stage]) .nwm-table-wrap:has(th:nth-child(3)) table{min-width:36rem}
+.nicode-admin :is([data-security-stage],[data-identity-stage]){min-width:0;overflow-wrap:anywhere}
+.nicode-admin :is([data-security-stage],[data-identity-stage]) :is(input:not([type=checkbox]):not([type=hidden]),select,textarea){max-width:100%;min-width:0;box-sizing:border-box;font:inherit}
+.nicode-admin :is([data-security-stage],[data-identity-stage]) textarea{display:block;width:min(100%,48rem);min-height:6rem;margin-top:.5rem}
+.nicode-admin :is([data-security-stage],[data-identity-stage]) fieldset{padding:1rem;border:1px solid var(--nwm-border,#ccd2d8);border-radius:.5rem;margin-block:1rem}
+.nicode-admin :is([data-security-stage],[data-identity-stage]) legend{font-size:1rem;font-weight:600;float:none;width:auto;padding-inline:.35rem}
+.nicode-admin :is([data-security-stage],[data-identity-stage]) :is(form,details){margin-block:1.25rem}
+.nicode-admin :is([data-security-stage],[data-identity-stage]) summary{cursor:pointer;font-weight:600;padding-block:.5rem}
+.nicode-admin :is([data-security-stage],[data-identity-stage]) pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;border:1px solid var(--nwm-border,#ccd2d8);border-radius:.5rem}
+.nicode-admin :is([data-security-stage],[data-identity-stage]) .nwm-table-wrap{max-width:100%;overflow-x:auto;margin-block:1rem}
+.nicode-admin :is([data-security-stage],[data-identity-stage]) table{width:100%;border-collapse:collapse}
+.nicode-admin :is([data-security-stage],[data-identity-stage]) :is(th,td){padding:.75rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--nwm-border,#ccd2d8);white-space:normal;overflow-wrap:anywhere}
+.nicode-admin :is([data-security-stage],[data-identity-stage]) :is(code,th){font-size:.875rem}
+@media(max-width:600px){.nicode-admin :is([data-security-stage],[data-identity-stage]) :is(th,td){padding:.55rem .35rem}.nicode-admin :is([data-security-stage],[data-identity-stage]) input:not([type=checkbox]):not([type=hidden]){display:block;width:100%}.nicode-admin :is([data-security-stage],[data-identity-stage]) button{max-width:100%;white-space:normal}}
+
+.nicode-admin [data-identity-stage] label:has(select){display:block;max-width:100%}.nicode-admin [data-identity-stage] select{display:block;width:min(100%,40rem);text-overflow:ellipsis}
+
+/* Access and privacy pages share the product controls and readable spacing. */
+.nicode-admin [data-identity-stage].nwm-panel{padding:clamp(18px,2.4vw,30px)}
+.nicode-admin [data-identity-stage] h2{margin:0 0 16px;font-size:clamp(20px,2vw,24px);line-height:1.35}
+.nicode-admin [data-identity-stage] p{margin:0 0 16px;line-height:1.7;max-width:85ch}
+.nicode-admin [data-identity-stage] form{max-width:64rem}
+.nicode-admin [data-identity-stage] small{display:block;color:var(--nwm-muted,#64586f);font-size:12px;line-height:1.65}
+.nicode-admin [data-identity-stage] select{min-height:44px;padding:10px 12px;border:1px solid var(--nwm-border,var(--nwm-line,#d4cbdc));border-radius:7px;background-color:var(--nwm-surface,#fff);color:var(--nwm-ink,#24182f);margin-top:7px}
+.nicode-admin [data-identity-stage] input[type=checkbox]{width:17px;height:17px;vertical-align:middle;margin-inline-end:7px;accent-color:var(--nwm-primary,#7023df)}
+.nicode-admin [data-identity-stage] :is(select,input,button,a):focus-visible{outline:2px solid var(--nwm-primary,#7023df);outline-offset:3px}

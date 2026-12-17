@@ -102,3 +102,8 @@
     }));
     window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 })();
+document.addEventListener('click',function(event){
+    const link=event.target.closest('a[data-nwm-access-code]');
+    if(!link||!link.dataset.nwmAccessCode||!/^[a-f0-9]{64}$/.test(link.dataset.nwmAccessCode))return;
+    const destination=new URL(link.href,location.href);destination.hash=link.dataset.nwmAccessCode;link.href=destination.href;
+});

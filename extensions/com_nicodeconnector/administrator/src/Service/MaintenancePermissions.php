@@ -24,11 +24,12 @@ final class MaintenancePermissions
         if(!(int)$this->db->setQuery('SELECT GET_LOCK('.$lock.',0)')->loadResult())throw new \RuntimeException('connection_busy');
         try{
             $p=$this->params(false);$c=$this->params(true);
-            if(!$allow){$p->set($spec['hash'],'');$p->remove('grant_'.$capability);$c->remove('pending_grant_'.$capability);$this->save($p,$c);return;}
+            if(!$allow){$p->set($spec['hash'],'');$p->remove('grant_'.$capability);$c->remove('pending_grant_'.$capability);$this->save($p,$c);if($capability==='access')(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminAccess($this->db,\Joomla\CMS\Factory::getApplication()->get('secret')))->revokeAll();return;}
             if($c->get('connection_state')!=='connected'||!$c->get('connection_proof'))throw new \RuntimeException('reconnect_required');
             $uuid=$p->get('site_id');$pending=$c->get('pending_grant_'.$capability);
             if($pending){$grant=json_decode($this->vault->open($uuid.':grant:'.$capability,$pending),true,8,JSON_THROW_ON_ERROR);}
             else{
+                if($capability==='access')(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeAdminAccess($this->db,\Joomla\CMS\Factory::getApplication()->get('secret')))->revokeAll();
                 $grant=['site_id'=>$uuid,'capability'=>$capability,'credential'=>bin2hex(random_bytes(32)),'grant_id'=>bin2hex(random_bytes(32))];
                 $p->set($spec['hash'],hash('sha256',$grant['credential']));$p->set('grant_'.$capability,$grant['grant_id']);
                 $c->set('pending_grant_'.$capability,$this->vault->seal($uuid.':grant:'.$capability,json_encode($grant,JSON_THROW_ON_ERROR)));

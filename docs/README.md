@@ -1,6 +1,6 @@
 # Documentación vigente — Nicode Web Monitor
 
-Versión de desarrollo: **1.2.0-dev.15**. No es una beta final ni una versión de
+Versión de desarrollo: **1.2.0-dev.16**. No es una beta final ni una versión de
 producción. La compatibilidad con anteriores versiones de desarrollo no forma
 parte del contrato actual.
 
@@ -35,6 +35,7 @@ parte del contrato actual.
 - [Integridad del núcleo](core-integrity.md): referencia oficial exacta, lectura CLI, diferencias y cobertura.
 - [Ciclo remoto de extensiones](extension-lifecycle.md): activar, desactivar y desinstalar por selección, permisos locales, paquetes, CLI y recuperación.
 - [Actualizaciones por selección](update-campaigns.md): varias ofertas/sitios, preparación, revisión, piloto y cola local del propio Central.
+- [Análisis de código de ZIP](package-code-review.md): revisión independiente, avisos paginados, cobertura y aprobación root del archivo exacto.
 - [Distribución de paquetes](package-distribution.md): instalar o actualizar en todos los sitios o una selección, requisitos, piloto, CLI y resultados por destino.
 - [Copias previas y páginas clave](deployment-protection.md): consentimiento independiente, políticas por sitio, comprobación posterior y resolución de estados.
 - [Hoja de cierre de producto](product-roadmap.md): bloques pendientes y condiciones para beta/estable.

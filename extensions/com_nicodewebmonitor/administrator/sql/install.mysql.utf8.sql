@@ -243,7 +243,7 @@ CREATE TABLE IF NOT EXISTS `#__nwm_artifacts` (
  `id` char(32) NOT NULL, `label` varchar(120) NOT NULL, `sha256` char(64) NOT NULL,
  `bytes` bigint NOT NULL, `report` mediumtext NOT NULL, `profile` text NOT NULL,
  `created_by` int unsigned NOT NULL, `created_at` bigint NOT NULL,
- `state` varchar(24) NOT NULL DEFAULT 'approved', PRIMARY KEY (`id`)
+ `state` varchar(24) NOT NULL DEFAULT 'review', PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS `#__nwm_deployments` (
  `id` char(32) NOT NULL, `artifact` char(32) NOT NULL, `actor` int unsigned NOT NULL, `central_url` varchar(2048) NOT NULL,

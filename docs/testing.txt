@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.15 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.16 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -352,3 +352,11 @@ Integración MCP (SDK oficial instalado con tools/mcp/requirements.txt):
   stdin/env, nunca en argumentos ni repositorio. Requiere dependencias de navegador
   del harness. El pinning de loopback es exclusivo de tests/mcp_native.py y exige
   la marca desechable; no modifica el transporte público del puente.
+
+Análisis estático de paquetes:
+  php tests/package_code_review.php dist/pkg_nicodemonitor-1.2.0-dev.16.zip
+  Reglas léxicas, comentarios/cadenas, cobertura, límites, rutas y ZIP hijos.
+  EICAR exclusivamente en memoria, sin ejecutar ni guardar una muestra antivirus.
+  deployment_campaigns.php prueba aprobación root separada, huella exacta, riesgo,
+  cobertura y cambio de bytes; --deployment-tests añade UI responsive/JS/no-JS y
+  la instalación real del plugin sintético aprobado sobre el mismo Joomla.

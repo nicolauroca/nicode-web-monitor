@@ -1,12 +1,16 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.15. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.16. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
 API v1 implementada y validada: claves propias, scopes/sitios/caducidad, UI root,
 lectura y preparación/confirmación de Jobs, revocación en ejecución. MCP implementado con SDK oficial 2.3.0, stdio local y esos mismos límites.
 MCP validado con SDK/stdio y API TLS reales, incluidos Jobs y self-monitoring.
-Siguiente bloque autorizado: análisis estático de ZIP antes de distribuir.
+Análisis estático de ZIP implementado: carga pendiente, revisión paginada y
+aprobación root exacta; cobertura incompleta/firma crítica bloquean. Validado con
+25 contratos, campañas nativas y distribución CLI/UI real; ver verification.txt.
+Siguientes huecos funcionales: usuarios remotos,
+archivos y clonado, con contratos propios; no heredar permisos de inventario.
 No detenerse tras publicar un incremento para esperar otro «sigue».
 Continuación autorizada. Acceso temporal al administrador con MFA y actividad/alertas
 administrativas están implementados en esta revisión; seguir los pendientes de

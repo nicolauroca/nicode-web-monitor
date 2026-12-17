@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.15 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.16 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor y
@@ -149,3 +149,8 @@ MCP: tools/mcp ofrece un proceso stdio local con SDK oficial y ApiClient TLS/pin
 Reutiliza la API; no añade permisos Conector ni escucha de red pública. Lectura por
 defecto; preparación, confirmación y cancelación solo con configuración explícita.
 Ver mcp.md y management-api.md para intención/identidad y límites.
+
+PackageCodeReview se instala solo en Central: análisis léxico acotado de los ZIP
+privados del catálogo, sin ejecutar ni enviar código. ArtifactStore conserva el
+informe y la aprobación exacta; get/descarga bloquean paquetes sin revisión válida.
+La aprobación no reemplaza los planes/CLI ni los permisos locales de los destinos.

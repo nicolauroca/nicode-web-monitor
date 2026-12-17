@@ -1,6 +1,6 @@
 # Informes de Nicode Web Monitor
 
-**1.2.0-dev.15 · desarrollo previo a beta.** El generador PDF va incluido en Central;
+**1.2.0-dev.16 · desarrollo previo a beta.** El generador PDF va incluido en Central;
 el alojamiento no necesita Chrome, Python, Composer ni un servicio externo.
 
 ## Recorridos

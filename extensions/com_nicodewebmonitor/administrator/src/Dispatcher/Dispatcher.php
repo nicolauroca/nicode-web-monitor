@@ -238,7 +238,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 }catch(\Throwable){$this->app->enqueueMessage('No se ha confirmado. Revisa permisos, consentimiento de monitorización pública, ruta local y criterios. Para exigir páginas, configura primero al menos una comprobación activa.','error');}
                 $this->app->redirect('index.php?option=com_nicodewebmonitor&site='.$id.'&section='.$section.($task==='pageCheckRun'&&$post->getInt('check')>0?'&stage=detail&check='.$post->getInt('check'):''),303);return;
             }
-            if(in_array($task,['artifactUpload','artifactRetire','deploymentCreate','deploymentReview','deploymentApprove','deploymentContinue','deploymentRecheck','deploymentCancel'],true)){
+            if(in_array($task,['artifactUpload','artifactApprove','artifactRetire','deploymentCreate','deploymentReview','deploymentApprove','deploymentContinue','deploymentRecheck','deploymentCancel'],true)){
                 $post=$this->input->post;$campaign=$post->getString('campaign','');$redirect='index.php?option=com_nicodewebmonitor&screen=packages';
                 try{
                     if(!$user->authorise('nwm.deploy','com_nicodewebmonitor'))throw new \RuntimeException('Access denied',403);
@@ -250,7 +250,9 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                         $profile['php_extensions']=array_values(array_filter(array_map('trim',explode(',',strtolower($post->getString('php_extensions'))))));
                         foreach(['dependencies','conflicts'] as $key)$profile[$key]=json_decode($post->getString($key,'[]'),true,16,JSON_THROW_ON_ERROR);
                         $artifact=$artifactStore->add($user,$file['tmp_name'],$post->getString('label'),$profile,$confirmed);
-                        $redirect.='&stage=targets&artifact='.$artifact;$this->app->enqueueMessage('Paquete inspeccionado y aprobado para preparar revisiones. Todavía no se ha enviado ni instalado en ningún sitio.');
+                        $redirect.='&stage=review&artifact='.$artifact;$this->app->enqueueMessage('Archivo analizado y guardado sin autorizar. Revisa los resultados antes de aprobar su distribución.');
+                    }elseif($task==='artifactApprove'){
+                        $artifact=$post->getString('artifact');$redirect.='&stage=review&artifact='.rawurlencode($artifact);$artifactStore->approve($user,$artifact,$post->getString('review_hash'),$confirmed,$post->getString('risks')==='1');$this->app->enqueueMessage('Archivo exacto aprobado tras revisión. Ya puedes elegir destinos; cada instalación necesita su propia confirmación.');
                     }elseif($task==='artifactRetire'){$artifactStore->retire($user,$post->getString('artifact'),$confirmed);$this->app->enqueueMessage('Archivo privado retirado. Se conservan los resultados del historial.');}
                     elseif($task==='deploymentCreate'){
                         $sites=$post->get('sites',[],'array');

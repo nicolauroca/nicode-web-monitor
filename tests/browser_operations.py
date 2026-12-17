@@ -97,8 +97,20 @@ def exercise_deployment_ui(page,context,base,central,connector,output,check,site
         upload.locator('input[name=package]').set_input_files(str(package))
         fields={'evidence':'https://vendor.example.invalid/compatibility','joomla_min':'6.0.0','joomla_max':'6.3.0','php_min':'8.3.0','php_max':'8.6.0','mysql_min':'8.0.13','mariadb_min':'10.4.0'}
         for key,value in fields.items():upload.locator('input[name='+key+']').fill(value)
-        upload.locator('input[name=confirmed]').check();upload.get_by_role('button',name='Inspeccionar y guardar paquete').click();page.wait_for_load_state('networkidle')
-        check('Elegir destinos' in page.inner_text('body'),'approved upload enters a separate target selection page')
+        upload.locator('input[name=confirmed]').check();upload.get_by_role('button',name='Analizar y guardar sin autorizar').click();page.wait_for_load_state('networkidle')
+        check(page.locator('[data-package-review]').count()==1 and 'Pendiente de aprobación' in page.inner_text('body'),'upload opens a separate unapproved code review')
+        review_url=page.url
+        approve=page.locator('form').filter(has=page.locator('input[value=artifactApprove]'))
+        check(not approve.locator('input[name=confirmed]').is_checked(),'code approval starts unchecked and separate from upload')
+        for width in [1440,390,320]:
+            page.set_viewport_size({'width':width,'height':1000});check(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),f'{width}: code review fits viewport');page.screenshot(path=str(output/f'package-review-{width}.png'),full_page=True)
+        # Restore the interaction viewport after presentation checks. Native Atum
+        # requires JavaScript to collapse its large toolbar on narrow screens.
+        page.set_viewport_size({'width':1440,'height':1000})
+        approve.locator('input[name=confirmed]').check();approve.locator('button').click();page.wait_for_load_state('networkidle')
+        check('Archivo aprobado' in page.inner_text('body'),'root reviews and approves exact package before choosing destinations')
+        page.get_by_role('link',name='Elegir destinos y revisar compatibilidad',exact=True).click();page.wait_for_load_state('networkidle')
+        check('Elegir destinos' in page.inner_text('body'),'approved review opens independent target selection')
         artifact=page.url.split('artifact=')[1].split('&')[0]
         selection=page.locator('form').filter(has=page.locator('input[value=deploymentCreate]'))
         chosen=selection.get_by_role('checkbox',name='Incluir Self monitored central',exact=True);chosen.check();target=chosen.get_attribute('value')

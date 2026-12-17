@@ -1,6 +1,6 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.15, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.16, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 ## Autoridad y separación
 
@@ -210,3 +210,7 @@ API de gestión: [contrato y OpenAPI](management-api.md). Claves propias de Cent
 ## Puente MCP
 
 El [puente stdio](mcp.md) usa la API delegada, fija origen/credencial por configuración y verifica TLS/DNS público. No abre puertos ni sigue redirecciones/proxies. Las respuestas son datos no fiables; no deben convertirse en instrucciones de agente. Lectura por defecto y habilitación explícita del operador para herramientas de escritura; configurar aprobación en el cliente. Las anotaciones y `confirmed=true` no prueban por sí solos consentimiento humano. Los límites efectivos permanecen en la API, ACL, scopes, revisión exacta y permisos locales de cada sitio.
+
+## Análisis de ZIP
+
+El [analizador de código](package-code-review.md) trabaja sobre bytes privados sin incluir PHP ni autoloaders de terceros. La carga queda pendiente; aprobación root separada y ligada a hash/motor/bytes, con aceptación adicional de avisos y bloqueo de cobertura incompleta o firma crítica. No es antivirus universal ni prueba de seguridad. Las comprobaciones de requisitos, permisos, copias, piloto y ejecución CLI se mantienen.

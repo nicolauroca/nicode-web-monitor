@@ -1,6 +1,6 @@
 # Distribuir paquetes desde Central
 
-Nicode Web Monitor **1.2.0-dev.15**, desarrollo previo a beta. Este recorrido instala
+Nicode Web Monitor **1.2.0-dev.16**, desarrollo previo a beta. Este recorrido instala
 extensiones nuevas o actualiza su identidad exacta mediante el instalador de Joomla.
 No sustituye una prueba funcional ni convierte un paquete de terceros en código seguro.
 
@@ -18,7 +18,10 @@ No sustituye una prueba funcional ni convierte un paquete de terceros en código
    de trabajos de Central con su cron. Revisa también el PHP y los módulos del CLI.
 4. Central → **Paquetes → Añadir paquete**: un superusuario sube el ZIP original,
    identifica la versión y declara los requisitos publicados por su proveedor.
-   Su aprobación reconoce que el instalador puede ejecutar código PHP. Las claves
+   El archivo se analiza y queda pendiente: abre su [revisión de código](package-code-review.md),
+   comprueba avisos/cobertura y aprueba el ZIP exacto en otro paso. Un análisis
+   incompleto o una firma crítica bloquean la distribución. La aprobación reconoce
+   que el instalador puede ejecutar código PHP. Las claves
    comerciales y la configuración de los sitios no se copian al catálogo.
 5. Elige todos los sitios autorizados o una selección concreta y un piloto incluido
    en ella. Se guarda una lista fija; los sitios añadidos después no entran en el lote.

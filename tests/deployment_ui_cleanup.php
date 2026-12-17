@@ -17,7 +17,7 @@ foreach(array_unique([$local['storage'],$local['recommended']]) as $root){
     else $dispatch->cancel($match[1],Nicode\Plugin\System\NicodeWebMonitor\Maintenance\DeploymentPlan::hash($permit['plan']));
 }
 $rootUser=new Joomla\CMS\User\User((int)$db->setQuery('SELECT user_id FROM #__user_usergroup_map WHERE group_id=8')->loadResult());$artifacts=new Nicode\Component\NicodeWebMonitor\Administrator\Service\ArtifactStore($db,$app->get('secret'));
-foreach($db->setQuery("SELECT id,report FROM #__nwm_artifacts WHERE label='Browser synthetic deployment' AND state='approved'")->loadAssocList() as $row){
+foreach($db->setQuery("SELECT id,report FROM #__nwm_artifacts WHERE label='Browser synthetic deployment' AND state IN ('review','approved')")->loadAssocList() as $row){
     if((json_decode($row['report'],true)['identity']['element']??'')!=='nwmdeployqaui')throw new RuntimeException('Unexpected fixture artifact');
     foreach($db->setQuery('SELECT id FROM #__nwm_deployments WHERE artifact='.$db->quote($row['id']))->loadColumn() as $campaign){$db->setQuery("UPDATE #__nwm_deployments SET state='cancelled' WHERE id=".$db->quote($campaign))->execute();$db->setQuery("UPDATE #__nwm_deployment_targets SET state='cancelled',lease_until=0 WHERE deployment=".$db->quote($campaign))->execute();}
     $artifacts->retire($rootUser,$row['id'],true);

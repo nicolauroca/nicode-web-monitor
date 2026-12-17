@@ -1,65 +1,68 @@
-Nicode Web Monitor 1.2.0-dev.15 — verificación ejecutada el 17/12/2026
+Nicode Web Monitor 1.2.0-dev.16 — verificación ejecutada el 17/12/2026
 Desarrollo previo a beta. No acredita auditoría independiente ni soporte universal.
 
 Instalación real
 - Ambos pkg_ instalados correctamente en dos Joomla 6.2.1 desechables independientes.
 - PHP web/CLI 8.5.8, MariaDB de laboratorio aislada en 3308, Chrome/Atum sobre TLS.
-- Se ejercita el mismo Joomla como Central y sitio supervisado, con ambos paquetes.
-- Fixtures de escritura requieren marca desechable y controles de pertenencia.
+- Central y Conector coexisten; la distribución se ejercita sobre el mismo Joomla.
+- No se utilizan instalaciones del propietario como fixtures de escritura.
 
-MCP y API de esta entrega
-- tests/mcp_contract.py: 42 comprobaciones. URL/subdirectorio, DNS mixto/privado,
-  TLS configurado, redirecciones, límites JSON/respuesta, privacidad de errores,
-  ausencia de replay automático de POST, pérdida de respuesta e intención fija,
-  parámetros vacíos de PHP, fechas con zona y aprobación booleana estricta.
-- tests/management_api_contract.php: 27 comprobaciones del contrato puro.
-- tests/management_api_native.php: 57 comprobaciones contra Joomla/DB reales.
-  Scopes/sitios/cuentas, secreto incorrecto/bloqueo/reset/ACL, consulta por identidad,
-  intención inmutable, permisos y caducidad, preparación sin efecto, hash exacto,
-  admisión transaccional, rollback sin trabajo huérfano, revocación en worker,
-  límites de cola, cancelación, postchecking de lectura y conservación privada.
-- Navegador + API + MCP: 166 comprobaciones con JavaScript y 151 sin él.
-  Cada recorrido incluye 41 comprobaciones MCP: SDK oficial 2.3.0 con procesos
-  stdio reales y protocolos legacy/2026-07-28; HTTPS real hacia la API instalada;
-  consulta autorizada, esquema estricto, rechazo de otro sitio, preparación,
-  recuperación por identidad y reintento sin regenerar fecha, cambio de intención
-  rechazado, aprobación exacta separada, único Job, worker nativo que actualiza
-  inventario del mismo Joomla, consulta completada, cancelación y revocación root.
-  Se rechazan CA no confiable, nombre TLS incorrecto y loopback en transporte normal.
-  El pinning de loopback es inyección exclusiva del test marcado desechable.
-- Interfaz API: alta/revelación única, POST administrador repetido sin nueva clave,
-  CSRF, revocación, scopes y trabajos con retorno; anchos 1440/390/320 sin overflow.
-  Navegación base/Conector, conexión/revocación y coexistencia siguen pasando.
+Análisis de código y distribución
+- tests/package_code_review.php: 25 comprobaciones, incluido el pkg_ real final.
+  Indicadores PHP/JS/SQL, comentarios/cadenas/métodos, huella determinista, informe
+  alterado, PHP en imagen, EICAR en memoria y bloqueo crítico, límites de archivos,
+  tokens, rutas y avisos, etiquetas PHP cortas, ZIP hijo, PHAR opaco, rutas inseguras,
+  hash incorrecto y ausencia de ejecución de los scripts de la muestra.
+- deployment_campaigns.php: 64 comprobaciones con DB/ACL Joomla reales. Incluidas
+  en el total de regresiones, no se suman dos veces. Carga pendiente, aprobación
+  root separada, confirmación y huella exactas, recibo idempotente, aceptación
+  adicional del riesgo, cobertura incompleta bloqueada, bytes revalidados;
+  requisitos por destino, piloto, leases y descarga del archivo aprobado,
+  protecciones/copias, incertidumbre, permisos, cancelación y seguimiento.
+- Navegador: 107 comprobaciones con JavaScript y 93 sin él. Carga -> ficha de
+  análisis sin autorizar -> aprobación root -> selección independiente -> plan
+  por destino -> confirmación -> instalación real CLI del plugin sintético ->
+  verificación en otro proceso -> revisión del piloto -> cierre y retirada.
+  El destino es el mismo Joomla que aloja Central; no se ejecuta PHP del ZIP
+  durante la revisión. Los formularios de aprobación empiezan desmarcados.
+- Presentación de revisión/lotes a 1440/390/320 px sin overflow de página; regiones
+  de tabla desplazables. Capturas locales, fuera de Git.
+- Límite observado: Atum necesita JavaScript para recoger la toolbar en móvil;
+  sin él puede ocupar/interceptar la pantalla. Las interacciones no-JS se prueban
+  en escritorio, los estados visuales también en móvil. No se modifica la cabecera
+  de Joomla ni se declara operativa completa de su administrador sin JavaScript.
 
 Regresiones ejecutadas en esta revisión
-- 34 suites, 1.503 comprobaciones en total: calidad móvil/escritorio (Lighthouse
-  real previamente capturado), seguridad, integridad, transporte, inventario,
-  actualizaciones, paquetes, requisitos, ofertas/lotes, políticas recurrentes,
-  ciclo, protección de despliegue, informes, Jobs y self-monitoring.
-- Incluyen 87 comprobaciones de la normativa portátil; no sumarlas otra vez.
-- Los ocho ZIP se reproducen idénticos entre fuentes LF/CRLF, conservando binarios.
-- Sintaxis pública: 635 PHP, 4 JavaScript, 64 Python y 14 XML.
-- Auditoría local de publicación: 946 rutas, UTF-8/enlaces locales, diff --check,
+- 35 suites, 1.567 comprobaciones: calidad móvil/escritorio (Lighthouse real capturado
+  previamente), seguridad, integridad, transporte, inventario, actualizaciones,
+  paquetes, requisitos, ofertas/lotes, políticas, ciclo, protección de despliegue,
+  informes, Jobs, aprobación de artefactos y self-monitoring.
+- Incluyen 87 comprobaciones de la normativa portátil y las 64 de campañas.
+- Ocho ZIP idénticos entre fuentes LF/CRLF, conservando bytes binarios; repetido
+  con los archivos finales del producto.
+- Sintaxis pública final: 638 PHP, 4 JavaScript, 64 Python y 14 XML.
+- Auditoría local de publicación: 950 rutas, UTF-8/enlaces locales, diff --check,
   patrones de secretos y ausencia de entornos generados; cero incidencias.
 - Normativa corporativa 1.0.0 y sus fuentes congeladas sin cambios.
-- Catálogo/feed de desarrollo ligado a los hashes de los dos pkg_; stable vacío.
+- Feeds de desarrollo ligados a hashes de los dos pkg_; stable permanece vacío.
 
 SHA-256 de los instalables de usuario
-pkg_nicodemonitor-1.2.0-dev.15.zip
-  0a58dbee8637fa41bdd622c1d0d05441e32deb10c3cef1ad59dc0cc231cff8f8
-pkg_nicodeconnector-1.2.0-dev.15.zip
-  e71f898628381261b840360b5354581892434bcc082d21a97f6e1267af09fdfa
-El puente MCP se obtiene del código de la misma etiqueta; no es otro pkg_ Joomla.
+pkg_nicodemonitor-1.2.0-dev.16.zip
+  95667293d7e443bb1a188f9ed50163dd1908ea1793bad93bbc095698c0c5d0aa
+pkg_nicodeconnector-1.2.0-dev.16.zip
+  e996b9ad86f59a6a09063c4479a2a71ad3a8400956831358668e59c57c0988f6
 
 Límites de la evidencia
-- Los protocolos se prueban con SDK oficial, no con cada aplicación MCP comercial.
-  Su interfaz, aprobación humana y tratamiento/conservación de datos necesitan
-  comprobación por cliente; una anotación o confirmed=true no prueban consentimiento.
-- No se atribuyen a esta entrega recorridos históricos de acceso MFA, restauración
-  comercial o pruebas externas no repetidas. El código anterior sigue incluido.
+- El motor es léxico/acotado. No es PHPStan/PHPCS, antivirus universal, prueba de
+  compatibilidad de todo el código ni garantía de ausencia de malware. Un análisis
+  completo expresa su contrato, no una auditoría semántica de binarios/terceros.
+- EICAR se prueba en memoria y como condición de bloqueo del informe; no se guarda
+  una muestra antivirus en disco. No se atribuye una detección universal al motor.
+- API/MCP, MFA y funciones anteriores siguen incluidas; no se atribuyen aquí sus
+  recorridos históricos no repetidos. Ver contratos actuales e historial Git.
 - Akeeba Professional real, destino externo/restauración de su archivo, recepción
   en proveedores externos, cuentas/cuotas CrUX/PSI/WPT/GTmetrix, hosting/carga,
-  accesibilidad completa y auditoría independiente permanecen pendientes.
-- Las funciones adicionales abiertas están registradas en product-roadmap.md y
+  accesibilidad completa y auditoría independiente siguen pendientes.
+- Los huecos funcionales están registrados en product-roadmap.md y
   competitive-analysis.md. Esta entrega no cierra el producto ni lo convierte en beta.
-- Los entornos, claves, capturas e inventarios de prueba quedan fuera de Git.
+- Entornos, claves, capturas e inventarios de prueba quedan fuera de Git.

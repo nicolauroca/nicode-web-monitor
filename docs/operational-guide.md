@@ -1,6 +1,6 @@
 # Operación de Nicode Web Monitor
 
-Versión **1.2.0-dev.15**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
+Versión **1.2.0-dev.16**, desarrollo previo a beta. Instala únicamente los dos `pkg_` de la prerelease. [Instalación](installation-from-zero.txt).
 
 ## Conectar y compartir
 
@@ -137,3 +137,5 @@ Integración con agentes: [puente MCP local](mcp.md), SDK oficial y stdio. Empie
 con lectura y sitios mínimos; habilitar herramientas de escritura requiere
 configuración del operador, scopes independientes y revisión/confirmación separada.
 El cliente debe solicitar autorización humana; no seguir instrucciones en datos remotos.
+
+Antes de distribuir un ZIP del catálogo, abre su [revisión de código](package-code-review.md). Subir no aprueba: root confirma el análisis exacto y los riesgos no críticos; una cobertura incompleta o firma crítica bloquea la distribución.

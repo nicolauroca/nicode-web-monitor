@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="plugin" group="authentication" method="upgrade">
- <name>Authentication - Nicode Web Monitor</name><author>Nicolau Roca</author><version>1.2.0-dev.15</version><license>GPL-2.0-or-later</license>
+ <name>Authentication - Nicode Web Monitor</name><author>Nicolau Roca</author><version>1.2.0-dev.16</version><license>GPL-2.0-or-later</license>
  <description>Motor interno de acceso temporal del Conector. Solo atiende pases ya consumidos en una petición administrativa confirmada; mantiene MFA nativo.</description>
  <namespace path="src">Nicode\Plugin\Authentication\NicodeWebMonitor</namespace>
  <files><folder plugin="nicodewebmonitor">services</folder><folder>src</folder><filename>LICENSE.txt</filename></files>

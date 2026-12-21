@@ -69,6 +69,9 @@ try{
     $where="type='plugin' AND folder='system' AND element='nicodewebmonitor'";
     $component="type='component' AND element='com_nicodeconnector'";
     $plugin=new Registry($db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult());
+    // A clean package has no paired identity yet. Exercise revocation with a valid
+    // enrollment rather than failing the request's identity check before auth.
+    $plugin->set('site_id','93f16d45-8ed7-4f93-989b-28216a0d4328');
     $tokens=[];foreach(\Nicode\Component\NicodeConnector\Administrator\Service\CapabilityPolicy::hashFields() as $key){$tokens[$key]=bin2hex(random_bytes(32));$plugin->set($key,hash('sha256',$tokens[$key]));}
     $plugin->set('maintenance_storage',$storage);
     $db->setQuery('UPDATE #__extensions SET params='.$db->quote($plugin->toString()).',enabled=1 WHERE '.$where)->execute();

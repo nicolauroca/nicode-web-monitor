@@ -10,15 +10,25 @@ El caso UI retira inventario, deja solo dos grants de clonado y conserva Accesos
 tras confirmar, no queda ningún hash. Ambos endpoints y NativeClone rechazan los
 tokens anteriores. Retención y gates se conservan; no repetir efectos inciertos.
 Instalación limpia24 y propietarios10; ZIP8 reproducibles y sintaxis705PHP/69Python.
-Pruebas privadas .local/dev20-*. PHP83/84: contratos/nativos iniciales pasaron,
-pero los clones completos perdieron procesos y no cuentan como superados.
-Diarios conciliados/cerrados conservando copias privadas. MariaDB3308 actual10.4.28,
-sesión6880. No hay prueba ampliada Linux realizada. tests/runtime_matrix.py permite
-repetir con runtimes privados y sitios distintos, secuencial salvo --jobs explícito.
+Pruebas privadas .local/dev20-* y .local/php-matrix/dev20-results-final.
+PHP83/84 completos:22 suites/699 checks cada uno, incluido clon con arranque.
+security_native fija site_id válido también en instalaciones limpias para probar
+el rechazo auth401, en lugar de recibir400 por identidad ausente. Publicación de
+producto20 ya verificada; el ajuste de fixture/matriz no cambia sus instaladores.
+Ensayos anteriores interrumpidos no se cuentan: diarios conciliados/cerrados
+conservando copias privadas. MariaDB3308 actual10.4.28, sesión6880. No hay prueba
+Linux ampliada. runtime_matrix.py usa sitios distintos, secuencial salvo --jobs.
 No hay comprobación de recursos/renderizado de páginas nueva en dev.20. YourSites
 documenta site-up HTTP posterior sin CSS/JS/imágenes; Nicode ya cubre HTTP/texto,
 se corrige el criterio comparativo sin inventar cobertura de procesos de negocio.
 Continuar verificación/publicación y los huecos coherentes; no esperar «sigue».
+Continuación activa: estudiar Joomla5.4, todavía NO soportado ni anunciado.
+Tercer laboratorio .local/joomla-5412 con5.4.12 oficial (SHA256 GitHub verificado),
+DB nwm_joomla_5412 en3308 y PHP8.3.38. Instalación nativa completada; credenciales
+solo en .local/joomla5-credentials.json, por stdin, nunca imprimirlas ni Git.
+No se ha cambiado el requisito Joomla6 en código ni construido un paquete para5.
+Leer guards de instalación, CorePlan/Operation/Preflight, ClonePlan, CoreIntegrity,
+Collector, Advisories y feeds antes de ampliar; validar todos los recorridos.
 
 API v1 implementada y validada: claves propias, scopes/sitios/caducidad, UI root,
 lectura y preparación/confirmación de Jobs, revocación en ejecución. MCP implementado con SDK oficial 2.3.0, stdio local y esos mismos límites.

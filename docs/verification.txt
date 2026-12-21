@@ -35,12 +35,17 @@ pkg_nicodemonitor-1.2.0-dev.20.zip
 pkg_nicodeconnector-1.2.0-dev.20.zip
 d8da700189726eba7c994ec694fde0015a5f7fb8d5ca3951a940b424c3856dcd
 
-Matriz y límites
-Se prepararon PHP 8.3.38/8.4.29 portables oficiales, con SHA-256 verificado. Sus
-contratos y nativos iniciales pasaron; los clones completos perdieron procesos del
-entorno y no cuentan como superados. Se conciliaron y cerraron conservando copias
-privadas. tests/runtime_matrix.py permite repetir el ensayo de forma reproducible;
-por defecto procesa una instalación a la vez. La matriz ampliada sigue pendiente.
+Matriz ampliada (22/12/2026)
+- PHP 8.3.38: 22 suites, 699 comprobaciones superadas.
+- PHP 8.4.29: 22 suites, 699 comprobaciones superadas.
+Runtimes portables oficiales con SHA-256 verificado. Cada uno utiliza su propio
+Joomla desechable y procesa revocación total, API, usuarios, archivos, contratos,
+DB, recuperación, políticas y clon completo con cron, verificación y arranque.
+La identidad de vinculación del fixture es explícita incluso en instalación limpia:
+así prueba autenticación, en lugar de un rechazo previo de formato/identidad.
+Un ensayo anterior quedó interrumpido al perder procesos; sus diarios se conciliaron
+y cerraron conservando copias privadas antes de repetir. No se cuenta como superado.
+tests/runtime_matrix.py permite repetir la matriz, secuencial por defecto.
 No se han realizado aquí pruebas Linux, hosting real ni auditoría independiente.
 
 Clonado conserva su contrato privado: no sobrescribe/publica webs, no ejecuta PHP

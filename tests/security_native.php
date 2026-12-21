@@ -69,7 +69,7 @@ try{
     $where="type='plugin' AND folder='system' AND element='nicodewebmonitor'";
     $component="type='component' AND element='com_nicodeconnector'";
     $plugin=new Registry($db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult());
-    $tokens=[];foreach(['token_hash','backup_token_hash','update_token_hash','core_token_hash','action_token_hash','deployment_token_hash','automatic_token_hash','lifecycle_token_hash','access_token_hash','activity_token_hash','security_token_hash','integrity_token_hash'] as $key){$tokens[$key]=bin2hex(random_bytes(32));$plugin->set($key,hash('sha256',$tokens[$key]));}
+    $tokens=[];foreach(\Nicode\Component\NicodeConnector\Administrator\Service\CapabilityPolicy::hashFields() as $key){$tokens[$key]=bin2hex(random_bytes(32));$plugin->set($key,hash('sha256',$tokens[$key]));}
     $plugin->set('maintenance_storage',$storage);
     $db->setQuery('UPDATE #__extensions SET params='.$db->quote($plugin->toString()).',enabled=1 WHERE '.$where)->execute();
     $params=new Registry(['connection_state'=>'pending','central_url'=>'https://example.invalid','pending_token'=>'synthetic-pending','inventory_sharing'=>['joomla'=>false]]);
@@ -93,6 +93,13 @@ try{
     $policy=$connection->sharing();$connection->revokeAll($admin,true);
     $after=new Registry($db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult());
     foreach(array_keys($tokens) as $key)check($after->get($key,'')==='','emergency revocation removes '.$key);
+    $providerCalls=0;$control=new \Nicode\Plugin\System\NicodeWebMonitor\Transport\ControlEndpoint($after->toArray());
+    foreach(['clonesource'=>['clone_source_options','clone_source_token_hash'],'clonetarget'=>['clone_target_options','clone_target_token_hash']] as $cap=>[$action,$field]){
+        $reply=$control->handle(['HTTPS'=>'on','REQUEST_METHOD'=>'GET','HTTP_AUTHORIZATION'=>'Bearer '.$tokens[$field]],['site_id'=>$after->get('site_id',''),'action'=>$action],'',function()use(&$providerCalls){$providerCalls++;return [];});
+        check($reply[0]===401,'revoked '.$cap.' credential is rejected at the installed control endpoint');
+        rejects(fn()=>(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeClone($db,$app->get('secret'),$cap,hash('sha256',$tokens[$field])))->handle($action,[]),'native '.$cap.' authority also rejects the old credential');
+    }
+    check($providerCalls===0,'revoked cloning requests never reach either provider');
     check($connection->state()['state']==='disconnected'&&$connection->state()['maintenance_credentials']===0,'all access scopes report disconnected');
     check($connection->sharing()===$policy,'revocation preserves the local disclosure policy');
     check($after->get('maintenance_storage')===$storage&&file_get_contents($storage.'/owner.json')===$ownerBytes,'uncertain maintenance owner and storage are not removed');

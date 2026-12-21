@@ -1,6 +1,8 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.19, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.20, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+
+La corrección de desarrollo dev.20 hace que **Revocar todos** incluya también las dos credenciales de clonado. El contador y la retirada usan el catálogo canónico de ámbitos; no se mantienen listas parciales independientes. Retira cada permiso de clonado desde Conector → Permisos de mantenimiento si todavía utilizas dev.19.
 
 ## Autoridad y separación
 

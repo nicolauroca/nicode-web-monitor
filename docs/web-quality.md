@@ -1,6 +1,6 @@
 # Calidad web: Lighthouse y proveedores equivalentes
 
-**1.2.0-dev.19 · desarrollo previo a beta, no definitiva.**
+**1.2.0-dev.20 · desarrollo previo a beta, no definitiva.**
 Incluye PageSpeed/Lighthouse, CrUX y CrUX History, WebPageTest y GTmetrix.
 La [verificación vigente](verification.txt) distingue motor real, respuestas
 controladas y cuentas externas pendientes.
@@ -47,7 +47,7 @@ se rechazan. Cambiar motor, dispositivo, ubicación o configuración impide calc
 una regresión entre muestras incompatibles. Un informe no es auditoría WCAG ni
 garantiza experiencia de todos los usuarios o funcionamiento de negocio.
 
-## Fuentes de contrato contrastadas el 16/12/2026 y catálogos revalidados el 17/12/2026
+## Fuentes de contrato contrastadas el 16/12/2026 y catálogos revalidados el 21/12/2026
 
 - [PageSpeed Insights](https://developers.google.com/speed/docs/insights/v5/get-started) y [parámetros](https://developers.google.com/speed/docs/insights/v5/reference/pagespeedapi/runpagespeed).
 - [CrUX](https://developer.chrome.com/docs/crux/api) y [CrUX History](https://developer.chrome.com/docs/crux/history-api): se usan sus APIs directas, sin depender de datos de campo embebidos en PSI que Google prevé retirar.

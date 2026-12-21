@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.19 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.20 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -354,7 +354,7 @@ Integración MCP (SDK oficial instalado con tools/mcp/requirements.txt):
   la marca desechable; no modifica el transporte público del puente.
 
 Análisis estático de paquetes:
-  php tests/package_code_review.php dist/pkg_nicodemonitor-1.2.0-dev.19.zip
+  php tests/package_code_review.php dist/pkg_nicodemonitor-1.2.0-dev.20.zip
   Reglas léxicas, comentarios/cadenas, cobertura, límites, rutas y ZIP hijos.
   EICAR exclusivamente en memoria, sin ejecutar ni guardar una muestra antivirus.
   deployment_campaigns.php prueba aprobación root separada, huella exacta, riesgo,
@@ -406,3 +406,12 @@ php tests/package_owners_native.php ROOT --allow-disposable-writes
 El segundo exige directorio de sitios vacío y retira/reinstala ambos paquetes;
 solo laboratorio. connector_clean_install incluye también al plugin authentication
 y comprueba realmente la ausencia de Sodium/cURL con perfiles PHP separados.
+
+Matriz de runtimes privados
+python tests/runtime_matrix.py --matrix PRIVATE_MATRIX.json --output PRIVATE_DIRECTORY --allow-disposable-writes
+El JSON contiene label/php/ini/site por entrada. Cada PHP necesita su propio Joomla
+marcado y DB local3308; nunca repetir la misma raíz. Ver cabecera del script.
+Incluye revocación total, contratos, nativos y clon completo con cron/arranque.
+Por defecto es secuencial; --jobs solo para raíces independientes y recursos suficientes.
+Una suite interrumpida no cuenta como superada. Reconciliar sus diarios antes de
+repetir; no borrar ni reimportar automáticamente sobre destinos ocupados.

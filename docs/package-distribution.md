@@ -1,6 +1,6 @@
 # Distribuir paquetes desde Central
 
-Nicode Web Monitor **1.2.0-dev.19**, desarrollo previo a beta. Este recorrido instala
+Nicode Web Monitor **1.2.0-dev.20**, desarrollo previo a beta. Este recorrido instala
 extensiones nuevas o actualiza su identidad exacta mediante el instalador de Joomla.
 No sustituye una prueba funcional ni convierte un paquete de terceros en código seguro.
 

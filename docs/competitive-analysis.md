@@ -1,6 +1,6 @@
 # Comparativa de gestión Joomla y pendientes de Nicode
 
-**Nicode Web Monitor 1.2.0-dev.19 · desarrollo previo a beta · estado propio: 17/12/2026; fuentes externas contrastadas: 13/12/2026; integridad de mySites.guru revalidada: 15/12/2026.**
+**Nicode Web Monitor 1.2.0-dev.20 · desarrollo previo a beta · estado propio: 21/12/2026; fuentes externas contrastadas: 13/12/2026; integridad de mySites.guru revalidada: 15/12/2026; alcance HTTP posterior de YourSites: 21/12/2026.**
 
 Comparación con las funciones publicadas por sus fabricantes. No hemos contratado
 ni ensayado estos servicios. En Nicode se distingue código implementado de validación
@@ -16,7 +16,7 @@ validación distingue pruebas locales, proveedor simulado y ensayos externos
 pendientes. No convertir una validación pendiente en «No implementado», ni
 presentar «Sí» como garantía de madurez o compatibilidad universal.
 
-| Capacidad de Nicode dev.19 | Implementación | Alcance y validación |
+| Capacidad de Nicode dev.20 | Implementación | Alcance y validación |
 | --- | --- | --- |
 | Central autoalojado y conexión guiada | Sí | Dos paquetes independientes; URL/código temporal, sin copiar secretos. Alta y revocación ensayadas en Joomla real. |
 | Supervisar el mismo Joomla que aloja Central | Sí | Ambos paquetes coexisten; inventario en proceso y mantenimiento local autorizado. Ensayos de self-monitoring y ciclo de paquetes. |
@@ -77,7 +77,7 @@ arriba. **Parcial** indica límites de alcance, no la mera falta de un ensayo ex
 Las columnas de terceros enlazan sus fuentes; no se presupone que una prestación
 publicitada para WordPress también esté disponible para Joomla.
 
-| Función | Nicode dev.19 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
+| Función | Nicode dev.20 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
 | --- | --- | --- | --- | --- | --- |
 | Consultar versiones y gestionar actualizaciones | Sí, guiadas | Sí | Sí | Sí | Sí |
 | Instalar/actualizar ZIP en sitios seleccionados | Sí, con piloto | Sí | Sí | Sí | Sí |
@@ -85,7 +85,7 @@ publicitada para WordPress también esté disponible para Joomla.
 | Copias programadas y detección de atraso | Sí; Akeeba Pro real pendiente | Sí | Sí | Sí | Sí, Akeeba Pro |
 | Múltiples perfiles de copia programados | Sí; proveedor real pendiente | No | Sí | NC | NC |
 | Disponibilidad pública y caducidad TLS | Sí | No | Sí | Sí | Sí |
-| Páginas después de actualizar | Parcial: HTTP/texto tras mantenimiento Nicode | NC | No en Auto Updater | NC para equivalente exacto | Sí |
+| Páginas después de actualizar | Sí: HTTP/texto tras mantenimiento Nicode | NC | No en Auto Updater | NC para equivalente exacto | Sí: site-up HTTP |
 | Integridad de archivos oficiales de Joomla | Sí | NC | NC | Sí | NC |
 | Malware y archivos añadidos / terceros | Sí: indicadores + ClamAV opcional; sin auditoría de intrusión | Básico y bajo demanda | Automatizado | Sí | NC |
 | Feed de vulnerabilidades de extensiones | Sí: VEL oficial, identidad/rango y desconocidos explícitos | No | Sí | Sí | NC |
@@ -115,6 +115,7 @@ Precisiones que cambian la lectura:
   independiente: parches/menores, extensiones elegidas, copia/páginas y CLI local.
   Una ventana procesa una extensión por sitio; no automatiza core ni versiones mayores. Proveedores sin integridad, licencias inaccesibles
   o dependencias desconocidas siguen bloqueados. [Contrato actual](update-planning.md).
+- **Páginas posteriores:** el [changelog de YourSites](https://www.yoursites.net/downloads/download-yoursites) documenta comprobación site-up después de actualizaciones y excluye CSS, JavaScript e imágenes. Nicode implementa comprobación HTTP/tiempo/texto después de sus operaciones. Se marca Sí para ese alcance concreto; ninguno de esos datos acredita pruebas de negocio o renderizado completo.
 - **Protecciones:** las políticas de copia previa y páginas posteriores de Nicode
   se aplican a **Paquetes, ofertas y core gestionados por Nicode**. Las herramientas
   nativas abiertas fuera del componente no quedan interceptadas. El HTTP/texto

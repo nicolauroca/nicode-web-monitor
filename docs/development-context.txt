@@ -1,8 +1,25 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.19. Normativa corporativa portátil: 1.0.0.
+Versión de aplicación: 1.2.0-dev.20. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
+Corrección dev.20: Connection.revokeAll/state y uninstall usan CapabilityPolicy.hashFields.
+Incluye 18 ámbitos (17 capacidades más inventario). Dev.19 omitía clonado en la
+retirada total; corregido y probado con 94 checks nativos y navegador JS86/HTTPS72.
+El caso UI retira inventario, deja solo dos grants de clonado y conserva Accesos;
+tras confirmar, no queda ningún hash. Ambos endpoints y NativeClone rechazan los
+tokens anteriores. Retención y gates se conservan; no repetir efectos inciertos.
+Instalación limpia24 y propietarios10; ZIP8 reproducibles y sintaxis705PHP/69Python.
+Pruebas privadas .local/dev20-*. PHP83/84: contratos/nativos iniciales pasaron,
+pero los clones completos perdieron procesos y no cuentan como superados.
+Diarios conciliados/cerrados conservando copias privadas. MariaDB3308 actual10.4.28,
+sesión6880. No hay prueba ampliada Linux realizada. tests/runtime_matrix.py permite
+repetir con runtimes privados y sitios distintos, secuencial salvo --jobs explícito.
+No hay comprobación de recursos/renderizado de páginas nueva en dev.20. YourSites
+documenta site-up HTTP posterior sin CSS/JS/imágenes; Nicode ya cubre HTTP/texto,
+se corrige el criterio comparativo sin inventar cobertura de procesos de negocio.
+Continuar verificación/publicación y los huecos coherentes; no esperar «sigue».
+
 API v1 implementada y validada: claves propias, scopes/sitios/caducidad, UI root,
 lectura y preparación/confirmación de Jobs, revocación en ejecución. MCP implementado con SDK oficial 2.3.0, stdio local y esos mismos límites.
 MCP validado con SDK/stdio y API TLS reales, incluidos Jobs y self-monitoring.
@@ -518,7 +535,7 @@ obligatorio, gate files:op conservado hasta resultado conocido. El cron común
 maintenance.php procesa también usuarios/archivos sin exigir otros cron.
 Clonado continúa con contrato propio en cloning.md.
 
-Clonado privado (dev.19)
+Clonado privado
 Leer cloning.md. Integrado en paquetes, UI Central/Conector y cron común.
 18 ámbitos con inventario, 17 capacidades. clonesource/clonetarget y nwm.clonesource/
 nwm.clonetarget separados; API/MCP no amplían autoridad. Helpers canónicos tools/Clone*,
@@ -532,8 +549,8 @@ arranca en pruebas. Secretos de terceros requieren revisión local antes de serv
 Mismo Joomla/UUID/op/URL ensayado para ambos roles; no pasar authenticatedHash del
 origen al receptor en self-dispatch ni a la inversa. Source captura con mysqli propio
 separado del driver de guards Joomla para consultas sin buffering.
-Paquetes instalados y Central completo:24 (9088 archivos,76 tablas,1009 filas,122
-bloques y Joomla6.2.1 copiado/arrancado). UI local con JS111 y HTTPS sin JS101.
+Paquetes instalados y Central completo:24 (9088 archivos,76 tablas,1011 filas,122
+bloques y Joomla6.2.1 copiado/arrancado). UI de revocación JS86 y HTTPS sin JS72; ver verification.txt.
 TLS directo18, fallo/reconciliación19, políticas locales/update/recovery/retención11.
 Contratos crypto34/DDL29/configuración15/plan24/store26/archivos31/endpoint14;
 DB nativa5/captura17/roundtrip17; coordinador28. Ver verification.txt para evidencia

@@ -46,10 +46,12 @@ final class CapabilityPolicy
         'deployments'=>['label'=>'Instalar y distribuir paquetes aprobados','hash'=>'deployment_token_hash','table'=>'deployment','suffix'=>':deployments','acl'=>'nwm.deploy'],
     ];
     public static function get(string $capability):array{return self::CAPABILITIES[$capability]??throw new \InvalidArgumentException('unknown_capability');}
+    /** One canonical set for revocation, credential counts and separation checks. */
+    public static function hashFields(bool $includeInventory=true):array{return [...($includeInventory?['token_hash']:[]),...array_column(self::CAPABILITIES,'hash')];}
     public static function authenticate(string $capability,string $token,array $params):bool{
         $spec=self::get($capability);$hash=$params[$spec['hash']]??'';
         if(!preg_match('/^[a-f0-9]{64}$/D',$token)||!is_string($hash)||!hash_equals($hash,hash('sha256',$token)))return false;
-        foreach(['token_hash',...array_column(self::CAPABILITIES,'hash')] as $key){if($key!==$spec['hash']&&($params[$key]??'')===$hash)return false;}
+        foreach(self::hashFields() as $key){if($key!==$spec['hash']&&($params[$key]??'')===$hash)return false;}
         return true;
     }
     public static function validateGrant(array $grant):array{

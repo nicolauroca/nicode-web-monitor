@@ -1,6 +1,6 @@
 <?php
 /** State isolation for onboarding_http.py. Never use on an existing registry. */
-if (($argv[2]??'')!=='--allow-disposable-writes') exit(2);
+if (($argv[2]??'')!=='--allow-disposable-writes'||!is_file(($argv[1]??'').'/.nwm-disposable-core')) exit(2);
 $_SERVER['HTTP_HOST']='localhost'; $_SERVER['SCRIPT_NAME']='/index.php'; $_SERVER['REQUEST_URI']='/index.php';
 define('_JEXEC',1); define('JPATH_BASE',realpath($argv[1]));
 require JPATH_BASE.'/includes/defines.php'; require JPATH_BASE.'/includes/framework.php';
@@ -8,7 +8,18 @@ $c=Joomla\CMS\Factory::getContainer(); $c->alias('session','session.cli')->alias
 $app=$c->get(Joomla\CMS\Application\ConsoleApplication::class); Joomla\CMS\Factory::$application=$app;
 $app->createExtensionNamespaceMap(); $app->bootComponent('com_nicodeconnector'); $app->bootComponent('com_nicodewebmonitor');
 $db=$c->get(Joomla\Database\DatabaseInterface::class);
+if((int)$db->setQuery('SELECT @@port')->loadResult()!==3308)exit(2);
 $input=json_decode(stream_get_contents(STDIN),true,32,JSON_THROW_ON_ERROR);
+if(in_array($input['action']??'',['revocation_clone_only','revocation_state'],true)){
+    $where="type='plugin' AND folder='system' AND element='nicodewebmonitor'";$params=json_decode($db->setQuery('SELECT params FROM #__extensions WHERE '.$where)->loadResult(),true,64,JSON_THROW_ON_ERROR);
+    if($input['action']==='revocation_clone_only'){
+        foreach(\Nicode\Component\NicodeConnector\Administrator\Service\CapabilityPolicy::hashFields(false) as $field)$params[$field]=in_array($field,['clone_source_token_hash','clone_target_token_hash'],true)?hash('sha256',bin2hex(random_bytes(32))):'';
+        $db->setQuery('UPDATE #__extensions SET params='.$db->quote(json_encode($params,JSON_THROW_ON_ERROR)).' WHERE '.$where)->execute();
+        (new \Nicode\Component\NicodeConnector\Administrator\Service\Connection($db,new \Nicode\Component\NicodeConnector\Administrator\Service\CredentialVault($app->get('secret'))))->disconnect();
+        $connection=new \Nicode\Component\NicodeConnector\Administrator\Service\Connection($db,new \Nicode\Component\NicodeConnector\Administrator\Service\CredentialVault($app->get('secret')));echo json_encode(['remaining'=>$connection->state()['maintenance_credentials'],'state'=>$connection->state()['state']]);
+    }else{echo json_encode(['remaining'=>count(array_filter(\Nicode\Component\NicodeConnector\Administrator\Service\CapabilityPolicy::hashFields(),static fn($field)=>!empty($params[$field])))]);}
+    exit;
+}
 if(str_starts_with($input['action']??'','clone_ui_')){require __DIR__.'/cloning_ui_fixture.php';exit;}
 if(str_starts_with($input['action']??'','files_ui_')){require __DIR__.'/remote_files_ui_fixture.php';exit;}
 if(str_starts_with($input['action']??'','users_ui_')){require __DIR__.'/remote_users_ui_fixture.php';exit;}

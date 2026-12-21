@@ -1,6 +1,6 @@
 # Documentación vigente — Nicode Web Monitor
 
-Entrega de desarrollo: **1.2.0-dev.19**. No es una beta final ni una versión de producción.
+Entrega de desarrollo: **1.2.0-dev.20**. No es una beta final ni una versión de producción.
 La compatibilidad con anteriores versiones de desarrollo no forma parte del contrato actual.
 
 - [Guía de operación de todas las capacidades](operational-guide.md): recorridos, permisos, colas, proveedores y límites.

@@ -1,39 +1,35 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de trabajo y publicación: 1.2.0-dev.21. Normativa corporativa portátil: 1.0.0.
+Versión de trabajo y publicación: 1.2.0-dev.22. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
-Joomla 5.4 y 6 admitidos, PHP 8.3+ explícito en los instaladores, MySQL/MariaDB.
-JoomlaRuntime canónico se copia independientemente en cada propietario. Proveedores,
-planes, preflight y ejecutor conservan la prohibición de cambiar de major:5→6 NO.
-Instalación limpia24/propietarios10; matrices de la línea21:699 en J5/PHP 83 y J6/PHP 84.
-Regresión47/1933 en cada rama, extensiones nativas16 y actualización oficial real
-5.4.11→5.4.12: pérdida de respuesta/conciliación6, proveedor TLS 13 y HTTP/cron14.
-UI ampliada y resultados vigentes en verification.txt. No reutilizar salidas privadas
-de fixtures que exigen directorio nuevo. No ejecutar dos mutadores en el mismo sitio:
-.local/dev19_browser.py apunta a joomla-620-clean, NO a joomla. Comprobar la raíz
-real de cada wrapper; las rutas distintas no sustituyen verificar también la DB.
-Native backup vuelve a stage=native tras sus acciones y conserva ese contexto en
-sus formularios. El fixture de archivos restaura parámetros antes de retirar rutas
-temporales; no dejar maintenance_storage apuntando a una carpeta eliminada.
-J5: .local/joomla-5412 y .local/joomla-5411 (ambos5.4.12 tras actualizar el segundo).
-Quinto lab .local/joomla-5411-http demuestra proveedor y HTTP/cron real, ahora5.4.12.
-Credenciales solo en .local, por stdin, nunca imprimirlas ni Git. MariaDB 3308;
-no tocar3306. Las pruebas no acreditan Linux, hosting ni auditoría independiente.
-Comparativa corregida: clonado implementado; GA4 y automatización de core pendientes.
-PRIORIDAD: proveedores oficiales TUF de core no implementados; los Joomla 5.4/6
-registran type=tuf y ProviderUpdates.offers solo admite extension/collection.
-Integrar la biblioteca nativa TUF, raíz de confianza y transporte SafeHttp fijado.
-No llamar al cliente HTTP nativo sin ese transporte ni afirmar firmas por checksum.
-Clases nativas leídas: Joomla CMS TUF TufFetcher/DatabaseStorage y Table Tuf,
-Tuf Client Updater/LoaderInterface, Updater ConstraintChecker. No extender el
-fetcher interno. Integrar el verificador con loader SafeHttp, raíz de confianza
-ya instalada, presupuesto acotado y persistencia sin pisar cambios concurrentes.
-Probar ofertas oficiales reales en6.2.1→6.2.2; XML controlado no cubre TUF.
-PostgreSQL y otros CMS fuera de soporte; no atribuir PostgreSQL a YourSites sin
-fuente corroborada. Siguen pendientes Akeeba Pro real/offsite/restauración, cuentas
-externas, recepción externa de avisos, hosting/carga y auditoría independiente.
-Continuar autónomamente con los huecos coherentes; no esperar otro «sigue».
+TUF oficial implementado: CoreTufProvider/Loader usan verificador/raíz nativos,
+SafeHttp fijado, presupuesto acotado y caché InnoDB con comparación concurrente.
+TUF registrado tiene prioridad sobre XML, incluso si hay más fuentes que el límite
+de lectura; no hay downgrade si falla. Sin raíz instalada no se arranca confianza.
+Ofertas vacías verificadas se distinguen de fallos; Central retira ofertas antiguas
+antes de consultar y al fallar. Preparar no instala ni confirma cola.
+Tamaño/digest firmados y mirrors HTTPS acotados; no reintentar mirrors ante bytes
+incorrectos. Preparación, confirmación, CLI instalado y verificación nueva separados.
+Actualizaciones oficiales reales5.4.11→5.4.12 y 6.2.1→6.2.2; TUF nativo 28 por rama,
+administrator 101 con JS / 87 sin JS, matriz J6.2.2/PHP 8.4: 22 suites/699.
+Los ensayos del instalador no sustituyen al recorrido real del proveedor.
+Evidencia vigente en verification.txt; no atribuir pruebas anteriores a nuevos ZIP.
+Joomla 5.4/6, PHP 8.3+, MySQL/MariaDB; misma major, salto 5→6 bloqueado.
+Pendientes de código: GA4 en informes y automatización futura de core con contrato
+y consentimiento propios. No esperar otro «sigue»; continuar autónomamente.
+Pendientes externos: Akeeba Pro/offsite/restauración, cuentas comerciales/calidad,
+recepción externa de avisos, Linux/hosting/DB/carga y auditoría independiente.
+No comprar licencias ni declarar esos ensayos hechos por probar respuestas simuladas.
+Laboratorios .local con marca desechable y DB separadas en 3308; nunca tocar 3306.
+.local/joomla y joomla-620-clean ahora6.2.2; joomla-5412, joomla-5411 y
+joomla-5411-tuf ahora5.4.12. Verificar raíz Y DB de cada wrapper antes de mutar.
+.local/dev19_browser.py apunta a joomla-620-clean; no ejecutar mutadores simultáneos
+en el mismo sitio. Credenciales solo en .local/stdin, jamás imprimir ni Git.
+Las INI privadas PHP usan el CA bundle oficial instalado; no modificar PHP global.
+No reutilizar salidas privadas que exigen directorio nuevo. Los fixtures restauran
+parámetros antes de eliminar rutas; preservar autoridad/diarios si hubo cola incierta.
+PostgreSQL/otros CMS fuera de soporte; no atribuir capacidades no corroboradas a terceros.
 
 API v1 implementada y validada: claves propias, scopes/sitios/caducidad, UI root,
 lectura y preparación/confirmación de Jobs, revocación en ejecución. MCP implementado con SDK oficial 2.3.0, stdio local y esos mismos límites.

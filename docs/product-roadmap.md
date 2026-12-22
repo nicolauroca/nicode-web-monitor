@@ -1,6 +1,6 @@
 # Cierre de producto — Nicode Web Monitor
 
-**1.2.0-dev.21 · desarrollo previo a beta · 22 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
+**1.2.0-dev.22 · desarrollo previo a beta · 22 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
 
 | Bloque | Implementado en esta línea | Condición de cierre pendiente |
 | --- | --- | --- |
@@ -28,11 +28,11 @@
 
 ## Diferencias funcionales que siguen abiertas
 
-La lectura de proveedores TUF de Joomla core está pendiente. Las instalaciones
-actuales5.4/6 los registran por defecto; el lector actual admite XML. Es prioritario
-integrar la verificación nativa y mantener transporte/requisitos antes de dar por
-completo el recorrido de ofertas oficiales. Las pruebas reales de instalación
-de un ZIP fijado no cubren la obtención de esas ofertas.
+Las ofertas oficiales TUF de Joomla 5.4/6 están implementadas y ensayadas: raíz
+instalada, verificador nativo, transporte fijado, caché concurrente y paquete
+con tamaño/digest autenticados. Las actualizaciones reales de ambas ramas y el
+recorrido administrator con/sin JavaScript están comprobados; ver
+[contrato](core-updates-tuf.md) y [evidencia](verification.txt).
 
 La automatización de versiones futuras de Joomla core desde Central no está
 implementada; la política recurrente actual solo incluye extensiones. Watchful

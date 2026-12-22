@@ -436,6 +436,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 $id=$this->input->post->getInt('id');\Nicode\Component\NicodeWebMonitor\Administrator\Service\SiteAccess::permit($user,$id,'nwm.coreupdate');
                 try{
                     if($task==='coreOffers'){
+                        $this->app->setUserState('com_nicodewebmonitor.core_offers',null);
                         $r=$guidedMaintenance->call($id,'core','core_offers');$items=[];
                         foreach(array_slice($r['items']??[],0,20) as $o)if(is_string($o['from']??null)&&is_string($o['to']??null)&&\Nicode\Component\NicodeWebMonitor\Administrator\Service\JoomlaRuntime::sameMajor($o['from'],$o['to']))$items[]=array_intersect_key($o,array_flip(['extension_id','from','to','hash_algorithm']));
                         $this->app->setUserState('com_nicodewebmonitor.core_offers',['site'=>$id,'at'=>time(),'items'=>$items]);
@@ -444,9 +445,23 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                         $r=$guidedMaintenance->call($id,'core','core_prepare',['from'=>$this->input->post->getString('from', ''),'to'=>$this->input->post->getString('to', '')],true,true);
                         if(($r['status']??'')!=='prepared'||!preg_match('/^core-[a-f0-9]{32}$/D',$r['operation']??''))throw new \RuntimeException('Invalid preparation');
                         $coreUpdates->begin($id,$r['operation'],true,\Nicode\Component\NicodeWebMonitor\Administrator\Service\CorePlan::clean($r['plan']??[]),(int)($r['expires_at']??0));
+                        $this->app->setUserState('com_nicodewebmonitor.core_offers',null);
                     }
                     $this->app->enqueueMessage('Consulta procesada. Preparar no instala ni pone Joomla en cola. Revisa la versión y confirma la siguiente acción.');
-                }catch(\Throwable){$this->app->enqueueMessage('No se ha confirmado la preparación. Comprueba el proveedor, la ventana offline y la recuperación local. Revisa cualquier preparación existente antes de repetir.','error');}
+                }catch(\Throwable $error){
+                    $this->app->setUserState('com_nicodewebmonitor.core_offers',null);
+                    $messages=[
+                        'provider_trusted_root_required'=>'No se ha encontrado la confianza inicial del proveedor oficial. Revisa la actualización nativa de Joomla en ese sitio.',
+                        'provider_transactional_storage_required'=>'La caché de confianza requiere una tabla transaccional. Revisa la base de datos de Joomla en ese sitio antes de preparar.',
+                        'provider_signed_metadata_unconfirmed'=>'No se han podido verificar la firma o la vigencia de las ofertas oficiales. Revisa la actualización nativa de Joomla; no se ha autorizado una instalación.',
+                        'provider_metadata_changed'=>'Las referencias oficiales han cambiado durante la consulta. Vuelve a consultar las ofertas antes de preparar.',
+                        'provider_budget_exhausted'=>'El proveedor no ha respondido dentro del tiempo previsto. Esta consulta no ejecuta la instalación.',
+                        'provider_size_mismatch'=>'El tamaño descargado no coincide con la referencia firmada. El paquete no se ha preparado.',
+                        'provider_download_unavailable'=>'No se ha podido descargar el paquete desde sus fuentes verificadas. Comprueba la conectividad saliente del sitio antes de preparar de nuevo.',
+                        'provider_checksum_mismatch'=>'El paquete no coincide con la referencia verificada. El paquete no se ha preparado.',
+                    ];
+                    $this->app->enqueueMessage($messages[$error->getMessage()]??'No se ha confirmado la preparación. Comprueba el proveedor, la ventana offline y la recuperación local. Revisa cualquier preparación existente antes de repetir.','error');
+                }
                 $this->app->redirect('index.php?option=com_nicodewebmonitor&site='.$id.'&section=maintenance&tool=joomla',303);return;
             }
             if(in_array($task,['portfolioSave','sitePermissions','integrationSave','actionRead','actionApply','cacheClear','reportCsv','reportHtml'],true)){

@@ -19,9 +19,20 @@ final class ProviderUpdates
         if(!$row||(!$core&&(int)$row['protected']!==0)||!in_array($row['type'],$core?['file']:['plugin','module','component','template','library','package'],true)||($core&&$row['element']!=='joomla'))throw new \RuntimeException('unsupported_extension');
         $version=json_decode($row['manifest_cache'],true,16,JSON_THROW_ON_ERROR)['version']??null;
         if(!is_string($version))throw new \RuntimeException('installed_version_unknown');
-        $sources=$this->db->setQuery('SELECT s.update_site_id,s.type,s.location,s.extra_query FROM #__update_sites s JOIN #__update_sites_extensions x ON x.update_site_id=s.update_site_id WHERE x.extension_id='.$extensionId.' AND s.enabled=1',0,8)->loadAssocList();
-        $offers=[];
+        $sources=$this->db->setQuery('SELECT s.update_site_id,s.type,s.location,s.extra_query FROM #__update_sites s JOIN #__update_sites_extensions x ON x.update_site_id=s.update_site_id WHERE x.extension_id='.$extensionId.' AND s.enabled=1'.($core?" ORDER BY CASE WHEN s.type='tuf' THEN 0 ELSE 1 END,s.update_site_id":''),0,8)->loadAssocList();
+        // A registered signed source must not be superseded by a legacy XML core feed.
+        if($core&&array_filter($sources,static fn($source)=>$source['type']==='tuf')) {
+            $sources=array_values(array_filter($sources,static fn($source)=>$source['type']==='tuf'));
+        }
+        $offers=[];$confirmedCoreSource=false;
         foreach($sources as $source){
+            if($source['type']==='tuf'&&$core){
+                foreach((new CoreTufProvider($this->db,fn(...$args)=>$this->request(...$args)))->offers($source,$row,$version) as $offer){
+                    $offer['source_id']=(int)$source['update_site_id'];$offer['extra_query']='';$offers[]=$offer;
+                }
+                $confirmedCoreSource=true;
+                continue;
+            }
             if(!in_array($source['type'],['extension','collection'],true))continue;
             $reply=$this->request(html_entity_decode($source['location'],ENT_QUOTES|ENT_XML1,'UTF-8'),'GET',[],null,1048576,5000,3);
             if($reply['status']!==200)continue;
@@ -33,7 +44,7 @@ final class ProviderUpdates
                 $offer['source_id']=(int)$source['update_site_id'];$offer['extra_query']=$source['extra_query'];$offers[]=$offer;
             }
         }
-        if(!$offers)throw new \RuntimeException('compatible_offer_unavailable');
+        if(!$offers&&!$confirmedCoreSource)throw new \RuntimeException('compatible_offer_unavailable');
         usort($offers,static fn($a,$b)=>version_compare($b['to'],$a['to']));
         return $offers;
     }

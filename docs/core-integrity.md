@@ -1,6 +1,6 @@
 # Integridad de archivos de Joomla
 
-**1.2.0-dev.21 · desarrollo previo a beta.** Consulta de los archivos oficiales del
+**1.2.0-dev.22 · desarrollo previo a beta.** Consulta de los archivos oficiales del
 núcleo, con consentimiento independiente. [Pruebas ejecutadas](verification.txt).
 
 ## Preparación y uso

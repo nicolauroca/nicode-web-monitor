@@ -1,6 +1,6 @@
 # Activar, desactivar y desinstalar extensiones
 
-**1.2.0-dev.21 · desarrollo previo a beta.** Recorrido completo desde Central, con
+**1.2.0-dev.22 · desarrollo previo a beta.** Recorrido completo desde Central, con
 alcance local explícito y ejecutor independiente. [Pruebas y límites](verification.txt).
 
 ## Preparar el sitio

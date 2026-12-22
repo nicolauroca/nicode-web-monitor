@@ -21,6 +21,7 @@ if(in_array($input['action']??'',['revocation_clone_only','revocation_state'],tr
     exit;
 }
 if(str_starts_with($input['action']??'','clone_ui_')){require __DIR__.'/cloning_ui_fixture.php';exit;}
+if(str_starts_with($input['action']??'','core_tuf_ui_')){require __DIR__.'/core_tuf_ui_fixture.php';exit;}
 if(str_starts_with($input['action']??'','files_ui_')){require __DIR__.'/remote_files_ui_fixture.php';exit;}
 if(str_starts_with($input['action']??'','users_ui_')){require __DIR__.'/remote_users_ui_fixture.php';exit;}
 if(str_starts_with($input['action']??'','mcp_ui_')){require __DIR__.'/mcp_ui_fixture.php';exit;}

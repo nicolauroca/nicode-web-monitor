@@ -15,6 +15,7 @@ final class CoreProvider
         return PreparationQuota::run($this->settings['update_storage']??'',fn()=>$this->prepareUnlocked($from,$to,$offline));
     }
     private function prepareUnlocked(string $from,string $to,bool $offline):array{
+        $deadline=hrtime(true)+30000000000;
         $until=(int)($this->settings['maintenance_window_until']??0);
         if(!$offline||$until<time()||$until>time()+900||empty($this->settings['writers_stopped'])||empty($this->settings['recovery_verified']))throw new \RuntimeException('local_maintenance_window_required');
         $offers=array_values(array_filter($this->offers(),static fn($o)=>$o['from']===$from&&$o['to']===$to));if(count($offers)!==1)throw new \RuntimeException('offer_changed_or_ambiguous');$offer=$offers[0];
@@ -23,7 +24,17 @@ final class CoreProvider
         $base=$storage.'/core';if(!is_dir($base)&&!mkdir($base,0700))throw new \RuntimeException('Private directory unavailable');BackupEndpoint::privateDirectory($base,JPATH_ROOT);
         $path=$storage.'/download-core-'.bin2hex(random_bytes(16)).'.zip';
         try{
-            $this->http->request($offer['download_url'],'GET',[],null,134217728,30000,3,$path);
+            $downloaded=false;
+            foreach($offer['download_sources']??[$offer['download_url']] as $url){
+                $remaining=(int)(($deadline-hrtime(true))/1000000);if($remaining<1000)throw new \RuntimeException('provider_budget_exhausted');
+                try{$reply=$this->http->request($url,'GET',[],null,134217728,$remaining,3,$path);$downloaded=$reply['status']===200;}
+                catch(\Throwable){$downloaded=false;}
+                if($downloaded)break;
+                if(is_link($path))throw new \RuntimeException('provider_download_unavailable');
+                if(is_file($path)&&!unlink($path))throw new \RuntimeException('provider_download_unavailable');
+            }
+            if(!$downloaded)throw new \RuntimeException('provider_download_unavailable');
+            if(isset($offer['expected_bytes'])&&filesize($path)!==$offer['expected_bytes'])throw new \RuntimeException('provider_size_mismatch');
             if(!hash_equals($offer['expected_hash'],hash_file($offer['hash_algorithm'],$path)))throw new \RuntimeException('provider_checksum_mismatch');
             $hash=hash_file('sha256',$path);$package=CoreUpdatePreflight::package($path,$hash);$before=InstalledCore::inspect();
             if($package['version']!==$to||$before['runtime_version']!==$from||CoreUpdatePreflight::assess($before,$package)['status']!=='preflight_passed')throw new \RuntimeException('Core preparation blocked');

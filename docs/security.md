@@ -1,6 +1,6 @@
 # Seguridad — modelo vigente
 
-**1.2.0-dev.21, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
+**1.2.0-dev.22, desarrollo previo a beta.** Hay controles y pruebas internas; no una auditoría independiente ni una garantía de seguridad absoluta. [Evidencia actual](verification.txt) y [criterios de cierre](product-roadmap.md).
 
 **Revocar todos** incluye las dos credenciales de clonado. El contador y la retirada usan el catálogo canónico de ámbitos; no se mantienen listas parciales independientes.
 
@@ -30,9 +30,13 @@ POST, CSRF, permisos de componente/sitio y confirmación explícita. Los campos 
 La preparación usa proveedores registrados para una identidad exacta y exige integridad y requisitos compatibles. No se aceptan rutas o URLs arbitrarias desde Central. Distribución solo acepta
 el endpoint HTTPS fijo del Central vinculado y un ZIP aprobado por root. Las licencias permanecen en el sitio. Un checksum acredita correspondencia con el proveedor consultado; no demuestra que su código sea inocuo.
 
-La lectura de proveedores TUF de Joomla está pendiente: el lector actual procesa
-XML. No se atribuye verificación de firmas TUF a la comprobación de hashes ni al
-instalador nativo. Resolver este hueco antes de cerrar las ofertas oficiales de core.
+Los proveedores TUF de Joomla se verifican con la biblioteca nativa y la raíz
+ya instalada. El transporte conserva TLS y destinos públicos fijados, límites y
+presupuesto global. La caché verificada se persiste con bloqueo y comparación
+concurrente en InnoDB. Un proveedor TUF registrado tiene prioridad sobre XML:
+fallar su verificación bloquea la consulta. Tamaño y digest del paquete se
+contrastan con el target autenticado antes de preparar. Esto no acredita que el
+código distribuido carezca de vulnerabilidades. Ver [contrato](core-updates-tuf.md).
 
 La revisión de extensiones queda ligada al permiso exacto; el plan de Joomla, a su fingerprint. Cambiar permiso, baseline, caducidad u otras precondiciones impide instalar. MaintenanceGate y los diarios reservan antes de efectos. Una respuesta incierta nunca habilita reintento automático.
 

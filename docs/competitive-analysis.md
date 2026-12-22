@@ -1,6 +1,6 @@
 # Comparativa de gestión Joomla y pendientes de Nicode
 
-**Nicode Web Monitor 1.2.0-dev.21 · desarrollo previo a beta · estado propio: 22/12/2026; revisión general de fuentes: 13/12/2026; Watchful Free/Premium, planes de mySites.guru y descarga de YourSites consultados de nuevo: 22/12/2026.**
+**Nicode Web Monitor 1.2.0-dev.22 · desarrollo previo a beta · estado propio: 22/12/2026; revisión general de fuentes: 13/12/2026; Watchful Free/Premium, planes de mySites.guru y descarga de YourSites consultados de nuevo: 22/12/2026.**
 
 Comparación con las funciones publicadas por sus fabricantes. No hemos contratado
 ni ensayado estos servicios. En Nicode se distingue código implementado de validación
@@ -16,7 +16,7 @@ validación distingue pruebas locales, proveedor simulado y ensayos externos
 pendientes. No convertir una validación pendiente en «No implementado», ni
 presentar «Sí» como garantía de madurez o compatibilidad universal.
 
-| Capacidad de Nicode dev.21 | Implementación | Alcance y validación |
+| Capacidad de Nicode dev.22 | Implementación | Alcance y validación |
 | --- | --- | --- |
 | Central autoalojado y conexión guiada | Sí | Dos paquetes independientes; URL/código temporal, sin copiar secretos. Alta y revocación ensayadas en Joomla real. |
 | Supervisar el mismo Joomla que aloja Central | Sí | Ambos paquetes coexisten; inventario en proceso y mantenimiento local autorizado. Ensayos de self-monitoring y ciclo de paquetes. |
@@ -26,7 +26,7 @@ presentar «Sí» como garantía de madurez o compatibilidad universal.
 | Permisos de equipo y acceso por sitio | Sí | ACL Joomla en servidor y dieciocho ámbitos de credenciales separados, autorización/renovación/revocación guiadas. El acceso temporal con MFA tiene otro permiso propio. |
 | Historial de cambios entre inventarios | Sí | Diferencias Antes/Después, revisión exacta y categorías revocadas purgadas. No genera avisos de archivos ni identifica autores remotos. |
 | Actualizar extensiones desde Central | Sí | Ofertas de proveedores registrados, selección de varias extensiones/sitios, preparación por turnos, aprobación de planes exactos y piloto. El propio Central usa cola/CLI. Pendientes ensayos comerciales y de hosting. |
-| Actualizar Joomla desde Central | Parcial | Preparar/encolar, ejecutor CLI, cancelación y verificación independiente ensayados con XML y ZIP oficial fijado. Falta leer los proveedores TUF que registran los Joomla actuales; las pruebas de instalación no acreditan ese recorrido de ofertas. Requiere cron del sitio. |
+| Actualizar Joomla desde Central | Sí | Ofertas oficiales TUF verificadas con la biblioteca y raíz de confianza instaladas; descarga con tamaño/digest firmados, preparación, confirmación separada, CLI y verificación en otro proceso. Actualizaciones reales 5.4.11→5.4.12 y 6.2.1→6.2.2 ensayadas. Requiere cron; solo misma versión mayor. [Contrato](core-updates-tuf.md). |
 | Instalar/actualizar ZIP en todos o determinados sitios | Sí | Selección fija, requisitos por destino, piloto y continuación confirmada; instalador/CLI reales ensayados. No es un catálogo universal de proveedores. |
 | Protecciones de las actualizaciones | Sí | Requisitos Joomla/PHP/DB, integridad, dependencias/conflictos declarados, política de copia previa y páginas posteriores en paquetes, ofertas, Joomla y ciclo remoto. Akeeba Pro real pendiente; HTTP/texto no prueba negocio. |
 | Cola y programación de operaciones aprobadas | Sí | Lotes, pausa/cancelación previa, revalidación de autoridad, exclusión por servidor e incertidumbre sin repetición automática. No autoriza futuras versiones por política. |
@@ -77,10 +77,10 @@ arriba. **Parcial** indica límites de alcance, no la mera falta de un ensayo ex
 Las columnas de terceros enlazan sus fuentes; no se presupone que una prestación
 publicitada para WordPress también esté disponible para Joomla.
 
-| Función | Nicode dev.21 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
+| Función | Nicode dev.22 | [Watchful Free](https://watchful.net/pricing/) | [Watchful Premium](https://watchful.net/pricing/) | [mySites.guru pago](https://mysites.guru/features/) | [YourSites pago](https://www.yoursites.net/features) |
 | --- | --- | --- | --- | --- | --- |
 | Consultar versiones y actualizar extensiones | Sí, guiadas | Sí | Sí | Sí | Sí |
-| Actualizar Joomla core desde Central | Parcial: ofertas TUF pendientes; XML/ZIP fijado ensayados | Sí | Sí | Sí | Sí |
+| Actualizar Joomla core desde Central | Sí: TUF oficial, confirmación y CLI | Sí | Sí | Sí | Sí |
 | Instalar/actualizar ZIP en sitios seleccionados | Sí, con piloto | Sí | Sí | Sí | Sí |
 | Actualizaciones automáticas de extensiones por política | Sí | No | Sí | Sí | NC: sí programa consultas |
 | Actualizaciones automáticas de Joomla core desde Central | No | No | Sí | No: delega en la automatización nativa de Joomla | NC |
@@ -173,11 +173,10 @@ no equivale a alertas de cambios de archivos, auditoría de autores o malware.
 
 ## Qué queda, por prioridad
 
-**Primero, ofertas oficiales de Joomla:** implementar el proveedor TUF. En los
-laboratorios actuales5.4/6 la fuente registrada es de tipo `tuf`, que el lector
-actual omite. Es un hueco de implementación, distinto de haber probado el instalador.
-Debe usar la verificación nativa, mantener la raíz de confianza y el transporte
-HTTPS validado/fijado; no sustituir firmas por un checksum del mismo endpoint.
+Las ofertas oficiales TUF ya están implementadas y ensayadas con los proveedores
+reales de Joomla 5.4/6. La actualización de una versión exacta no concede autoridad
+para instalar versiones futuras. Los huecos funcionales pendientes son GA4 y la
+automatización de core; las demás condiciones siguientes son validaciones de cierre.
 
 1. **Cerrar recuperación real y calidad operativa:** Akeeba Pro real, copia externa,
    restauración del archivo comercial, recepción SMTP/webhook y observador externo;

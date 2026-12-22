@@ -5,13 +5,14 @@ use Joomla\CMS\HTML\HTMLHelper;
 ?>
 <?php if ($canCoreUpdate): ?>
 <section aria-label="Actualizaciones de Joomla"><h2>Actualizaciones preparadas de Joomla</h2>
-<p class="nwm-tool-summary">Central envía una operación preparada a la cola. La instalación y verificación necesitan el ejecutor del sitio.</p>
-<?= $maintenanceHelp('Cómo funciona la cola de Joomla','Prepara y verifica el paquete y la recuperación en el sitio remoto. Registra aquí su operación y confirma por separado el envío a la cola. En cola significa que espera al ejecutor CLI remoto. Verificada significa que otro proceso ha comprobado las versiones instaladas y el esquema de base de datos. Una operación incierta solo admite consulta de estado, sin reintentos automáticos.') ?>
+<p class="nwm-tool-summary">Consulta las ofertas verificadas, prepara una versión y revisa el plan antes de confirmar la cola. La instalación y verificación necesitan el ejecutor del sitio.</p>
+<?= $maintenanceHelp('Cómo funciona la cola de Joomla','Las ofertas oficiales se verifican con la confianza instalada de Joomla y sus requisitos. Preparar descarga y comprueba el paquete, sin instalarlo. Tras revisar el plan, una confirmación separada lo pone en cola para el CLI. Otro proceso verifica las versiones y el esquema. Una operación incierta solo admite consulta de estado, sin reintentos automáticos.') ?>
 <?php
 $coreOffers=$this->app->getUserState('com_nicodewebmonitor.core_offers',[]);
 if(!is_array($coreOffers)||($coreOffers['site']??0)!==(int)$selectedSite['id']||($coreOffers['at']??0)<time()-300)$coreOffers=[];
 ?>
 <form method="post"><input type="hidden" name="task" value="coreOffers"><input type="hidden" name="id" value="<?= (int)$selectedSite['id'] ?>"><?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Consultar proveedor de Joomla</button></form>
+<?php if(isset($coreOffers['items'])&&$coreOffers['items']===[]): ?><p role="status">No hay ofertas nuevas compatibles confirmadas para este sitio. Consulta su versión y sus requisitos antes de solicitar otra actualización.</p><?php endif; ?>
 <?php foreach($coreOffers['items']??[] as $offer): ?><article class="nwm-panel"><h3>Joomla <?= $escape($offer['from']) ?> → <?= $escape($offer['to']) ?></h3><p>Se descargará el paquete del proveedor registrado y se verificará su integridad. Requiere ventana local offline y recuperación comprobada.</p><form method="post"><input type="hidden" name="task" value="corePrepare"><input type="hidden" name="id" value="<?= (int)$selectedSite['id'] ?>"><input type="hidden" name="from" value="<?= $escape($offer['from']) ?>"><input type="hidden" name="to" value="<?= $escape($offer['to']) ?>"><label><input type="checkbox" name="confirmed" value="1" required> Confirmo preparar esta versión. Todavía no se instalará.</label><?= HTMLHelper::_('form.token') ?><button class="btn btn-primary">Preparar paquete y revisión</button></form></article><?php endforeach; ?>
 <p><a href="<?= $escape($siteLink('connection')) ?>">Revisar autorización enviada por Conector →</a></p>
 <?php foreach ($coreUpdateOperations as $operationIndex=>$op): $coreLabel=$op['status']==='verified'&&($op['protection']['post_state']??'')!=='passed'?'Instalación verificada; páginas pendientes':($operationLabels[$op['status']]??$op['status']); ?>

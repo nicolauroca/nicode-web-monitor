@@ -2,14 +2,14 @@
 
 Monitorización y mantenimiento de varios Joomla desde un Joomla central. Software libre, GPL-2.0-or-later, desarrollo público.
 
-**1.2.0-dev.21 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
+**1.2.0-dev.22 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
 
 ## Instalar y conectar
 
-Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.21). Los archivos «Source code» de GitHub no son instaladores Joomla.
+Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.22). Los archivos «Source code» de GitHub no son instaladores Joomla.
 
-1. Instala `pkg_nicodemonitor-1.2.0-dev.21.zip` en Central.
-2. Instala `pkg_nicodeconnector-1.2.0-dev.21.zip` en cada sitio.
+1. Instala `pkg_nicodemonitor-1.2.0-dev.22.zip` en Central.
+2. Instala `pkg_nicodeconnector-1.2.0-dev.22.zip` en cada sitio.
 3. En Central → Añadir sitio, genera un código.
 4. En Conector, introduce URL HTTPS de Central y código; conecta.
 

@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.21 — mantenimiento
+Nicode Web Monitor 1.2.0-dev.22 — mantenimiento
 
 Desarrollo previo a beta. Recorrido de usuario en operational-guide.md. Esta guía
 fija las precondiciones y la organización interna; no es una instrucción para
@@ -26,9 +26,11 @@ PreparationQuota limita paquetes preparados a 512 MiB y deja margen de disco.
 Solo caducados sin diario/cola pueden limpiarse; nunca reservas inciertas.
 
 Joomla
-Pendiente: leer proveedores TUF, usados por defecto en los Joomla actuales5.4/6.
-El lector actual procesa XML; no se ha implementado la verificación TUF ni debe
-presentarse la prueba de un ZIP fijado como prueba de esas ofertas oficiales.
+Los proveedores TUF registrados se verifican con la biblioteca nativa y raíz
+instalada; SafeHttp conserva TLS/destinos fijados y presupuesto. Caché InnoDB
+con bloqueo/comparación concurrente. Sin raíz o verificación no hay ofertas ni
+retroceso a XML. Se verifica tamaño/digest autenticados del ZIP antes del preflight.
+Recorrido y límites en core-updates-tuf.md; ensayos oficiales en verification.txt.
 CoreProvider prepara su paquete desde proveedores registrados. CorePlan liga el
 plan a la confirmación. CoreDispatch encola bajo el gate común. El ejecutor instalado:
 php JOOMLA_ROOT/administrator/components/com_nicodeconnector/cli/maintenance.php

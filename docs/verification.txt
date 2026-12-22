@@ -1,66 +1,49 @@
-Nicode Web Monitor 1.2.0-dev.21 — verificación de desarrollo
+Nicode Web Monitor 1.2.0-dev.22 — verificación de desarrollo
 22/12/2026. Previo a beta; no es una versión final ni una auditoría independiente.
 
-Soporte y actualización de Joomla
-- JoomlaRuntime:20 contratos; paquetes/core preflight:32. Solo Joomla 5.4 y Joomla 6 estables;
-  admitir ambas ramas no autoriza el salto 5→6. PHP 8.3 es un requisito explícito.
-- Dos instalaciones oficiales5.4.11 actualizadas realmente a5.4.12 con ZIP oficial
-  SHA256 verificado. Pérdida de respuesta tras efectos y conciliación nueva:6.
-- Proveedor TLS nativo:13; preparación de extensión/core, checksum, presupuesto
-  de red y bloqueo de major. Cola HTTPS y CLI instalado:14; respuesta de cola
-  perdida, ejecución única, otro proceso de verificación y liberación de reserva.
-- Propietarios:10 en Joomla 5; instalación limpia24 en cada rama5/6, incluyendo
-  Sodium/cURL realmente deshabilitados, reinstalación y retirada sin esos módulos.
+Ofertas oficiales TUF y actualización real
+- Verificador nativo instalado, metadatos oficiales HTTPS y SafeHttp: 28 checks en
+  Joomla 5.4.12 y 28 en 6.2.2. Targets, canal estable/misma major, PHP/DB, tamaño/digest,
+  rechazo de contenido firmado alterado, raíz ausente antes de red, concurrencia
+  sin sobrescribir y locators inválidos sin red. Restauración íntegra de caché.
+- Nueve fuentes XML previas no ocultan TUF por el límite de consulta; un fallo de
+  confianza TUF no recurre a XML registrado. Se prueba el servicio instalado.
+- Actualización oficial TUF 5.4.11→5.4.12: 12 checks. Dos actualizaciones oficiales
+  independientes 6.2.1→6.2.2: 12 cada una; la segunda incluye el guard InnoDB final.
+  Descarga tamaño/digest autenticados, preparación sin cambiar Joomla, cola exacta,
+  CLI instalado, despacho repetido sin segunda instalación y verificación en otro
+  proceso de runtime/manifiesto/DB/esquema; reserva propia liberada y config intacta.
 
-Regresión y clonado
-- Joomla 5.4.12/PHP 8.3.38:22 suites/699 comprobaciones en la línea21, con clon
-  completo y arranque independiente de la copia conocida:9310 archivos,76 tablas,
-  884 filas y119 bloques. Una corrección posterior de navegación no altera el motor.
-- Joomla 6.2.1/PHP 8.4.29:22 suites/699 con los paquetes actuales; incluye revocación,
-  API, usuarios, archivos, DB, fallos/recuperación y clon mediante Central/CLI.
-- Regresión ampliada47 suites/1933 por rama: planes, permisos, calidad, informes,
-  distribución/campañas, automatización, mantenimiento, esquema y self-monitoring.
-  Actualización nativa de extensión16 por rama, además de paquetes compuestos26.
+Administrator real
+- Recorrido TUF en Atum: 101 checks con JavaScript y 87 sin JavaScript. Permiso
+  guiado, ofertas oficiales, caché de confianza inválida con mensaje acotado y sin
+  ofertas antiguas, reparación local, preparación del ZIP real, confirmación de
+  cola aparte y sin marcar, cero operaciones encoladas por preparar.
+- Pantallas 1440/390/320, mismo Joomla como Central y supervisado, POST/CSRF y
+  denegaciones. Las cuentas temporales de laboratorio se retiran al terminar.
 
-Interfaz real Atum
-- Joomla 5:API/MCP, archivos, clonado con arranque, usuarios, identidad/actividad,
-  seguridad, integridad y calidad: 479 comprobaciones en navegador.
-- Joomla 5:operaciones, campañas, informes, distribución, políticas y ciclo de
-  extensiones: 360; roles/formularios de copias se registran aparte.
-- Joomla 6:conexión/revocación86; copias nativas roles34 y administrador45, incluido
-  el retorno al diario. Los formularios conservan stage=native tras cada acción.
-- HTTPS sin JavaScript:72 por rama. UI 1440/390/320, teclado, contraste básico,
-  propietarios independientes y este mismo Joomla como Central y supervisado.
-- Entradas String/Cmd con valor vacío explícito: los campos ausentes de Joomla 5
-  no añaden avisos PHP a JSON. Los formularios incompletos siguen rechazados;
-  roles34 confirma respuestas exactas y ausencia de efectos en ambas ramas.
-- Un ensayo combinado falló porque la limpieza de archivos dejaba una ruta temporal
-  en parámetros. Corregido restaurando el estado del fixture; repetido completo.
-  Salidas reutilizadas y ejecuciones con precondiciones incumplidas no cuentan.
-
-Distribución
-- Ocho ZIP reproducibles LF/CRLF, binarios conservados; sintaxis708 PHP,4 JS,69 Python
-  y14 XML con PHP 8.3. Normativa portátil Nicode Studio 1.0.0 sin modificaciones.
-- Feeds de desarrollo5.4/6, SHA256/SHA512 reales; estables vacíos. Los dos pkg_
-  y SHA256SUMS corresponden a esta entrega. Revisión pública de rutas, UTF8,
-  enlaces y patrones de secretos; no sustituye auditoría independiente.
+Regresión del conjunto
+- Joomla 6.2.2/PHP 8.4.29: 22 suites/699 checks con los paquetes de esta línea; incluye
+  revocación, API, usuarios, archivos, DB, fallos/recuperación y clonado Central/CLI.
+- No se repiten ni se atribuyen a estos artefactos las matrices ampliadas o todas
+  las pantallas de entregas anteriores. Su evidencia permanece en Git.
+- Sintaxis 713 PHP, 4 JavaScript, 70 Python y 14 XML; PHP 8.3.38. Ocho ZIP reproducibles
+  LF/CRLF con binarios conservados. Normativa Studio 1.0.0 sin modificaciones.
+- Feeds de desarrollo 5.4/6 con hashes reales; estables vacíos. Dos pkg_ de usuario,
+  SHA256SUMS y fuentes revisados; sin entornos, inventarios ni credenciales en Git.
 
 Paquetes de usuario (SHA-256)
-pkg_nicodeconnector-1.2.0-dev.21.zip
-52e9ddddb0654a94fa9d953b7d3e4e288934bdc00b637d41ee1ac3c9ce6a009e
-pkg_nicodemonitor-1.2.0-dev.21.zip
-83ee48e5cd58929f3cc8cde1a21d3ecf9822c34157635a49adb4a811c4e32090
+pkg_nicodeconnector-1.2.0-dev.22.zip
+2c5bd5a76412e0db7bd1c979eb0786e25dc61c72bb444a6f0008e8adef2ada3f
+pkg_nicodemonitor-1.2.0-dev.22.zip
+0c9244f9aa3cdc5fdc9e0968df8eb5473b57aa0db5d81e87eabb9aebec476ad9
 
 Entorno y límites
-Windows, PHP portables oficiales8.3.38/8.4.29, MariaDB 10.4.28 puerto3308, Joomla
-marcados desechables; no sitios de clientes. Las excepciones CA/loopback son solo
-del laboratorio y se restauran. No se han ejecutado aquí Linux ni hosting real.
-Lighthouse real capturado y validado; las APIs comerciales se prueban con respuestas
-controladas. Falta cuenta real CrUX/WPT/GTmetrix/PSI, Akeeba Pro/offsite/restauración,
-recepción externa de avisos, cron/hosting/carga y revisión independiente.
-GA4, automatización futura de core y lector TUF no están implementados. Los ensayos
-de proveedores usan XML controlado; no acreditan ofertas TUF oficiales. PostgreSQL
-y otros CMS fuera de soporte. Clonado es privado,
-no sobrescribe/publica webs ni anonimiza universalmente secretos de terceros.
-La entrega conserva dieciocho ámbitos de credenciales y la revocación completa.
+Windows, PHP portables 8.3.38/8.4.29, MariaDB 10.4.28 en 3308, Joomla desechables.
+Se conserva verificación TLS; no sitios de clientes ni configuración PHP global.
+Faltan Akeeba Pro real/offsite/restauración, cuentas reales CrUX/WPT/GTmetrix/PSI,
+recepción externa de avisos, Linux/hosting/cron/carga y revisión independiente.
+GA4 y automatización futura de core no están implementados. PostgreSQL y otros CMS
+fuera de soporte. Clonado privado no publica ni anonimiza secretos de terceros.
+Dieciocho ámbitos de credenciales separados y revocación completa conservados.
 No se declara cerrada la beta ni la paridad comercial; ver product-roadmap.md.

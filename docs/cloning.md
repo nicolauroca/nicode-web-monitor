@@ -1,6 +1,6 @@
 # Clonado privado de Joomla
 
-**Línea de desarrollo 1.2.0-dev.21, previa a beta.** La publicación y las pruebas
+**Línea de desarrollo 1.2.0-dev.22, previa a beta.** La publicación y las pruebas
 vigentes se identifican en [verificación](verification.txt) y [notas](release-notes.md).
 
 Central coordina una copia independiente; el contenido viaja directamente entre

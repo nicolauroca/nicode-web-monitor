@@ -35,6 +35,7 @@ p.add_argument('--mcp-tests',action='store_true')
 p.add_argument('--files-tests',action='store_true')
 p.add_argument('--users-tests',action='store_true')
 p.add_argument('--cloning-tests',action='store_true')
+p.add_argument('--core-tuf-tests',action='store_true',help='Use actual official TUF offers and package preparation; never queues a core install')
 p.add_argument('--identity-tests',action='store_true')
 p.add_argument('--security-tests',action='store_true')
 p.add_argument('--quality-tests',action='store_true')
@@ -404,6 +405,9 @@ try:
         if a.users_tests:
             from browser_remote_users import exercise_users
             exercise_users(page,context,base,central,connector,a.output,check,fixture)
+        if a.core_tuf_tests:
+            from browser_core_tuf import exercise_core_tuf
+            exercise_core_tuf(page,context,base,central,connector,a.output,check,fixture)
         if a.mcp_tests:
             data=fixture({'action':'mcp_ui_create'})
             try:

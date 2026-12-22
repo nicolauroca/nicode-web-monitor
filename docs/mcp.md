@@ -1,6 +1,6 @@
 # Integración MCP — Nicode Web Monitor
 
-**1.2.0-dev.21 · desarrollo previo a beta.** Puente local **stdio**, con el SDK
+**1.2.0-dev.22 · desarrollo previo a beta.** Puente local **stdio**, con el SDK
 oficial Python MCP 2.3.0, hacia la [API de Central](management-api.md). Se ejecuta
 en el ordenador del operador o del cliente MCP. No instala otro servicio público
 en Joomla ni abre puertos de entrada.

@@ -1,6 +1,7 @@
 # Documentación vigente — Nicode Web Monitor
 
-Entrega de desarrollo: **1.2.0-dev.21**. No es una beta final ni una versión de producción.
+Entrega de desarrollo: **1.2.0-dev.22**.
+No es una beta final ni una versión de producción.
 Central y Conector admiten Joomla 5.4 y Joomla 6 con PHP 8.3 o posterior.
 El cambio de Joomla 5 a 6 permanece bloqueado; esta compatibilidad no lo autoriza.
 La compatibilidad con anteriores versiones de desarrollo no forma parte del contrato actual.
@@ -33,6 +34,7 @@ La compatibilidad con anteriores versiones de desarrollo no forma parte del cont
 - [Acciones desde Central](central-actions.md): catálogo, prioridades, permisos y confirmaciones.
 - [Informes y diseñador](reports.md): plantillas privadas, marca del cliente, PDF/HTML/CSV, programación y límites de datos.
 - [Planificación y revisión de actualizaciones](update-planning.md): ofertas, preparaciones, revisión y confirmación ligada al plan.
+- [Actualizaciones oficiales de Joomla con TUF](core-updates-tuf.md): confianza nativa, ofertas, preparación y confirmación separada.
 - [Actualizaciones recurrentes](automatic-updates.md): consentimiento independiente, ventanas locales, versiones futuras y recuperación.
 - [Calidad web](web-quality.md): Lighthouse/PageSpeed, CrUX actual e histórico, WebPageTest, GTmetrix, permisos, ejecutor, informes y alertas.
 - [Seguridad de archivos y extensiones](security-monitoring.md): recurrencia, referencias legítimas, añadidos/terceros, indicadores, ClamAV opcional y feed VEL.

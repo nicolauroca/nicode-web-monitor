@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Nicode Web Monitor — Management API",
-    "version": "1.2.0-dev.21",
+    "version": "1.2.0-dev.22",
     "description": "API v1. Read-only resources and fixed native Jobs. JSON query routing; no SEF dependency. See management-api.md for scopes, retention and lifecycle."
   },
   "servers": [

@@ -28,6 +28,12 @@
 
 ## Diferencias funcionales que siguen abiertas
 
+Google Analytics 4 en informes no está implementado. Watchful lo declara en Free
+y Premium; ver la [comparativa](competitive-analysis.md). Lighthouse/CrUX no
+sustituyen datos de tráfico y conversiones. Su integración necesita selección de
+propiedades, consentimiento, credenciales, cuotas y un contrato propio antes de
+incorporar esos datos a informes o programaciones.
+
 No está implementada la federación OIDC/SAML. La API v1 de gestión tiene contrato propio de lectura y cola autorizada; ver [API](management-api.md). El acceso temporal al administrador con MFA y la actividad/alertas administrativas ya tienen recorrido propio; ver [contrato](administrator-access.md). Seguridad incluye archivos añadidos/terceros, referencia legítima, alertas recurrentes, indicadores y ClamAV opcional, y el feed oficial VEL; no equivale a auditoría de intrusión, antivirus universal ni cobertura completa de amenazas. No confundir distribución de un ZIP con un catálogo comercial validado ni con compatibilidad universal. [Benchmark de cuatro soluciones](competitive-analysis.md).
 
 El [clonado privado](cloning.md) ya dispone de recorrido de producto, con pruebas de UI, HTTPS y recuperación. El [editor de archivos](remote-files.md) tiene contrato propio de consulta, edición y restauración. MCP tiene ahora un puente local con contrato propio. El inventario

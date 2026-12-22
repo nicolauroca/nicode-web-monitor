@@ -1,6 +1,6 @@
 # Comparativa de gestión Joomla y pendientes de Nicode
 
-**Nicode Web Monitor 1.2.0-dev.20 · desarrollo previo a beta · estado propio: 21/12/2026; fuentes externas contrastadas: 13/12/2026; integridad de mySites.guru revalidada: 15/12/2026; alcance HTTP posterior de YourSites: 21/12/2026.**
+**Nicode Web Monitor 1.2.0-dev.20 · desarrollo previo a beta · estado propio: 22/12/2026; revisión general de fuentes: 13/12/2026; Watchful Free/Premium, planes de mySites.guru y descarga de YourSites consultados de nuevo: 22/12/2026.**
 
 Comparación con las funciones publicadas por sus fabricantes. No hemos contratado
 ni ensayado estos servicios. En Nicode se distingue código implementado de validación
@@ -92,6 +92,7 @@ publicitada para WordPress también esté disponible para Joomla.
 | Lighthouse | Sí | No | Sí | Sí | NC |
 | Diseñador PDF con marca del cliente | Sí, por bloques y con PDF de servidor | Sí | Sí | Marca sí; PDF NC | NC |
 | Envío programado de informes | Sí, pendiente recepción externa | No | Sí | NC para programación equivalente | NC |
+| Datos Google Analytics 4 en informes | No | Sí | Sí | NC | NC |
 | Acceso directo al administrador / SSO | Sí: temporal y con MFA nativo; no federación | No | Sí | Sí | Sí |
 | API pública de gestión | Sí: recursos y cola autorizada v1 | No | Sí | Sí | NC |
 | Activar/desactivar plugins desde Central | Sí | No | Sí | NC | NC |
@@ -103,7 +104,7 @@ publicitada para WordPress también esté disponible para Joomla.
 | Analizar código de un ZIP antes de instalar | Sí: motor léxico propio, cobertura y revisión; no PHPStan/PHPCS | NC | NC | Sí, Preflight | NC |
 | Editor remoto de archivos | Sí: texto de carpetas locales autorizadas, revisión, copia y restauración | NC | NC | Sí | NC |
 | Clonar sitios como función del producto | Sí: copia privada independiente desde UI, CLI y transferencia cifrada | NC | NC | NC | Sí, clonado documentado |
-| Clientes Joomla con PostgreSQL | No; MySQL/MariaDB | NC | NC | NC | Sí, versión 1.75.0 |
+| Clientes Joomla con PostgreSQL | No; MySQL/MariaDB | NC | NC | NC | NC: no corroborado en la consulta actual |
 | Integración MCP | Sí: puente local stdio con API acotada | NC | NC | Beta documentada | NC |
 
 Precisiones que cambian la lectura:
@@ -140,10 +141,12 @@ Precisiones que cambian la lectura:
   Sus informes con marca no se contabilizan como PDF de servidor sin confirmación.
 - **YourSites:** sus páginas declaran copias previas y comprobación posterior, así
   que esas funciones tampoco son exclusivas nuestras. Su [descarga vigente](https://www.yoursites.net/downloads/download-yoursites)
-  declara Central compatible con Joomla 5.4/6 y clientes de varias ramas anteriores;
+  declara Central compatible con Joomla 4.4/5/6 y clientes de varias ramas anteriores;
   ese alcance supera actualmente el requisito Joomla 6 de Nicode.
-  El mismo changelog documenta clonado y, en 1.75.0, soporte de clientes PostgreSQL;
-  no se atribuyen esas funciones a Nicode por haber restaurado un clon en laboratorio.
+  El mismo changelog documenta clonado. La página recibida en la consulta del
+  22/12/2026 no contiene la versión 1.75.0 ni una declaración de PostgreSQL;
+  se retira esa atribución anterior y se marca NC. La ausencia de confirmación
+  no significa que el producto carezca de la función.
 - **Panopticon:** sus [publicaciones archivadas](https://github.com/getpanopticon/panopticon/releases)
   acreditan instalación masiva, integridad de core y API/MCP. Se conserva ese benchmark
   sin presentarlo como producto con soporte activo después del anuncio de fin de vida.
@@ -174,6 +177,9 @@ no equivale a alertas de cambios de archivos, auditoría de autores o malware.
    informes PDF/HTML/CSV con marca del cliente está implementado.
 5. **Cobertura soportada:** decidir si ampliamos a Joomla 5 y fijar una matriz real
    Joomla/PHP/DB/hosting. No prometer compatibilidad universal ni con ramas abandonadas.
+6. **Informes con analítica:** Google Analytics 4 está anunciado tanto en Watchful
+   Free como Premium y no está integrado en Nicode. Es un hueco de implementación,
+   distinto de las pruebas comerciales pendientes y de Lighthouse/CrUX.
 
 ## Separar implementación de validación
 
@@ -187,10 +193,9 @@ pendiente validar Akeeba Pro real, su archivo en destino externo y restauración
 la entrega externa de avisos, hosting, carga y revisión independiente son pruebas
 distintas de implementar funciones. No son un porcentaje de avance.
 
-La comparativa ampliada mantiene abiertos
-clones y PostgreSQL. Siguen sin implementarse en Nicode. El [editor de archivos](remote-files.md) está implementado con permisos, revisión y recuperación propios. MCP tiene un [puente propio](mcp.md) y el ZIP ya incorpora
+El [clonado privado](cloning.md) está implementado y ensayado; no está pendiente de desarrollo. PostgreSQL sigue fuera del soporte actual. El [editor de archivos](remote-files.md) está implementado con permisos, revisión y recuperación propios. MCP tiene un [puente propio](mcp.md) y el ZIP ya incorpora
 [análisis estático propio](package-code-review.md). Para adoptarlas hacen falta contratos y consentimientos
-propios: los datos agregados de usuarios, el inventario o el permiso de actualizar
+propios al ampliar su alcance: los datos agregados de usuarios, el inventario o el permiso de actualizar
 no autorizan por sí solos a editar cuentas, archivos o exponer otra API. Extender
 compatibilidad a otro CMS o motor de DB exige una decisión explícita de alcance.
 

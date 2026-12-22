@@ -1,6 +1,6 @@
 # Acciones desde Central
 
-**1.2.0-dev.20, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
+**1.2.0-dev.21, desarrollo previo a beta.** [Recorridos de operación](operational-guide.md) y [límites de validación](verification.txt).
 
 | Acción | Autorización en Central | Consentimiento en Conector | Confirmación y resultado |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@
 | Actualizar varias ofertas | nwm.update y acceso a todos los sitios seleccionados | Capacidad updates por sitio | Selección fija, preparación por turnos, revisión individual, aprobación global, piloto y parada ante incertidumbre |
 | Autorizar versiones futuras | nwm.autoupdate, nwm.update, nwm.backup, nwm.monitor y sitio | Capacidad autoupdates y consentimiento root local con extensiones, regla, ventana y caducidad | Aprobación recurrente separada, copia/páginas obligatorias, una extensión por periodo; CLI, pausa y reconciliación sin reinstalar |
 | Ciclo de extensiones | nwm.lifecycle y sitio; autor/ACL se revalidan | Credencial lifecycle y alcance root de acciones/identidades | Selección fija, plan exacto, protecciones, confirmación global y CLI/verificación fresca. Cancelación solo antes de efectos; incertidumbre sin repetición |
-| Actualizar Joomla | nwm.coreupdate y sitio | Capacidad core aceptada | Preparar → confirmar cola ligada al plan → CLI → verificación en proceso nuevo |
+| Actualizar Joomla | nwm.coreupdate y sitio | Capacidad core aceptada | Preparar → confirmar cola → CLI → verificación nueva. XML/ZIP fijado ensayados; lectura de proveedores oficiales TUF pendiente |
 | Cancelar cola Joomla | nwm.coreupdate y sitio | Capacidad core | Solo antes de reservar instalación; recibo duradero, sin rollback |
 | Distribuir/actualizar ZIP aprobado | nwm.deploy y sitio; aprobar código exige root de Central | Capacidad deployments y ventana local | Todos o selección fija → revisión individual → piloto → confirmación funcional → resto; CLI y verificación fresca |
 | Copias recurrentes | nwm.backup y sitio | Capacidad backups y perfil local | Frecuencia y autorización continua explícitas; sin solapar inciertos; fecha real y aviso de atraso |

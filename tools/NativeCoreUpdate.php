@@ -39,7 +39,7 @@ final class NativeCoreUpdate
             $finished = $model->finaliseUpgrade();
             if (!$finished || $model->getErrors()) { throw new \RuntimeException('Native finalization failed; inspect effects'); }
             $model->purge();
-        } finally { InstallerHelper::cleanupInstall(null, $unpacked['extractdir']); }
+        } finally { InstallerHelper::cleanupInstall('', $unpacked['extractdir']); }
         return true;
     }
 }

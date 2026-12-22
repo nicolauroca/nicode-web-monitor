@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace Nicode\Maintenance;
+require_once __DIR__.'/JoomlaRuntime.php';
 
 /** Exact bytes of official core files. Never extracts, repairs or executes an archive. */
 final class CoreIntegrity
@@ -8,7 +9,7 @@ final class CoreIntegrity
     public const STATES=['queued','scanning','complete','failed','cancelled','revoked','interrupted'];
     public const TYPES=['modified','missing','unreadable','unsafe','unstable'];
     public static function version(string $version):string{
-        if(!preg_match('/^6\.[0-9]{1,3}\.[0-9]{1,3}$/D',$version))throw new \RuntimeException('integrity_version_unsupported');return $version;
+        if(!JoomlaRuntime::supported($version))throw new \RuntimeException('integrity_version_unsupported');return $version;
     }
     public static function path(string $path):bool{
         if($path===''||strlen($path)>512||!preg_match('//u',$path)||preg_match('~[\x00-\x1f\x7f\\\\:*?"<>|]~',$path)||str_starts_with($path,'/'))return false;

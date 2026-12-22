@@ -29,55 +29,55 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                 }
                 if(in_array($task,['saveFileConsent','cancelFileLocal','resolveFileLocal'],true)){
                     $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\FileConsent(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;
-                    if($task==='saveFileConsent')$setup->save($post->get('roots',[],'array'),$post->getString('write')==='1',$post->getString('php')==='1',$post->getString('revision'),$post->getString('confirmed')==='1');elseif($task==='resolveFileLocal')$setup->resolve($post->getString('operation'),$post->getString('review_hash'),$post->getString('confirmed')==='1');else $setup->cancel($post->getString('operation'),$post->getString('confirmed')==='1');
+                    if($task==='saveFileConsent')$setup->save($post->get('roots',[],'array'),$post->getString('write', '')==='1',$post->getString('php', '')==='1',$post->getString('revision', ''),$post->getString('confirmed', '')==='1');elseif($task==='resolveFileLocal')$setup->resolve($post->getString('operation', ''),$post->getString('review_hash', ''),$post->getString('confirmed', '')==='1');else $setup->cancel($post->getString('operation', ''),$post->getString('confirmed', '')==='1');
                     $this->app->enqueueMessage('Permisos o intento de archivos registrados.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=files',303);return;
                 }
                 if(in_array($task,['saveUserConsent','cancelUserLocal','resolveUserLocal'],true)){
                     $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\UserConsent(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;
-                    if($task==='saveUserConsent')$setup->save($post->getString('share')==='1',$post->getString('names')==='1',$post->getString('emails')==='1',$post->get('groups',[],'array'),$post->get('actions',[],'array'),$post->getString('revision'),$post->getString('confirmed')==='1');elseif($task==='resolveUserLocal')$setup->resolve($post->getString('operation'),$post->getString('review_hash'),$post->getString('confirmed')==='1');else $setup->cancel($post->getString('operation'),$post->getString('confirmed')==='1');
+                    if($task==='saveUserConsent')$setup->save($post->getString('share', '')==='1',$post->getString('names', '')==='1',$post->getString('emails', '')==='1',$post->get('groups',[],'array'),$post->get('actions',[],'array'),$post->getString('revision', ''),$post->getString('confirmed', '')==='1');elseif($task==='resolveUserLocal')$setup->resolve($post->getString('operation', ''),$post->getString('review_hash', ''),$post->getString('confirmed', '')==='1');else $setup->cancel($post->getString('operation', ''),$post->getString('confirmed', '')==='1');
                     $this->app->enqueueMessage('Permisos o intento de usuarios registrados.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=users',303);return;
                 }
                 if(in_array($task,['saveAdminAccess','revokeAdminAccess','saveAdminActivity','clearAdminActivity'],true)){
-                    $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\AdminIdentitySetup(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;$yes=$post->getString('confirmed')==='1';
-                    if($task==='saveAdminAccess')$setup->access($post->getString('enabled')==='1',$post->getInt('account'),$post->getInt('seconds'),rtrim(Uri::root(),'/'),$post->getString('revision'),$yes);
-                    elseif($task==='revokeAdminAccess')$setup->revokeSessions($yes);elseif($task==='clearAdminActivity')$setup->clearActivity($post->getString('revision'),$yes);
-                    else $setup->activity($post->getString('record')==='1',$post->getString('share')==='1',$post->getString('identities')==='1',$post->getString('sources')==='1',$post->get('events',[],'array'),$post->getString('revision'),$yes);
+                    $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\AdminIdentitySetup(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;$yes=$post->getString('confirmed', '')==='1';
+                    if($task==='saveAdminAccess')$setup->access($post->getString('enabled', '')==='1',$post->getInt('account'),$post->getInt('seconds'),rtrim(Uri::root(),'/'),$post->getString('revision', ''),$yes);
+                    elseif($task==='revokeAdminAccess')$setup->revokeSessions($yes);elseif($task==='clearAdminActivity')$setup->clearActivity($post->getString('revision', ''),$yes);
+                    else $setup->activity($post->getString('record', '')==='1',$post->getString('share', '')==='1',$post->getString('identities', '')==='1',$post->getString('sources', '')==='1',$post->get('events',[],'array'),$post->getString('revision', ''),$yes);
                     $this->app->enqueueMessage('Permisos y estado registrados. Revisa su resultado.');$this->app->redirect('index.php?option=com_nicodeconnector&screen='.(in_array($task,['saveAdminActivity','clearAdminActivity'],true)?'adminactivity':'adminaccess'),303);return;
                 }
                 if(in_array($task,['saveSecurity','startSecurityLocal','cancelSecurityLocal','reviewSecurityLocal'],true)){
-                    $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\SecuritySetup(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;$yes=$post->getString('confirmed')==='1';
-                    if($task==='saveSecurity')$setup->save($post->getString('storage'),$post->get('scopes',[],'array'),$post->getString('clamav'),$post->getString('database'),$post->getString('revision'),$yes,$post->getString('advisories')==='1');
-                    elseif($task==='startSecurityLocal')$setup->start($yes);elseif($task==='cancelSecurityLocal')$setup->cancel($post->getString('operation'),$yes);
-                    else $setup->review($post->getString('operation'),$post->getString('review_id'),$post->getString('review_hash'),$post->get('groups',[],'array'),$post->getString('reason'),$yes);
+                    $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\SecuritySetup(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;$yes=$post->getString('confirmed', '')==='1';
+                    if($task==='saveSecurity')$setup->save($post->getString('storage', ''),$post->get('scopes',[],'array'),$post->getString('clamav', ''),$post->getString('database', ''),$post->getString('revision', ''),$yes,$post->getString('advisories', '')==='1');
+                    elseif($task==='startSecurityLocal')$setup->start($yes);elseif($task==='cancelSecurityLocal')$setup->cancel($post->getString('operation', ''),$yes);
+                    else $setup->review($post->getString('operation', ''),$post->getString('review_id', ''),$post->getString('review_hash', ''),$post->get('groups',[],'array'),$post->getString('reason', ''),$yes);
                     $this->app->enqueueMessage('Paso de seguridad registrado. Consulta su resultado y cobertura.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=security',303);return;
                 }
                 if(in_array($task,['prepareIntegrity','cancelIntegrityLocal'],true)){
                     $setup=new \Nicode\Component\NicodeConnector\Administrator\Service\IntegritySetup(Factory::getContainer()->get(DatabaseInterface::class),$user,$this->app->get('secret'));$post=$this->input->post;
-                    if($task==='prepareIntegrity')$setup->prepare($post->getString('storage',''),$post->getString('confirmed')==='1');else $setup->cancel($post->getString('operation'),$post->getString('confirmed')==='1');
+                    if($task==='prepareIntegrity')$setup->prepare($post->getString('storage',''),$post->getString('confirmed', '')==='1');else $setup->cancel($post->getString('operation', ''),$post->getString('confirmed', '')==='1');
                     $this->app->enqueueMessage('Configuración de integridad confirmada.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=integrity',303);return;
                 }
                 if(in_array($task,['saveLifecycleConsent','cancelLifecycleLocal'],true)){
                     $provider=new \Nicode\Component\NicodeConnector\Administrator\Service\LifecycleConsent(Factory::getContainer()->get(DatabaseInterface::class),$user);$post=$this->input->post;
-                    if($task==='saveLifecycleConsent')$provider->save($post->get('extensions',[],'array'),$post->get('actions',[],'array'),$post->getString('revision'),$post->getString('confirmed')==='1',$post->getString('dependencies_reviewed')==='1');
-                    else $provider->cancel($post->getString('operation'),$post->getString('review_hash'),$post->getString('confirmed')==='1');
+                    if($task==='saveLifecycleConsent')$provider->save($post->get('extensions',[],'array'),$post->get('actions',[],'array'),$post->getString('revision', ''),$post->getString('confirmed', '')==='1',$post->getString('dependencies_reviewed', '')==='1');
+                    else $provider->cancel($post->getString('operation', ''),$post->getString('review_hash', ''),$post->getString('confirmed', '')==='1');
                     $this->app->enqueueMessage($task==='saveLifecycleConsent'?'Permisos locales de extensiones guardados.':'Operación no iniciada cancelada.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=lifecycle',303);return;
                 }
                 if(in_array($task,['saveAutomaticConsent','revokeAutomaticConsent','abortAutomaticWindow','resolveAutomaticWindow'],true)){
                     $automatic=new \Nicode\Component\NicodeConnector\Administrator\Service\AutomaticConsent(Factory::getContainer()->get(DatabaseInterface::class),$user);$post=$this->input->post;
-                    if($task==='resolveAutomaticWindow')$automatic->resolve($post->getString('period'),$post->getString('configuration_hash'),$post->getString('confirmed')==='1');
-                    elseif($task==='abortAutomaticWindow')$automatic->abort($post->getString('period'),$post->getString('confirmed')==='1');
-                    elseif($task==='revokeAutomaticConsent')$automatic->revoke($post->getString('revision'),$post->getString('confirmed')==='1');
-                    else $automatic->save(['extensions'=>$post->get('extensions',[],'array'),'days'=>$post->get('days',[],'array'),'timezone'=>$post->getString('timezone'),'start'=>$post->getString('start'),'minutes'=>$post->getInt('minutes'),'valid_days'=>$post->getInt('valid_days'),'level'=>$post->getCmd('level')],$post->getString('revision'),$post->getString('confirmed')==='1',$post->getString('quiescence')==='1',$post->getString('recovery')==='1');
+                    if($task==='resolveAutomaticWindow')$automatic->resolve($post->getString('period', ''),$post->getString('configuration_hash', ''),$post->getString('confirmed', '')==='1');
+                    elseif($task==='abortAutomaticWindow')$automatic->abort($post->getString('period', ''),$post->getString('confirmed', '')==='1');
+                    elseif($task==='revokeAutomaticConsent')$automatic->revoke($post->getString('revision', ''),$post->getString('confirmed', '')==='1');
+                    else $automatic->save(['extensions'=>$post->get('extensions',[],'array'),'days'=>$post->get('days',[],'array'),'timezone'=>$post->getString('timezone', ''),'start'=>$post->getString('start', ''),'minutes'=>$post->getInt('minutes'),'valid_days'=>$post->getInt('valid_days'),'level'=>$post->getCmd('level', '')],$post->getString('revision', ''),$post->getString('confirmed', '')==='1',$post->getString('quiescence', '')==='1',$post->getString('recovery', '')==='1');
                     $outcomes=['resolveAutomaticWindow'=>'Periodo revisado y cerrado. Se conserva la configuración y no se reactiva la política de Central.','abortAutomaticWindow'=>'Ventana no ejecutada cancelada. Revisa el estado local antes de publicar el sitio.','revokeAutomaticConsent'=>'Autorización recurrente retirada. Las operaciones iniciadas conservan su resultado para revisión.','saveAutomaticConsent'=>'Autorización recurrente guardada. Revisa su alcance y vigencia.'];
                     $this->app->enqueueMessage($outcomes[$task]);$this->app->redirect('index.php?option=com_nicodeconnector&screen=automatic',303);return;
                 }
                 if($task==='cancelLocalExtension'){
-                    (new \Nicode\Component\NicodeConnector\Administrator\Service\LocalExtensionQueue(Factory::getContainer()->get(DatabaseInterface::class),$user))->cancel($this->input->post->getString('operation'),$this->input->post->getString('revision'),$this->input->post->getString('confirmed')==='1');
+                    (new \Nicode\Component\NicodeConnector\Administrator\Service\LocalExtensionQueue(Factory::getContainer()->get(DatabaseInterface::class),$user))->cancel($this->input->post->getString('operation', ''),$this->input->post->getString('revision', ''),$this->input->post->getString('confirmed', '')==='1');
                     $this->app->enqueueMessage('Cola local cancelada antes de iniciar la instalación.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=extensionqueue',303);return;
                 }
-                if($task==='changeReleaseChannel'){$distribution->save($user,$this->input->post->getCmd('channel'),$this->input->post->getString('confirmed')==='1');$this->app->enqueueMessage('Canal del paquete Conector guardado.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=distribution',303);return;}
+                if($task==='changeReleaseChannel'){$distribution->save($user,$this->input->post->getCmd('channel', ''),$this->input->post->getString('confirmed', '')==='1');$this->app->enqueueMessage('Canal del paquete Conector guardado.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=distribution',303);return;}
                 if($task==='setupBackupProvider'){
-                    $backupAccount->setup($user,$this->input->post->get('profiles',[],'array'),$this->input->post->getString('confirmed')==='1');
+                    $backupAccount->setup($user,$this->input->post->get('profiles',[],'array'),$this->input->post->getString('confirmed', '')==='1');
                     $this->app->enqueueMessage('Cuenta API de copias preparada. La credencial permanece cifrada en este Joomla.');
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=backup',303);return;
                 }
@@ -87,26 +87,26 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=actions',303);return;
                 }
                 if($task==='saveQualitySharing'){
-                    $connection->saveQualitySharing($user,$this->input->post->get('quality_allowed',[],'array'),$this->input->post->getString('confirmed')==='1');$this->app->enqueueMessage('Permisos de calidad web guardados. Las pruebas externas ya enviadas pueden continuar en el proveedor.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=quality',303);return;
+                    $connection->saveQualitySharing($user,$this->input->post->get('quality_allowed',[],'array'),$this->input->post->getString('confirmed', '')==='1');$this->app->enqueueMessage('Permisos de calidad web guardados. Las pruebas externas ya enviadas pueden continuar en el proveedor.');$this->app->redirect('index.php?option=com_nicodeconnector&screen=quality',303);return;
                 }
                 if($task==='savePublicMonitoring'){
-                    $connection->savePublicMonitoring($user,$this->input->post->getString('allowed')==='1',$this->input->post->getString('advisories')==='1',$this->input->post->getString('page_checks')==='1');
+                    $connection->savePublicMonitoring($user,$this->input->post->getString('allowed', '')==='1',$this->input->post->getString('advisories', '')==='1',$this->input->post->getString('page_checks', '')==='1');
                     $this->app->enqueueMessage('Permiso de monitorización pública guardado. Se aplica al renovar el inventario de Central.');
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=public',303);return;
                 }
                 if(in_array($task,['prepareWindow','closeWindow'],true)){
                     if($task==='closeWindow')$localMaintenance->close($user);
-                    else $localMaintenance->prepare($user,$this->input->post->getString('private_path'),$this->input->post->getString('private_confirmed')==='1',$this->input->post->getString('writers_stopped')==='1',$this->input->post->getString('recovery_verified')==='1',$this->input->post->getString('set_offline')==='1',$this->input->post->getInt('deployment_minutes',15));
+                    else $localMaintenance->prepare($user,$this->input->post->getString('private_path', ''),$this->input->post->getString('private_confirmed', '')==='1',$this->input->post->getString('writers_stopped', '')==='1',$this->input->post->getString('recovery_verified', '')==='1',$this->input->post->getString('set_offline', '')==='1',$this->input->post->getInt('deployment_minutes',15));
                     $this->app->enqueueMessage($task==='closeWindow'?'Ventanas manuales cerradas. Las autorizaciones recurrentes se retiran en su propia sección. Revisa operaciones pendientes antes de reactivar procesos.':'Ventanas locales preparadas. Revisa sus fechas y conserva las condiciones durante toda la operación.');
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=window',303);return;
                 }
                 if($task==='maintenancePermission'){
-                    $maintenance->change($user,$this->input->post->getCmd('capability'),$this->input->post->getString('allow')==='1',$this->input->post->getString('confirmed')==='1');
-                    $this->app->enqueueMessage($this->input->post->getString('allow')==='1'?'Autorización enviada a Central. Su administrador debe aceptarla antes de utilizarla.':'Acceso retirado en este sitio. Las operaciones iniciadas conservan su estado para revisión.');
+                    $maintenance->change($user,$this->input->post->getCmd('capability', ''),$this->input->post->getString('allow', '')==='1',$this->input->post->getString('confirmed', '')==='1');
+                    $this->app->enqueueMessage($this->input->post->getString('allow', '')==='1'?'Autorización enviada a Central. Su administrador debe aceptarla antes de utilizarla.':'Acceso retirado en este sitio. Las operaciones iniciadas conservan su estado para revisión.');
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=advanced',303);return;
                 }
                 if ($task==='revokeAll') {
-                    $connection->revokeAll($user,$this->input->post->getString('confirmed')==='1');
+                    $connection->revokeAll($user,$this->input->post->getString('confirmed', '')==='1');
                     $this->app->enqueueMessage('Todos los accesos remotos revocados. Las operaciones ya iniciadas o en cola requieren revisión local; sus diarios y bloqueos se conservan.');
                 } elseif ($task==='saveSharing') {
                     $connection->saveSharing($user,$this->input->post->get('sharing',[],'array'));
@@ -114,9 +114,9 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
                     $this->app->redirect('index.php?option=com_nicodeconnector&screen=sharing',303);return;
                 } elseif ($task==='connect') {
                     if (!in_array(strtolower((string)($_SERVER['HTTPS']??'')),['on','1'],true)) throw new \RuntimeException('https_required');
-                    $connection->connect($this->input->post->getString('central_url'),$this->input->post->getString('code'),rtrim(Uri::root(),'/'));
+                    $connection->connect($this->input->post->getString('central_url', ''),$this->input->post->getString('code', ''),rtrim(Uri::root(),'/'));
                     $this->app->enqueueMessage('Conectado. El panel central ha verificado este sitio y guardado su primer inventario.');
-                } elseif ($task==='disconnect' && $this->input->post->getString('confirmed')==='1') {
+                } elseif ($task==='disconnect' && $this->input->post->getString('confirmed', '')==='1') {
                     $connection->disconnect(); $this->app->enqueueMessage('Acceso de inventario revocado. Puedes eliminar el registro del panel central.');
                 } else { throw new \RuntimeException('Invalid request'); }
             } catch (\Throwable $e) {

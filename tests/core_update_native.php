@@ -60,7 +60,7 @@ try {
     $finished = $model->finaliseUpgrade();
     if (!$finished || $model->getErrors()) { throw new RuntimeException('Native finalization failed; inspect effects'); }
     $model->purge();
-} finally { InstallerHelper::cleanupInstall(null, $unpacked['extractdir']); }
+} finally { InstallerHelper::cleanupInstall('', $unpacked['extractdir']); }
 $receipt = ['native_finalization_returned'=>true, 'fresh_process_verification_required'=>true,
     'from'=>$before['runtime_version'], 'to'=>$package['version'], 'database_snapshot'=>$snapshot,
     'remote_core_provider'=>false];

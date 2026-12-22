@@ -3,7 +3,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\HTML\HTMLHelper;
 use Nicode\Component\NicodeWebMonitor\Administrator\Service\PublicMonitor;
 $probePages=max(1,(int)ceil(count($publicProbes)/25));$probePage=max(1,min($probePages,$this->input->get->getInt('page',1)));$publicProbes=array_slice($publicProbes,($probePage-1)*25,25);
-$settings=$probeSettings;$settingsPage=isset($this)&&$this->input->get->getCmd('view')==='settings';
+$settings=$probeSettings;$settingsPage=isset($this)&&$this->input->get->getCmd('view', '')==='settings';
 ?>
 <section class="nwm-panel nwm-detail-panel"><h2>Disponibilidad de la web pública</h2>
 <?php if($settingsPage&&$canAdmin): ?>

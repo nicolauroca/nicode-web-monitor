@@ -18,22 +18,22 @@ final class FileEditorController
         $user=new \Joomla\CMS\User\User((int)$this->app->getIdentity()->id);$get=$this->input->get;$post=$this->input->post;$selectedSiteId=$get->getInt('site');$viewPage=$viewSection='files';$priorityFilter='all';
         if($selectedSiteId)SiteAccess::permit($user,$selectedSiteId,'nwm.files');elseif($user->guest||$user->block||!$user->authorise('nwm.files','com_nicodewebmonitor'))throw new \RuntimeException('Access denied',403);
         $filesService=new FileEditorCoordinator($this->db,$this->vault(),$user);$filesStage=$get->getCmd('files','roots');$filesOp=$get->getString('operation','');$filesPage=max(1,$get->getInt('fpage',1));
-        $cursor=$this->open('files_cursor_'.$selectedSiteId,$get->getString('cursor'));$filesRoot=$cursor['root']??'';$filesPath=$cursor['path']??'';
+        $cursor=$this->open('files_cursor_'.$selectedSiteId,$get->getString('cursor', ''));$filesRoot=$cursor['root']??'';$filesPath=$cursor['path']??'';
         $filesUrl=function(string $stage='roots',array $values=[])use($selectedSiteId,$get,$filesRoot,$filesPath):string {
             $root=$values['root']??$filesRoot;$path=$values['path']??$filesPath;unset($values['root'],$values['path']);$base=['option'=>'com_nicodewebmonitor']+($selectedSiteId?['site'=>$selectedSiteId,'section'=>'files']:['screen'=>'files'])+['files'=>$stage]+array_intersect_key($get->getArray(),array_flip(['list','fpage']));
             if($root!=='')$base['cursor']=$this->seal('files_cursor_'.$selectedSiteId,['root'=>$root,'path'=>$path]);return 'index.php?'.http_build_query(array_replace($base,$values),'','&',PHP_QUERY_RFC3986);
         };
         $draftKey='files_draft_'.$selectedSiteId;$filesDraft=$this->open($draftKey,$this->app->getUserState('com_nicodewebmonitor.'.$draftKey,''));$task=$this->input->getCmd('task','display');
         if($task!=='display'){
-            if($this->input->getMethod()!=='POST'||!Session::checkToken('post'))throw new \RuntimeException('Invalid request',403);$redirect=$filesUrl($filesStage,['operation'=>$filesOp]);$yes=$post->getString('confirmed')==='1';
+            if($this->input->getMethod()!=='POST'||!Session::checkToken('post'))throw new \RuntimeException('Invalid request',403);$redirect=$filesUrl($filesStage,['operation'=>$filesOp]);$yes=$post->getString('confirmed', '')==='1';
             try{
                 if($task==='filesPrepare'){
-                    $text=$post->get('text','','raw');$lineEndings=$post->getCmd('line_endings');if(!is_string($text)||!in_array($lineEndings,['lf','crlf'],true))throw new \RuntimeException('files_invalid');$text=str_replace("\r\n","\n",$text);if($lineEndings==='crlf')$text=str_replace("\n","\r\n",$text);if(strlen($text)>RemoteFiles::MAX_BYTES)throw new \RuntimeException('files_invalid');$op=$post->getString('operation');$before=$post->getString('before_hash');
+                    $text=$post->get('text','','raw');$lineEndings=$post->getCmd('line_endings', '');if(!is_string($text)||!in_array($lineEndings,['lf','crlf'],true))throw new \RuntimeException('files_invalid');$text=str_replace("\r\n","\n",$text);if($lineEndings==='crlf')$text=str_replace("\n","\r\n",$text);if(strlen($text)>RemoteFiles::MAX_BYTES)throw new \RuntimeException('files_invalid');$op=$post->getString('operation', '');$before=$post->getString('before_hash', '');
                     $this->app->setUserState('com_nicodewebmonitor.'.$draftKey,$this->seal($draftKey,['root'=>$filesRoot,'path'=>$filesPath,'operation'=>$op,'before_hash'=>$before,'text'=>$text,'line_endings'=>$lineEndings]));
                     $filesService->prepare($selectedSiteId,$op,$filesRoot,$filesPath,$before,$text,$yes);$this->app->setUserState('com_nicodewebmonitor.'.$draftKey,null);$redirect=$filesUrl('operation',['operation'=>$op]);
-                }elseif($task==='filesConfirm')$filesService->confirm($filesOp,$post->getString('review_hash'),$yes);
+                }elseif($task==='filesConfirm')$filesService->confirm($filesOp,$post->getString('review_hash', ''),$yes);
                 elseif($task==='filesCancel')$filesService->cancel($filesOp,$yes);
-                elseif($task==='filesRestore'){$op=$post->getString('operation');$filesService->restore($op,$filesOp,$yes);$redirect=$filesUrl('operation',['operation'=>$op]);}
+                elseif($task==='filesRestore'){$op=$post->getString('operation', '');$filesService->restore($op,$filesOp,$yes);$redirect=$filesUrl('operation',['operation'=>$op]);}
                 elseif($task==='filesDiscard'){$this->app->setUserState('com_nicodewebmonitor.'.$draftKey,null);$redirect=$filesUrl('file');}
                 else throw new \RuntimeException('files_invalid');$this->app->enqueueMessage('Paso registrado. Revisa el archivo y el resultado del intento.');
             }catch(\Throwable $e){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage(RemoteFiles::ERRORS[$e->getMessage()]??'No se ha confirmado el paso. Consulta el mismo intento antes de repetir un cambio.','warning');}

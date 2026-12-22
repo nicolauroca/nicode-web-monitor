@@ -13,7 +13,7 @@ final class Dispatcher extends \Joomla\CMS\Dispatcher\ComponentDispatcher
     public function dispatch()
     {
         $status=400; $response=['ok'=>false,'error'=>'connection_failed'];$retryAfter=0;
-        $task=$this->input->getCmd('task');
+        $task=$this->input->getCmd('task', '');
         if($task==='api'){
             $raw=file_get_contents('php://input',false,null,0,16385);
             [$status,$response]=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\ApiEndpoint(Factory::getContainer()->get(DatabaseInterface::class),$this->app->get('secret')))->handle($_SERVER,$_GET,$raw===false?'':$raw);

@@ -1,7 +1,7 @@
-Nicode Web Monitor 1.2.0-dev.20 — instalación y conexión
+Nicode Web Monitor 1.2.0-dev.21 — instalación y conexión
 
 Requisitos
-Joomla 6, PHP 8.3+ y MySQL/MariaDB compatibles con esa instalación.
+Joomla 5.4 o Joomla 6, PHP 8.3+ y MySQL/MariaDB compatibles con esa instalación.
 PostgreSQL no está soportado por estos paquetes. Preparar actualizaciones requiere ZIP. PHP necesita cURL,
 Sodium y las extensiones nativas de Joomla. Ambos sitios deben servir HTTPS con
 certificados válidos y ser accesibles mediante nombres de dominio públicos.
@@ -15,14 +15,16 @@ Python 3 se utiliza solo al reconstruir los paquetes desde el repositorio.
 1. Obtener los instaladores
 Desde la raíz del repositorio: python tools/build.py
 Los dos archivos para usuarios son:
- - dist/pkg_nicodemonitor-1.2.0-dev.20.zip: panel central y plugin de tareas.
- - dist/pkg_nicodeconnector-1.2.0-dev.20.zip: componente de conexión y motores system/authentication.
+ - dist/pkg_nicodemonitor-1.2.0-dev.21.zip: panel central y plugin de tareas.
+ - dist/pkg_nicodeconnector-1.2.0-dev.21.zip: componente de conexión y motores system/authentication.
 El build también genera ZIP individuales para pruebas y un plugin CLI opcional;
 no instalarlos en el recorrido normal. Descargar los dos pkg_ de la prerelease
-1.2.0-dev.20, no «Source code» ni los ZIP de una release anterior.
+1.2.0-dev.21, no «Source code» ni los ZIP de una release anterior.
 
 Comprobación de requisitos
-El paquete comprueba Joomla 6+, Sodium y cURL en el PHP que ejecuta esta web
+PHP 8.3 es el mínimo de Nicode también en Joomla 5.4. Si Joomla permite un PHP
+anterior, selecciona una versión compatible del alojamiento antes de instalar.
+El paquete comprueba Joomla 5.4/6, PHP 8.3+, Sodium y cURL en el PHP que ejecuta esta web
 antes de instalar sus piezas. Si falta algo, muestra el requisito concreto,
 las versiones detectadas y cómo resolverlo. Estos módulos no se pueden incorporar
 dentro del ZIP de Joomla: se activan en la configuración PHP del alojamiento.
@@ -32,6 +34,9 @@ no requieren Redis, servicios externos ni directorios elegidos por el usuario.
 Tras activarlos, volver a instalar el paquete completo; no desinstalar para corregir
 un requisito ausente. Los requisitos también se comprueban al instalar un componente
 individual, aunque el recorrido de usuario sigue siendo el paquete pkg_.
+
+Nicode permite actualizaciones de Joomla dentro de su misma versión mayor.
+Admitir ambas ramas no habilita el salto de Joomla 5 a 6 desde Central.
 
 2. Instalar
 En el Joomla central, Sistema > Instalar > Extensiones: subir el paquete central.
@@ -102,7 +107,7 @@ Reinstalar un paquete actual no es una limpieza de las tablas conservadas. Antes
 de reutilizar un laboratorio viejo, decidir explícitamente qué datos conservar.
 
 Si Central muestra 1054 Unknown column connection_type
-Instalar los dos ZIP completos de 1.2.0-dev.20 encima de los existentes, sin
+Instalar los dos ZIP completos de 1.2.0-dev.21 encima de los existentes, sin
 desinstalar, borrar tablas ni ejecutar SQL manualmente. El instalador Central
 comprueba las columnas reales y añade connection_type si falta, conservando sitios,
 credenciales e historial, incluso si Joomla ya marcaba el esquema como actualizado.

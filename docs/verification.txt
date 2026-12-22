@@ -1,57 +1,66 @@
-Nicode Web Monitor 1.2.0-dev.20 — verificación de la corrección
-21/12/2026. Desarrollo previo a beta; no es una versión final.
+Nicode Web Monitor 1.2.0-dev.21 — verificación de desarrollo
+22/12/2026. Previo a beta; no es una versión final ni una auditoría independiente.
 
-Revocación completa
-- 94 comprobaciones nativas: 18 ámbitos (inventario y 17 capacidades), transacción,
-  rollback ante fallo de escritura, permisos/confirmación, retirada de cada hash y
-  uninstall. Después de revocar, los dos tokens de clonado reciben HTTP 401 y el
-  motor también los rechaza; ninguna petición revocada llega al proveedor.
-- Navegador JS 86 y HTTPS sin JS 72: conexión, consentimiento, CSRF, revocación y
-  aislamiento. Caso específico: desconectar inventario, conservar solo los dos
-  permisos de clonado, mantener Accesos visible y retirar todos desde la UI.
-  Las excepciones de CA/loopback son solo del laboratorio y se restauran.
+Soporte y actualización de Joomla
+- JoomlaRuntime:20 contratos; paquetes/core preflight:32. Solo Joomla 5.4 y Joomla 6 estables;
+  admitir ambas ramas no autoriza el salto 5→6. PHP 8.3 es un requisito explícito.
+- Dos instalaciones oficiales5.4.11 actualizadas realmente a5.4.12 con ZIP oficial
+  SHA256 verificado. Pérdida de respuesta tras efectos y conciliación nueva:6.
+- Proveedor TLS nativo:13; preparación de extensión/core, checksum, presupuesto
+  de red y bloqueo de major. Cola HTTPS y CLI instalado:14; respuesta de cola
+  perdida, ejecución única, otro proceso de verificación y liberación de reserva.
+- Propietarios:10 en Joomla 5; instalación limpia24 en cada rama5/6, incluyendo
+  Sodium/cURL realmente deshabilitados, reinstalación y retirada sin esos módulos.
 
-Clonado y paquetes
-- Clonado completo instalado 24: Central con credenciales distintas por rol, mismo
-  Joomla para origen/receptor, ventana local, cron común en procesos nuevos,
-  9088 archivos, 76 tablas, 1011 filas y 122 bloques. La copia de Joomla 6.2.1
-  arranca con identidad/configuración nuevas, offline y sin correo/Nicode original.
-- Propietarios 10: retirar/reinstalar cada paquete conserva los hijos/IDs del otro.
-  Central tiene dos hijos; Conector tres, incluida autenticación.
-- Instalación limpia 24: Conector sin Central, reinstalación, diagnóstico con
-  Sodium/cURL realmente deshabilitados y retirada sin esas extensiones. El script
-  de uninstall accede al mismo catálogo canónico de los permisos instalados.
-- Entorno nativo de esta corrección: Joomla 6.2.1, PHP 8.5.8 y MariaDB 10.4.28 en
-  Windows, puerto 3308, instalaciones marcadas desechables. No son sitios de clientes.
-- Ocho ZIP reproducibles entre LF/CRLF, binarios conservados. Sintaxis: 705 PHP,
-  4 JavaScript, 69 Python y 14 XML. Normativa Studio 1.0.0 sin modificaciones.
-- Feeds de desarrollo con SHA-256/SHA-512 reales, estables vacíos y archivo de
-  checksums ligado exactamente a los dos instaladores. Revisión pública de UTF-8,
-  enlaces, diff y patrones de secretos; no sustituye auditoría independiente.
+Regresión y clonado
+- Joomla 5.4.12/PHP 8.3.38:22 suites/699 comprobaciones en la línea21, con clon
+  completo y arranque independiente de la copia conocida:9310 archivos,76 tablas,
+  884 filas y119 bloques. Una corrección posterior de navegación no altera el motor.
+- Joomla 6.2.1/PHP 8.4.29:22 suites/699 con los paquetes actuales; incluye revocación,
+  API, usuarios, archivos, DB, fallos/recuperación y clon mediante Central/CLI.
+- Regresión ampliada47 suites/1933 por rama: planes, permisos, calidad, informes,
+  distribución/campañas, automatización, mantenimiento, esquema y self-monitoring.
+  Actualización nativa de extensión16 por rama, además de paquetes compuestos26.
+
+Interfaz real Atum
+- Joomla 5:API/MCP, archivos, clonado con arranque, usuarios, identidad/actividad,
+  seguridad, integridad y calidad: 479 comprobaciones en navegador.
+- Joomla 5:operaciones, campañas, informes, distribución, políticas y ciclo de
+  extensiones: 360; roles/formularios de copias se registran aparte.
+- Joomla 6:conexión/revocación86; copias nativas roles34 y administrador45, incluido
+  el retorno al diario. Los formularios conservan stage=native tras cada acción.
+- HTTPS sin JavaScript:72 por rama. UI 1440/390/320, teclado, contraste básico,
+  propietarios independientes y este mismo Joomla como Central y supervisado.
+- Entradas String/Cmd con valor vacío explícito: los campos ausentes de Joomla 5
+  no añaden avisos PHP a JSON. Los formularios incompletos siguen rechazados;
+  roles34 confirma respuestas exactas y ausencia de efectos en ambas ramas.
+- Un ensayo combinado falló porque la limpieza de archivos dejaba una ruta temporal
+  en parámetros. Corregido restaurando el estado del fixture; repetido completo.
+  Salidas reutilizadas y ejecuciones con precondiciones incumplidas no cuentan.
+
+Distribución
+- Ocho ZIP reproducibles LF/CRLF, binarios conservados; sintaxis708 PHP,4 JS,69 Python
+  y14 XML con PHP 8.3. Normativa portátil Nicode Studio 1.0.0 sin modificaciones.
+- Feeds de desarrollo5.4/6, SHA256/SHA512 reales; estables vacíos. Los dos pkg_
+  y SHA256SUMS corresponden a esta entrega. Revisión pública de rutas, UTF8,
+  enlaces y patrones de secretos; no sustituye auditoría independiente.
 
 Paquetes de usuario (SHA-256)
-pkg_nicodemonitor-1.2.0-dev.20.zip
-1dd864c546d13e9e7f299c3753be2c23fc2d84e246e369c736bc51f71e8002f8
-pkg_nicodeconnector-1.2.0-dev.20.zip
-d8da700189726eba7c994ec694fde0015a5f7fb8d5ca3951a940b424c3856dcd
+pkg_nicodeconnector-1.2.0-dev.21.zip
+52e9ddddb0654a94fa9d953b7d3e4e288934bdc00b637d41ee1ac3c9ce6a009e
+pkg_nicodemonitor-1.2.0-dev.21.zip
+83ee48e5cd58929f3cc8cde1a21d3ecf9822c34157635a49adb4a811c4e32090
 
-Matriz ampliada (22/12/2026)
-- PHP 8.3.38: 22 suites, 699 comprobaciones superadas.
-- PHP 8.4.29: 22 suites, 699 comprobaciones superadas.
-Runtimes portables oficiales con SHA-256 verificado. Cada uno utiliza su propio
-Joomla desechable y procesa revocación total, API, usuarios, archivos, contratos,
-DB, recuperación, políticas y clon completo con cron, verificación y arranque.
-La identidad de vinculación del fixture es explícita incluso en instalación limpia:
-así prueba autenticación, en lugar de un rechazo previo de formato/identidad.
-Un ensayo anterior quedó interrumpido al perder procesos; sus diarios se conciliaron
-y cerraron conservando copias privadas antes de repetir. No se cuenta como superado.
-tests/runtime_matrix.py permite repetir la matriz, secuencial por defecto.
-No se han realizado aquí pruebas Linux, hosting real ni auditoría independiente.
-
-Clonado conserva su contrato privado: no sobrescribe/publica webs, no ejecuta PHP
-clonado durante la verificación y no anonimiza universalmente secretos de terceros.
-Los arranques usan solo el Joomla desechable conocido. Mantener otros escritores
-parados y revisar datos/licencias/servicios antes de servir sigue siendo necesario.
-Pendientes: matriz PHP/DB/hosting/sesiones y carga, recuperación comercial real con
-Akeeba Pro, destinos/cuentas reales del propietario, recepción externa de avisos y
-auditoría independiente. Ver product-roadmap.md; no se declara cerrado el producto.
+Entorno y límites
+Windows, PHP portables oficiales8.3.38/8.4.29, MariaDB 10.4.28 puerto3308, Joomla
+marcados desechables; no sitios de clientes. Las excepciones CA/loopback son solo
+del laboratorio y se restauran. No se han ejecutado aquí Linux ni hosting real.
+Lighthouse real capturado y validado; las APIs comerciales se prueban con respuestas
+controladas. Falta cuenta real CrUX/WPT/GTmetrix/PSI, Akeeba Pro/offsite/restauración,
+recepción externa de avisos, cron/hosting/carga y revisión independiente.
+GA4, automatización futura de core y lector TUF no están implementados. Los ensayos
+de proveedores usan XML controlado; no acreditan ofertas TUF oficiales. PostgreSQL
+y otros CMS fuera de soporte. Clonado es privado,
+no sobrescribe/publica webs ni anonimiza universalmente secretos de terceros.
+La entrega conserva dieciocho ámbitos de credenciales y la revocación completa.
+No se declara cerrada la beta ni la paridad comercial; ver product-roadmap.md.

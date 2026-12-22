@@ -1,6 +1,6 @@
 <?php
 defined('_JEXEC') or die;
-$query=substr($this->input->get->getString('search'),0,120);$page=max(1,$this->input->get->getInt('page',1));
+$query=substr($this->input->get->getString('search', ''),0,120);$page=max(1,$this->input->get->getInt('page',1));
 $matches=(new \Nicode\Component\NicodeWebMonitor\Administrator\Service\Reports(\Joomla\CMS\Factory::getContainer()->get(\Joomla\Database\DatabaseInterface::class),$user))->extensions($query);$pages=max(1,(int)ceil(count($matches)/25));$page=min($page,$pages);
 ?>
 <?php if($user->authorise('nwm.lifecycle','com_nicodewebmonitor')): ?><p><a href="index.php?option=com_nicodewebmonitor&amp;screen=lifecycle">Activar, desactivar o desinstalar extensiones →</a></p><?php endif; ?>

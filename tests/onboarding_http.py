@@ -52,12 +52,15 @@ p.add_argument('--allow-disposable-writes',action='store_true',required=True)
 a=p.parse_args(); site=a.site.resolve(); a.output.mkdir(parents=True,exist_ok=True)
 credentials=json.load(sys.stdin); checks=[]
 flags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0
-php=[str(a.php),'-d','extension=sodium','-d','extension=mysqli']
-cgi=[str(a.php.with_name('php-cgi.exe' if os.name=='nt' else 'php-cgi'))]
 ini=a.output.resolve()/'php.ini'
 base_ini=a.php.parent/'php.ini'
-ini.write_text((base_ini.read_text(encoding='utf-8') if base_ini.exists() else '')+
-    '\nextension_dir="'+str(a.php.parent/'ext').replace('\\','/')+'"\nextension=sodium\nextension=mysqli\n'+('\nextension=gd\n' if a.reports_tests or a.operations_tests else ''),encoding='utf-8')
+base_options=base_ini.read_text(encoding='utf-8') if base_ini.exists() else ''
+required_extensions=['sodium','mysqli']+(['gd'] if a.reports_tests or a.operations_tests else [])
+for extension in required_extensions:
+    base_options=re.sub(r'(?mi)^\s*extension\s*=\s*["\']?(?:php_)?'+extension+r'(?:\.dll)?["\']?\s*(?:;[^\r\n]*)?$', '',base_options)
+ini.write_text(base_options+'\nextension_dir="'+str(a.php.parent/'ext').replace('\\','/')+'"\n'+'\n'.join('extension='+extension for extension in required_extensions)+'\n',encoding='utf-8')
+php=[str(a.php),'-c',str(ini)]
+cgi=[str(a.php.with_name('php-cgi.exe' if os.name=='nt' else 'php-cgi')),'-c',str(ini)]
 backups={}
 snapshot=None
 
@@ -480,7 +483,7 @@ try:
         browser.close()
     if a.maintenance_tests:
         env=os.environ.copy();env['PHPRC']=str(ini)
-        for name,extra in [('backup_roles_http',['--joomla',str(site)]),('backup_admin_http',['--site',str(site),'--browser-output',str(a.output/'maintenance')])]:
+        for name,extra in [('backup_roles_http',['--joomla',str(site),'--output',str(a.output/'backup-roles-private')]),('backup_admin_http',['--site',str(site),'--browser-output',str(a.output/'maintenance')])]:
             result=subprocess.run([sys.executable,str(Path(__file__).with_name(name+'.py')),'--base-url',base,'--php',str(a.php),'--certificate',str(a.certificate),'--allow-disposable-writes',*extra],input=json.dumps(credentials),text=True,encoding='utf-8',errors='replace',capture_output=True,timeout=120,creationflags=flags,env=env)
             (a.output/(name+'.log')).write_text(result.stdout+'\n'+result.stderr,encoding='utf-8')
             if result.returncode: raise RuntimeError('Maintenance fixture failed: '+name+'; see private log')

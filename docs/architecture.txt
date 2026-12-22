@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.20 — arquitectura vigente
+Nicode Web Monitor 1.2.0-dev.21 — arquitectura vigente
 
 Central es com_nicodewebmonitor con plg_task_nicodewebmonitor, propietario
 pkg_nicodemonitor. Conector es com_nicodeconnector con plg_system_nicodewebmonitor y

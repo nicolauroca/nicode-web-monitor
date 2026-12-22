@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace Nicode\Maintenance;
+require_once __DIR__.'/JoomlaRuntime.php';
 use Nicode\Connection\PublicAddress;
 
 /** Fixed bindings used after a direct attestation of the receiver. No paths or credentials in this DTO. */
@@ -19,7 +20,7 @@ final class ClonePlan
     public static function environment(array $value):array {
         $keys=['joomla','php','database_family','database_version','prefix','bits'];if(array_diff(array_keys($value),$keys)||array_diff($keys,array_keys($value)))throw new \RuntimeException('clone_environment_invalid');$out=[];
         foreach($keys as $key){$v=$value[$key];if($key==='bits'){if($v!==64)throw new \RuntimeException('clone_environment_invalid');}
-            else{if(!is_string($v)||strlen($v)>128)throw new \RuntimeException('clone_environment_invalid');$ok=match($key){'joomla'=>(bool)preg_match('/^6\.[0-9]+\.[0-9]+$/D',$v),'php'=>(bool)preg_match('/^8\.[3-9]\.[0-9]+$/D',$v),'database_family'=>in_array($v,['mysql','mariadb'],true),'database_version'=>(bool)preg_match('/^[0-9]+\.[0-9]+\.[0-9]+(?:[-+ ][A-Za-z0-9_.+ -]+)?$/D',$v),'prefix'=>CloneDatabaseContract::prefix($v)===$v,default=>false};if(!$ok)throw new \RuntimeException('clone_environment_invalid');}$out[$key]=$v;
+            else{if(!is_string($v)||strlen($v)>128)throw new \RuntimeException('clone_environment_invalid');$ok=match($key){'joomla'=>JoomlaRuntime::supported($v),'php'=>(bool)preg_match('/^8\.[3-9]\.[0-9]+$/D',$v),'database_family'=>in_array($v,['mysql','mariadb'],true),'database_version'=>(bool)preg_match('/^[0-9]+\.[0-9]+\.[0-9]+(?:[-+ ][A-Za-z0-9_.+ -]+)?$/D',$v),'prefix'=>CloneDatabaseContract::prefix($v)===$v,default=>false};if(!$ok)throw new \RuntimeException('clone_environment_invalid');}$out[$key]=$v;
         }return $out;
     }
     public static function compatible(array $source,array $target):array {

@@ -15,13 +15,13 @@ final class RemoteUserController
   $usersUrl=static function(string $stage='list',array $values=[])use($selectedSiteId,$get):string{$base=['option'=>'com_nicodewebmonitor']+($selectedSiteId?['site'=>$selectedSiteId,'section'=>'users']:['screen'=>'users'])+['users'=>$stage]+array_intersect_key($get->getArray(),array_flip(['list','upage']));return 'index.php?'.http_build_query(array_replace($base,$values),'','&',PHP_QUERY_RFC3986);};
   $task=$this->input->getCmd('task','display');$usersDraft=$this->read('users_draft_'.$selectedSiteId);
   if($task!=='display'){
-   if($this->input->getMethod()!=='POST'||!Session::checkToken('post'))throw new \RuntimeException('Invalid request',403);$redirect=$usersUrl($usersStage,['account'=>$usersAccount,'operation'=>$usersOp,'intent'=>$usersIntent]);$yes=$post->getString('confirmed')==='1';
+   if($this->input->getMethod()!=='POST'||!Session::checkToken('post'))throw new \RuntimeException('Invalid request',403);$redirect=$usersUrl($usersStage,['account'=>$usersAccount,'operation'=>$usersOp,'intent'=>$usersIntent]);$yes=$post->getString('confirmed', '')==='1';
    try{
-    if($task==='usersSearch'){$term=mb_substr($post->getString('search'),0,100);$this->store('users_search_'.$selectedSiteId,['search'=>$term]);$redirect=$usersUrl('list');}
+    if($task==='usersSearch'){$term=mb_substr($post->getString('search', ''),0,100);$this->store('users_search_'.$selectedSiteId,['search'=>$term]);$redirect=$usersUrl('list');}
     elseif($task==='usersPrepare'){
-     $op=$post->getString('operation');$intent=$post->getCmd('intent');$id=$post->getInt('account');$data=[];if(in_array($intent,['create','edit'],true)){$data=['name'=>$post->getString('name'),'email'=>$post->getString('email')];if($intent==='create')$data['username']=$post->getString('username');}if(in_array($intent,['create','groups'],true))$data['groups']=array_map('intval',$post->get('groups',[],'array'));
+     $op=$post->getString('operation', '');$intent=$post->getCmd('intent', '');$id=$post->getInt('account');$data=[];if(in_array($intent,['create','edit'],true)){$data=['name'=>$post->getString('name', ''),'email'=>$post->getString('email', '')];if($intent==='create')$data['username']=$post->getString('username', '');}if(in_array($intent,['create','groups'],true))$data['groups']=array_map('intval',$post->get('groups',[],'array'));
      $this->store('users_draft_'.$selectedSiteId,['operation'=>$op,'intent'=>$intent,'account'=>$id,'data'=>$data]);$op=$usersService->prepare($selectedSiteId,$op,$intent,$id,$data,$yes);$this->app->setUserState('com_nicodewebmonitor.users_draft_'.$selectedSiteId,null);$redirect=$usersUrl('operation',['operation'=>$op]);
-    }elseif($task==='usersConfirm')$usersService->confirm($usersOp,$post->getString('review_hash'),$yes);
+    }elseif($task==='usersConfirm')$usersService->confirm($usersOp,$post->getString('review_hash', ''),$yes);
     elseif($task==='usersCancel')$usersService->cancel($usersOp,$yes);
     else throw new \RuntimeException('users_invalid');$this->app->enqueueMessage('Paso registrado. Revisa el plan y el resultado de cada cambio.');
    }catch(\Throwable $e){if((int)$e->getCode()===403)throw $e;$this->app->enqueueMessage(RemoteUsers::ERRORS[$e->getMessage()]??'No se ha confirmado el paso. Consulta el mismo intento antes de repetir un cambio.','warning');}

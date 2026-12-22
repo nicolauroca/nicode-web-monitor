@@ -8,7 +8,7 @@ $qGet=$this->input->get;$qRoot=$qualityUrl();$qStage=$qualityStage;$qSite=(int)$
 $qTitles=['overview'=>'Calidad web','runner'=>'Ejecutor de calidad','providers'=>'Proveedores','provider'=>'Configurar proveedor','plan'=>'Preparar análisis','review'=>'Revisar selección','queue'=>'Pruebas y resultados','job'=>'Detalle de prueba','pages'=>'Páginas públicas','page'=>'Editar página','history'=>'Historial de calidad','report'=>'Informe','category'=>'Categoría','audit'=>'Comprobación','schedule'=>'Programación y alertas','import'=>'Importar Lighthouse'];
 $qParent=match($qStage){'provider'=>'providers','page'=>'pages','review'=>'plan','job'=>'queue','category'=>'report','audit'=>'category',default=>'overview'};
 $qParentArgs=in_array($qStage,['category','audit'],true)?['report'=>$qGet->getInt('report')]:[];
-if($qStage==='audit')$qParentArgs['category']=$qGet->getCmd('category');
+if($qStage==='audit')$qParentArgs['category']=$qGet->getCmd('category', '');
 $qRootUser=$user->authorise('core.admin');$qCanEdit=$user->authorise('core.admin','com_nicodewebmonitor');
 $qForm=static function(string $task,array $hidden=[])use($escape):void{echo '<input type="hidden" name="task" value="'.$escape($task).'">';foreach($hidden as $key=>$v)echo '<input type="hidden" name="'.$escape($key).'" value="'.$escape($v).'">';echo HTMLHelper::_('form.token');};
 $qConfirm=static function(string $label='Confirmo esta acción')use($escape):void{echo '<label class="nwm-q-confirm"><input type="checkbox" name="confirmed" value="1" required> '.$escape($label).'</label>';};

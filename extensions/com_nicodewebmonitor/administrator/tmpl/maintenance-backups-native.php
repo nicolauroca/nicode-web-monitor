@@ -2,6 +2,7 @@
 /** @license GPL-2.0-or-later */
 defined('_JEXEC') or die;
 use Joomla\CMS\HTML\HTMLHelper;
+$nativeBackupUrl=$maintenanceUrl($viewTool).'&stage=native';
 ?>
 <?php if ($canBackup ?? false): ?>
 <section aria-label="Copias de seguridad">
@@ -11,13 +12,13 @@ use Joomla\CMS\HTML\HTMLHelper;
 <?php foreach ($sites as $site): if($canDispatch): ?>
 <details><summary>Preparar copia de <?= $escape($site['label']) ?></summary>
 <?php if ($canDispatch && $user->authorise('core.admin', 'com_nicodewebmonitor')): ?><details class="nwm-maint-access" <?= !$maintenanceCredentialStored?'open':'' ?>><summary>Configurar acceso avanzado</summary><p>Usa la credencial de esta capacidad preparada en el Conector. Conectar inventario no concede este acceso.</p>
-<form method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>" autocomplete="off">
+<form method="post" action="<?= $escape($nativeBackupUrl) ?>" autocomplete="off">
 <input type="hidden" name="task" value="backupEnroll"><input type="hidden" name="id" value="<?= (int)$site['id'] ?>">
 <label for="backup-secret-<?= (int)$site['id'] ?>">Credencial independiente de copias</label>
 <input class="form-control" id="backup-secret-<?= (int)$site['id'] ?>" name="backup_credential" type="password" required pattern="[a-f0-9]{64}" maxlength="64" autocomplete="new-password">
 <?= HTMLHelper::_('form.token') ?><button class="btn btn-outline-primary" type="submit">Guardar credencial de copias</button></form>
 </details><?php endif; ?>
-<?php if($canDispatch): ?><form method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>">
+<?php if($canDispatch): ?><form method="post" action="<?= $escape($nativeBackupUrl) ?>">
 <input type="hidden" name="task" value="backupBegin"><input type="hidden" name="id" value="<?= (int)$site['id'] ?>">
 <label><input type="checkbox" name="confirmed" value="1" required> Crear una operación nueva para <?= $escape($site['label']) ?> (todavía no captura datos remotos).</label>
 <?= HTMLHelper::_('form.token') ?><button class="btn btn-primary" type="submit">Crear operación de copia</button></form><?php endif; ?>
@@ -31,17 +32,17 @@ use Joomla\CMS\HTML\HTMLHelper;
 <details class="nwm-maint-operation" <?= $operationIndex===0?'open':'' ?>><summary><span>Copia · <?= $escape($operationLabels[$operation['status']]??$operation['status']) ?></span><time><?= $escape(gmdate('Y-m-d H:i:s', (int)$operation['updated_at'])) ?> UTC</time></summary><div class="nwm-maint-operation-body">
 <h4><?= $escape($operation['operation']) ?></h4>
 <p>Sitio #<?= (int)$operation['site'] ?>; estado: <?= $escape($operation['status']) ?> (<?= $escape($operationLabels[$operation['status']]??'Consultar estado') ?>); siguiente paso: <?= (int)$operation['next_sequence'] ?>; actualizado <?= $escape(gmdate('Y-m-d H:i:s', (int)$operation['updated_at'])) ?> UTC.</p>
-<form method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>">
+<form method="post" action="<?= $escape($nativeBackupUrl) ?>">
 <input type="hidden" name="task" value="backupStatus"><input type="hidden" name="operation" value="<?= $escape($operation['operation']) ?>">
 <?= HTMLHelper::_('form.token') ?><button class="btn btn-outline-primary" type="submit">Consultar estado de la copia</button></form>
 <?php if ($operation['status']==='uncertain'): ?><p class="nwm-action-warning" role="status">Resultado sin confirmar. Consulta el estado antes de avanzar o crear otra operación.</p><?php endif; ?>
 <?php if ($canDispatch && in_array($operation['status'], ['ready','progress'], true)): ?>
 <p class="nwm-action-warning">Detén todos los procesos que escriben antes de avanzar. Poner Joomla offline no detiene cron, colas ni otros administradores.</p>
-<form method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>">
+<form method="post" action="<?= $escape($nativeBackupUrl) ?>">
 <input type="hidden" name="task" value="backupAdvance"><input type="hidden" name="operation" value="<?= $escape($operation['operation']) ?>">
 <label><input type="checkbox" name="confirmed" value="1" required> He detenido todos los procesos que escriben. Quiero avanzar un paso en esta operación.</label>
 <?= HTMLHelper::_('form.token') ?><button class="btn btn-primary" type="submit">Avanzar un paso</button></form>
-<form class="nwm-backup-runner" method="post" action="<?= $escape($maintenanceUrl($viewTool)) ?>" hidden>
+<form class="nwm-backup-runner" method="post" action="<?= $escape($nativeBackupUrl) ?>" hidden>
 <input type="hidden" name="task" value="backupContinue"><input type="hidden" name="operation" value="<?= $escape($operation['operation']) ?>">
 <input type="hidden" name="expected_sequence" value="<?= (int)$operation['next_sequence'] ?>">
 <label><input type="checkbox" name="confirmed" value="1" required> Los procesos que escriben siguen detenidos. Autorizo hasta 100 pasos consecutivos en esta pestaña.</label>

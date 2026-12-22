@@ -6,6 +6,6 @@ class PlgTaskNicodewebmonitorInstallerScript
 {
     public function preflight(string $type, $parent): bool
     {
-        return $type === 'uninstall' || version_compare(JVERSION, '6.0.0', '>=');
+        return $type === 'uninstall' || (version_compare(PHP_VERSION,'8.3.0','>=') && version_compare(JVERSION, '5.4.0', '>=') && version_compare(JVERSION, '7.0.0', '<'));
     }
 }

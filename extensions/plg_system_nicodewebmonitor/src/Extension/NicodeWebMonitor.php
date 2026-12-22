@@ -32,12 +32,12 @@ final class NicodeWebMonitor extends CMSPlugin implements SubscriberInterface
         if($app->isClient('site')||$app->isClient('administrator'))(new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\NativeRemoteUsers($this->database,$app->get('secret')))->refreshSession($app);
         if($app->isClient('administrator')){
             $this->guardAdministrativeSession($app);
-            if($app->getInput()->get->getCmd('option')==='com_nicodeconnector'&&$app->getInput()->get->getString('task')==='access.entry'){
+            if($app->getInput()->get->getCmd('option', '')==='com_nicodeconnector'&&$app->getInput()->get->getString('task', '')==='access.entry'){
                 (new \Nicode\Plugin\System\NicodeWebMonitor\Maintenance\AdminAccessBrowser($this->database,$app))->run();return;
             }
         }
 
-        if (!$app->isClient('site') || $app->getInput()->get->getString('option') !== 'com_nicodewebmonitor') {
+        if (!$app->isClient('site') || $app->getInput()->get->getString('option', '') !== 'com_nicodewebmonitor') {
             return;
         }
         $task = $app->getInput()->get->getString('task', '');

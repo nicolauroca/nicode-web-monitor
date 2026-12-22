@@ -7,6 +7,7 @@ import ssl
 
 p=argparse.ArgumentParser()
 p.add_argument('--certificate',type=Path,help='Explicit local CA for disposable HTTPS')
+p.add_argument('--output',type=Path,help='Private diagnostics directory for malformed responses')
 p.add_argument('--php',required=True); p.add_argument('--joomla',required=True)
 p.add_argument('--base-url',required=True)
 p.add_argument('--allow-disposable-writes',required=True,action='store_true')
@@ -23,6 +24,13 @@ def fixture(action, **data):
 def check(ok,name):
     if not ok: raise AssertionError(name)
     checks.append(name)
+def response_json(body):
+    try:return json.loads(body)
+    except ValueError:
+        if a.output:
+            a.output.mkdir(parents=True,exist_ok=True)
+            (a.output/'malformed-response.txt').write_text(body,encoding='utf-8')
+        raise RuntimeError('Malformed JSON response; see private diagnostic') from None
 def csrf(html): return re.search(r'name="([a-f0-9]{32})" value="1"',html).group(1)
 def client():
     handlers=[urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())]
@@ -47,7 +55,7 @@ try:
         check(('id="toolbar-nwm-maintenance"' in html)==(role=='operator'),role+' native maintenance entry follows permissions')
         check('id="toolbar-nwm-add"' not in html and 'id="toolbar-nwm-options"' not in html,role+' native toolbar hides create and options without permission')
         token=csrf(html); before=fixture('snapshot')
-        status,html=request(url.replace('section=overview','section=maintenance&tool=backups'))
+        status,html=request(url.replace('section=overview','section=maintenance&tool=backups&stage=native'))
         check(('aria-label="Copias de seguridad"' in html)==(role=='operator'),role+' backup controls visibility')
         check('Historial de mantenimiento (últimas 50 observaciones)' not in html,role+' no invented history for missing operations')
         tasks=['backupEnroll'] if role=='operator' else ['backupEnroll','backupBegin','backupAdvance','backupContinue','backupStatus']
@@ -68,7 +76,7 @@ try:
         before=fixture('snapshot')
         for payload in [dict(expected_sequence='0'), dict(confirmed='1'), dict(confirmed='1',expected_sequence='1')]:
             status,body=request(data={'task':'backupContinue','operation':operation,token:1,**payload})
-            check(status==200 and json.loads(body)=={'ok':False} and fixture('snapshot')==before,'runner rejects missing confirmation/sequence or stale sequence without effects')
+            check(status==200 and response_json(body)=={'ok':False} and fixture('snapshot')==before,'runner rejects missing confirmation/sequence or stale sequence without effects')
         status,_=request(data={'task':'backupContinue','operation':operation,'confirmed':'1','expected_sequence':'0'})
         check(status==403 and fixture('snapshot')==before,'runner rejects missing CSRF without effects')
         status,html=request(data={'task':'backupAdvance','operation':operation,token:1})

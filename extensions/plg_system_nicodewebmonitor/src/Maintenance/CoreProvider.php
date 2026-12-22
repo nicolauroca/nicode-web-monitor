@@ -9,7 +9,7 @@ final class CoreProvider
     public function __construct(private DatabaseInterface $db,private array $settings,private SafeHttp $http){}
     public function offers():array{
         $id=(int)$this->db->setQuery("SELECT extension_id FROM #__extensions WHERE type='file' AND element='joomla'")->loadResult();
-        return (new ProviderUpdates($this->db,$this->http,JVERSION))->offers($id,true);
+        return array_values(array_filter((new ProviderUpdates($this->db,$this->http,JVERSION))->offers($id,true),static fn($offer)=>is_string($offer['from']??null)&&is_string($offer['to']??null)&&JoomlaRuntime::sameMajor($offer['from'],$offer['to'])));
     }
     public function prepare(string $from,string $to,bool $offline):array{
         return PreparationQuota::run($this->settings['update_storage']??'',fn()=>$this->prepareUnlocked($from,$to,$offline));

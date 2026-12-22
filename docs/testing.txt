@@ -1,4 +1,4 @@
-Nicode Web Monitor 1.2.0-dev.20 — pruebas reproducibles
+Nicode Web Monitor 1.2.0-dev.21 — pruebas reproducibles
 
 Reglas de ejecución
 Solo Joomla y bases de datos desechables. Los fixtures --allow-disposable-writes
@@ -22,6 +22,7 @@ que no cambia con esta versión de aplicación. Los feeds deben contener los has
 reales de pkg_ y stable permanecer vacío mientras no exista una versión estable.
 
 Contratos rápidos sin Joomla
+php tests/joomla_runtime.php
 php tests/public_address.php
 php tests/transport.php
 php tests/update_contract.php
@@ -122,7 +123,10 @@ provider_preparation.py --help documenta el ensayo de proveedores registrados:
 instala una extensión sintética, sirve feeds y paquetes por TLS local con CA
 inyectada solo al fixture, usa tablas temporales que ocultan las fuentes reales
 en esa conexión y prepara la extensión y un paquete oficial Joomla sin instalarlos.
-Requiere Joomla 6.2.0 desechable y el ZIP oficial 6.2.1 ya verificado. Retira la
+Admite Joomla 5.4 o6 desechables y un ZIP oficial superior de la misma major,
+previamente verificado. Indicar --core-version (por defecto6.2.1); por ejemplo
+5.4.11 con el ZIP5.4.12 y --core-version5.4.12. Verifica también el rechazo
+de la siguiente major antes de descargar o reservar. Retira la
 extensión sintética y restaura parámetros; los archivos quedan privados en output.
 
 Distribución y copias recurrentes
@@ -334,7 +338,7 @@ API de gestión: docs/management-api.md. Claves propias de Central, autoridad po
 API de gestión:
 php tests/management_api_contract.php
 php tests/management_api_native.php /ruta/joomla --allow-disposable-writes
-El segundo exige .nwm-disposable-core, MariaDB3308 y tablas de ensayo vacías.
+El segundo exige .nwm-disposable-core, MariaDB 3308 y tablas de ensayo vacías.
 Usa fixtures ACL/cola reales, respuestas preparadas controladas para updates y
 un trigger desechable para comprobar rollback de la admisión. Nunca en producción.
 onboarding_http.py --api-tests con los argumentos TLS/Chrome habituales, con/sinJS.
@@ -354,7 +358,7 @@ Integración MCP (SDK oficial instalado con tools/mcp/requirements.txt):
   la marca desechable; no modifica el transporte público del puente.
 
 Análisis estático de paquetes:
-  php tests/package_code_review.php dist/pkg_nicodemonitor-1.2.0-dev.20.zip
+  php tests/package_code_review.php dist/pkg_nicodemonitor-1.2.0-dev.21.zip
   Reglas léxicas, comentarios/cadenas, cobertura, límites, rutas y ZIP hijos.
   EICAR exclusivamente en memoria, sin ejecutar ni guardar una muestra antivirus.
   deployment_campaigns.php prueba aprobación root separada, huella exacta, riesgo,
@@ -415,3 +419,16 @@ Incluye revocación total, contratos, nativos y clon completo con cron/arranque.
 Por defecto es secuencial; --jobs solo para raíces independientes y recursos suficientes.
 Una suite interrumpida no cuenta como superada. Reconciliar sus diarios antes de
 repetir; no borrar ni reimportar automáticamente sobre destinos ocupados.
+
+Recuperación real de actualización de Joomla
+php tests/core_operation_native.php JOOMLA_ROOT UPDATE_ZIP SHA256 PRIVATE_NEW_DIR --allow-disposable-writes
+El fixture termina deliberadamente con código73 tras finalizar el instalador.
+No repetirlo: verificar en un proceso nuevo con
+php tests/core_operation_reconcile_native.php JOOMLA_ROOT PRIVATE_NEW_DIR --allow-disposable-writes
+Comprueba versión/manifest/DB/esquema, conciliación y ausencia de segunda ejecución.
+core_http.py --installed-worker prueba además HTTPS y el cron realmente instalado.
+Las acciones de captura nativa conservan tool=backups&stage=native; backup_roles_http
+y backup_admin_http comprueban esa navegación y los permisos de servidor.
+El fixture de archivos restaura tanto configuración como parámetros de Conector
+antes de retirar sus directorios privados. Cada ensayo que exige salida nueva
+necesita otra carpeta; conservar un fallo no autoriza a reutilizar su diario.

@@ -18,7 +18,7 @@ for product, package in [('central', 'nicodemonitor'), ('connector', 'nicodeconn
     ET.SubElement(downloads, 'downloadurl', {'type': 'full', 'format': 'zip'}).text = (
         f'https://github.com/nicolauroca/nicode-web-monitor/releases/download/v{version}/{archive.name}')
     ET.SubElement(ET.SubElement(update, 'tags'), 'tag').text = 'dev'
-    ET.SubElement(update, 'targetplatform', {'name': 'joomla', 'version': '6\\.'})
+    ET.SubElement(update, 'targetplatform', {'name': 'joomla', 'version': '(?:5\\.4|6)\\.'})
     ET.SubElement(update, 'sha256').text = hashlib.sha256(archive.read_bytes()).hexdigest()
     ET.SubElement(update, 'sha512').text = hashlib.sha512(archive.read_bytes()).hexdigest()
     ET.indent(updates)

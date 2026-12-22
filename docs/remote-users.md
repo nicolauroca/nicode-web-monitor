@@ -1,6 +1,6 @@
 # Usuarios de los sitios desde Central
 
-**1.2.0-dev.20 · desarrollo previo a beta.** Consulta y gestión de cuentas
+**1.2.0-dev.21 · desarrollo previo a beta.** Consulta y gestión de cuentas
 **frontend** sobre grupos elegidos por el propietario de cada Joomla. La consulta
 y la modificación tienen credenciales y permisos propios. El inventario sigue
 mostrando únicamente estadísticas agregadas de usuarios.

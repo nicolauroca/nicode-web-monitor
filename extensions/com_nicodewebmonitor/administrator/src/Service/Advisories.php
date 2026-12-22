@@ -11,7 +11,7 @@ final class Advisories
     public function refresh(int $site):void{
         SiteAccess::permit($this->user,$site,'nwm.monitor');$latest=(new InventoryStore($this->db))->latest($site);$i=$latest['inventory']??[];
         $at=strtotime($i['collected_at']??'');$version=$i['sections']['joomla']['data']['version']??'';
-        if(($i['capabilities']['external_advisories']??false)!==true||!$at||$at<time()-900||$at>time()+60||!is_string($version)||!preg_match('/^6\.\d+\.\d+$/D',$version))throw new \RuntimeException('Recent local consent and version required');
+        if(($i['capabilities']['external_advisories']??false)!==true||!$at||$at<time()-900||$at>time()+60||!is_string($version)||!JoomlaRuntime::supported($version))throw new \RuntimeException('Recent local consent and version required');
         $old=$this->read($site);if($old&&(int)$old['checked_at']>time()-300)throw new \RuntimeException('Advisory query cooldown');
         $r=($this->http??new SafeHttp())->request('https://api.osv.dev/v1/query','POST',['Content-Type'=>'application/json','Accept'=>'application/json'],json_encode(['package'=>['ecosystem'=>'Packagist','name'=>'joomla/joomla-cms'],'version'=>$version],JSON_THROW_ON_ERROR),1048576,5000,0);
         if($r['status']!==200)throw new \RuntimeException('Advisory provider unavailable');$data=json_decode($r['body'],true,32,JSON_THROW_ON_ERROR);

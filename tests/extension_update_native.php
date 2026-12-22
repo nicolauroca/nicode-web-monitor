@@ -35,7 +35,7 @@ function nativeInstall($path,$digest) {
     $p=InstallerHelper::unpack($path,true);
     if (!$p || $p['type']===false) { throw new RuntimeException('Unpack failed'); }
     try { $i=new Installer(); $i->setDatabase($db); return $i->install($p['extractdir']); }
-    finally { InstallerHelper::cleanupInstall(null,$p['extractdir']); }
+    finally { InstallerHelper::cleanupInstall('',$p['extractdir']); }
 }
 $id=null;
 try {

@@ -44,11 +44,12 @@ rejected(['installation/index.php' => '<?php'], 'full installation package denie
 $installed = ['runtime_version'=>'6.1.4', 'manifest_version'=>'6.1.4', 'database_version'=>'6.1.4', 'schema_errors'=>0, 'offline'=>true];
 $r = CoreUpdatePreflight::assess($installed, $package);
 check($r['status'] === 'preflight_passed' && $r['execution_authorized'] === false, 'passing preflight never authorizes execution');
-foreach ([['runtime_version','5.4.0','unsupported_installed_version'], ['database_version','6.1.3','installed_versions_disagree'],
+foreach ([['runtime_version','5.3.9','unsupported_installed_version'], ['runtime_version','5.4.0','major_upgrade_requires_review'], ['database_version','6.1.3','installed_versions_disagree'],
     ['schema_errors',1,'database_schema_not_clean'], ['schema_errors',null,'database_schema_not_clean'], ['offline',false,'site_not_offline']] as [$field,$value,$blocker]) {
     $bad = $installed; $bad[$field] = $value;
     check(in_array($blocker, CoreUpdatePreflight::assess($bad, $package)['blockers'], true), $blocker.' rejected');
 }
+$five=fixture(['administrator/manifests/files/joomla.xml'=>'<extension type="file"><name>files_joomla</name><version>5.4.12</version><scriptfile>administrator/components/com_admin/script.php</scriptfile></extension>','libraries/src/Version.php'=>'<?php const MAJOR_VERSION=5; const MINOR_VERSION=4; const PATCH_VERSION=12;']);$fivePackage=CoreUpdatePreflight::package($five,hash_file('sha256',$five));$fiveInstalled=['runtime_version'=>'5.4.11','manifest_version'=>'5.4.11','database_version'=>'5.4.11','schema_errors'=>0,'offline'=>true];check(CoreUpdatePreflight::assess($fiveInstalled,$fivePackage)['status']==='preflight_passed','Joomla 5 exact patch package passes the same native preflight contract');check(in_array('major_upgrade_requires_review',CoreUpdatePreflight::assess($fiveInstalled,$package)['blockers'],true),'a newer Joomla 6 package cannot bypass the Joomla 5 major boundary');
 foreach (['6.1.4', '6.1.3'] as $version) {
     $same = $package; $same['version'] = $version;
     check(in_array('target_not_newer', CoreUpdatePreflight::assess($installed, $same)['blockers'], true), 'same version/downgrade blocked '.$version);

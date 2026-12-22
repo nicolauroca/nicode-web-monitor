@@ -1,6 +1,6 @@
 # Seguridad de archivos y extensiones
 
-**1.2.0-dev.20 · desarrollo previo a beta.** Central → Seguridad → sitio. El
+**1.2.0-dev.21 · desarrollo previo a beta.** Central → Seguridad → sitio. El
 Conector conserva la decisión sobre cada lectura y el reconocimiento remoto.
 Este bloque amplía la comparación oficial de [integridad del núcleo](core-integrity.md).
 

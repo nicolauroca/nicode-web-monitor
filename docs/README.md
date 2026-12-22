@@ -1,6 +1,8 @@
 # Documentación vigente — Nicode Web Monitor
 
-Entrega de desarrollo: **1.2.0-dev.20**. No es una beta final ni una versión de producción.
+Entrega de desarrollo: **1.2.0-dev.21**. No es una beta final ni una versión de producción.
+Central y Conector admiten Joomla 5.4 y Joomla 6 con PHP 8.3 o posterior.
+El cambio de Joomla 5 a 6 permanece bloqueado; esta compatibilidad no lo autoriza.
 La compatibilidad con anteriores versiones de desarrollo no forma parte del contrato actual.
 
 - [Guía de operación de todas las capacidades](operational-guide.md): recorridos, permisos, colas, proveedores y límites.

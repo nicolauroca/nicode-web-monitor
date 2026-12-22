@@ -32,6 +32,9 @@ try{
     check($prepared['status']==='prepared'&&$prepared['plan']['to']===$d['core_to']&&is_file($dir.'/package.zip'),'official core package is downloaded checked and prepared through installed service');
     check(!file_exists($dir.'/queued.json')&&!file_exists($d['storage'].'/gate/owner.json'),'core preparation never queues or reserves execution');
     check(M\InstalledCore::inspect()['runtime_version']===JVERSION,'core preparation leaves current runtime unchanged');
+    $db->setQuery('UPDATE #__update_sites s JOIN #__update_sites_extensions x ON x.update_site_id=s.update_site_id SET s.location='.$db->quote($d['url'].'/core-major.xml').' WHERE x.extension_id='.$core)->execute();
+    check($provider->offers()===[],'registered feed cannot offer a major core upgrade');
+    try{$provider->prepare(JVERSION,$d['blocked_core_version'],true);throw new LogicException('Major core upgrade accepted');}catch(RuntimeException){check(true,'major core upgrade is refused before download or reservation');}
     $db->setQuery('UPDATE #__update_sites s JOIN #__update_sites_extensions x ON x.update_site_id=s.update_site_id SET s.location='.$db->quote($d['url'].'/slow.xml').' WHERE x.extension_id='.$extension)->execute();$start=hrtime(true);
     try{(new M\ProviderUpdates($db,$http,JVERSION,150))->offers($extension);throw new LogicException('Provider ignored network budget');}catch(RuntimeException){check((hrtime(true)-$start)/1000000<900,'one real slow TLS feed cannot overrun the aggregate provider network budget');}
     echo json_encode(['passed'=>count($checks),'checks'=>$checks]);

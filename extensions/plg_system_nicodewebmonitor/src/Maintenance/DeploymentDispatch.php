@@ -122,7 +122,7 @@ final class DeploymentDispatch
                 $unpacked=InstallerHelper::unpack($dir.'/package.zip',true);
                 if (!$unpacked||!is_dir($unpacked['extractdir'])) throw new \RuntimeException('unpack_failed');
                 try { $installer=new Installer();$installer->setDatabase($this->db);$success=$installer->install($unpacked['extractdir'])===true; }
-                finally { InstallerHelper::cleanupInstall(null,$unpacked['extractdir']); }
+                finally { InstallerHelper::cleanupInstall('',$unpacked['extractdir']); }
             } catch (\Throwable) { /* Fresh verification never retries arbitrary vendor scripts. */ }
             self::persist($dir.'/returned.json',['success'=>$success,'returned_at'=>time()]);
             return $this->status($operation);

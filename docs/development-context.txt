@@ -1,34 +1,39 @@
 Nicode Web Monitor — contexto vigente de desarrollo
-Versión de aplicación: 1.2.0-dev.20. Normativa corporativa portátil: 1.0.0.
+Versión de trabajo y publicación: 1.2.0-dev.21. Normativa corporativa portátil: 1.0.0.
 Leer docs/README.md, esta guía y la normativa antes de modificar el proyecto.
 
 Encargo y estado
-Corrección dev.20: Connection.revokeAll/state y uninstall usan CapabilityPolicy.hashFields.
-Incluye 18 ámbitos (17 capacidades más inventario). Dev.19 omitía clonado en la
-retirada total; corregido y probado con 94 checks nativos y navegador JS86/HTTPS72.
-El caso UI retira inventario, deja solo dos grants de clonado y conserva Accesos;
-tras confirmar, no queda ningún hash. Ambos endpoints y NativeClone rechazan los
-tokens anteriores. Retención y gates se conservan; no repetir efectos inciertos.
-Instalación limpia24 y propietarios10; ZIP8 reproducibles y sintaxis705PHP/69Python.
-Pruebas privadas .local/dev20-* y .local/php-matrix/dev20-results-final.
-PHP83/84 completos:22 suites/699 checks cada uno, incluido clon con arranque.
-security_native fija site_id válido también en instalaciones limpias para probar
-el rechazo auth401, en lugar de recibir400 por identidad ausente. Publicación de
-producto20 ya verificada; el ajuste de fixture/matriz no cambia sus instaladores.
-Ensayos anteriores interrumpidos no se cuentan: diarios conciliados/cerrados
-conservando copias privadas. MariaDB3308 actual10.4.28, sesión6880. No hay prueba
-Linux ampliada. runtime_matrix.py usa sitios distintos, secuencial salvo --jobs.
-No hay comprobación de recursos/renderizado de páginas nueva en dev.20. YourSites
-documenta site-up HTTP posterior sin CSS/JS/imágenes; Nicode ya cubre HTTP/texto,
-se corrige el criterio comparativo sin inventar cobertura de procesos de negocio.
-Continuar verificación/publicación y los huecos coherentes; no esperar «sigue».
-Continuación activa: estudiar Joomla5.4, todavía NO soportado ni anunciado.
-Tercer laboratorio .local/joomla-5412 con5.4.12 oficial (SHA256 GitHub verificado),
-DB nwm_joomla_5412 en3308 y PHP8.3.38. Instalación nativa completada; credenciales
-solo en .local/joomla5-credentials.json, por stdin, nunca imprimirlas ni Git.
-No se ha cambiado el requisito Joomla6 en código ni construido un paquete para5.
-Leer guards de instalación, CorePlan/Operation/Preflight, ClonePlan, CoreIntegrity,
-Collector, Advisories y feeds antes de ampliar; validar todos los recorridos.
+Joomla 5.4 y 6 admitidos, PHP 8.3+ explícito en los instaladores, MySQL/MariaDB.
+JoomlaRuntime canónico se copia independientemente en cada propietario. Proveedores,
+planes, preflight y ejecutor conservan la prohibición de cambiar de major:5→6 NO.
+Instalación limpia24/propietarios10; matrices de la línea21:699 en J5/PHP 83 y J6/PHP 84.
+Regresión47/1933 en cada rama, extensiones nativas16 y actualización oficial real
+5.4.11→5.4.12: pérdida de respuesta/conciliación6, proveedor TLS 13 y HTTP/cron14.
+UI ampliada y resultados vigentes en verification.txt. No reutilizar salidas privadas
+de fixtures que exigen directorio nuevo. No ejecutar dos mutadores en el mismo sitio:
+.local/dev19_browser.py apunta a joomla-620-clean, NO a joomla. Comprobar la raíz
+real de cada wrapper; las rutas distintas no sustituyen verificar también la DB.
+Native backup vuelve a stage=native tras sus acciones y conserva ese contexto en
+sus formularios. El fixture de archivos restaura parámetros antes de retirar rutas
+temporales; no dejar maintenance_storage apuntando a una carpeta eliminada.
+J5: .local/joomla-5412 y .local/joomla-5411 (ambos5.4.12 tras actualizar el segundo).
+Quinto lab .local/joomla-5411-http demuestra proveedor y HTTP/cron real, ahora5.4.12.
+Credenciales solo en .local, por stdin, nunca imprimirlas ni Git. MariaDB 3308;
+no tocar3306. Las pruebas no acreditan Linux, hosting ni auditoría independiente.
+Comparativa corregida: clonado implementado; GA4 y automatización de core pendientes.
+PRIORIDAD: proveedores oficiales TUF de core no implementados; los Joomla 5.4/6
+registran type=tuf y ProviderUpdates.offers solo admite extension/collection.
+Integrar la biblioteca nativa TUF, raíz de confianza y transporte SafeHttp fijado.
+No llamar al cliente HTTP nativo sin ese transporte ni afirmar firmas por checksum.
+Clases nativas leídas: Joomla CMS TUF TufFetcher/DatabaseStorage y Table Tuf,
+Tuf Client Updater/LoaderInterface, Updater ConstraintChecker. No extender el
+fetcher interno. Integrar el verificador con loader SafeHttp, raíz de confianza
+ya instalada, presupuesto acotado y persistencia sin pisar cambios concurrentes.
+Probar ofertas oficiales reales en6.2.1→6.2.2; XML controlado no cubre TUF.
+PostgreSQL y otros CMS fuera de soporte; no atribuir PostgreSQL a YourSites sin
+fuente corroborada. Siguen pendientes Akeeba Pro real/offsite/restauración, cuentas
+externas, recepción externa de avisos, hosting/carga y auditoría independiente.
+Continuar autónomamente con los huecos coherentes; no esperar otro «sigue».
 
 API v1 implementada y validada: claves propias, scopes/sitios/caducidad, UI root,
 lectura y preparación/confirmación de Jobs, revocación en ejecución. MCP implementado con SDK oficial 2.3.0, stdio local y esos mismos límites.
@@ -76,7 +81,7 @@ pkg_nicodeconnector (Conector + plugins system/authentication + ejecutor CLI den
 Los ocho ZIP generados incluyen piezas internas; no recomendar instalarlas sueltas.
 Cada propietario instala copias independientes. Un Joomla puede tener ambos paquetes
 y ser Central, supervisado o ambos. No introducir exclusión entre instalaciones.
-Instalar exige Joomla 6+, MySQL/MariaDB, Sodium, cURL y el PHP requerido por Joomla.
+Instalar exige Joomla 5.4/6, PHP 8.3+, MySQL/MariaDB, Sodium y cURL.
 La preparación de actualizaciones necesita también ZIP. No sustituir Sodium por
 cifrado débil ni introducir un modo TLS inseguro para ampliar compatibilidad.
 
@@ -309,7 +314,7 @@ planes actuales no conceden autoridad futura; automatic-updates.md define la
 autorización recurrente independiente. No declarar paridad, exclusividad ni superioridad de seguridad
 sin evidencia. La revisión de documentación no cambia la versión de aplicación.
 La revisión ampliada recoge gestión de usuarios, alertas de archivos/accesos,
-análisis estático de ZIP, editor remoto y MCP están implementados. Clonado está integrado en dev.19; PostgreSQL queda fuera del contrato actual.
+análisis estático de ZIP, editor remoto y MCP están implementados. Clonado está integrado en los paquetes; PostgreSQL queda fuera del contrato actual.
 No están implementados. Separar huecos de código de validaciones externas;
 restaurar un clon en laboratorio no implementa staging y las estadísticas de
 usuarios no autorizan edición remota de cuentas. Guía: competitive-analysis.md.
@@ -485,7 +490,7 @@ access.php. Revocación solo de leases Nicode; no sesiones ordinarias. Antes de
 retirar/desactivar motores, retirar leases. No prometer cortar peticiones en curso.
 Actividad desactivada de entrada; registro/share/nombres/origen/eventos locales.
 Sin contraseña/código MFA/IP completa/email/UA; actor HMAC y origen HMAC diario.
-Límite 200/h, 5000/30 días, feed100 y UI20. Bloqueos connector→activity, cursor
+Límite 200/h, 5000/30 días, feed100 y UI 20. Bloqueos connector→activity, cursor
 validado, importación transaccional y deduplicación. Fuente/revisión nueva purga
 copia anterior; denegación purga, permiso >900 s oculta historial/avisos. Tarea
 Operaciones consulta cada5 min; avisos solo desde configuración, sin nombres/origen.
@@ -533,7 +538,7 @@ Sesiones conocidas y remember tokens se retiran; guard cierra copias antiguas si
 sustituir identidad ni alterar marcas MFA. Revisión propia al retirar el motor.
 Source puede funcionar sin Central instalado. Ver remote-users.md y verification.txt.
 
-Editor remoto de archivos (dev.18)
+Editor remoto de archivos
 RemoteFiles canónico en tools y ambos componentes/Source. NativeRemoteFiles usa
 files/filemanage y nwm.files/nwm.filemanage propios, política Root de carpetas
 propias templates/media y PHP opcional. Textos UTF-8 de 128 KiB, sin crear/borrar.
@@ -559,18 +564,14 @@ arranca en pruebas. Secretos de terceros requieren revisión local antes de serv
 Mismo Joomla/UUID/op/URL ensayado para ambos roles; no pasar authenticatedHash del
 origen al receptor en self-dispatch ni a la inversa. Source captura con mysqli propio
 separado del driver de guards Joomla para consultas sin buffering.
-Paquetes instalados y Central completo:24 (9088 archivos,76 tablas,1011 filas,122
-bloques y Joomla6.2.1 copiado/arrancado). UI de revocación JS86 y HTTPS sin JS72; ver verification.txt.
-TLS directo18, fallo/reconciliación19, políticas locales/update/recovery/retención11.
-Contratos crypto34/DDL29/configuración15/plan24/store26/archivos31/endpoint14;
-DB nativa5/captura17/roundtrip17; coordinador28. Ver verification.txt para evidencia
-vigente, regresión y artefactos. No sumar pruebas repetidas como comprobaciones nuevas.
+Evidencia vigente en verification.txt. No sumar pruebas repetidas ni atribuir
+resultados históricos a nuevos artefactos sin repetir los recorridos afectados.
 Conector Dispatcher catch no repite mutaciones de consentimiento tras excepción.
 Retención elimina solo artefactos conocidos; recibos terminales30d con acceso inicial
 retirado, archivos7d/exportaciones expiradas. Nunca borra DB/carpeta clonada.
 Native.resolveLocal lee params(false) al liberar su gate: también con plugin apagado.
 Actualización propia bloqueada con intentos activos y export lease vigente.
-Mantener MariaDB3308 mientras continúa el encargo; no confundir con MySQL3306.
+Mantener MariaDB 3308 mientras continúa el encargo; no confundir con MySQL3306.
 No alterar instalaciones mientras su fixture corre; .local guarda evidencia privada.
 Continuar autónomamente con los huecos coherentes y validaciones realizables. No pedir
 «sigue» ni detenerse tras publicar un incremento. Pendientes externos reales: licencia

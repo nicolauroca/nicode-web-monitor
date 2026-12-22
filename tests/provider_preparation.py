@@ -6,6 +6,7 @@ for name in ['site','php','certificate','private-key','core-package','output']:p
 p.add_argument('--allow-disposable-writes',action='store_true',required=True)
 p.add_argument('--core-version',default='6.2.1')
 a=p.parse_args();a.output.mkdir(exist_ok=False);repo=Path(__file__).resolve().parents[1]
+blocked_core_version='6.0.0' if a.core_version.startswith('5.4.') else '7.0.0'
 def archive(version):
     file=a.output/f'fixture-{version}.zip'
     with zipfile.ZipFile(file,'x') as z:
@@ -22,10 +23,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self,*_):pass
     def do_GET(self):
         if self.path=='/slow.xml':time.sleep(1.2)
-        if self.path in ['/core.xml','/extension.xml','/slow.xml']:
-            core=self.path=='/core.xml';file=a.core_package if core else two
+        if self.path in ['/core.xml','/core-major.xml','/extension.xml','/slow.xml']:
+            core=self.path in ['/core.xml','/core-major.xml'];file=a.core_package if core else two
+            version=blocked_core_version if self.path=='/core-major.xml' else (a.core_version if core else '1.1.0')
             body=(f'<updates><update><type>{"file" if core else "plugin"}</type><element>{"joomla" if core else "nwmupdateqa"}</element>'
-                  f'{"" if core else "<folder>system</folder>"}<version>{a.core_version if core else "1.1.0"}</version><tags><tag>stable</tag></tags><targetplatform name="joomla" version="6\\."/>'
+                  f'{"" if core else "<folder>system</folder>"}<version>{version}</version><tags><tag>stable</tag></tags><targetplatform name="joomla" version="(?:5\\.4|6)\\."/>'
                   f'<downloads><downloadurl type="full" format="zip">{base}/{"core.zip" if core else "extension.zip"}</downloadurl></downloads><sha256>{hashlib.sha256(file.read_bytes()).hexdigest()}</sha256></update></updates>').encode()
         elif self.path=='/core.zip':body=a.core_package.read_bytes()
         elif self.path=='/extension.zip':body=two.read_bytes()
@@ -37,7 +39,7 @@ base='https://localhost:'+str(server.server_port);thread=threading.Thread(target
 try:
     old=fixture({'action':'setup','package':str(one),'params':{}})
     store=a.output.resolve()/'private';store.mkdir()
-    data={'url':base,'ca':str(a.certificate.resolve()),'storage':str(store),'extension':old['id'],'core_to':a.core_version}
+    data={'url':base,'ca':str(a.certificate.resolve()),'storage':str(store),'extension':old['id'],'core_to':a.core_version,'blocked_core_version':blocked_core_version}
     r=subprocess.run([str(a.php),'tests/provider_preparation.php',str(a.site.resolve()),'--allow-disposable-writes'],input=json.dumps(data),text=True,capture_output=True,timeout=120)
     (a.output/'diagnostic.txt').write_text(r.stdout+r.stderr,encoding='utf-8')
     if r.returncode:raise RuntimeError('Native preparation failed; see private diagnostic')

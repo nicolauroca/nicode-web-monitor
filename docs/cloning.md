@@ -1,6 +1,6 @@
 # Clonado privado de Joomla
 
-**Línea de desarrollo 1.2.0-dev.20, previa a beta.** La publicación y las pruebas
+**Línea de desarrollo 1.2.0-dev.21, previa a beta.** La publicación y las pruebas
 vigentes se identifican en [verificación](verification.txt) y [notas](release-notes.md).
 
 Central coordina una copia independiente; el contenido viaja directamente entre
@@ -91,7 +91,7 @@ comprueban UUID y URL canónica antes del despacho local entre roles independien
   archivo; dataset DB hasta 256 MiB y 16 MiB de datos por fila.
 - Bloques de transferencia de 256 KiB; recepción acotada por turnos de hasta ocho
   segundos/64 bloques. Se comprueba espacio libre conservando margen para la web.
-- Joomla 6, PHP de 64 bits, misma versión menor PHP y parche del receptor igual o
+- Joomla 5.4 o Joomla 6, PHP de 64 bits, misma versión menor PHP y parche del receptor igual o
   posterior. DB de la misma familia y versión mayor, receptor igual o posterior.
   Solo esquemas InnoDB/MEMORY admitidos; se rechazan vistas, triggers, rutinas,
   eventos y DDL fuera del contrato cerrado. No se convierte MySQL en MariaDB.

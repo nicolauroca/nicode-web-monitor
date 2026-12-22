@@ -1,6 +1,6 @@
 # Cierre de producto — Nicode Web Monitor
 
-**1.2.0-dev.20 · desarrollo previo a beta · 21 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
+**1.2.0-dev.21 · desarrollo previo a beta · 22 de diciembre de 2026.** El encargo abarca todos los bloques. Una implementación no convierte por sí sola el producto en una versión final ni acredita una auditoría independiente.
 
 | Bloque | Implementado en esta línea | Condición de cierre pendiente |
 | --- | --- | --- |
@@ -28,6 +28,18 @@
 
 ## Diferencias funcionales que siguen abiertas
 
+La lectura de proveedores TUF de Joomla core está pendiente. Las instalaciones
+actuales5.4/6 los registran por defecto; el lector actual admite XML. Es prioritario
+integrar la verificación nativa y mantener transporte/requisitos antes de dar por
+completo el recorrido de ofertas oficiales. Las pruebas reales de instalación
+de un ZIP fijado no cubren la obtención de esas ofertas.
+
+La automatización de versiones futuras de Joomla core desde Central no está
+implementada; la política recurrente actual solo incluye extensiones. Watchful
+documenta ambas. No convertir la confirmación de una versión exacta en autorización
+futura: ampliar este alcance requiere consentimiento local, reglas de versión,
+copias, exclusión de escritores, recuperación y un contrato propio.
+
 Google Analytics 4 en informes no está implementado. Watchful lo declara en Free
 y Premium; ver la [comparativa](competitive-analysis.md). Lighthouse/CrUX no
 sustituyen datos de tráfico y conversiones. Su integración necesita selección de
@@ -52,7 +64,9 @@ auditoría independiente son condiciones de calidad separadas.
    observador externo; completar matriz de hosting/carga y auditoría independiente.
 2. Completar ensayos de hosting/carga de Seguridad: reconocimiento legítimo, añadidos/terceros, recurrencia, ClamAV y VEL ya están implementados dentro del contrato de [Seguridad](security-monitoring.md).
 3. API v1 con contrato y consentimiento propios, y acceso temporal con MFA, ya implementados. Completar las capacidades adicionales descritas en la comparativa; no ampliar la autoridad de claves existentes. Calidad web está implementada; completar validación real de cuentas CrUX/WPT/GTmetrix, cuotas, hosting y carga.
-4. Decidir alcance Joomla 5 frente al actual Joomla 6 y fijar matriz soportada.
+4. Ampliar Linux, DB, cron y hosting sobre el soporte Joomla 5.4/6 y PHP 8.3+.
+   Instalación, UI, actualización real y recuperación de Joomla 5 ya están ensayadas.
+5. Implementar la integración Google Analytics 4 con consentimiento e informes propios.
 
 La [comparativa revisada](competitive-analysis.md) separa Free/Premium y prestaciones
 no confirmadas. Panopticon queda como referencia funcional archivada: el fabricante

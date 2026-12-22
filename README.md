@@ -2,20 +2,20 @@
 
 Monitorización y mantenimiento de varios Joomla desde un Joomla central. Software libre, GPL-2.0-or-later, desarrollo público.
 
-**1.2.0-dev.20 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
+**1.2.0-dev.21 · desarrollo previo a beta.** No es definitiva ni garantiza compatibilidad con anteriores versiones de desarrollo. [Validación y límites](docs/verification.txt).
 
 ## Instalar y conectar
 
-Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.20). Los archivos «Source code» de GitHub no son instaladores Joomla.
+Descarga los dos `pkg_` de la [prerelease](https://github.com/nicolauroca/nicode-web-monitor/releases/tag/v1.2.0-dev.21). Los archivos «Source code» de GitHub no son instaladores Joomla.
 
-1. Instala `pkg_nicodemonitor-1.2.0-dev.20.zip` en Central.
-2. Instala `pkg_nicodeconnector-1.2.0-dev.20.zip` en cada sitio.
+1. Instala `pkg_nicodemonitor-1.2.0-dev.21.zip` en Central.
+2. Instala `pkg_nicodeconnector-1.2.0-dev.21.zip` en cada sitio.
 3. En Central → Añadir sitio, genera un código.
 4. En Conector, introduce URL HTTPS de Central y código; conecta.
 
 Identidad y credenciales se generan y verifican automáticamente. Un Joomla puede tener ambos paquetes y supervisarse a sí mismo: su inventario se consulta en proceso, sin DNS ni HTTP a su propia web.
 
-Joomla 6, PHP 8.3+, MySQL/MariaDB, Sodium, cURL y HTTPS válido. Preparar actualizaciones necesita también ZIP. El instalador comprueba requisitos antes de instalar hijos. [Instalación y diagnóstico](docs/installation-from-zero.txt).
+Joomla 5.4 o Joomla 6, PHP 8.3+, MySQL/MariaDB, Sodium, cURL y HTTPS válido. Preparar actualizaciones necesita también ZIP. El instalador comprueba requisitos antes de instalar hijos. [Instalación y diagnóstico](docs/installation-from-zero.txt).
 
 ## Capacidades
 

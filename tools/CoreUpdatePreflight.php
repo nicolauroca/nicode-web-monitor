@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace Nicode\Maintenance;
+require_once __DIR__.'/JoomlaRuntime.php';
 
 /** @package Nicode.joomla.webmonitor
  * Read-only checks for a locally obtained, independently trusted Joomla package.
@@ -66,7 +67,7 @@ final class CoreUpdatePreflight
             finally { libxml_clear_errors(); libxml_use_internal_errors($previous); }
             if (!$manifest || $manifest->getName() !== 'extension' || (string)$manifest['type'] !== 'file'
                 || (string)$manifest->name !== 'files_joomla' || count($manifest->version) !== 1
-                || !preg_match('/^6\.\d+\.\d+$/D', (string)$manifest->version)
+                || !JoomlaRuntime::supported((string)$manifest->version)
                 || (string)$manifest->scriptfile !== 'administrator/components/com_admin/script.php') {
                 throw new \RuntimeException('Unsupported core identity/version');
             }
@@ -95,10 +96,11 @@ final class CoreUpdatePreflight
     {
         $blocked = [];
         $version = $installed['runtime_version'] ?? '';
-        if (!is_string($version) || !preg_match('/^6\.\d+\.\d+$/D', $version)) { $blocked[] = 'unsupported_installed_version'; }
+        if (!is_string($version) || !JoomlaRuntime::supported($version)) { $blocked[] = 'unsupported_installed_version'; }
         if (($installed['manifest_version'] ?? null) !== $version || ($installed['database_version'] ?? null) !== $version) {
             $blocked[] = 'installed_versions_disagree';
         }
+        if (!JoomlaRuntime::sameMajor($version,$package['version'])) { $blocked[] = 'major_upgrade_requires_review'; }
         if (!version_compare($package['version'], $version, '>')) { $blocked[] = 'target_not_newer'; }
         if (($installed['schema_errors'] ?? null) !== 0) { $blocked[] = 'database_schema_not_clean'; }
         if (($installed['offline'] ?? null) !== true) { $blocked[] = 'site_not_offline'; }

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace Nicode\Maintenance;
+require_once __DIR__.'/JoomlaRuntime.php';
 
 /** @package Nicode.joomla.webmonitor. Durable local core-operation journal.
  * Storage must be private, outside Joomla, and exclusive to this installation.
@@ -18,8 +19,7 @@ final class CoreOperation
         if (array_keys($plan) !== ['extension_id', 'from', 'to', 'package_sha256']
             || !is_int($plan['extension_id']) || $plan['extension_id'] < 1
             || !is_string($plan['from']) || !is_string($plan['to'])
-            || !preg_match('/^6\.\d+\.\d+$/D', $plan['from'])
-            || !preg_match('/^6\.\d+\.\d+$/D', $plan['to'])
+            || !JoomlaRuntime::sameMajor($plan['from'],$plan['to'])
             || !version_compare($plan['to'], $plan['from'], '>')
             || !is_string($plan['package_sha256'])
             || !preg_match('/^[a-f0-9]{64}$/D', $plan['package_sha256'])) {

@@ -24,7 +24,7 @@ final class Collector
 
     public function collect(): array
     {
-        if(version_compare($this->joomlaVersion,'6.0.0','<'))throw new \RuntimeException('Joomla 6 or newer is required.');
+        if(version_compare($this->joomlaVersion,'5.4.0','<')||version_compare($this->joomlaVersion,'7.0.0','>='))throw new \RuntimeException('Joomla 5.4 or Joomla 6 is required.');
         $sections=[];
         foreach(InventorySchema::policy($this->sharing) as $category=>$allowed){
             // Denial precedes the reader: neither DB queries nor filesystem probes run.
@@ -33,7 +33,7 @@ final class Collector
             catch(\Throwable){$sections[$category]=['status'=>'error','reason'=>'collection_failed','data'=>null];}
         }
         return InventorySchema::normalise([
-            'schema_version'=>InventorySchema::VERSION,'collector_version'=>'1.2.0-dev.20',
+            'schema_version'=>InventorySchema::VERSION,'collector_version'=>'1.2.0-dev.21',
             'collected_at'=>gmdate('Y-m-d\TH:i:s\Z'),'execution_context'=>'local_cli',
             'status'=>in_array('error',array_column($sections,'status'),true)?'partial':'complete',
             'sections'=>$sections,'capabilities'=>['remote_inventory'=>false,'remote_updates'=>false,'remote_backups'=>false,'page_checks'=>$this->pageChecks,'public_monitoring'=>$this->publicMonitoring,'external_advisories'=>$this->advisories,'extension_advisories'=>$this->extensionAdvisories,...array_intersect_key($this->qualityConsents,array_flip(['quality_lighthouse', 'quality_crux', 'quality_crux_origin', 'quality_webpagetest', 'quality_gtmetrix', 'quality_imports']))],

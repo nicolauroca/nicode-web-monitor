@@ -95,7 +95,7 @@ def exercise_deployment_ui(page,context,base,central,connector,output,check,site
         upload=page.locator('form').filter(has=page.locator('input[value=artifactUpload]'))
         upload.locator('input[name=label]').fill('Browser synthetic deployment')
         upload.locator('input[name=package]').set_input_files(str(package))
-        fields={'evidence':'https://vendor.example.invalid/compatibility','joomla_min':'6.0.0','joomla_max':'6.3.0','php_min':'8.3.0','php_max':'8.6.0','mysql_min':'8.0.13','mariadb_min':'10.4.0'}
+        fields={'evidence':'https://vendor.example.invalid/compatibility','joomla_min':'5.4.0','joomla_max':'7.0.0','php_min':'8.3.0','php_max':'8.6.0','mysql_min':'8.0.13','mariadb_min':'10.4.0'}
         for key,value in fields.items():upload.locator('input[name='+key+']').fill(value)
         upload.locator('input[name=confirmed]').check();upload.get_by_role('button',name='Analizar y guardar sin autorizar').click();page.wait_for_load_state('networkidle')
         check(page.locator('[data-package-review]').count()==1 and 'Pendiente de aprobación' in page.inner_text('body'),'upload opens a separate unapproved code review')
